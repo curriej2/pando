@@ -885,3 +885,47 @@ $\sigma_\alpha^{\rm true}$=0. Figures (`src/32_toy_figures.py`): `fig_toy_c1`, `
 step 0.25 (diagonal: ~30 steps, 0.17), but **39,041 s wall-clock vs ~6,100 s** for the diagonal chains. The sampling phase costs the
 same per draw, so the extra ~9 h is in warm-up (inferred; warm-up step counts are not recorded) — plausibly a poorly estimated
 241×241 matrix in the early adaptation windows forcing long trajectories. The other 3 chains had no checkpoint after 11.5 h; limit 18 h.
+
+## 11. PROPOSAL (2026-10-23) — the topology toy: HMC-within-Gibbs at k = 30 (awaiting Justin's go)
+
+**1. Question.** On the toy clone, how many Gibbs iterations does topology need to mix, from a correct, a nearby-wrong and a
+random start? ⇒ sets whether the Park-scale run (k ≈ 166) is an overnight job, needs engine speed-ups, or needs better moves.
+**2. Math.** Topology $\mathcal T$ (script, to avoid the editing-time $\tau$ of §G.4.50); heights $h$; parameters $\theta$. Target
+$\pi(\mathcal T,h,\theta\mid D)\propto\mathcal L(D\mid\mathcal T,h,\theta)\prod_v\tilde p_1(h_v)\,p(\theta)$; the tree prior is uniform over ranked
+labelled topologies given $h$ (CPP), i.e. Yule–Harding marginally. One iteration = one NUTS transition of $(x,\theta)$ given
+$\mathcal T$ (§10's target, frozen step size and mass matrix from 1,000 warm-up at the start tree) + $K$=20 MH moves on $\mathcal T$
+with $h,\theta$ fixed (10 narrow exchange, Hastings ratio = eligible-node count before/after; 10 wide exchange, symmetric).
+At fixed $h$ the tree prior and $p(\theta)$ cancel, so $\log a=\ell(\mathcal T')-\ell(\mathcal T)+\log(\text{Hastings})$ — stated in $h$,
+so the $x$-Jacobian does not enter. **RF** = rooted Robinson–Foulds distance to the true tree: clades in one tree and not the other,
+0 = identical, max 416 at $n$=210. **ASDSF** = mean over clades (frequency ≥ 0.1 in any chain) of the SD of clade frequency across
+chains; < 0.01 converged, < 0.05 acceptable (MrBayes convention). **Burn-in** = first iteration after which a chain's RF stays
+inside the central 95% of the truth-start chains' second halves. Engine change: an explicit post-order array replaces the
+"children have smaller ids" assumption (pruning, ratio transform, `prepare`).
+**Runs** (clone $\bar H$=0.10, $n$=210, $k$=30; 12 h cap, checkpoint every 100 iterations; `-p cpu`, 2 cores, 8 G):
+T-C1 likelihood off, stage D + $\mathcal T$, 4 chains × 4,000 iterations · T-A heights + $\mathcal T$ · T-D all 485 continuous + $\mathcal T$;
+T-A and T-D each 6 chains: 2 from the true tree, 2 perturbed (truth + 20 random wide exchanges), 2 random (a prior draw).
+**3. Could be wrong.** Defeated: move/Hastings bugs (T-C1 against closed forms: smaller root-split side ~ $2/(n-1)$ on 1…104,
+$1/(n-1)$ at 105; sorted branching heights vs exact iid draws, |z| ≤ 3.5); relabelling bugs (log π invariant to permuting node
+ids, ≤ 1e-10); dependence on a true start (perturbed and random starts). Not defeated: **k=30 understates k=166** (sharper
+landscape ⇒ slower mixing) ⇒ the projection is a **lower bound**; one dataset; the mass matrix is adapted on the start tree.
+**Abandon:** T-C1 fails twice (bug); divergences persisting once topology moves start (re-propose; no patching).
+**4. Output.** Reading rule: mixes at k=30 ⇔ ASDSF < 0.01 between truth-start and perturbed-start chains AND perturbed burn-in
+≤ 25% of the run. Acceptance < 1% for a move type ⇒ that move is useless here. Random starts failing to reach the band ⇒ an
+initial tree is required (expected). Projected k=166 hours = iterations to mix × s/iteration × 5.5 (linear-in-k, unmeasured):
+≤ 24 h ⇒ overnight-feasible; 1–4 days ⇒ needs engine speed-ups; > 4 days ⇒ better moves before Park.
+`config | start | chains | iters in 12 h | s/iter | accept narrow/wide % | RF start → end (of 416) | burn-in iters | ESS(RF) | ASDSF | proj. h @ k=166`
+e.g. `T-D | perturbed | 2 | 9,800 | 4.4 | 6 / 0.8 | 38 → 12 | 1,900 | 210 | 0.008 | 34`. Figures: RF-to-truth traces (log iterations,
+coloured by start, stationary band shaded); clade-frequency scatter, chain against chain. Plus T-C1 pass/fail line.
+**Cost.** Build + checks ~2–3 h; runs 12 h wall-clock (16 tasks in parallel); report ~1 h ⇒ inside the 20 h window.
+
+**⇒ REVISED 2026-10-23 (Justin: no real Park data; results within ~20 h) — the parallel plan, awaiting go.** Same target, moves,
+metrics and correctness checks as above (T-C1; relabelling invariance), and all of §11's reading rules, with three changes:
+(i) **k=30 toy cut to T-D only, 4 h cap** (6 chains: 2 truth, 2 perturbed, 2 random) — the early warning, readable ~7 h in.
+(ii) **Park-scale simulated clone instead of the ×5.5 extrapolation:** same library tree ($n$=210, $\rho$=0.1, $\theta$=0.3), same generator
+and settings, **$k$=166**, $\Lambda_T$=5.5, $\bar H$=0.10; stage D + $\mathcal T$; 6 chains (2 truth, 2 perturbed, 2 random); 14 h cap; `-p cpu`,
+2 cores, 16 G. Chains from Park's parsimony tree are **added** once the parsimony proposal is approved (no change to these chains).
+(iii) No T-A. Reading rule for k=166 is direct: perturbed chains inside the truth-start band AND ASDSF < 0.05 within 14 h ⇒ Park scale
+is overnight-feasible from a good start tree; otherwise report RF trajectories and the iterations still needed (≈ remaining RF
+distance ÷ observed RF decline per iteration — a rough extrapolation, labelled as such). Mock row:
+`k=166 | perturbed | 2 | 1,900 | 26 | 4 / 0.3 | 41 → 15 | 1,200 | 80 | 0.03 | (measured)`.
+**Timeline:** build + checks ~2–3 h; launch both; k=30 read at ~7 h, k=166 report at ~18 h.

@@ -4015,6 +4015,19 @@ intrinsic 22–30 h; in vivo unknown. Founder = the day-3 bottleneck cell ⇒ th
 (BEAST-style) — one exact ridge set only by the priors; HMC wastes effort on it and the individual values are prior-driven.
 (T4) pool across clones — out of scope (one tree at a time).
 ⭐ **Justin leans T2 (2026-10-22).**
+⚑ **How SciPhy does it (checked 2026-10-23 in `tools/sciphy_src`).** Node times are sampled jointly with the topology in BEAST 2
+(a timed tree; heights are state variables). Tree prior in the shipped multi-tape analysis
+(`examples/multiple_bcodes/analysis/typewriter_model_multiple_alignments.xml:6100–6190`): `BirthDeathSkylineModel`, `contemp=true`,
+sampling only at the present with proportion $\rho$ **fixed** (0.0004 there), **origin fixed** at the experiment length (25), conditioned
+on survival; $b\sim$ LogNormal($M$=−0.6, $S$=1) (median 0.55/day), $\delta\sim$ LogNormal(−2, 1) (median 0.14/day), strict clock rate
+$\sim$ LogNormal(−2, 0.5) (median 0.135 edits/tape/day), edit probabilities Dirichlet(1.5). Height operators: `Uniform` (one node between
+its oldest child and parent), tree `Scale`, `SubtreeSlide`, `WilsonBalding`, narrow `Exchange`, and an `UpDownOperator` (clock rate up,
+heights down) for the rate × time ridge. The paper's Fig 3 analysis replaces constant $b,\delta$ by a skyline with an OU prior (§S4.0).
+The BEAUti template default (`fxtemplates/SciPhy.xml`) is different and not what they publish: Yule prior, improper Uniform(0,∞) on the
+birth rate, clock rate and an *estimated* origin. ⇒ **Same family as ours** (birth–death, $\rho$-sampling at harvest, fixed origin ⇒ same
+density as our $\tilde p_1$ CPP form, up to conditioning: ours conditions on $n$, theirs on survival, so in theirs $n$ informs $b,\delta$ —
+our clone-size term). Differences: they free $b,\delta$ with $\rho$ fixed (≈ our T2 with $\rho$ known); calendar time under a **constant
+clock** (no time-varying editing rate — the skyline is on $b,\delta$, not $\lambda$); random-walk operators, not HMC.
 
 ### G.4.53 ⚠⚠ Justin's concern: the sampling model behind $\rho$ may not describe how cells were collected (2026-10-22; DISCUSSION)
 
