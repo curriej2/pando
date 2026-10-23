@@ -7813,6 +7813,11 @@ our zero-truncated per-tape fit on the Initial arm, $\hat\Lambda\approx2.87$ —
 residual in the right direction (theirs is per *recovered* tape, conditioning on recovery, which is
 depth-biased upward; ours corrects for censoring).
 
+⭐ **2026-10-23 — MEASURED per tape on our data (engine CLAUDE.md §13): the front-loading is a real rate decline.** With slot
+saturation removed tape by tape (capped, zero-truncated Poisson fits at day 10 / 24 / 45), the editing rate in days 10–24 in vitro
+is **0.45 [0.38, 0.51]** of the day 0–10 rate and in vivo days 10–45 **0.25 [0.24, 0.26]** (three mice 0.24–0.28). Not array
+contraction. ⚠ The per-cell depth is **under-dispersed** relative to Poisson (index 0.44–0.91) — unverified, see §13.
+
 ## H.9.6 ⚠⚠ $\Lambda_{\rm pre}$ is NOT zero — the open simulator decision, answered from the paper
 
 The editing layer was approved with $\Lambda_{\rm pre}=0$ and the decision table recorded it as

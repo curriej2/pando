@@ -1,0 +1,141 @@
+{
+ "note": "Per-tape editing clock (CLAUDE.md section 13, amended). S = median over tapes of the later window's rate over the day 0-10 rate; null 1 = one constant rate. Clone bootstrap, 1,000.",
+ "cells": {
+  "Initial": 36048,
+  "Subclone": 39304,
+  "Mouse1": 12218,
+  "Mouse2": 6889,
+  "Mouse3": 2897,
+  "Mice": 22004
+ },
+ "units": {
+  "Initial": 5045,
+  "Subclone": 667,
+  "Mouse1": 5776,
+  "Mouse2": 1723,
+  "Mouse3": 1118,
+  "Mice": 8617
+ },
+ "mu_quantiles": {
+  "Initial": [
+   2.352,
+   2.762,
+   2.848,
+   2.959,
+   3.408
+  ],
+  "Subclone": [
+   3.631,
+   4.156,
+   4.601,
+   5.187,
+   6.007
+  ],
+  "Mouse1": [
+   2.979,
+   4.724,
+   5.278,
+   5.909,
+   7.026
+  ],
+  "Mouse2": [
+   4.145,
+   4.782,
+   5.247,
+   6.677,
+   7.666
+  ],
+  "Mouse3": [
+   3.967,
+   5.409,
+   5.691,
+   5.948,
+   6.399
+  ],
+  "Mice": [
+   3.471,
+   5.02,
+   5.407,
+   5.806,
+   6.773
+  ]
+ },
+ "censored_tapes": {
+  "Initial": 0,
+  "Subclone": 0,
+  "Mouse1": 0,
+  "Mouse2": 0,
+  "Mouse3": 0,
+  "Mice": 0
+ },
+ "dispersion_median": {
+  "Initial": 0.9134357223310411,
+  "Subclone": 0.807867295673083,
+  "Mouse1": 0.7573080904246127,
+  "Mouse2": 0.43720325107974967,
+  "Mouse3": 0.6125511253305672,
+  "Mice": 0.6225177476864564
+ },
+ "comparisons": [
+  {
+   "kind": "vitro",
+   "window": "days 10-24 vs 0-10",
+   "arm": "Subclone",
+   "tapes": 166,
+   "censored": 0,
+   "S": 0.4481788368128757,
+   "lo": 0.380022537285129,
+   "hi": 0.5051573686321347,
+   "spearman_ratio_vs_day10_depth": -0.34759528041398036,
+   "spearman_p": 4.4641959212240075e-06
+  },
+  {
+   "kind": "vivo",
+   "window": "days 10-45 vs 0-10",
+   "arm": "Mice",
+   "tapes": 166,
+   "censored": 0,
+   "S": 0.2504260698091005,
+   "lo": 0.237782191358784,
+   "hi": 0.2574351441470185,
+   "spearman_ratio_vs_day10_depth": 0.08165880724859155,
+   "spearman_p": 0.2956081616320985
+  },
+  {
+   "kind": "vivo",
+   "window": "days 10-45 vs 0-10",
+   "arm": "Mouse1",
+   "tapes": 166,
+   "censored": 0,
+   "S": 0.2364728423712757,
+   "lo": 0.22603514902959593,
+   "hi": 0.24895408487236514,
+   "spearman_ratio_vs_day10_depth": 0.21641754825507803,
+   "spearman_p": 0.005101659559468284
+  },
+  {
+   "kind": "vivo",
+   "window": "days 10-45 vs 0-10",
+   "arm": "Mouse2",
+   "tapes": 166,
+   "censored": 0,
+   "S": 0.24421161149100418,
+   "lo": 0.22970272774127287,
+   "hi": 0.2705998855247001,
+   "spearman_ratio_vs_day10_depth": -0.1560598408877754,
+   "spearman_p": 0.04466284067589533
+  },
+  {
+   "kind": "vivo",
+   "window": "days 10-45 vs 0-10",
+   "arm": "Mouse3",
+   "tapes": 166,
+   "censored": 0,
+   "S": 0.278203477541878,
+   "lo": 0.2628857836337106,
+   "hi": 0.29167915557327134,
+   "spearman_ratio_vs_day10_depth": -0.25776311560886994,
+   "spearman_p": 0.000800013693250258
+  }
+ ]
+}

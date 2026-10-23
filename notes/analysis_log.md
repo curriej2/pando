@@ -2213,3 +2213,9 @@ verified as $E(10)/E(45)$ on Park's clock, but it includes pre-founder days 0–
 days 34–45 vs 20.4% / 17.8% under §12's constant clock ⇒ the constant clock would give late migrations ~5× Park's record. Proposed: a
 piecewise-constant editing rate matched to Park's window increments (awaiting decision). Also found: published dated-clone cell
 counts 154/210/177 (Park `Step7a`, TargetBC ≥ 20).
+**(cont., 2026-10-23)** Per-tape editing clock (engine §13; design amended before running — the day-10 eligibility rule admitted
+0 tapes). Per-tape capped, zero-truncated Poisson fits across Pre-TX (day 10), Subclone (day 24), mice (day 45): **rate in days
+10–24 in vitro = 0.45 [0.38, 0.51] of days 0–10; in vivo days 10–45 = 0.25 [0.24, 0.26]** (per mouse 0.24–0.28). ⇒ Park's
+front-loading is a real rate decline, not only saturation; not array contraction. ⚠ Side finding: depth per tape is
+UNDER-dispersed vs Poisson (index 0.44–0.91) — editing more regular than Poisson (division-coupled?), bears on the engine. B2
+variants for the benchmark: flat 0.25 from day 10, or 0.45 then 0.12.

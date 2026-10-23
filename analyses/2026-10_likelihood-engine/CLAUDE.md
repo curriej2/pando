@@ -1069,3 +1069,25 @@ $\mu_z(45)$ directly. **Amendment (awaiting go):** no tape selection, so no day-
 bound ($\mu\ge20$, essentially every cell at 6) is right-censored and enters the median ratio as a lower bound, with the count
 reported (the median stays valid while fewer than half are censored). Reads stopped by an unreadable token (`term`=JUNK, 2.4% of
 Initial entries) enter as censored, $P(X\ge d)$. Everything else in §13 unchanged.
+**RESULT (2026-10-23, `src/37_tape_clock.py`, `figures/fig_tape_clock.png`, `results/tape_clock_summary.json`).** All 166 tapes,
+none censored; cells after Park's filters: Initial 36,048 · Subclone 39,304 · mice 22,004 (12,218 / 6,889 / 2,897).
+Reading rule: 1 = constant rate; CI wholly < 0.8 = decisive decline.
+- **In vitro, days 10–24 vs 0–10 (Subclone): S₂ = 0.45 [0.38, 0.51]** — decisive decline.
+- **In vivo, days 10–45 vs 0–10 (mice pooled): S₃ = 0.25 [0.24, 0.26]**; per mouse 0.24 [0.23, 0.25] / 0.24 [0.23, 0.27] /
+  0.28 [0.26, 0.29] — decisive, and consistent across the three mice.
+- Median tape: μ(10) = 2.85, μ(24) = 4.60, μ(45) = 5.41 expected edits (uncapped) ⇒ ≈0.29 edits/tape/day in days 0–10, ≈0.07 in
+  vivo. ⇒ **Park's front-loading is a real fall in the editing rate, not only slots filling** (their depth-increment ratios
+  0.34 / 0.18 include saturation; with saturation removed per tape the rate still falls to 45% in vitro and 25% in vivo).
+- Checks. Array contraction is not the cause: 1/166 tapes has < 1% of edited mouse cells at depth 6; typical 26–46%. Ratio vs
+  day-10 depth: Subclone Spearman −0.35 (p 4e-6; faster tapes slowed more in vitro), mice pooled +0.08 (n.s.), per mouse
+  +0.22 / −0.16 / −0.26 — no consistent sign in vivo. ~3 tapes have μ(45) < μ(10) (impossible under irreversibility) ⇒ arm
+  differences (populations, recovery) exist at the tape level, small.
+- ⚠ **Side finding — the recorder is UNDER-dispersed.** Dispersion index (observed ÷ capped-zero-truncated-Poisson variance of
+  recovered depth, median over tapes): Initial 0.91 · Subclone 0.81 · Mouse1 0.76 · Mouse2 0.44 · Mouse3 0.61 (1 = Poisson). Mixing
+  cells with different rates can only raise this above 1, so the per-cell edit count is MORE regular than Poisson — consistent
+  with editing tied to division or with a refractory step between edits. Bears on the engine (Poisson editing per branch) and on
+  the per-division vs per-time question (§S4). Not yet checked against depth-dependent recovery. Unverified; its own follow-up.
+**Implied B2 levels (relative rate, days 0–10 = 1):** in vivo average days 10–45 = 0.25. Within days 10–45 the shape is unmeasured
+(one time point). Two variants that both match day 45: (i) flat 0.25 from day 10; (ii) the in-vitro shape continued — 0.45 for
+days 10–24, then 0.12 for days 24–45. Uncapped intensity share of the post-founder record (days 3–45) in days 34–45: (i) 17%,
+(ii) 8% (realised-edit shares are lower still, because slots fill).
