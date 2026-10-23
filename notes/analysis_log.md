@@ -2198,3 +2198,9 @@ mode vs 0.63), so the D/2 premise fails in hierarchical blocks; slow directions 
 ($\mu$, $\Lambda_T$, $\sigma_\beta$), identified quantities ESS 2,500–9,700. ⚠ Wrong prediction: centred cells gave 0 divergences (no
 funnel at $\sigma_\alpha\approx0.63$). ⚠ C4 log-SD contraction is the wrong shelf metric; shelf bound 0.85% vs prior 25.9%. Figures `src/32`.
 Proposed, awaiting Justin: centre the tape blocks; amend the D/2 check; a provoked funnel at $\sigma_\alpha$=0.
+**(cont., 2026-10-23)** Park's pipeline is public (Justin): `github.com/choi-junhong/lung-xenograft-lineage`, MIT, Python/R —
+`Step7b` lcp distance, `7c` NJ start, `7d` NNI under sequential parsimony, `7e` collision screen, `7f` λ-frontier, `7g` seeding
+bootstrap, `7h` topology robustness, `8a` clock, `8b` consensus timetree. ⚠ `Step7d`'s header says the public rebuild (TargetBC
+count ≥ 20) recovers cells the published run did not have — a candidate explanation for our unreconciled dated-clone cell counts
+(194–249 vs 153–229); unverified. Next agreed order (Justin): topology toy → parsimony-vs-posterior on simulated one/two-migration
+metastases → dating (T2, editing time). Timing concern raised; topology mixing cost unmeasured.
