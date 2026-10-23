@@ -198,6 +198,73 @@ def perturb(parent, h, n, rng, m):
     return parent
 
 
+def log_p1(h, tree):
+    """Log branching-height density of the tree prior (engine log_tree_prior, one node; normaliser cancels in ratios)."""
+    b, d, rho = tree
+    r = b - d
+    K = b * (1.0 - rho) - d
+    return math.log(rho) + 2.0 * math.log(r) - r * h - 2.0 * math.log(b * rho + K * math.exp(-r * h))
+
+
+def _subtree(c, ch):
+    out, stack = [], [c]
+    while stack:
+        v = stack.pop()
+        out.append(v)
+        stack.extend(int(u) for u in ch[v] if u >= 0)
+    return out
+
+
+def subtree_slide(parent, h, n, rng, size, tree):
+    """BEAST 2 SubtreeSlide with the root held fixed. i uniform over nodes whose parent p is not the root (always nn-3 of
+    them); p's height moves by N(0, size^2), kept inside (h_i, h_root). Prune p (sibling s attaches to grandparent g). Up:
+    re-attach on the unique ancestral lineage of s at the new height. Down: on a lineage drawn uniformly from those in s's
+    subtree alive at the new height. log Hastings = +log(#down destinations) for a down move, -log(#down destinations of the
+    reverse move) for an up move. Returns (parent', h', log Hastings + log tree-prior ratio) or None (out of bounds)."""
+    nn = len(parent)
+    root = nn - 1
+    elig = np.nonzero((np.arange(nn) != root) & (parent != root))[0]
+    i = int(elig[rng.integers(elig.size)])
+    p = int(parent[i])
+    g = int(parent[p])
+    ch = children_of(parent)
+    s = int(ch[p, 0] if ch[p, 1] == i else ch[p, 1])
+    hn = h[p] + rng.normal(0.0, size)
+    if not (h[i] < hn < h[root]):
+        return None
+    par = parent.copy()
+    par[s] = g
+    par[p] = -9                                                    # p detached while choosing the destination
+    chp = -np.ones((nn, 2), np.int64)
+    cnt = np.zeros(nn, np.int64)
+    for v in range(nn):
+        q = par[v]
+        if q >= 0 and v != i:
+            chp[q, cnt[q]] = v
+            cnt[q] += 1
+
+    def alive(c0, height):
+        return [c for c in _subtree(c0, chp) if h[c] < height < h[par[c]]]
+
+    if hn > h[p]:
+        c = s
+        while h[par[c]] <= hn:
+            c = int(par[c])
+        dest = c
+        logH = -math.log(len(alive(dest, h[p])))
+    else:
+        cands = alive(s, hn)
+        dest = int(cands[rng.integers(len(cands))])
+        logH = math.log(len(cands))
+    new = par.copy()
+    new[p] = par[dest]
+    new[dest] = p
+    new[i] = p
+    h2 = h.copy()
+    h2[p] = hn
+    return new, h2, logH + log_p1(hn, tree) - log_p1(h[p], tree)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # the Gibbs sampler
 # ---------------------------------------------------------------------------------------------------------------
@@ -256,37 +323,41 @@ class Gibbs:
         (state, params), winfo = warm.run(key, start, num_steps=n_warm)
         return state, float(params["step_size"]), params["inverse_mass_matrix"], data, np.asarray(winfo.state.logdensity)
 
-    def iterate(self, key, state, parent, data, ss, im, rng, K):
+    def iterate(self, key, state, parent, data, ss, im, rng, K, schedule=("narrow", "wide"), slide_size=0.05):
+        """One NUTS transition, then K topology moves cycling through `schedule` (narrow / wide / slide)."""
         n = self.n
         state, info = self.step(key, state, data, ss, im)
         pos = state.position
-        t = np.asarray(self.times(pos["x"], data))
-        h = 1.0 - t
+        h = 1.0 - np.asarray(self.times(pos["x"], data))
         ll = float(self.loglik(pos, data))
-        tried = {"narrow": 0, "wide": 0}
-        valid = {"narrow": 0, "wide": 0}
-        acc = {"narrow": 0, "wide": 0}
+        kinds = ("narrow", "wide", "slide")
+        tried, valid, acc = ({k: 0 for k in kinds} for _ in range(3))
         changed = False
         for j in range(K):
-            kind = "narrow" if j % 2 == 0 else "wide"
+            kind = schedule[j % len(schedule)]
             tried[kind] += 1
-            prop = (narrow if kind == "narrow" else wide)(parent, h, n, rng)
+            if kind == "slide":
+                prop = subtree_slide(parent, h, n, rng, slide_size, self.m.tree)
+            else:
+                prop = (narrow if kind == "narrow" else wide)(parent, h, n, rng)
+                if prop is not None:
+                    prop = (prop[0], h, prop[1])
             if prop is None:
                 continue
             valid[kind] += 1
-            new, logH = prop
-            data2 = self.data(new, h)
-            # x for the proposed tree (same heights); the likelihood is evaluated at the same t
-            pos2 = dict(pos, x=jnp.asarray(ref.x_from_times(t, new, n)))
+            new, h2, logr = prop
+            data2 = self.data(new, h2)
+            pos2 = dict(pos, x=jnp.asarray(ref.x_from_times(1.0 - h2, new, n)))
             ll2 = float(self.loglik(pos2, data2))
-            if math.log(rng.random()) < ll2 - ll + logH:
-                parent, data, ll, pos = new, data2, ll2, pos2
+            if math.log(rng.random()) < ll2 - ll + logr:
+                parent, h, data, ll, pos = new, h2, data2, ll2, pos2
                 acc[kind] += 1
                 changed = True
         if changed:
             state = self.init(pos, data)
         rec = dict(logdensity=float(state.logdensity), loglik=ll, divergent=bool(info.is_divergent),
                    n_steps=int(info.num_integration_steps), accept_nuts=float(info.acceptance_rate),
-                   tried_n=tried["narrow"], tried_w=tried["wide"], valid_n=valid["narrow"], valid_w=valid["wide"],
-                   acc_n=acc["narrow"], acc_w=acc["wide"])
+                   tried_n=tried["narrow"], tried_w=tried["wide"], tried_s=tried["slide"],
+                   valid_n=valid["narrow"], valid_w=valid["wide"], valid_s=valid["slide"],
+                   acc_n=acc["narrow"], acc_w=acc["wide"], acc_s=acc["slide"])
         return state, parent, data, h, rec

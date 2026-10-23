@@ -12,6 +12,8 @@ TASKS
         wall-clock (default 11; job limit 12 h). Pre-registered read at ~4 h of sampling.
 One iteration = 1 NUTS transition + K = 20 topology moves (10 narrow, 10 wide). Checkpoint every 100 iterations to
 results/topo_toy/taskNN.npz (+ .json).
+  10-13 T-C1 for v2b; 14-19 T-D v2a (subtree slide replaces wide exchange); 20-25 T-D v2b (v2a + one re-tuning of step
+        size and mass matrix at iteration 1,000, topology moves paused during it). Approved 2026-10-23; same seeds as 0-9.
   --check   relabelling invariance (log pi unchanged when internal node ids are permuted; <= 1e-8 nats), move validity on
             2,000 proposals, and the cost of one iteration. Prints and exits.
   --smoke   n = 25 tree, 50 warm-up, 60 iterations.
@@ -32,6 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent / "results" / "topo_toy"
 SEED = 23102026
 K_MOVES = 20
+SLIDE = 0.05                                   # subtree-slide proposal SD (fraction of the experiment)
 
 
 def load(name, path):
@@ -48,10 +51,25 @@ T = load("topology", HERE / "34_topology.py")
 S, eng, ref, jax, jnp = T.S, T.eng, T.ref, T.jax, T.jnp
 
 
+V1 = dict(schedule=("narrow", "wide"), retune_at=0)
+V2A = dict(schedule=("narrow", "slide"), retune_at=0)
+V2B = dict(schedule=("narrow", "slide"), retune_at=1000)
+
+
 def task_table():
-    rows = [dict(kind="TC1", start="random", chain=c) for c in range(4)]
-    for start in ("truth", "perturbed", "random"):
-        rows += [dict(kind="TD", start=start, chain=c) for c in range(2)]
+    """0-9 the original sampler (v1). 10-25 the two approved changes (2026-10-23): subtree slide replaces wide exchange (v2a),
+    plus one re-tuning of step size and mass matrix at iteration 1,000 (v2b). Each v2 task reuses its v1 twin's seeds
+    (`start_task`), so it starts from the same tree, parameters and warm-up."""
+    rows = [dict(kind="TC1", start="random", chain=c, start_task=c, **V1) for c in range(4)]
+    for j, start in enumerate(("truth", "perturbed", "random")):
+        rows += [dict(kind="TD", start=start, chain=c, start_task=4 + 2 * j + c, **V1) for c in range(2)]
+    rows += [dict(kind="TC1", start="random", chain=c, start_task=c, version="v2b", **V2B) for c in range(4)]
+    for version, cfg in (("v2a", V2A), ("v2b", V2B)):
+        for j, start in enumerate(("truth", "perturbed", "random")):
+            rows += [dict(kind="TD", start=start, chain=c, start_task=4 + 2 * j + c, version=version, **cfg)
+                     for c in range(2)]
+    for r in rows:
+        r.setdefault("version", "v1")
     return rows
 
 
@@ -122,6 +140,13 @@ def run_check(n):
             nv[kind] += 1
     print(f"moves: 2,000 proposals on the true tree, all valid trees; valid proposals narrow {nv['narrow']}/1000, "
           f"wide {nv['wide']}/1000")
+    ns = 0
+    for i in range(2000):
+        prop = T.subtree_slide(parent, h, n, rng, SLIDE, model.tree)
+        if prop is not None:
+            T.check_tree(prop[0], prop[1], n)
+            ns += 1
+    print(f"subtree slide: 2,000 proposals on the true tree, all valid trees; {ns}/2000 inside the height bounds")
     st, ss, im, data, _ = G.warmup(jax.random.PRNGKey(0), truth, parent, h, 20)
     t0 = time.time()
     p = parent
@@ -146,13 +171,14 @@ def main():
     max_iter = 60 if a.smoke else (4000 if row["kind"] == "TC1" else 10 ** 6)
     t0 = time.time()
     B, model, G, parent_true, h_true = setup(n, row["kind"])
-    rng = np.random.default_rng([SEED, a.task])
+    rng = np.random.default_rng([SEED, row["start_task"]])
     parent, h, pos, attempts = start_state(row, model, G, parent_true, h_true, n, rng)
     true_cl = T.clades(parent_true, h_true, n)
-    meta = dict(task=a.task, smoke=a.smoke, n=n, k=S.K, **row, n_warm=n_warm, K_moves=K_MOVES, start_attempts=attempts,
+    meta = dict(task=a.task, smoke=a.smoke, n=n, k=S.K, **row, n_warm=n_warm, K_moves=K_MOVES, slide_size=SLIDE,
+                start_attempts=attempts,
                 rf_start=len(T.clades(parent, h, n) ^ true_cl), rf_max=2 * (n - 2),
                 root_min_true=T.root_split_min(parent_true, h_true, n))
-    key = jax.random.PRNGKey(SEED + a.task)
+    key = jax.random.PRNGKey(SEED + row["start_task"])
     k_warm, key = jax.random.split(key)
     state, ss, im, data, warm_lp = G.warmup(k_warm, pos, parent, h, n_warm)
     meta.update(step_size=ss, warm_seconds=round(time.time() - t0, 1))
@@ -175,7 +201,13 @@ def main():
     it = 0
     while it < max_iter and (time.time() - t0) < a.hours * 3600:
         key, k = jax.random.split(key)
-        state, parent, data, h, rec = G.iterate(k, state, parent, data, ss, im, rng, K_MOVES)
+        if row["retune_at"] and it == (row["retune_at"] if not a.smoke else 30):
+            t_r = time.time()
+            k_r, key = jax.random.split(key)
+            state, ss, im, data, _ = G.warmup(k_r, state.position, parent, h, n_warm)
+            meta.update(retune_iteration=it, retune_seconds=round(time.time() - t_r, 1), step_size_retuned=ss)
+        state, parent, data, h, rec = G.iterate(k, state, parent, data, ss, im, rng, K_MOVES, schedule=row["schedule"],
+                                                slide_size=SLIDE)
         rec["rf"] = len(T.clades(parent, h, n) ^ true_cl)
         rec["root_min"] = T.root_split_min(parent, h, n)
         p = state.position
@@ -191,8 +223,9 @@ def main():
         if it % 100 == 0 or it == max_iter:
             save()
     save()
-    print(f"task {a.task} {row}: {it} iterations, {meta['seconds']} s, RF {meta['rf_start']} -> {cols['rf'][-1]}, "
+    print(f"task {a.task} {row['kind']} {row['version']} {row['start']}: {it} iterations, {meta['seconds']} s, RF {meta['rf_start']} -> {cols['rf'][-1]}, "
           f"accept narrow {sum(cols['acc_n'])}/{sum(cols['tried_n'])}, wide {sum(cols['acc_w'])}/{sum(cols['tried_w'])}, "
+          f"slide {sum(cols['acc_s'])}/{sum(cols['tried_s'])}, "
           f"divergent {sum(cols['divergent'])}")
 
 

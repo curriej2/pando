@@ -1111,3 +1111,20 @@ iteration (truth/perturbed); random chain 8 at 10.1 s (112 leapfrog steps/transi
   topology draw per chain.
 **§12 clock decided (Justin, 2026-10-23): B2 — clock from Cre (day 0), shared stem days 0–3, founder day 3; relative rate 1 in days
 0–10, then (i) 0.25 flat, or (ii) 0.45 days 10–24 / 0.12 days 24–45 (§13). Parsimony on both (i) and (ii); ours on (ii).**
+**Sampler v2 — approved and launched 2026-10-23 (Justin).** (1) **Subtree slide** replaces wide exchange (BEAST 2 SubtreeSlide with
+the root fixed: $i$ uniform over the nn−3 nodes whose parent $p$ is not the root; $h_p'=h_p+N(0,0.05^2)$ inside $(h_i,h_{\rm root})$; up =
+the unique ancestral lineage of the sibling at $h_p'$, down = uniform over lineages in the sibling's subtree alive at $h_p'$; log
+Hastings $= +\log\#$down destinations, or $-\log\#$ of the reverse move's down destinations; the tree prior enters through
+$\log\tilde p_1(h_p')-\log\tilde p_1(h_p)$). Schedule per iteration: 10 narrow + 10 slide. (2) **One re-tuning** of step size and
+diagonal mass matrix at iteration 1,000 (1,000-step window adaptation on the current tree, topology moves paused; pre-tuning
+iterations remain valid draws of the same target). Same seeds as the v1 twins (same start tree, parameters, warm-up).
+Checks: 2,000 slide proposals all valid trees (1,908 inside the height bounds); relabelling still exact. Smoke ($n$=25): slide
+accepted 48% / 43% (perturbed / random) vs wide 2% in the v1 smoke; random start still diverged 20 / 60 during burn-in.
+**Launched:** T-C1 v2b array `2194312` (tasks 10–13), T-D v2a + v2b array `2194313` (tasks 14–25), `-p cpu -c 2 --mem 8G`, 11 h.
+Comparison at matched sampling time against tasks 4–9: burn-in, s/iteration, acceptance by move, ESS(RF) per hour, ASDSF,
+divergences, NUTS acceptance; v2a isolates the slide, v2b − v2a the re-tuning. T-C1 v2b must pass before any T-D v2 reading.
+**§12 additions (Justin, 2026-10-23):** (i) **near-optimal-set arm** on the 24 paired clones — Park's `7d` from ~20 starts (seeds +
+perturbed NJ starts), keep distinct trees within 1% of the best parsimony score; report per clone the number of near-optimal trees,
+the spread of Fitch $k$ across them (unweighted), RF among them and to the truth, our posterior mass on each one's clades, and
+our $P(k)$. (ii) **Our two non-truth chains start from two different near-optimal parsimony trees** (the most dissimilar pair) —
+the realistic start for Park data and a direct check that "equally parsimonious" starts reach one posterior.
