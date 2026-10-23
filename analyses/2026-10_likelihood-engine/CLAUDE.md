@@ -1091,3 +1091,23 @@ Reading rule: 1 = constant rate; CI wholly < 0.8 = decisive decline.
 (one time point). Two variants that both match day 45: (i) flat 0.25 from day 10; (ii) the in-vitro shape continued — 0.45 for
 days 10–24, then 0.12 for days 24–45. Uncapped intensity share of the post-founder record (days 3–45) in days 34–45: (i) 17%,
 (ii) 8% (realised-edit shares are lower still, because slots fill).
+**§11 T-D READ at ~4 h of sampling (2026-10-23; chains continue to 11 h).** Warm-up took 1.1–2.0 h (estimated ~1 h), so the
+read came ~5.7 h after launch. Iterations: truth 5,100 / 5,500 · perturbed 4,400 / 4,600 · random 1,300 / 3,700. Cost 3.0–3.4 s per
+iteration (truth/perturbed); random chain 8 at 10.1 s (112 leapfrog steps/transition — the mass matrix was adapted on a random tree).
+- Stationary band (truth-start second halves): RF **30–48** of 416 — the posterior sits ~40 clades from the truth (clades the data
+  cannot resolve), not at 0.
+- **Burn-in from far starts ≈ 800–1,100 iterations:** perturbed (RF 186 / 208 at start) 1,109 / 779; random (RF 416) 1,123 / 1,029.
+- ASDSF truth+perturbed **0.016** (rule < 0.01: not yet met); perturbed burn-in 25.2% / 17% of the run (rule ≤ 25%: one chain just
+  over) ⇒ **by the pre-registered rule, not yet "mixes" at 4 h** — marginal on both. ASDSF over all six 0.052 is inflated by
+  chain 8, whose second half still contains burn-in. ESS of RF per chain-half only **25–56** ⇒ topology autocorrelation ≈ 50–100
+  iterations.
+- Moves: narrow exchange accepted 10–11% at stationarity (24% early in chain 8); **wide exchange 0.05–0.12% — below the 1% rule,
+  useless here.**
+- Divergences: truth 0; perturbed 88 / 11; random 14 / 32 — **0–1 in every second half**, i.e. during burn-in only (abandon rule
+  not triggered: they do not persist). NUTS acceptance 0.52–0.67 in perturbed chains vs 0.88–0.90 from truth (frozen mass matrix
+  from the start tree).
+- Truth recovery (weak, one dataset): 90% of the 208 true clades have posterior > 0.5; 11 false clades > 0.5.
+- Projection to k = 166 (×5.5, linear, unmeasured; a lower bound): ~18 s/iteration ⇒ burn-in ≈ 5–6 h; ≈ 18 min per effective
+  topology draw per chain.
+**§12 clock decided (Justin, 2026-10-23): B2 — clock from Cre (day 0), shared stem days 0–3, founder day 3; relative rate 1 in days
+0–10, then (i) 0.25 flat, or (ii) 0.45 days 10–24 / 0.12 days 24–45 (§13). Parsimony on both (i) and (ii); ours on (ii).**
