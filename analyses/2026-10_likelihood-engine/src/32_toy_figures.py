@@ -151,7 +151,7 @@ def fig_params(rows, S):
             ("sigma_a", r"$\sigma_\alpha$, SD of cell dropout offsets (logit)", True),
             ("sigma_b", r"$\sigma_\beta$, SD of tape dropout offsets (logit)", True),
             ("mean_logit", "mean dropout logit (cells + tapes)", False),
-            ("mu", r"$\mu$, tape-offset centre (prior-set split; no truth)", False)]
+            ("mu", r"$\mu$, centre of the tape-offset distribution (hyperparameter; no realised truth)", False)]
     fig, axes = plt.subplots(2, 3, figsize=(13, 7.5))
     for ax, (key, label, logx) in zip(axes.flat, spec):
         f = np.log10 if logx else (lambda v: v)
