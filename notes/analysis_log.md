@@ -2219,3 +2219,7 @@ counts 154/210/177 (Park `Step7a`, TargetBC ≥ 20).
 front-loading is a real rate decline, not only saturation; not array contraction. ⚠ Side finding: depth per tape is
 UNDER-dispersed vs Poisson (index 0.44–0.91) — editing more regular than Poisson (division-coupled?), bears on the engine. B2
 variants for the benchmark: flat 0.25 from day 10, or 0.45 then 0.12.
+**(cont., 2026-10-23)** Benchmark steps 1–3 under way (`analyses/2026-10_migration-benchmark`): Park's pipeline runs unmodified on
+simulated clones; 1,200 clones simulated (240 infeasible (a)-ρ0.002-late cells dropped — neutral painting cannot make a ≥ 5-cell
+late clade at sparse capture); Park grid and near-optimal arm launched. T-C1 for sampler v2 PASS (worst |z| 2.70). Step 4 launch
+delegated under a pre-agreed rule.

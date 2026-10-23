@@ -71,3 +71,5 @@ analyses/2026-09_simulator/results/dropout_validation/
 
 # toy NUTS draws (large; summaries are committed)
 analyses/2026-10_likelihood-engine/results/toy/
+analyses/2026-10_migration-benchmark/results/sims/
+analyses/2026-10_migration-benchmark/park_out/

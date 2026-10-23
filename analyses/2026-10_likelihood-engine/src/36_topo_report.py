@@ -69,8 +69,8 @@ def zscore(x, exact):
     return float((x.mean() - mu) / math.sqrt(float(az.mcse(x)) ** 2 + se2))
 
 
-def check_tc1(T, X, S):
-    runs = [r for r in (read(t) for t in range(4)) if r]
+def check_tc1(T, X, S, tasks=range(4)):
+    runs = [r for r in (read(t) for t in tasks) if r]
     if not runs:
         return None
     m = min(a["rf"].size for _, a in runs)
@@ -111,7 +111,12 @@ def check_tc1(T, X, S):
                 root_split_tests=tests[:2],
                 divergent=int(sum(a["divergent"][:m].sum() for _, a in runs)),
                 accept_narrow=float(sum(a["acc_n"][:m].sum() for _, a in runs) / sum(a["tried_n"][:m].sum() for _, a in runs)),
-                accept_wide=float(sum(a["acc_w"][:m].sum() for _, a in runs) / sum(a["tried_w"][:m].sum() for _, a in runs)))
+                accept_wide=rate(runs, m, "w"), accept_slide=rate(runs, m, "s"))
+
+
+def rate(runs, m, s):
+    tried = sum(a[f"tried_{s}"][:m].sum() for _, a in runs if f"tried_{s}" in a)
+    return float(sum(a[f"acc_{s}"][:m].sum() for _, a in runs if f"acc_{s}" in a) / tried) if tried else None
 
 
 def clade_freqs(parents, hs, n, T):
@@ -139,8 +144,8 @@ def running_median(x, w=100):
     return out
 
 
-def dashboard(T, S, X):
-    runs = {t: read(t) for t in range(4, 10)}
+def dashboard(T, S, X, tasks=range(4, 10)):
+    runs = {t: read(t) for t in tasks}
     runs = {t: r for t, r in runs.items() if r}
     if not runs:
         return None, None
@@ -167,8 +172,11 @@ def dashboard(T, S, X):
             out["chains"][t] = dict(start=start, iterations=int(it), s_per_iter=round(spi, 2), rf_start=meta["rf_start"],
                                     rf_end_median=float(np.median(a["rf"][-max(1, it // 10):])), burn_in=burn,
                                     accept_narrow=float(a["acc_n"].sum() / a["tried_n"].sum()),
-                                    accept_wide=float(a["acc_w"].sum() / a["tried_w"].sum()),
-                                    valid_wide=float(a["valid_w"].sum() / a["tried_w"].sum()),
+                                    accept_wide=float(a["acc_w"].sum() / a["tried_w"].sum()) if a["tried_w"].sum() else None,
+                                    accept_slide=float(a["acc_s"].sum() / a["tried_s"].sum()) if "tried_s" in a and a["tried_s"].sum() else None,
+                                    ess_rf_per_hour=float(az.ess(a["rf"][half].astype(float)[None, :])) /
+                                    max((meta["seconds"] - meta["warm_seconds"]) * (it - it // 2) / max(it, 1) / 3600, 1e-9),
+                                    retune_seconds=meta.get("retune_seconds"),
                                     divergent=int(a["divergent"].sum()),
                                     divergent_second_half=int(a["divergent"][half].sum()),
                                     nuts_accept=float(a["accept_nuts"].mean()), mean_steps=float(a["n_steps"].mean()),
@@ -194,7 +202,7 @@ def dashboard(T, S, X):
     return out, (by, fr, halves, band)
 
 
-def figures(by, fr, halves, band):
+def figures(by, fr, halves, band, tag=""):
     FIG.mkdir(exist_ok=True)
     fig, ax = plt.subplots(figsize=(9, 5))
     for start, lst in by.items():
@@ -209,7 +217,7 @@ def figures(by, fr, halves, band):
     ax.legend(fontsize=8)
     ax.set_title("k = 30 topology toy: distance to the true tree, by start", fontsize=10)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_topo_rf.png", dpi=150)
+    fig.savefig(FIG / f"fig_topo_rf{tag}.png", dpi=150)
     plt.close(fig)
     pairs = []
     ts = {s: [t for t, m, a in lst] for s, lst in by.items()}
@@ -235,18 +243,25 @@ def figures(by, fr, halves, band):
         ax.set_title(f"SD-of-frequency mean {asdsf([fr[t1], fr[t2]]):.3f}", fontsize=9)
     fig.suptitle("Clade frequencies, second halves: chains agree if points lie on the diagonal", fontsize=10)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_topo_clades.png", dpi=150)
+    fig.savefig(FIG / f"fig_topo_clades{tag}.png", dpi=150)
     plt.close(fig)
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tc1", default="0-3")
+    ap.add_argument("--td", default="4-9")
+    ap.add_argument("--tag", default="")
+    a = ap.parse_args()
+    rng_ = lambda x: range(int(x.split("-")[0]), int(x.split("-")[1]) + 1)
     T = load("topology", HERE / "34_topology.py")
     S = T.S
     X = load("exact_prior", HERE / "29_exact_prior.py")
     summary = dict(note="k = 30 topology toy (CLAUDE.md section 11). Partial while chains run.")
-    summary["TC1"] = check_tc1(T, X, S)
+    summary["TC1"] = check_tc1(T, X, S, rng_(a.tc1))
     print("T-C1", json.dumps(summary["TC1"], default=float))
-    dash, extra = dashboard(T, S, X)
+    dash, extra = dashboard(T, S, X, rng_(a.td))
     summary["TD"] = dash
     if dash:
         print("band (RF):", dash["band_rf"], " ASDSF truth+perturbed:", dash["asdsf_truth_perturbed"],
@@ -255,8 +270,8 @@ def main():
               dash.get("false_clades_p_gt_half"))
         for t, c in dash["chains"].items():
             print(t, c)
-        figures(*extra)
-    (RES / "topo_toy_summary.json").write_text(json.dumps(summary, indent=1, default=float))
+        figures(*extra, tag=a.tag)
+    (RES / f"topo_toy_summary{a.tag}.json").write_text(json.dumps(summary, indent=1, default=float))
 
 
 if __name__ == "__main__":
