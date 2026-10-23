@@ -944,3 +944,63 @@ mean / 2nd moment; the 209 sorted branching heights vs 20,000 exact iid draws; t
 4 chains × 3,600 iterations after dropping 10%. Move acceptance with the likelihood off: narrow 99.9% (Hastings ratio only),
 wide 50.1% (= the share of wide proposals that are valid trees). ⇒ moves, Hastings ratios, order-aware data build and the
 Gibbs glue are correct.
+
+## 12. PROPOSAL (2026-10-23) — migration-count benchmark: Park's parsimony vs our posterior on simulated metastases (awaiting go)
+
+**1. Question.** On Park-like simulated clones with 1, 2 or 3 lung→liver migrations, early or late, how often does Park's
+pipeline report the right number of seedings, and where it fails does our posterior put its mass on the right number? ⇒ whether
+our method adds anything on the single-founder question, and on which kinds of clone. Decisions (Justin, 2026-10-23): both
+generators; 1/2/3 migrations incl. early and late; detectable liver clades only; no separation sweep, no reseeding; **no
+decision rule for ours — the full posterior distribution**; a large parsimony grid, a small grid for ours, later runs of ours
+targeted at parsimony's failures.
+**2. Design.** *Clock.* Clone founder = day-3 bottleneck ($t$=0), harvest day 45 ($t$=1), $t=(d-3)/42$; migrations only after
+transplant (day 10, $t$=0.17). **Early** = day 12–20 ($t$ 0.21–0.40), **late** = day 31–40 ($t$ 0.67–0.88), uniform within window.
+*Timing patterns* (9): $m$=1: E, L · $m$=2: EE, EL, LL · $m$=3: EEE, EEL, ELL, LLL.
+*Generator (a), neutral painting.* A library tree; for each migration pick uniformly a lineage of the reconstructed tree alive
+at $t_j$ (not inside an earlier liver clade), label all its sampled descendants liver; redraw until every liver clade has
+≥ 5 cells ("detectable"). Our tree prior stays correctly specified. *Generator (b), grafted metastasis.* Lung = a library tree;
+each liver clade = a separate library tree of $n_L$ tips rescaled onto $[t_j,1]$ and grafted on a lung branch alive at $t_j$.
+Growth/capture of metastases are unknown, so (b) brackets them with the library's capture extremes for the liver subtree,
+$\rho_L\in\{0.0005,0.25\}$ (which set how early in the metastasis's life its sampled cells coalesce), and $n_L\in\{20,60\}$ —
+large *late* clades, which (a) cannot make. Our single-process tree prior is misspecified under (b); parsimony has none.
+*Shared, Park-like:* $k$=166 tapes, $N$=6, $\Lambda_T$=5.5 (toy's; mean realised depth ≈ Park's 4.9), the toy's dropout panel
+(mean missing 30%, Park's own 7b header: 30–37%), $\bar H$=0.10, toy $\xi$, $\Lambda_{\rm pre}$=0, constant clock, Park's cell filter
+(≥ 20 of 166 tapes recovered). Lung tree: $\theta$=0.5 (in-vitro estimate 0.46–0.60); ⚑ $\rho\in\{0.002, 0.1\}$ (mouse $\rho$ unknown).
+*Truth.* Generative $m$, and $m^{\rm F}$ = Fitch's minimum number of organ changes on the true tree (what any method can recover;
+$<m$ when two liver clades end up sister). Both reported.
+*Park's pipeline, as published* (`github.com/choi-junhong/lung-xenograft-lineage`, cloned outside the repo): an adapter writes
+`cells.tsv` (tissue = lung/liver) and `chars.csv` ("" unedited, "s1-s2-…" prefix, NA dropout/silenced); then 7b distance → 7c NJ
+(R `ape`) → 7d NNI parsimony → 7f λ-frontier → 7g tape bootstrap, $B$=2,000, their automated elbow ($k_{\rm sel}$: walk out from
+$k_{\min}$ while support ≥ 0.95). Skipped: 7e collision screen (needs other clones), 8a/8b dating. Their default parameters.
+*Ours.* §11's sampler (stage D + topology, $r,c$ at truth), on the same simulated data. Per clone 4 chains: 2 from Park's 7d
+tree, 2 from the true tree (a convergence reference: if parsimony-start and truth-start chains disagree, ASDSF > 0.05, the clone is
+reported as **not converged**, not as a result). Reported per clone: posterior $P(k=j)$, $j$=1…≥4, $k$ = Fitch count of the organ
+labels on each posterior tree (labels never enter the likelihood); and the **prior** $P(k=j)$ for the same labels (tree-prior draws).
+*Grids.* **Parsimony:** (a) 9 patterns × 2 $\rho$ × 20 replicate trees ($n$=210) = 360; (b) 9 × 2 $\rho_L$ × 2 $n_L$ × 10 (lung $n$=133,
+$\rho$=0.002) = 360 ⇒ **720 clones**. **Ours: 24 clones**, a subset of the same clones: (a) at $\rho$=0.002, 8 patterns (E, L, EE, EL,
+LL, EEE, ELL, LLL) × 2 replicates = 16; (b) 8 clones ($m$ = 1 L, 2 EL, 2 LL, 3 ELL at $n_L$=60, both $\rho_L$). ≈ 30× smaller.
+**3. Could be wrong.** Defeated: the same data for both methods (paired); truth defined as what is recoverable ($m^{\rm F}$);
+non-convergence passed off as a result (truth-start reference). **Not defeated:** under (a) the simulator IS our model — a
+structural advantage for us that (b) only partly removes; constant clock (Park's is front-loaded: 62% of edits before day 10) ⇒
+late migrations are **easier here than in Park, for both methods**; $\Lambda_{\rm pre}$=0; no collision screen, ClonalBC
+multiplicity or capture-in-distance confound; one organ pair. **Abandon / stop:** Park's code needs changes beyond the input
+adapter to run (fidelity — stop and discuss); a pilot's per-clone cost makes 720 clones impractical (shrink replicates, say so);
+our chains not converged on most clones (report mixing failure, do not read the distributions). Our grid launches **only after**
+the k = 30 topology toy's read (tonight) shows no mixing or divergence failure.
+**4. Output (mock).** Reading rule: $k_{\rm sel}=m^{\rm F}$ correct; $k_{\rm sel}<m^{\rm F}$ = under-count (the "single founder"
+false negative when $m^{\rm F}\ge2$); $k_{\rm sel}>m^{\rm F}$ = over-count. A pattern where parsimony is correct in < 50% of clones
+is a **failure region** — targets for later runs of ours.
+Table A (parsimony, one row per generator × $\rho$ or $(\rho_L,n_L)$ × pattern, 36 rows):
+`gen | setting | pattern | clones | m^F (median) | k_sel = m^F % | k_sel < m^F % | k_sel > m^F % | RF(7d tree, truth) median /2(n−2)`
+e.g. `a | ρ 0.002 | EL | 20 | 2 | 55 | 40 | 5 | 0.31`.
+Table B (paired, 24 rows): `clone | gen | pattern | m^F | k_sel | ours P(k=1) P(k=2) P(k=3) P(k≥4) | prior P(k=m^F) | ASDSF | RF 7d | mean RF ours`
+e.g. `a-EL-1 | a | EL | 2 | 1 | 0.04 0.91 0.05 0.00 | 1e-5 | 0.02 | 0.28 | 0.12`. Reading rule for B (no threshold, as decided): compare
+our mass on $m^{\rm F}$ with whether $k_{\rm sel}=m^{\rm F}$, per pattern; our posterior beside its prior shows what the data added.
+Figures: parsimony confusion bars ($m^{\rm F}$ × $k_{\rm sel}$, by timing pattern and generator); paired panel: our posterior over $k$ per
+clone with $k_{\rm sel}$ and $m^{\rm F}$ marked.
+**Cost / steps.** (i) Set up Park's environments (py 3.11 per their requirements; R `ape`) and the adapter; pilot 5 clones to time
+the pipeline. (ii) Simulator extension (painting, grafting, export) with checks: every liver clade ≥ 5 cells; $m^{\rm F}$ by Fitch
+on the truth; the painted/grafted tree passes `check_tree`. (iii) Parsimony grid on `-p cpu`. (iv) Ours: 96 chains (24 × 4),
+`-p cpu`, 2 cores, 24 h cap each; cost per iteration at k = 166 unmeasured (≈ 20–30 s by linear arithmetic).
+⚠ Found while reading their code: `Step7a` gives the published dated-clone cell counts as **154 / 210 / 177** (TargetBC ≥ 20;
+89 / 153 / 136 at ≥ 100) — bears on our unreconciled cell sets (root CLAUDE.md 0-SAMPLING), to be reconciled separately.
