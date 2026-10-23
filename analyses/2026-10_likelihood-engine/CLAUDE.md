@@ -929,3 +929,12 @@ is overnight-feasible from a good start tree; otherwise report RF trajectories a
 distance ÷ observed RF decline per iteration — a rough extrapolation, labelled as such). Mock row:
 `k=166 | perturbed | 2 | 1,900 | 26 | 4 / 0.3 | 41 → 15 | 1,200 | 80 | 0.03 | (measured)`.
 **Timeline:** build + checks ~2–3 h; launch both; k=30 read at ~7 h, k=166 report at ~18 h.
+**GO 2026-10-23 (Justin): k = 30 only; the k = 166 run is ON HOLD (Justin wants to think about it first).** Built
+`src/34_topology.py` (moves, order-aware `prepare_ordered`, Gibbs loop), `src/35_topo_toy.py` + `35_submit_topo.sh`.
+**Checks before launch (`--check`):** log π identical (0.00 nats) under the standard build, the order-aware build and 5 random
+permutations of internal ids; 2,000 proposals all valid trees. Smoke ($n$=25): perturbed start RF 40 → 0 in 60 iterations, 0
+divergences; ⚠ **random start: RF 46 → 0 but 15 divergences in 60 iterations** (50-step warm-up on a random tree) — the
+named risk (mass matrix adapted on the start tree); watched in the real runs under the abandon rule. ⚑ Disclosed change: T-D
+runs until 11 h of wall-clock (12 h limit) rather than stopping at 4 h — the pre-registered read is still at ~4 h of sampling;
+longer chains add data and cost no decision time now that k = 166 is on hold. **Launched:** T-C1 array `2126242` (tasks 0–3),
+T-D array `2126243` (tasks 4–9), `-p cpu -c 2 --mem 8G`. Raw output `results/topo_toy/` (gitignored).

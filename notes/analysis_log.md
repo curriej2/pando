@@ -2204,3 +2204,7 @@ bootstrap, `7h` topology robustness, `8a` clock, `8b` consensus timetree. ⚠ `S
 count ≥ 20) recovers cells the published run did not have — a candidate explanation for our unreconciled dated-clone cell counts
 (194–249 vs 153–229); unverified. Next agreed order (Justin): topology toy → parsimony-vs-posterior on simulated one/two-migration
 metastases → dating (T2, editing time). Timing concern raised; topology mixing cost unmeasured.
+**(cont., 2026-10-23)** SciPhy's tree prior checked (§G.4.52 addendum): BDSKY, $\rho$ fixed, origin fixed, $b,\delta$ LogNormal,
+strict clock LogNormal(−2, 0.5) — same family as ours. Topology toy (k = 30 only; k = 166 on hold, Justin) built and launched:
+`src/34`/`35`, arrays `2126242` (T-C1) and `2126243` (T-D). Relabelling check exact (0.00 nats); ⚠ smoke random start diverged
+15/60 (watching).
