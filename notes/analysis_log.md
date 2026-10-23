@@ -2186,3 +2186,15 @@ hump ~0.39 of the experiment. Sampling-model concern deferred until toy results 
 **(cont.)** **Toy proposal written** (engine CLAUDE.md §10, awaiting go): fixed true topology, stages A (heights) → B (+$\Lambda_T$,
 tape speeds) → C (+$\Gamma_T$) → D (+dropout, 485 dims), clones $\bar H$ 0.10 and 0 at $\Lambda_T$ 5.5; checks C1 exact prior, C2
 dashboard, C3 truth, C4 shelf; three provoked failures; ~90–350 core-h on `-p cpu`.
+**(cont.)** Toy approved and launched (array `1957049`, 56 chains, `-p cpu`); sampler code `src/28`–`31`. **C1 PASS**: NUTS with the
+likelihood off reproduces the exact prior (worst |z| 2.83 / 436 tests, 0 divergences) — transform, Jacobians, priors and BlackJAX
+wiring confirmed.
+**(cont.)** C1 with the node Jacobian dropped FAILS as required (worst |z| 609; 207/436 tests > 3.5) — and, against my
+prediction, shows 54 divergences (the un-Jacobianed density runs off toward |x|→∞), so the dashboard is not fully green.
+**(cont., 2026-10-23)** Toy main runs in (A–C complete; D 600–1,000 draws). **0 divergences in 44 chains**; heights 96–98% covered;
+every scalar truth covered. By rule: stage A PASS; B, C PASS except the D/2 drop (+1.5–1.75 SD); stage D FAILS ESS/$\hat R$ on $\mu$
+only (308 / 1.013) and D/2 by +8 SD. ⚠⚠ Diagnosed (§G.4.54): the non-centred joint mode is the un-pooled fit ($\sigma_\alpha$ 4.4 at the
+mode vs 0.63), so the D/2 premise fails in hierarchical blocks; slow directions are the hyper-levels of the pinned tape blocks
+($\mu$, $\Lambda_T$, $\sigma_\beta$), identified quantities ESS 2,500–9,700. ⚠ Wrong prediction: centred cells gave 0 divergences (no
+funnel at $\sigma_\alpha\approx0.63$). ⚠ C4 log-SD contraction is the wrong shelf metric; shelf bound 0.85% vs prior 25.9%. Figures `src/32`.
+Proposed, awaiting Justin: centre the tape blocks; amend the D/2 check; a provoked funnel at $\sigma_\alpha$=0.

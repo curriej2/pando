@@ -835,3 +835,49 @@ prior-vs-posterior with truth; the shelf clone's $\bar H$ posterior over its pri
 `src/29_exact_prior.py`, `src/30_toy.py` + submit script, `src/31_toy_report.py`. **Cost (arithmetic):** gradient ≈0.1 s;
 2,000 transitions × 2⁵–2⁷ leapfrog steps ⇒ 1.8–7 h per chain; 5 chains × 4 stages × 2 clones = 40 chains + ~10 provoked
 ⇒ 90–350 core-h, one core per chain on `-p cpu`, wall-clock ≲ 1 day in parallel. C1 minutes.
+**GO 2026-10-22 (Justin): proceed as described; asked for results by morning, more parallelism.** Built `src/28_sampler.py`
+(target, priors, starts, BlackJAX run with a checkpoint every 100 draws), `src/29_exact_prior.py`, `src/30_toy.py` +
+`30_submit_toy.sh`, `src/31_toy_report.py` (works on partial draws). Smoke-tested on an $n$=25 tree. **Launched as array
+`1957049`: 56 one-chain tasks, `-p cpu -c 2 --mem 8G -t 18h`.** Raw draws in `results/toy/` (gitignored); summary
+`results/toy_summary.json`. **C1 PASS (2026-10-22): worst |z| 2.83 of 436 tests (209 heights + 9 parameter coordinates ×
+mean, 2nd moment; 4 chains × 4,000 draws vs 20,000 exact draws), 0 divergences.**
+**C1 provoked (Jacobian dropped) FAILS as required:** worst |z| 609 (a node height's 2nd moment), 207 of 436 tests beyond 3.5.
+⚠ My prediction "dashboard stays green" was **partly wrong**: these chains also had **54 divergences** — without the Jacobian
+the density in $x$ is nearly flat toward $|x|\to\infty$ (§G.4.38), and the particle runs into the extremes. So this error is
+not silent here; it would be silent only where the dropped term is smooth and bounded.
+**Main runs (2026-10-23 morning; README "Session 27 (cont.) — the toy").** Stages A–C complete in both clones, stage D complete
+for $\bar H$=0 and at 700 of 1,000 draws for $\bar H$=0.10 (one slow chain); dense-mass runs still in warm-up after 2 h.
+**Zero divergences in all 44 likelihood-on chains** (40 main + 4 centred). E-BFMI min 0.68; depth saturation 0%; acceptance
+0.87–0.92 (target 0.8; above target is benign); 15–36 leapfrog steps per draw. C3: 96–98% of the 209 true node heights inside
+their 95% intervals; every scalar truth inside its interval. **By the pre-registered rules:**
+- **Stage A: PASS on every check** incl. the D/2 drop (110 vs 104.5 ± 10 nats, +0.6 SD).
+- **Stages B, C: PASS except the D/2 drop**, +1.5 to +1.75 SD above $D/2$.
+- **Stage D: FAIL by rule on one quantity, $\mu$** ($\bar H$=0, complete: split $\hat R$ 1.013 > 1.01, bulk ESS 308 < 400;
+  $\bar H$=0.10 at 700 draws: 1.010 / 384, borderline). D/2 drop **+8 SD** (370 / 367 nats vs 242.5 ± 16).
+⚠⚠ **Both failures are diagnosed, and neither is a sampler defect — but both are check-set or parameterisation findings, not
+passes.** (1) **The D/2 rule's premise is false in non-centred hierarchical blocks** (notes §G.4.54). Probe (L-BFGS mode, `src/33_mode_probe.py`):
+at the joint mode $\sigma_r$=1.13, $\sigma_\alpha$=4.40, $\sigma_\beta$=3.50 vs posterior medians 0.32 / 0.63 / 1.36, with
+$\sum\eta^{\alpha2}$=7.8 over 210 cells (typical ≈ 210). The non-centred mode is the **un-pooled fit**: $\eta\to0$ with $\sigma$
+inflated to compensate, a point no draw comes near (best draw 294 nats below it). The excess appears exactly when a hierarchical
+block is added (A +0.6 SD → B +1.7 → D +8), and all five chains, the mode-start one included, agree on mean $\log\pi$ to ≤1.6 nats.
+(2) **The slow direction is the hyper-level of a data-pinned tape block**: bulk ESS (5 × 1,000 draws, $\bar H$=0) $\mu$ 308,
+$\Lambda_T$ 649, $\sigma_\beta$ 748, against 2,500–9,700 for every identified quantity (mean logit 5,956; gauge-fixed cell and tape
+effects ≥ 5,086; $\sigma_\alpha$ 2,524; $\bar H$ 5,029). Moving $\mu$ (or $\Lambda_T$) with 30 pinned $\beta_z$ ($r_z$) requires
+moving all 30 $\zeta_z$ ($\eta_z$) together — a direction a diagonal metric cannot follow.
+⚠ **My prediction "centred $\sigma_\alpha$ ⇒ divergences" was WRONG**: 0 divergences, $\mu$ ESS 286 (same as non-centred). The funnel
+neck is never visited because $\sigma_\alpha$'s posterior is [0.53, 0.74], far from 0 ⇒ **that provoked test had no teeth at this
+truth**; it needs $\sigma_\alpha\approx0$ or few cells. And it centred the wrong block for the $\mu$ problem — the cells are weakly
+identified (non-centred is right), the **tapes** are pinned (centred is right).
+⚠ **C4 metric miscalibrated** (mine): log-$\Gamma_T$ SD contraction 0.95–0.96 says "no contraction", yet the shelf posterior's
+95% bound (0.85–0.89%) is 29× below the prior's (25.9%). On a shelf the posterior's left tail keeps the prior's shape in log
+coordinates; the location moves, the width does not. Read C4 by the bound, not the SD.
+**C4:** shelf clone $\bar H$ median 0.21–0.23%, 95% upper 0.85–0.89% (prior Beta(1,10): 6.7% / 25.9%; profile data edge 0.47% at
+−1.92 nats). Bound ~1.9× the profile edge; q95/median 3.9 vs 4.3 for an exponentially falling likelihood — consistent with a
+linear-in-$\Gamma$ log-likelihood (not verified). Silencing clone: $\bar H$ 7.8% [5.1, 10.4], truth 10.0%.
+**Watch item answered:** geometric-mean per-tape rate 5.12 [4.81, 5.44] vs truth 4.995 (+2.5%, inside); the profile's +8% does not
+reappear at that size.
+**Not acted on — each needs Justin's call:** (a) amend the D/2 check (apply it to the non-hierarchical block, or replace it with
+"mode-start chain settles at the dispersed chains' mean $\log\pi$"); (b) **centre the tape blocks** ($\beta_z$, $\log r_z$) and keep
+cells non-centred, re-run stage D — the prediction is $\mu$/$\Lambda_T$ ESS rises several-fold; (c) a provoked-funnel run with
+$\sigma_\alpha^{\rm true}$=0. Figures (`src/32_toy_figures.py`): `fig_toy_c1`, `fig_toy_heights`, `fig_toy_params`, `fig_toy_shelf`,
+`fig_toy_traces`.

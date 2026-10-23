@@ -2782,6 +2782,8 @@ $V(q)-V(q_{\rm MAP})\approx D/2\pm\sqrt{D/2}$ nats above the minimum of $V=-\log
 $D$=400 (Monte Carlo-checked 2026-10-12). Log-posterior values of draws hugging the MAP's value mean
 the chain is stuck near the mode, not exploring; a MAP initialisation must visibly move away during
 warm-up (Betancourt §2.2 phase 1). ⚠ The $D/2$ is for a Gaussian; skew and boundaries shift it.
+⚠⚠ **2026-10-23 correction (§G.4.54): the rule fails by construction in non-centred hierarchical blocks** — the
+joint mode there is the un-pooled fit ($\eta\to0$, $\sigma$ inflated), not the centre of the typical set; measured drop +8 SD at $D$=485.
 
 ### G.4.13 Betancourt §2.2 (ideal behaviour of a chain): practical rules for our runs (2026-10-13)
 
@@ -4069,6 +4071,26 @@ $N_C$ dominates (= "$\rho$ dominates $\theta$"); **(iii) $n$** via the clone-siz
 follow from $N_{\rm eff}$ once $n$ is known; the exact model keeps them separate, tied only in expectation ($c\,e^r\approx n$, ±1.28 in
 log, the clone-size term). ⇒ outside knowledge of $N_{\rm eff}$ is a prior on $r$; the clone-size term then ties $c$ to it; the heights
 refine both — consistent with §S3.4's "one effective number".
+
+### G.4.54 ⚠⚠ What the toy taught about the geometry (2026-10-23; MEASURED, engine CLAUDE.md §10)
+**(1) The joint mode of a non-centred hierarchical model is not where the posterior lives.** Write a block as
+$\alpha_c=\sigma_\alpha\eta_c$, $\eta_c\sim N(0,1)$. Each $\eta_c$'s prior term $-\eta_c^2/2$ is largest at $\eta_c=0$, and the likelihood sees
+only the product $\sigma_\alpha\eta_c$. So the density can always rise by shrinking every $\eta_c$ and inflating $\sigma_\alpha$ to keep
+the products fixed; only the prior on $\sigma_\alpha$ stops it. The joint mode is therefore the **un-pooled fit**. Measured (toy, $n$=210,
+$k$=30): at the mode $\sigma_\alpha$=4.40, $\sigma_\beta$=3.50, $\sigma_r$=1.13 against posterior medians 0.63 / 1.36 / 0.32, and
+$\sum_c\eta_c^2$=7.8 where the typical value is ≈210. Consequences: (i) the $D/2$ drop rule (§G.4.12) does not hold — measured
++0.6 SD with no hierarchical block, +1.7 SD with the 30-tape speed block, **+8 SD** with the 240-entry dropout block; (ii) **the
+joint MAP is useless as a point estimate here and as a Laplace centre** (complement A of §G.4.9 must use a marginal/Pathfinder
+approximation, not the joint mode); (iii) a mode start is still a fine *start* — the chain left it within ~10 warm-up iterations.
+(The centred version has the mirror problem: its density diverges as $\sigma\to0$. No parameterisation makes the joint mode meaningful.)
+**(2) The slow direction is the hyper-level of a block the data pin.** If every $\beta_z$ is pinned, $\mu$ can only move if all 30
+$\zeta_z=(\beta_z-\mu)/\sigma_\beta$ move together: one direction spread over 31 coordinates, which a diagonal mass matrix (one cart
+per coordinate on its own spring, §G.4.22) cannot follow. Measured bulk ESS per 5,000 draws: $\mu$ 308, $\Lambda_T$ 649, $\sigma_\beta$
+748, against 2,500–9,700 for every data-identified quantity. **Rule of thumb, standard (Betancourt & Girolami 2013) and now seen here:
+centre a block when its members are individually pinned (our tapes: ~210 cells each), non-centre it when they are weak (our
+cells: 30 tapes each).** Proposed, not tested.
+**(3) On a shelf, measure contraction by the bound, not the log-SD.** Below the data edge the posterior keeps the prior's left-tail
+shape in $\log\Gamma_T$, so the SD barely changes (0.95–0.96 of the prior's) while the 95% bound falls 29×.
 
 ---
 

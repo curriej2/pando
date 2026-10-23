@@ -68,3 +68,6 @@ analyses/2026-09_simulator/results/dropout_validation/
 
 # ---- Tuva local index / session database (never commit) ----
 .entropy/
+
+# toy NUTS draws (large; summaries are committed)
+analyses/2026-10_likelihood-engine/results/toy/

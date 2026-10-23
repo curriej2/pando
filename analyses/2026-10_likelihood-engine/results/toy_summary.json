@@ -1,0 +1,811 @@
+{
+ "note": "Toy NUTS checks (CLAUDE.md section 10). Partial if draws_per_chain < 1000.",
+ "C1": {
+  "chains": 4,
+  "draws_per_chain": 4000,
+  "tests": 436,
+  "worst": [
+   "h198",
+   "2nd moment",
+   -2.82579374577399
+  ],
+  "n_abs_z_gt_3p5": 0,
+  "PASS": true,
+  "divergent": 0
+ },
+ "C1_nojac": {
+  "chains": 4,
+  "draws_per_chain": 4000,
+  "tests": 436,
+  "worst": [
+   "h208",
+   "2nd moment",
+   -608.7966760081848
+  ],
+  "n_abs_z_gt_3p5": 207,
+  "PASS": false,
+  "divergent": 54
+ },
+ "dashboard": {
+  "Hbar0.1_A": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 209,
+   "divergent": 0,
+   "ebfmi_min": 0.8849214410625237,
+   "depth_sat_pct": 0.0,
+   "accept": 0.8798984394011975,
+   "mean_steps": 16.8496,
+   "step_sizes": [
+    0.2748295919669945,
+    0.2833800980840636,
+    0.2600811591308475,
+    0.1975969576193847,
+    0.24531430698666332
+   ],
+   "max_rhat": [
+    "der_h",
+    1.0046269612221308
+   ],
+   "min_bulk_ess": [
+    "logdensity",
+    1807.3272709607604
+   ],
+   "min_tail_ess": [
+    "der_h",
+    2175.8572886772554
+   ],
+   "D2_drop": {
+    "observed": 110.21886283408094,
+    "expected": 104.5,
+    "sd": 10.222524150130436
+   },
+   "C3": {
+    "h": {
+     "inside_fraction": 0.9569377990430622,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    }
+   }
+  },
+  "Hbar0.1_B": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 241,
+   "divergent": 0,
+   "ebfmi_min": 0.8729126284653224,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9124028693535431,
+   "mean_steps": 30.6736,
+   "step_sizes": [
+    0.18370219276453756,
+    0.18222054706603286,
+    0.16769479630259226,
+    0.1646520010843963,
+    0.16620716207233888
+   ],
+   "max_rhat": [
+    "der_absrate",
+    1.0046749622459608
+   ],
+   "min_bulk_ess": [
+    "der_Lam",
+    1495.3809759148148
+   ],
+   "min_tail_ess": [
+    "der_Lam",
+    2542.686170456068
+   ],
+   "D2_drop": {
+    "observed": 139.632591915386,
+    "expected": 120.5,
+    "sd": 10.977249200050075
+   },
+   "C3": {
+    "absrate": {
+     "inside_fraction": 0.9666666666666667,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.143098654358884,
+     "lo": 4.844142801536603,
+     "hi": 5.4853586550179685,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9665071770334929,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.32309808918993455,
+     "lo": 0.24359518593358667,
+     "hi": 0.4432760687388973,
+     "truth": 0.28081918238226194
+    }
+   }
+  },
+  "Hbar0.1_C": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 242,
+   "divergent": 0,
+   "ebfmi_min": 0.7583720633593828,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9134093750390991,
+   "mean_steps": 30.792,
+   "step_sizes": [
+    0.1751075765927873,
+    0.16088156117609653,
+    0.18518304568048038,
+    0.16241937073954357,
+    0.1737373994709325
+   ],
+   "max_rhat": [
+    "der_h",
+    1.0052049926219946
+   ],
+   "min_bulk_ess": [
+    "der_Lam",
+    1312.2636175711812
+   ],
+   "min_tail_ess": [
+    "der_h",
+    1832.041754483441
+   ],
+   "D2_drop": {
+    "observed": 140.28897157636675,
+    "expected": 121.0,
+    "sd": 11.0
+   },
+   "C3": {
+    "Gam": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.08661353958828857,
+     "lo": 0.061790659737439406,
+     "hi": 0.11501617250054946,
+     "truth": 0.10536051565782631
+    },
+    "Hbar": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.0829685764965356,
+     "lo": 0.05992033727222075,
+     "hi": 0.10864827159270272,
+     "truth": 0.09999999999999998
+    },
+    "absrate": {
+     "inside_fraction": 0.9666666666666667,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.1148625215367725,
+     "lo": 4.824929195160743,
+     "hi": 5.447594847553651,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9665071770334929,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.32502431281213884,
+     "lo": 0.24305908896115952,
+     "hi": 0.45080083000736454,
+     "truth": 0.28081918238226194
+    }
+   }
+  },
+  "Hbar0.1_D": {
+   "chains": 5,
+   "draws_per_chain": 700,
+   "complete": false,
+   "D": 485,
+   "divergent": 0,
+   "ebfmi_min": 0.695876707704396,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9103848938773292,
+   "mean_steps": 35.69942857142857,
+   "step_sizes": [
+    0.13487306268435112,
+    0.12414427529235283,
+    0.12895703918395718,
+    0.13129394114042814,
+    0.09739215451133927
+   ],
+   "max_rhat": [
+    "der_cell_eff",
+    1.0095750579395304
+   ],
+   "min_bulk_ess": [
+    "der_mu",
+    383.8229997267511
+   ],
+   "min_tail_ess": [
+    "der_mu",
+    857.7130511660056
+   ],
+   "D2_drop": {
+    "observed": 369.58275071173193,
+    "expected": 242.5,
+    "sd": 15.572411502397436
+   },
+   "C3": {
+    "Gam": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.08201601692105652,
+     "lo": 0.053273501891983065,
+     "hi": 0.11586479988145928,
+     "truth": 0.10536051565782631
+    },
+    "Hbar": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.07874279710143106,
+     "lo": 0.05187933577402803,
+     "hi": 0.10940437585301367,
+     "truth": 0.09999999999999998
+    },
+    "absrate": {
+     "inside_fraction": 0.9666666666666667,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "cell_eff": {
+     "inside_fraction": 0.9285714285714286,
+     "size": 210,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.118050170615126,
+     "lo": 4.806086223401154,
+     "hi": 5.444865039786658,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9617224880382775,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "mean_logit": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": -1.1358633985270679,
+     "lo": -1.2447928176066367,
+     "hi": -1.038385112821809,
+     "truth": -1.1770916627235766
+    },
+    "sigma_a": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.6310291840601143,
+     "lo": 0.5324309210684288,
+     "hi": 0.7434075366834548,
+     "truth": 0.6578107062551437
+    },
+    "sigma_b": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 1.3604308688657651,
+     "lo": 1.0639407442588296,
+     "hi": 1.8168572912249377,
+     "truth": 1.4207062917485382
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.32115465905297913,
+     "lo": 0.24345677447854772,
+     "hi": 0.44990455444975613,
+     "truth": 0.28081918238226194
+    },
+    "tape_eff": {
+     "inside_fraction": 0.9333333333333333,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    }
+   }
+  },
+  "Hbar0_A": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 209,
+   "divergent": 0,
+   "ebfmi_min": 0.8869492329355324,
+   "depth_sat_pct": 0.0,
+   "accept": 0.8727825022398856,
+   "mean_steps": 15.0,
+   "step_sizes": [
+    0.273734035473685,
+    0.2666459933186577,
+    0.2840342278514778,
+    0.277187978208764,
+    0.23374646492391438
+   ],
+   "max_rhat": [
+    "der_h",
+    1.0038151032205342
+   ],
+   "min_bulk_ess": [
+    "logdensity",
+    1736.6896089549348
+   ],
+   "min_tail_ess": [
+    "der_h",
+    1975.0164087543576
+   ],
+   "D2_drop": {
+    "observed": 110.73954417620189,
+    "expected": 104.5,
+    "sd": 10.222524150130436
+   },
+   "C3": {
+    "h": {
+     "inside_fraction": 0.9760765550239234,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    }
+   }
+  },
+  "Hbar0_B": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 241,
+   "divergent": 0,
+   "ebfmi_min": 0.8496404795209839,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9014243502404737,
+   "mean_steps": 26.7504,
+   "step_sizes": [
+    0.1594637001925005,
+    0.1726167768376718,
+    0.2295307888952277,
+    0.1960073285206099,
+    0.17381195573986086
+   ],
+   "max_rhat": [
+    "der_h",
+    1.0057630762374195
+   ],
+   "min_bulk_ess": [
+    "der_Lam",
+    930.2314262369534
+   ],
+   "min_tail_ess": [
+    "der_Lam",
+    1923.5584466366704
+   ],
+   "D2_drop": {
+    "observed": 137.01607576077367,
+    "expected": 120.5,
+    "sd": 10.977249200050075
+   },
+   "C3": {
+    "absrate": {
+     "inside_fraction": 0.9333333333333333,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.134029549345273,
+     "lo": 4.834538131762175,
+     "hi": 5.454636745299349,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9712918660287081,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.30697664855581175,
+     "lo": 0.23372134797509372,
+     "hi": 0.41688443343182596,
+     "truth": 0.28081918238226194
+    }
+   }
+  },
+  "Hbar0_C": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 242,
+   "divergent": 0,
+   "ebfmi_min": 0.8642951127637223,
+   "depth_sat_pct": 0.0,
+   "accept": 0.911508268779093,
+   "mean_steps": 29.5696,
+   "step_sizes": [
+    0.1708790202519097,
+    0.16920530218380575,
+    0.19770992103602528,
+    0.17366925776184106,
+    0.17576603116263173
+   ],
+   "max_rhat": [
+    "der_h",
+    1.0041551116085412
+   ],
+   "min_bulk_ess": [
+    "der_Lam",
+    1281.2698087900708
+   ],
+   "min_tail_ess": [
+    "der_Lam",
+    2247.8737385938807
+   ],
+   "D2_drop": {
+    "observed": 137.83737337701677,
+    "expected": 121.0,
+    "sd": 11.0
+   },
+   "C3": {
+    "Gam": {
+     "inside_fraction": 0.0,
+     "size": 1,
+     "median": 0.002284915305643943,
+     "lo": 9.41774886751308e-05,
+     "hi": 0.010578540108726948,
+     "truth": 0.0
+    },
+    "Hbar": {
+     "inside_fraction": 0.0,
+     "size": 1,
+     "median": 0.0022823068737269914,
+     "lo": 9.41730541145852e-05,
+     "hi": 0.010522784131789191,
+     "truth": 0.0
+    },
+    "absrate": {
+     "inside_fraction": 0.9333333333333333,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.138555180829509,
+     "lo": 4.844455947280608,
+     "hi": 5.458493073057193,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9712918660287081,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.3069876201008552,
+     "lo": 0.23060819799380367,
+     "hi": 0.4127228234219608,
+     "truth": 0.28081918238226194
+    }
+   }
+  },
+  "Hbar0_D": {
+   "chains": 5,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 485,
+   "divergent": 0,
+   "ebfmi_min": 0.7867496636647577,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9188840428008102,
+   "mean_steps": 31.0,
+   "step_sizes": [
+    0.11832831226898491,
+    0.1110863363238865,
+    0.1180360151152036,
+    0.11961424522856473,
+    0.10878861795482263
+   ],
+   "max_rhat": [
+    "der_mu",
+    1.012524293498135
+   ],
+   "min_bulk_ess": [
+    "der_mu",
+    308.11918324525175
+   ],
+   "min_tail_ess": [
+    "der_mu",
+    623.4733165562424
+   ],
+   "D2_drop": {
+    "observed": 367.0165679376478,
+    "expected": 242.5,
+    "sd": 15.572411502397436
+   },
+   "C3": {
+    "Gam": {
+     "inside_fraction": 0.0,
+     "size": 1,
+     "median": 0.002078620118118545,
+     "lo": 8.680119669704716e-05,
+     "hi": 0.010642982712600613,
+     "truth": 0.0
+    },
+    "Hbar": {
+     "inside_fraction": 0.0,
+     "size": 1,
+     "median": 0.002076461282923603,
+     "lo": 8.679742954773308e-05,
+     "hi": 0.010586546555335145,
+     "truth": 0.0
+    },
+    "absrate": {
+     "inside_fraction": 0.9333333333333333,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "cell_eff": {
+     "inside_fraction": 0.9238095238095239,
+     "size": 210,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.133264254587322,
+     "lo": 4.846511137703574,
+     "hi": 5.457017873092727,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9712918660287081,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "mean_logit": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": -1.190577953579718,
+     "lo": -1.271781791054816,
+     "hi": -1.1135661253103937,
+     "truth": -1.1770916627235766
+    },
+    "sigma_a": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.6590842225765194,
+     "lo": 0.5575331919415559,
+     "hi": 0.7672756715313607,
+     "truth": 0.6578107062551437
+    },
+    "sigma_b": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 1.3924140943879895,
+     "lo": 1.0849361701058986,
+     "hi": 1.8625207608531584,
+     "truth": 1.4207062917485382
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.30584732832224487,
+     "lo": 0.23391676157676414,
+     "hi": 0.408768848147915,
+     "truth": 0.28081918238226194
+    },
+    "tape_eff": {
+     "inside_fraction": 1.0,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    }
+   }
+  },
+  "provoked_centred_D": {
+   "chains": 4,
+   "draws_per_chain": 1000,
+   "complete": true,
+   "D": 485,
+   "divergent": 0,
+   "ebfmi_min": 0.7282715140519457,
+   "depth_sat_pct": 0.0,
+   "accept": 0.9144999448142782,
+   "mean_steps": 31.0,
+   "step_sizes": [
+    0.12119084797239628,
+    0.1275401685970802,
+    0.11488272146742974,
+    0.1281581172902057
+   ],
+   "max_rhat": [
+    "der_mu",
+    1.0153862307071422
+   ],
+   "min_bulk_ess": [
+    "der_mu",
+    285.84685257945523
+   ],
+   "min_tail_ess": [
+    "der_Lam",
+    733.1961858925932
+   ],
+   "C3": {
+    "Gam": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.08250152303018063,
+     "lo": 0.05560731263238297,
+     "hi": 0.11358479909030704,
+     "truth": 0.10536051565782631
+    },
+    "Hbar": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.07918996454923727,
+     "lo": 0.054089489923148444,
+     "hi": 0.1073715008719695,
+     "truth": 0.09999999999999998
+    },
+    "absrate": {
+     "inside_fraction": 0.9666666666666667,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "cell_eff": {
+     "inside_fraction": 0.9285714285714286,
+     "size": 210,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "gm_absrate": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 5.120204561242413,
+     "lo": 4.8070457266728965,
+     "hi": 5.43909405449708,
+     "truth": 4.994631332146545
+    },
+    "h": {
+     "inside_fraction": 0.9665071770334929,
+     "size": 209,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    },
+    "mean_logit": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": -1.1368713272754136,
+     "lo": -1.2407859790561244,
+     "hi": -1.040578698380205,
+     "truth": -1.1770916627235766
+    },
+    "sigma_a": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.6315362056386729,
+     "lo": 0.5308201177586384,
+     "hi": 0.7472182120401454,
+     "truth": 0.6578107062551437
+    },
+    "sigma_b": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 1.3479668334902448,
+     "lo": 1.0442164885691803,
+     "hi": 1.7856757616568524,
+     "truth": 1.4207062917485382
+    },
+    "sigma_r": {
+     "inside_fraction": 1.0,
+     "size": 1,
+     "median": 0.32430666089248045,
+     "lo": 0.24550794775933543,
+     "hi": 0.45242077985594775,
+     "truth": 0.28081918238226194
+    },
+    "tape_eff": {
+     "inside_fraction": 0.9,
+     "size": 30,
+     "median": null,
+     "lo": null,
+     "hi": null,
+     "truth": null
+    }
+   }
+  },
+  "provoked_dense_B": null
+ },
+ "C4_C": {
+  "Hbar_median": 0.0022823068737269914,
+  "Hbar_q95": 0.008860306594285968,
+  "contraction_logGam": 0.9507613649052933,
+  "draws": 5000
+ },
+ "C4_D": {
+  "Hbar_median": 0.002076461282923603,
+  "Hbar_q95": 0.008506027636466174,
+  "contraction_logGam": 0.9676224989899538,
+  "draws": 5000
+ }
+}

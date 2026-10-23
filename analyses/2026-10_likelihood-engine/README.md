@@ -1,5 +1,32 @@
 # likelihood engine — findings
 
+## Session 27 (cont., 2026-10-22/23) — the toy: fixed-topology NUTS on a clone with known truth (`src/28`–`32`)
+
+Approved proposal: `CLAUDE.md` §10. Array `1957049` (56 one-chain tasks, `-p cpu`, 2 cores, 8 G). One simulated clone ($n$=210,
+$k$=30, $\Lambda_T$=5.5) in two versions, $\bar H$=0.10 and $\bar H$=0; stages A (node heights, $D$=209) → B (+ editing level and
+tape speeds, 241) → C (+ silencing, 242) → D (+ dropout, 485); 5 chains each (4 from prior draws, 1 from the mode).
+**Status at writing:** A–C complete; D complete for $\bar H$=0, 700/1,000 draws for $\bar H$=0.10; dense-mass runs still in warm-up.
+
+- **C1 (is the target what we wrote down?) PASS** — likelihood off, NUTS reproduces an exact prior sampler: worst |z| 2.83 over
+  436 tests (no-effect value 0; PASS ≤ 3.5). Dropping the node Jacobian fails it (worst |z| 609, 207 tests > 3.5). `fig_toy_c1.png`.
+- **Geometry (dashboard):** **0 divergences in 44 likelihood-on chains**; E-BFMI ≥ 0.68 (pass ≥ 0.3); no draw at the depth limit;
+  15–36 leapfrog steps per draw. Every check passes at stages A–C except the mode-to-typical-set drop ("D/2"), and stage D fails
+  the ESS/$\hat R$ rule on **one** quantity, the tape-offset centre $\mu$ (bulk ESS 308 of 5,000 draws; rule ≥ 400; $\hat R$ 1.013,
+  rule ≤ 1.01). `fig_toy_traces.png`.
+- ⚠⚠ **Both are diagnosed and neither is a sampler defect** (notes §G.4.54): the D/2 rule assumes a near-Gaussian posterior, and
+  in non-centred hierarchical blocks the joint mode is the un-pooled fit (at the mode $\sigma_\alpha$=4.4 vs posterior 0.63), so the
+  drop exceeds $D/2$ by +8 SD at stage D while all five chains agree on the typical set; and the slow directions ($\mu$ 308,
+  $\Lambda_T$ 649, $\sigma_\beta$ 748) are the hyper-levels of the **tape** blocks, which the data pin — every quantity the data
+  identify has bulk ESS 2,500–9,700. Proposed fix (not run): centre the tape blocks.
+- ⚠ **Prediction wrong:** centring the cell offsets did not provoke divergences — the posterior of $\sigma_\alpha$ ([0.53, 0.74])
+  never approaches the funnel neck at 0. The test had no teeth at this truth.
+- **Truth recovery (one dataset; weak):** 96–98% of the 209 true node heights inside their 95% intervals (expect ≈95%);
+  every scalar truth inside its interval. `fig_toy_heights.png`, `fig_toy_params.png`.
+- **The shelf (no-silencing clone):** posterior $\bar H$ median 0.21%, 95% upper bound 0.85% (stage D), against the prior's 6.7%
+  / 25.9% — the data push the bound down 29×; the profile data edge was 0.47%. The silencing clone: 7.8% [5.1, 10.4], truth 10%.
+  `fig_toy_shelf.png`. ⚠ The pre-registered "contraction of log Γ SD" reads 0.96 (≈ no contraction) and is the wrong metric on a shelf.
+- **Profile watch item:** per-tape rate (geometric mean) 5.12 [4.81, 5.44] edits/tape vs truth 4.995 — +2.5%, not the profile's +8%.
+
 ## Session 27 (2026-10-21) — the likelihood's shape, parameter by parameter (`src/24`, `src/25`)
 
 Approved proposal: `CLAUDE.md` §9 (full version). Array `1577097`, 48/48 COMPLETED, longest task 45 min, ~1.9 GB.
