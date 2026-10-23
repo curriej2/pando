@@ -1013,3 +1013,8 @@ amendment (awaiting Justin): a time-varying editing rate, piecewise-constant $\l
 the simulator's mean depth increments match Park's per window (the simulator and the engine both support this, §S4.9; inference
 uses $W$ at its true shape, as $\xi$). ⚠ Calibrating to their fit inherits its caveats: per *recovered* tape (depth-biased up),
 effective $A<N$, and an exponential form that cannot by itself separate a falling rate from saturation and slow/dead tapes.
+⚠ **Correction (2026-10-23):** I told Justin the in-vivo clock shape "rests mostly on their bulk amplicon series" — WRONG. Per Park's
+`Step8a` header the bulk series (days 17/24/31/38/45) is **in vitro**, as are the single-cell anchors (day 10, day 24); in vivo the
+clock is only *validated* (day-45 captures held out). ⇒ Park's whole clock, including its front-loading, is an in-vitro shape
+assumed to hold in the mouse ("frozen clock", §H.9). Calibrating our simulation to it reproduces Park's *assumption*, not a
+measured in-vivo rate. `TAPE_Amplicon_Detailed_Counts.csv` is per TargetBC (per tape) — the basis of any check of the shape.
