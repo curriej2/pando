@@ -5,7 +5,7 @@
 Approved proposal: `CLAUDE.md` §10. Array `1957049` (56 one-chain tasks, `-p cpu`, 2 cores, 8 G). One simulated clone ($n$=210,
 $k$=30, $\Lambda_T$=5.5) in two versions, $\bar H$=0.10 and $\bar H$=0; stages A (node heights, $D$=209) → B (+ editing level and
 tape speeds, 241) → C (+ silencing, 242) → D (+ dropout, 485); 5 chains each (4 from prior draws, 1 from the mode).
-**Status at writing:** A–C complete; D complete for $\bar H$=0, 700/1,000 draws for $\bar H$=0.10; dense-mass runs still in warm-up.
+**Status at writing:** A–C complete; D complete for both clones; dense-mass runs still in warm-up.
 
 - **C1 (is the target what we wrote down?) PASS** — likelihood off, NUTS reproduces an exact prior sampler: worst |z| 2.83 over
   436 tests (no-effect value 0; PASS ≤ 3.5). Dropping the node Jacobian fails it (worst |z| 609, 207 tests > 3.5). `fig_toy_c1.png`.

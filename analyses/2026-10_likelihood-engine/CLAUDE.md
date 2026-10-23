@@ -846,14 +846,14 @@ mean, 2nd moment; 4 chains × 4,000 draws vs 20,000 exact draws), 0 divergences.
 the density in $x$ is nearly flat toward $|x|\to\infty$ (§G.4.38), and the particle runs into the extremes. So this error is
 not silent here; it would be silent only where the dropped term is smooth and bounded.
 **Main runs (2026-10-23 morning; README "Session 27 (cont.) — the toy").** Stages A–C complete in both clones, stage D complete
-for $\bar H$=0 and at 700 of 1,000 draws for $\bar H$=0.10 (one slow chain); dense-mass runs still in warm-up after 2 h.
+for both clones (the last chain finished 2026-10-23 01:22); dense-mass runs still in warm-up after 2 h.
 **Zero divergences in all 44 likelihood-on chains** (40 main + 4 centred). E-BFMI min 0.68; depth saturation 0%; acceptance
 0.87–0.92 (target 0.8; above target is benign); 15–36 leapfrog steps per draw. C3: 96–98% of the 209 true node heights inside
 their 95% intervals; every scalar truth inside its interval. **By the pre-registered rules:**
 - **Stage A: PASS on every check** incl. the D/2 drop (110 vs 104.5 ± 10 nats, +0.6 SD).
 - **Stages B, C: PASS except the D/2 drop**, +1.5 to +1.75 SD above $D/2$.
 - **Stage D: FAIL by rule on one quantity, $\mu$** ($\bar H$=0, complete: split $\hat R$ 1.013 > 1.01, bulk ESS 308 < 400;
-  $\bar H$=0.10 at 700 draws: 1.010 / 384, borderline). D/2 drop **+8 SD** (370 / 367 nats vs 242.5 ± 16).
+  $\bar H$=0.10, complete: 1.014 / 526 — passes ESS, fails $\hat R$). D/2 drop **+8 SD** (370 / 367 nats vs 242.5 ± 16).
 ⚠⚠ **Both failures are diagnosed, and neither is a sampler defect — but both are check-set or parameterisation findings, not
 passes.** (1) **The D/2 rule's premise is false in non-centred hierarchical blocks** (notes §G.4.54). Probe (L-BFGS mode, `src/33_mode_probe.py`):
 at the joint mode $\sigma_r$=1.13, $\sigma_\alpha$=4.40, $\sigma_\beta$=3.50 vs posterior medians 0.32 / 0.63 / 1.36, with
@@ -881,3 +881,7 @@ reappear at that size.
 cells non-centred, re-run stage D — the prediction is $\mu$/$\Lambda_T$ ESS rises several-fold; (c) a provoked-funnel run with
 $\sigma_\alpha^{\rm true}$=0. Figures (`src/32_toy_figures.py`): `fig_toy_c1`, `fig_toy_heights`, `fig_toy_params`, `fig_toy_shelf`,
 `fig_toy_traces`.
+**Dense mass matrix (provoked, stage B), 2026-10-23 10:20:** 1 of 4 chains complete — 0 divergences, ~30 leapfrog steps per draw and
+step 0.25 (diagonal: ~30 steps, 0.17), but **39,041 s wall-clock vs ~6,100 s** for the diagonal chains. The sampling phase costs the
+same per draw, so the extra ~9 h is in warm-up (inferred; warm-up step counts are not recorded) — plausibly a poorly estimated
+241×241 matrix in the early adaptation windows forcing long trajectories. The other 3 chains had no checkpoint after 11.5 h; limit 18 h.
