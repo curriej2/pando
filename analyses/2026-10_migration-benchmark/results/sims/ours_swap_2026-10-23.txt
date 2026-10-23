@@ -1,0 +1,2 @@
+dropped (a) rho 0.002 E/EE/EEE: S0001 S0003 S0081 S0083 S0201 S0203
+added failure region (a) rho 0.1 clock ii: S0561(EEE,kSel1,mF3) S0567(EEE,kSel2,mF3) S0563(EEE,kSel3,mF3) S0449(EE,kSel1,mF2) S0441(EE,kSel2,mF2) S0603(EEL,kSel2,mF3)

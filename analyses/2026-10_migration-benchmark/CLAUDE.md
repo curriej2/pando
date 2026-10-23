@@ -26,3 +26,39 @@ decisions recorded there on 2026-10-23. This file is the run record.
 - Step 3 ✅ Park grid complete (1,200/1,200, no errors): **96.0% correct**; failure region only (a) $\rho$=0.1 EEE (40–45%), EE and
   EEL (80–85%) — README. Near-optimal arm running. ⚑ Our 24 do not include the failure region except via (a)-0.1 patterns with a
   late migration; whether to swap some in is Justin's call (asked 2026-10-23).
+- **Swap (Justin, 2026-10-23):** our 24 lose the six (a)-$\rho$0.002 early-only clones (S0001, S0003, S0081, S0083, S0201, S0203 —
+  parsimony 100% correct there) and gain six from the failure region, (a) $\rho$=0.1, clock ii: S0561 EEE ($k_{\rm sel}$ 1 vs
+  $m^F$ 3), S0567 EEE (2 vs 3), S0563 EEE (3 vs 3), S0449 EE (1 vs 2), S0441 EE (2 vs 2), S0603 EEL (2 vs 3) — both mis- and
+  correctly-counted, to see whether our posterior separates them. ⚠ Chosen on parsimony's outcome: our numbers on these six
+  are not representative of the grid. Near-optimal arm for them: array `2203896`.
+
+## PROPOSAL (2026-10-23) — dating the metastatic founder: Park's consensus depth vs our posterior (awaiting go)
+
+**1. Question.** On single-founder clones (the only case Park's estimator is defined for), how far from the truth, in days, are
+Park's dating and our posterior, and do their intervals contain the truth at the stated rate? ⇒ whether our pipeline adds value on
+the paper's headline dates, where counting gave it little room.
+**2. Design.** *Truth* per clone: the true seeding day $d_m$ (the simulated migration time) and the true liver MRCA day $d_{\rm MRCA}$
+(the sampled liver cells' most recent common ancestor) — Park's estimator targets the second and reports it as the first, so both
+are scored. *Park:* `Step8b` as published (liver-cell consensus depth per recovered tape, threshold sweep 0.6–0.8, tape bootstrap,
+founder anchoring, "late, open upper bound" when near the ceiling), with **the true clock in their functional form**: per clone,
+$A,\tau$ fitted by least squares to the true expected depth per edited tape, $E^{\rm true}(d)=\mathrm{mean}_z\,\mathbb E[\min(X,6)\mid X\ge1]$,
+$X\sim\mathrm{Pois}(r_z\Lambda_TW(d))$, at their calibration days 10/17/24/31/38/45 (their code unchanged; only `clock_params.json`
+is ours). *Ours:* per posterior draw, the time of the MRCA of the liver cells (topology and heights both sampled), and the
+seeding interval = that node's parent-to-node branch; rate shape fixed at truth — an oracle clock on both sides.
+*Clones.* Park: every $m^F$=1 clone of the grid (286; both clocks). Ours: 8 clones, clock ii — the 4 single-founder clones already
+in our 24 (all late: (a)-$\rho$0.1 L reps 0–1; (b) $n_L$ 63 L, both $\rho_L$) **+ 4 early ones** ((a)-$\rho$0.1 E reps 0–1; (b) $n_L$ 63 E,
+both $\rho_L$) = 16 more chains. Bonus, no comparison: our per-clade dates in the multi-seeding clones.
+*Metrics.* Error = estimate − truth (days; point estimate = Park's reported day, our posterior median); median error (bias),
+median |error|; coverage of the 95% interval (Park's bootstrap+threshold interval; our equal-tailed posterior interval);
+median interval width (days); for Park, share reported as "late, open" and whether $d_m$ lies inside $[\text{lower},45]$.
+**3. Could be wrong.** Defeated: clock error (both given the true clock — ours exactly, Park's in its own form, so a form misfit
+is part of their method and is reported as $\max|A(1-e^{-d/\tau})-E^{\rm true}|$); topology error (ours marginalises it; Park's is
+topology-free by design). **Not defeated:** the real in-vivo clock is unknown and is probably the dominant error on real data
+(a separate sensitivity study); 8 clones for ours ⇒ coverage is coarse (±~30 points) — bias and |error| are the readable numbers;
+the simulator is our model under (a). **Stop** if `Step8b` needs code changes beyond `clock_params.json` and inputs (fidelity).
+**4. Output (mock).** Reading rule: bias 0 days = unbiased; |error| smaller is better; coverage ≈ 95% = honest intervals
+(well below = over-confident).
+`method | clones | timing | bias vs d_MRCA (days) | bias vs d_m | median |error| vs d_m | 95% coverage of d_m | median width | open-bound %`
+e.g. `Park | 143 | late | +1.8 | +4.9 | 5.2 | 61% | 6.0 | 22%` · `ours | 4 | late | +0.3 | +2.1 | 2.4 | 4/4 | 9.5 | —`.
+Figure: estimate against truth (days) per clone, both methods, with intervals; Park's grid-wide bias by pattern, generator, clock.
+**Cost.** `Step8b` on 286 clones: minutes. Ours: 16 more chains at the step-4 settings (48 h cap). Per-clone clock fits: seconds.
