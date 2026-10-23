@@ -1060,3 +1060,12 @@ so its within-window shape stays unknown). Figure: per-tape $\hat\mu$ (log) at d
 histogram of $\log(R_3/R_1)$ with the null; $S$ against the tape's depth (the within-tape-heterogeneity check).
 **Deliverable / cost.** `src/37_tape_clock.py`, seconds to minutes on `cpushort`. Per-tape table gitignored (TargetBC ids); summary
 JSON + figure committed.
+**GO 2026-10-23 (Justin) → STOPPED BEFORE RUNNING by its own abandon rule; amendment re-proposed.** A feasibility probe (cached
+`dropout_matrix_Initial.npz`, Park's ≥100-tape filter, 36,048 cells) found the eligibility rule admits **0 of 166 tapes**: every
+tape's zero-truncated mean depth at day 10 is 2.57–3.44 (5–95%), i.e. $\mu_z(10)\approx2.5$–3.3, so under the constant-rate null all
+would hit the 6-slot cap by day 45 and the rule (built to avoid that cap *under the null*) excludes them all. But the later arms
+are far from the cap (edited cells at depth 6: Subclone 27%, mice 35–40%), so the capped likelihood can estimate $\mu_z(24)$ and
+$\mu_z(45)$ directly. **Amendment (awaiting go):** no tape selection, so no day-10 split; a tape × arm fit that runs to the upper
+bound ($\mu\ge20$, essentially every cell at 6) is right-censored and enters the median ratio as a lower bound, with the count
+reported (the median stays valid while fewer than half are censored). Reads stopped by an unreadable token (`term`=JUNK, 2.4% of
+Initial entries) enter as censored, $P(X\ge d)$. Everything else in §13 unchanged.
