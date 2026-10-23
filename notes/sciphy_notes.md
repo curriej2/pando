@@ -3445,6 +3445,631 @@ chain mostly avoids the region it cannot integrate, so it rarely gets the chance
 HMC — use switch counts and $\hat R$ on the monophyly indicator, §G.4.13); model misspecification and A5/A8
 overconfidence (§G.4.6); a posterior that is wrong because the model is.
 
+### G.4.37 Implementation decisions: BlackJAX for the continuous block; topology moves ported from BEAST 2 (2026-10-20, session 27)
+
+**Decided (Justin, 2026-10-20).** (1) **BlackJAX** runs the NUTS transition; **our own loop** does the
+Gibbs alternation; **ArviZ** computes split $\hat R$, bulk/tail ESS, MCMC-SE and E-BFMI on (chain, draw)
+arrays. (2) Topology moves are **ported to numpy on our parent arrays, cross-checked against BEAST 2's
+own operators** (called through JPype as a test harness only, the V6 pattern) — narrow exchange first.
+**Why not Stan.** Our likelihood would have to be rewritten in Stan and re-validated (V1–V8), and Stan
+has no discrete parameters or external Gibbs step, so it could only ever do the fixed-topology toy.
+**Why not NumPyro.** Its `HMCGibbs` needs the topology step entirely in JAX; `prepare`'s lcp construction
+is numpy. BlackJAX exposes the transition as a function, `kernel(key, state, logdensity_fn, step_size,
+inverse_mass_matrix)`, so the hybrid's continuous block is the toy's code unchanged.
+**Why not a hand-written NUTS.** U-turn rule, multinomial pick (§G.4.31–33), divergence flag and
+windowed adaptation can each fail silently; a widely used implementation is the safer base.
+**Where SciPhy's topology moves come from (checked in `tools/sciphy_src`).** SciPhy has none of its own:
+its template (`fxtemplates/SciPhy.xml:231–250`) uses BEAST 2 core operators — `Exchange` narrow (weight 15)
+and wide (3), `SubtreeSlide` (15), `WilsonBalding` (3) for topology; `Uniform` node height (30), tree
+scalers, `UpDownOperator`, rate scalers and `DeltaExchange` on $\xi$ for the rest (these NUTS replaces).
+⚠ Reusing them reuses SciPhy's mixing bottleneck (§2a.4): a correct baseline, not a fast one.
+**Glue that can fail silently (any library).**
+1. After an accepted topology move, BlackJAX's cached log-density and gradient belong to the old $\tau$
+   ⇒ re-initialise the state (one gradient), and recompute $x$ from $\mathbf h$ under the new $\tau$.
+2. The engine processes internal nodes in `data.internal` order, which `prepare` sets to
+   `arange(n, nn)` — assumes child id < parent id. Narrow exchange can make $u$ a child of $p$ with
+   ${\rm id}(u)>{\rm id}(p)$ ⇒ wrong likelihood, no error. Fix: compute a post-order per topology and pass it
+   in `data.internal` (already data — no recompile); `prepare`'s numpy loop needs the same order.
+   The root is hard-coded at `nn - 1` — fine for narrow exchange, not for SubtreeSlide/Wilson–Balding.
+3. BlackJAX's stock `window_adaptation` runs NUTS steps only; for the hybrid, tune on the start tree and
+   freeze, or build the interleaved warm-up from its dual-averaging and Welford pieces.
+4. BEAST auto-tunes operator sizes throughout a run — switch off after warm-up, as for $\epsilon$ and $M$.
+**Dashboard sources (§G.4.36).** BlackJAX `NUTSInfo` (checked, v1.7.1): `is_divergent`,
+`num_trajectory_expansions` (tree depth), `num_integration_steps`, `acceptance_rate`, `energy`;
+`window_adaptation` returns the adapted $\epsilon$ and $M$, per-step warm-up info (`return_all_adapt_info`,
+for the $D/2$ drop), and accepts `initial_inverse_mass_matrix` (the Laplace start, method A). ArviZ
+(`arviz_stats`): `rhat`, `ess`, `mcse`, `bfmi`. Ours: per-draw derived quantities, monophyly-indicator
+switch counts, per-operator acceptance, truth-vs-posterior.
+**Environment.** `/data1/choij10/justin/envs/pando-hmc` = clone of `pando-jax` + blackjax 1.7.1 + arviz 1.3.0,
+jax 0.11.2 / numpy 2.5.3 / scipy 1.18.1 pinned (`envs/pando-hmc-constraints.txt`). Engine output **bitwise
+identical** to `pando-jax` on a probe ($n$=25, $k$=30: 30 per-tape log-likelihoods + 49 time-gradient entries).
+`pando-jax` is untouched.
+
+### G.4.38 The sampled density $\log\pi(q)$ for the toy, term by term; what a Jacobian does (2026-10-21, session 27)
+
+**Skeleton.** Bayes in the model's own coordinates: $p(t,\theta\mid D)\propto p(D\mid t,\theta)\,p(t\mid b,\delta,\rho)\,p(\theta)$.
+NUTS needs a density over its own unconstrained position $q=(x,\mathbf u)$, $x\in\mathbb R^{n-1}$ (ratio coordinates),
+$\mathbf u$ = log-scale parameters; only $\log\pi$ up to an additive constant and its gradient are used (force =
+gradient, acceptance = energy *differences*), so $\log p(D)$ and every prior normaliser are dropped. ⚠ They are
+needed again for bridge sampling / evidence (method C).
+**Likelihood** $\sum_z\ell_z$: tapes conditionally independent given $(t,\theta)$ (⚠ that is the A5/A8 assumption,
+§G.4.6). A function of $(t,\theta)$, not a density over them ⇒ **never takes a Jacobian**; evaluated at $t(x)$, $\theta(\mathbf u)$.
+**Tree prior** $\sum_v\log p_1(h_v)-(n-1)\log\!\int_0^1p_1$: given $n$ and the founder at height 1, internal heights are iid
+from $p_1$ normalised on $(0,1)$, placed on the nodes consistently with $\tau$ (the $x$ coordinates enforce consistency).
+A density over **heights**. Matters most where tapes say least (late nodes, §H.9.12's 2.7% of the record).
+**Why a Jacobian.** Density = probability per unit length (§G.4.11). If $\theta=g(u)$, the $u$-interval $du$ covers
+$|g'(u)|du$ of $\theta$, so $p_u(u)=p_\theta(g(u))\,|g'(u)|$. For $u=\log\Lambda_T$: $|g'|=e^u$, log-Jacobian $=u$.
+It attaches **once, to the density being changed** — conventionally written beside the prior, because the likelihood
+is not a density over $\theta$.
+⭐ **Checked (grid, 2·10⁵ points):** prior $\Lambda_T\sim\mathrm{LogNormal}(\log5.5,1)$ sampled as $u=\log\Lambda_T$. With
+the Jacobian, $u$ has mean 1.7047 = $\log5.5$, median $\Lambda_T$ 5.500. **Without it the target is exactly
+$\mathcal N(\mu-s^2,s)$**: mean 0.7047, median $\Lambda_T$ **2.023** — a 2.7× ($e^{s^2}$) shift toward small $\Lambda_T$, and the
+dashboard cannot see it (the chain samples the wrong density perfectly well).
+⚠ **Correction to my own toy sketch (2026-10-20, chat only):** I wrote the parameter part as
+$\log p(\theta)+\sum\tilde\theta$. That is right **only** if the prior is stated as a density over $\theta$. If it is stated on the
+sampled scale ($\log\Lambda_T\sim\mathcal N$), it is already a density over $u$ and adding $u$ **double-counts** — the
+mirror-image error ($+s^2$ bias). ⇒ **Rule: state each prior on the coordinate NUTS samples; then no parameter
+Jacobian appears.** The $x$ Jacobian stays, because the tree prior is fixed by the model as a density over heights.
+**The $x$ Jacobian** (engine §9). Order internal nodes root-first; $h_v=\sigma(x_v)h_{{\rm pa}(v)}$ depends on $x_v$ and ancestors
+only ⇒ $\partial h/\partial x$ triangular ⇒ determinant = product of diagonal $\partial h_v/\partial x_v=h_{{\rm pa}(v)}\,\sigma(x_v)(1-\sigma(x_v))$.
+Two factors: $\sigma(1-\sigma)$ = how fast the fraction moves per unit $x$ (0.25 at $x=0$, $\approx e^{-|x|}$ in the tails —
+the squashing); $h_{{\rm pa}}$ = the fraction is of the parent's height, so a unit of fraction is $h_{{\rm pa}}$ units of height.
+Two-node check: $\det\begin{pmatrix}\sigma'(x_r)&0\\ \sigma'(x_r)\sigma(x_v)&\sigma'(x_v)h_r\end{pmatrix}=\sigma'(x_r)\sigma'(x_v)h_r$. (General case verified on 200 trees, §H.8.7.)
+**What it does to the particle:** $\partial_{x_v}[\log\sigma+\log(1-\sigma)]=1-2\sigma(x_v)$ — a pull toward $x_v=0$ that
+cancels the squashing: without it, a uniform fraction becomes flat (improper) in $x$ and the particle drifts to
+$|x|\to\infty$ (node jammed against its parent or the present). With it, uniform fraction ↔ logistic $x$
+(checked: $P(|x|<3)=0.9051$). Each $\log h_{{\rm pa}(v)}$ term pushes parents up (more room below them). ⇒ The landscape
+in $x$ is reshaped so time spent in each $x$-region matches the probability of the heights it stands for.
+**The toy's target (stage C), priors stated on the sampled scale:**
+$$\log\pi(x,u_\Lambda,u_\Gamma)=\sum_z\ell_z\big(t(x),e^{u_\Lambda},e^{u_\Gamma}\big)+\sum_v\log\tilde p_1(h_v)+\sum_v\big[\log h_{{\rm pa}(v)}+\log\sigma(x_v)+\log(1-\sigma(x_v))\big]+\log p(u_\Lambda)+\log p(u_\Gamma)+{\rm const},$$
+$\tilde p_1=p_1/\!\int_0^1p_1$. Prior families for $u_\Lambda$, $u_\Gamma$: **open** (Justin).
+
+### G.4.39 The tree prior on node heights: one shared curve, where it comes from, what sets it (2026-10-21, session 27)
+
+**No per-node prior is chosen.** $h_v\in(0,1)$ (fraction of the experiment remaining; founder 1, harvest 0), child below
+parent. Under constant-rate birth–death with sampling $\rho$ at harvest, conditioned on $n$ sampled cells and the
+founder at height 1, the $n-1$ internal heights are iid from **one** curve, ordered onto the tree uniformly among
+orderings consistent with $\tau$ (coalescent point process; Lambert & Stadler — verify). Its CDF is
+$G(h)=[s(h)-\rho]/[s(1)-\rho]$, with $s(h)=\rho r/(b\rho+Ke^{-rh})$ = P(a lineage alive at height $h$ leaves ≥1 sampled
+descendant), $r=b-\delta$, $K=b(1-\rho)-\delta$; density $\tilde p_1=G'$. Verified in our code: V8a (engine density integrates
+to the simulator's `bds_G`, 1.3e-15) and V8⁺ (2,000 fresh forward-simulated trees per cell, worst |z| 2.55).
+**Closed-form evaluation (2026-10-21), $n$=210, $b,\delta$ from the library rule $r=\ln(n/\rho)$, $\delta=\theta b$.** Median branching
+height: $\rho$=1 → 0.099 / 0.063 ($\theta$=0.3 / 0.6) · $\rho$=0.25 → 0.198 / 0.142 · $\rho$=0.01 → 0.428 / 0.373 · $\rho$=0.0008 →
+0.542 / 0.498 (interquartile widths 0.12–0.22). ⭐ **Sparse sampling: nodes cluster near $h^*=\ln((1-\theta)/\rho)/\ln(n/\rho)$**
+(matches the median to ≤0.002 at $\rho\le0.01$) — the height at which the whole population was $\approx n/(1-\theta)$ cells: sampled
+ancestries stay apart until the population was about the sample's size, then merge fast. Full sampling: heaped near
+harvest (most divisions happen when most cells exist). $\rho$ moves the median by 0.34 of the experiment over
+0.25→0.0008 ($\approx$15 d at 45 d); $\theta$ by ≤0.06 at fixed $\rho$ — §S3's "$\rho$ dominates $\theta$" seen in the prior itself.
+**What data enter.** $n$ — yes (conditioned on; justified by §S3.4). $T$/origin — design. $\tau$ — truth in the toy. $(b,\delta,\rho)$ —
+truth in the toy, ⚠ but the simulator set $r=\ln(n/\rho)$, so even "truth" uses $n$. **No edit data** ⇒ no double counting.
+For Park: fix from outside information, or hyperprior + joint sampling (edits then inform them through the heights; ≈ one
+effective number, §S3.3.4), never a plug-in estimate from the same edits. ⚠ Park's founder is the day-3 bottleneck cell (§H.9.6).
+
+### G.4.40 Why the curve has its shape: $s(h)$, $m(h)$ and the comb (2026-10-21, session 27; figure `fig_tree_prior.png`, `src/23`)
+
+**$s(h)$ rewritten so it can be read.** With $\theta=\delta/b$ (so $b/r=1/(1-\theta)$) the formula of §G.4.39 is
+$$\frac1{s(h)}=\frac1{1-\theta}+\Big(\frac1\rho-\frac1{1-\theta}\Big)e^{-rh}.$$
+At $h=0$, $1/s=1/\rho$ (a cell at harvest is caught or not). Far back, $1/s\to1/(1-\theta)$ (the family is certain to be
+caught if it survives; it survives w.p. $1-\theta$). In between, the excess decays as $e^{-rh}$: each unit of time further
+back multiplies the family by $e^{r}$, so the chance capture misses all of it shrinks by that factor. On a log axis $s$ is
+a sigmoid from $\rho$ to $1-\theta$, midpoint $h^*$. Fates (fig b): died out $\alpha(h)$ / alive but none caught
+$F(1-\rho,h)-\alpha(h)$ / ≥1 sequenced $s(h)=1-F(1-\rho,h)$ (pgf of §S3.3.2; identity checked to $2\times10^{-13}$).
+**$m(h)$, the sampled family size given it exists:** $m(h)=\rho e^{rh}/s(h)=1+\frac{\rho}{1-\theta}\big(e^{rh}-1\big)$.
+**The comb (fig d).** Draw the tree with tips in order; each internal node sits over the gap between the two neighbouring
+tips it joins, so the $n-1$ node heights are $n-1$ "teeth". Cutting at $h$, the teeth taller than $h$ are the boundaries
+between height-$h$ families. CPP theorem: teeth are iid. Then a family is a run of tips ended by the first tooth
+$>h$ ⇒ run length geometric with mean $1/P(\text{tooth}>h)$; that mean is $m(h)$ ⇒
+$$P(\text{tooth}>h)=\frac1{m(h)},\qquad P(\text{tooth}\le h)=1-\frac1{m(h)},\qquad G(h)=\frac{1-1/m(h)}{1-1/m(1)}.$$
+(The geometric family-size law of §S3.3.2 is the same geometric — consistency, not a proof of independence.)
+Median of the unconditioned tooth: $m=2$ ⇔ $\rho(e^{rh}-1)/(1-\theta)=1$ ⇒ $h\approx h^*$ — why $h^*$ tracks the median.
+**Reading the density:** $(n-1)\tilde p_1(h)\,dh$ = expected branch points in $[h,h+dh]$ = rate at which families merge going
+back; $1-G(h)=(L(h)-1)/(n-1)$ in expectation, so **the prior is the expected lineages-through-time curve, normalised.**
+**Checks in `src/23` (`results/fig_tree_prior_numbers.json`), $n$=210, $\theta$=0.5, $\rho\in\{0.25,0.01,0.0005\}$:** $G$ = simulator
+`bds_G` to $6\times10^{-16}$; $\int\tilde p_1=1$ to $5\times10^{-10}$; Monte Carlo $s(h)$ (200,000 families × 11 heights) worst |z| 2.62;
+library node heights (20 forward-simulated trees, 4,180 nodes per $\rho$) decile occupancy 0.090–0.109 vs 0.100; medians
+curve/library 0.163/0.167, 0.395/0.393, 0.533/0.531. ⚑ $m(1)\approx421=n/(1-\theta)$ for every $\rho$ — an artefact of the
+library rule $r=\ln(n/\rho)$, not a law.
+**Use as a prior (fig f):** every internal node is scored on the same landscape $\log\tilde p_1(h_v)$; the tree prior is the sum
+(87 nats for one $\rho$=0.01 tree, up to the dropped constant); its slope is a pull toward the hump. Where the tapes are
+silent the pull wins. The curve does not encode child-below-parent — the topology (the $x$ coordinates) does.
+**Justin's reading (2026-10-21, recorded at his request; partly developed in a side conversation that is not in the
+session transcript, so this is his summary of it, not a transcript).** (i) At harvest the chance a cell is represented is
+just $\rho$; far back, $s(h)$ tends to the lineage's survival probability $1-\theta$; $e^{-rh}$ sets the hand-off between the
+two. (ii) $m(h)=\rho e^{rh}/s(h)$ is the clearest form: expected sequenced descendants ($\rho e^{rh}$) divided by the chance
+there are any. (iii) The comb: whether each tooth exceeds $h$ is an independent coin with $P=1/m(h)$, so the number of
+tips up to and including the first tooth $>h$ is geometric — that run is a height-$h$ family — and the density is
+$\tilde p_1=dG/dh$. (iv) Panel e shows how strongly $\rho$ acts: lowering it drives the prior density of branch points near
+harvest toward 0 and moves them further back in time (larger $h$). ⚑ Gloss on (iv): recent divisions still happen at the same rate. They join cells that were not sampled, so the sampled tree cannot see them. The prior puts few
+branch points near harvest because two *sampled* cells rarely share a recent ancestor when $\rho$ is small. ⇒ On Park,
+where mouse $\rho$ is unknown, the late-node dates lean on exactly this term (§G.4.39: $\rho$ moves the median by 0.34 of the
+experiment, ≈15 d).
+
+### G.4.41 Parameter priors for the toy: $u_\Lambda=\log\Lambda_T$, $u_\Gamma=\log\Gamma_T$ (2026-10-21, session 27; PROPOSED, not approved)
+
+**What the two parameters are, in the engine.** Expected edits on branch $c$, tape $z$, over $[t_0,t_1]$:
+$\mu=r_z\,\Lambda_T\,m_c\,[W(t_1)-W(t_0)]$, $W$ the normalised cumulative rate shape ($W(1)=1$). With $r_z=m_c=1$, $\Lambda_T$ =
+**expected edits per tape over the whole experiment, before the $N$=6 cap** (edits/tape). Silencing: survival of a tape
+along a root-to-tip path is $e^{-\Gamma_T}$, so $\bar H=1-e^{-\Gamma_T}$ = expected fraction of tip×tape entries silenced at
+harvest; $\Gamma_T$ is dimensionless (cumulative hazard), $\Gamma_T\approx\bar H$ for small $\bar H$.
+**What the prior must do — the likelihood's shape in $u$.** $\partial\ell/\partial u_\Gamma=\Gamma_T\,\partial\ell/\partial\Gamma_T\to0$ as
+$u_\Gamma\to-\infty$: in log coordinates the likelihood flattens to a **shelf** at the zero-silencing value. If the data are
+compatible with no silencing, the posterior's left tail in $u_\Gamma$ **is** the prior's left tail — the prior alone stops the
+drift (§G.4.38, term 3). $\Lambda_T$ is walled on both sides by the data, not the prior: too small leaves tapes
+empty; too large saturates every tip, which unsaturated tip reads contradict (every tip's path has length 1).
+Its weak direction is the partial rate–time trade with internal heights (a shared prefix measures $\Lambda_T t_v$), broken by
+the tips. ⇒ For $\Lambda_T$ the prior is a backstop (expected, not measured); for $\Gamma_T$ it is load-bearing
+whenever silencing is weak.
+**Family: Normal on the sampled coordinate** — no Jacobian (§G.4.38 rule); a quadratic bowl in $u$ is the easiest wall for
+HMC (the mass matrix fits it); uncertainty about a positive rate is naturally "within a factor of".
+**Proposed centres and widths — chosen to cover the library's truths, because SBC will draw truths from this prior:**
+$u_\Lambda\sim\mathcal N(\log4,\,0.5)$: centre = geometric mean of the library's $\Lambda_T\in\{2.9,5.5\}$ (both at $|z|=0.64$);
+95% interval 1.50–10.7 edits/tape. $u_\Gamma\sim\mathcal N(\log0.06,\,1.0)$: centre ≈ geometric mean of the library's
+$\Gamma_T$ range 0.010–0.40 ($\bar H$ 0.01–0.33, ends at $z=-1.79/+1.90$); 95% interval $\bar H$ 0.008–0.35; $P(\bar H>0.5)=0.7\%$.
+Readable consequences of the $\Lambda_T$ interval (one tape, $r=1$, Poisson capped at $N$=6): at $\Lambda_T$=1.5 / 4 / 10.7,
+saturated at harvest 0.4% / 21% / 96% of tapes, empty 22% / 1.8% / 0.002%, mean realised depth 1.50 / 3.80 / 5.93 sites.
+⚠ **Open, for Justin:** (a) the $\bar H=0$ clone has no finite truth in $u_\Gamma$ ⇒ truth-in-interval is undefined there;
+use $\bar H\ge0.05$ for the toy and treat $\bar H=0$ as a separate boundary probe. (b) My predicted fingerprint "very broad
+prior ⇒ E-BFMI < 0.3" is a guess: a Gaussian on $u$ is a well-conditioned direction and may not trigger it; a
+heavy-tailed prior (Cauchy on $u$) is the likelier provocation. (c) The library has only two $\Lambda_T$ values, so SBC needs
+fresh decorations at prior draws (editing decoration is 0.05 s/tree at $n$=210, §S4.9). (d) For Park: $\Lambda_T$ may take the
+in-vitro clock as an informed prior (§H.9), ⚠ never anchored on $E(45)$=4.88 (per recovered tape, depth-biased); $\Gamma_T$
+must not be informed by Park's own missingness (double count).
+
+### G.4.42 Which editing and silencing parameters get priors, and where those priors may come from (2026-10-21, session 27; DISCUSSION, nothing approved)
+
+**The three editing quantities are one product.** $\mu=r_z\,\Lambda_T\,m_c\,\Delta W$: $\Lambda_T$ = level, $r_z$ = per-tape speed,
+$W$ = time shape ($W(1)=1$). Multiplying every $r_z$ by $c$ and $\Lambda_T$ by $1/c$ changes nothing ⇒ $\Lambda_T$ means "the average
+tape" only through a convention on $r$ (the simulator's $E[r]=1$, §S5). Fixing $\Lambda_T$ and freeing unconstrained $r_z$ is a
+legitimate re-parameterisation — the overall level then lives in the $r_z$, and still needs a prior there. ⚠ In a sampler
+nothing is "optimised": a quantity is fixed (an assumption), sampled (needs a prior), or plugged in from the same data
+(empirical Bayes — understates uncertainty, must be flagged).
+**$\Lambda_T$ centred on the average observed edits per tape — two problems.** (i) Not the same quantity: observed depth is capped
+at $N$ and averaged over heterogeneous $r_z$, so it sits below $\Lambda_T$ (one tape at $\Lambda_T$=5.5: mean realised 4.79); depth-0
+censoring and depth-dependent dropout push the other way (§S3, §S5). (ii) Same data twice. For $\Lambda_T$ this costs little — the
+likelihood walls it on both sides (§G.4.41), so a centre from the data is ~one pseudo-observation against $nk$ reads — but it
+breaks SBC, which needs the prior fixed before the data. ⇒ Toy: the fixed §G.4.41 prior. Park: an independent centre (the
+in-vitro clock, §H.9) or a data-informed centre with a wide $s$ **plus a prior-sensitivity check** (shift the centre by one
+prior SD; the posterior should move by a small fraction of its own SD). Width: choose $s$ as a factor ($e^{1.96s}$ either way at
+95%) and read it through the prior predictive (fraction of tapes saturated / empty).
+**$r_z$: a hierarchical prior, non-centred.** $\log r_z=-\sigma_r^2/2+\sigma_r\eta_z$, $\eta_z\sim\mathcal N(0,1)$ (the simulator's own form,
+$E[r]=1$), $\sigma_r$ with a half-normal prior. Needed: a tape saturated (or empty) in every cell has a flat likelihood in $r_z$ ⇒
+improper without a prior. Not double counting: the spread across $k$ tapes is learned from the $k$ tapes (partial pooling).
+Non-centred because $(\sigma_r,r_z)$ in centred form is Neal's funnel (§G.4.36). Later: a joint prior with $\beta_z$
+(corr($r_z$, dropout) −0.33 to −0.63 on Park, §S3) and the closed-locus mixture (§S5).
+**The time shape $W$: the editing data cannot see it at all.** ⭐ **Verified (2026-10-21, scratch probe, 12 tips, 5 tapes):**
+replacing a constant rate by a burst (levels 3:1 over the two halves) and remapping every node time by $g=W^{-1}$ gives the
+**identical** log-likelihood (−507.8042828675 both, difference 0.0e+00); the burst at the original times differs by 52.5 nats
+(control). This is §S4's result ($\Lambda$-time is SciPhy's model) seen in the engine: the reads constrain $\Lambda(t_v)$, never $t_v$.
+Only calendar-time information breaks the tie — the tree prior (log prior −13.77 vs −11.44 at the two time sets, 2.3 nats on
+11 nodes), silencing with an assumed shape (0.30 nats at $\Gamma_T$=0.3), composition epochs, known anchors (day-3 bottleneck,
+harvest, Dox windows). ⇒ **A sampled $W$ is decided by its prior and the tree prior, and every date moves with it.** Recommendation:
+fix $W$ as an explicit assumption (constant; or the shape implied by the in-vitro clock after a saturation + heterogeneity
+fit — ⚠ $A<N$, §H.9) and report dates under both as a sensitivity analysis, rather than sample it. Toy: fixed at truth.
+**$\Gamma_T$ from the silencing-event tests — why not as a prior.** (i) Same Park data ⇒ double count. (ii) Different quantity: the
+catalogue (§0a) counts heritable losses detectable in clades of ≥4–5 cells, as a share of *missing* entries, at a threshold;
+terminal-branch silencing looks like dropout and is invisible to it ⇒ a threshold-dependent lower bound, not $\bar H$. (iii) ⭐ **It
+has no power exactly where the prior is load-bearing**: the prior matters on the shelf (§G.4.41) — weak silencing, small
+clones — and the catalogue finds **zero events in clones < 20 cells**. It informs large clones, whose likelihood needs no help.
+Inflating the variance does not repair this: on the shelf the prior *is* the posterior. ⚠ Also: in a single-clone fit with
+$\beta_z$ free, silencing on the clone's stem (a tape lost in every cell — the "clone-wide layer") trades against $\beta_z$.
+**Recommended route:** a hierarchical prior across clones, $\log\Gamma_{T,C}=\mu_\Gamma+\sigma_\Gamma\eta_C$ — large clones teach $(\mu_\Gamma,\sigma_\Gamma)$,
+small clones borrow — either jointly, or two-stage on *disjoint* clones (fit large clones, their posterior becomes the prior
+for the rest). Another arm (Subclone/Initial: different cells, same construct) is an independent source but in vitro, on
+a different time scale. **The event tests, variogram (`73`) and ladder (`77`) become posterior predictive checks:** simulate from
+the fitted posterior, run the same scripts, compare — their information enters without being counted twice.
+
+### G.4.43 Why MCMC needs a prior even when it is not meant to inform; how weak is safe (2026-10-21, session 27)
+
+**(1) A sampler needs a distribution.** $L(\theta)=p(D\mid\theta)$ is a density over data, not over $\theta$; it need not integrate
+to anything finite over $\theta$. The prior makes $L\,p$ a density. "No prior" is a **flat prior in whatever coordinate the
+code uses** — still a choice, and coordinate-dependent (§G.4.38: flat in $\Gamma_T$ ≠ flat in $\log\Gamma_T$).
+**(2) Properness.** On a likelihood shelf (§G.4.41) a flat prior in $u$ gives infinite mass ⇒ improper posterior. MCMC on an
+improper target still prints numbers; chains just never agree (R̂, ESS). With flat-in-$\Gamma_T$ the same shelf is proper
+(mass ∝ shelf length in $\Gamma_T$) — the coordinate decides.
+**(3) Where the data are strong the prior washes out — computably.** Gaussian likelihood in $u$ with SD $\sigma_L$, prior SD $s$:
+posterior mean $=w\,\mu_{\rm prior}+(1-w)\,\hat u$, $w=\sigma_L^2/(\sigma_L^2+s^2)$; posterior SD $=(\sigma_L^{-2}+s^{-2})^{-1/2}$. "Weak" means
+$s\gg\sigma_L$, relative to the likelihood, not absolute.
+**(4) Where the data are flat the prior IS the answer.** Stylised check (exact arithmetic, step likelihood: flat for $\Gamma_T<0.02$,
+zero above — i.e. "data rule out more than ~2% silencing"), prior $u_\Gamma\sim\mathcal N(\log0.06,s)$: posterior median $\Gamma_T$ =
+0.018 / 0.013 / 0.0038 / $3.5\times10^{-5}$ at $s$ = 0.5 / 1 / 3 / 10; $P(\bar H<0.001)$ = 0.000 / 0.000 / 0.24 / 0.75. Same data;
+a "vaguer" prior reports less silencing, because it puts more mass far out on the shelf. Vague ≠ neutral.
+**(5) HMC costs of very wide priors.** Long walks along flat directions (deep trees, many gradients); warm-up starts and
+adapts in absurd regions; $e^{u}$ underflow far out; wide hyperpriors (e.g. on $\sigma_r$) make funnels.
+**(6) Evidence (bridge sampling, method C).** The marginal likelihood averages $L$ over the prior; widening a prior on a
+parameter the data pin lowers the evidence by ≈ log(prior width / posterior width) — arbitrarily (Lindley). Vague priors make
+model comparison meaningless.
+**(7) SBC** draws truths from the prior: a very wide prior tests calibration on absurd datasets (all tapes full, all silenced).
+⇒ **Rule: weakly informative** — exclude only the physically absurd, with the scale stated in readable units; then check
+sensitivity. Strongly identified ($\Lambda_T$): weak is fine and checkable. Flat directions ($\Gamma_T$ shelf, all-saturated $r_z$, $W$,
+hyperparameters): no setting is neutral, so the choice must be stated and reported.
+
+### G.4.44 The likelihood's situation, parameter by parameter (2026-10-21, session 27; derived from the kernel, one item verified)
+
+**Principle (Justin's quote, agreed with three refinements):** the prior does real work (a) where the data are silent, (b)
+**along exact symmetries** — the data constrain a combination, the prior/constraint fixes the coordinate along it, and
+(c) for **many individually weak parameters** (pooling). Width still matters for evidence (§G.4.43 (6)) and SBC (7).
+**Situations.** *Pinned*: likelihood falls on both sides — weak prior, checkable. *Shelf*: in the sampled coordinate the
+likelihood goes level toward one end because the effect becomes invisible (0 silencing; a tape already full) — the prior
+sets that tail. ⭐ **A shelf and a boundary maximum are the same thing in two coordinates**: in $\Gamma_T$ the likelihood peaks
+against the wall at 0 with finite slope; in $\log\Gamma_T$ that wall is pushed to $-\infty$ and the approach becomes a shelf.
+*Exact symmetry (ridge)*: a direction of exactly constant likelihood — fix by constraint or reparameterisation, not by
+leaning on a prior. *Soft trade*: correlated, separable with enough data. *Many weak*: per-cell/tape/branch — hierarchical.
+*Second-level*: not in the likelihood at all, informed only through the heights. *Discrete plateau*. *Fixed assumption*.
+**The parameters** (engine `prm` + tree):
+- Node heights $h_v$ ($n-1$): bounded $(0,h_{\rm pa})$; boundary-finite (a zero-length branch is allowed if no edit is needed
+  on it); early nodes pinned, **late nodes near-flat** once tapes are full (only the Poisson "no edits here" slope) ⇒ tree prior.
+  Exact symmetry with $W$ (verified §G.4.42); soft trade with $\Lambda_T$.
+- Topology $\tau$: discrete; **exact plateaus** among genotype-identical cells; prior = BD ranked-tree prior; MH.
+- $\Lambda_T$: $(0,\infty)$; pinned both sides by tips (empty / all full). Exact symmetry with the mean of $r$ (convention).
+  ⚠ Missing parameter: $\Lambda_{\rm pre}$ fixed 0 (Park ≈1.21 edits/tape) — absorbed into $\Lambda_T$/root height if real.
+- $r_z$ ($k$): $(0,\infty)$; usually pinned; **right shelf** for a tape identical-and-full in every cell, **left shelf** for a tape
+  missing in every cell (depth-0 censoring explains it); soft trade with $\beta_z$ (slow tape ⇒ more depth-0 ⇒ more missing).
+  Many weak ⇒ hierarchical.
+- $W$ rate shape ($G-1$ free on a simplex): **exact symmetry with node times** — the reads never see it; only tree prior,
+  silencing shape, composition epochs, anchors. ⇒ fixed assumption + sensitivity.
+- $\xi$ ($E\times M$, simplex per epoch): frequent symbols pinned (huge counts); **unobserved symbols: boundary maximum at
+  $\xi_a=0$ = shelf in $\log\xi_a$**. Over-determined at the population level ⇒ plug-in costs little; Dirichlet otherwise. In
+  ENGRAM a time-varying $\xi$ is the science, not a nuisance.
+- $\Gamma_T$: $[0,\infty)$; right side falls; **left: boundary maximum / shelf** when silencing is weak. Soft trades: with
+  $\alpha,\beta$ (only heritability separates silencing from dropout) and with $r_z\Lambda_T$ (depth-0 censoring is also heritable,
+  §S5); stem silencing vs $\beta_z$ in single-clone fits.
+- Silencing shape ($\zeta_0$ levels): like $W$ but weaker — identified only through which clade depths lose tapes. Fix.
+- $\alpha_c$ ($n$), $\beta_z$ ($k$): logits on $\mathbb R$. **Exact symmetry**: $\alpha+c$, $\beta-c$. Upper side falls steeply (observed
+  reads have weight $1-\pi\to0$); lower side approaches a constant (missing entries left to censoring/silencing) — a shelf
+  only if that constant is not tiny. $\alpha_c$: $k$ entries each ⇒ many weak ⇒ hierarchical; $\beta_z$: pinned in large
+  clones, shared across clones. ⚠ $\alpha_c$ is a cell state, not iid (§H.9).
+- $m_c$ (per branch, fixed 1): if freed, exact trade with branch length per branch ⇒ only the tree prior + a relaxed-clock
+  hierarchy separate them.
+- $b,\delta,\rho$: **not in the likelihood**; second-level, through the heights. ⭐ **Exact ridge, from §G.4.40:**
+  $m(h)=1+\frac{\rho b}{r}(e^{rh}-1)$ and $G=[1-1/m(h)]/[1-1/m(1)]$ ⇒ the tree prior depends only on $r=b-\delta$ and
+  $\rho b/r=\rho/(1-\theta)$ — three parameters, two combinations (the §S3 "two effective parameters", now as a formula).
+- Fixed structure: $N$, $M$, knot positions, $T$, founder at height 1, all tips at harvest.
+**⭐ MEASURED 2026-10-21 (profile/slice run, engine README "Session 27"; one simulated clone, $n$=210, $k$=30).** Confirmed:
+$\Lambda_T$ pinned (95% width 0.07–0.18 log units; prior shrinkage ≤ 1%); $\Gamma_T$ left shelf at $\bar H$=0 (data exclude $\bar H$ above
+2.1% / 0.47% at $\Lambda_T$ 2.9 / 5.5) and pinned at $\bar H$=0.10 (width 0.70 log units); $r_z$, $\beta_z$ pinned for read tapes; $\alpha_c$
+"many weak" (width 1.7–2.5 logit units); $\alpha/\beta$ and $\Lambda_T/r$ symmetries exact; **$W$ vs heights exact at $\bar H$=0 and
+broken by only ≤ 4.3 nats at $\bar H$=0.10**. ⚠ **Corrections to the list above:** (i) "late nodes near-flat once tapes are
+full" — **not seen** at $\Lambda_T\le5.5$ (the late node was better constrained at 5.5); (ii) **new:** a tape never read
+(silenced on the founder's stem) leaves its $r_z$ and $\beta_z$ completely free and, under a mean-log-$r$ constraint, its $r_z$
+absorbs the overall level — $\Lambda_T$ flat over 1.2–3.5 — so the hierarchical prior on $\log r_z$ is **required**, not optional.
+⚠ At $\Lambda_T$=5.5 the profile maximum is 8% above the truth, outside its ±4% half-width (maximisation over 481 nuisance
+parameters, or one dataset — untested).
+
+### G.4.45 Prior options for the editing amount $\Lambda_T$ (2026-10-21, session 27; DISCUSSION, nothing chosen)
+
+**What the run says the prior must handle** (§G.4.44 measured): $\Lambda_T$ pinned (95% profile width 0.07–0.18 log units);
+the profile is ~2.5–3× wider than the slice (curvature estimate on the 0.15 grid: 0.14–0.20 vs 0.06) ⇒ heights, speeds and
+dropout absorb part of a change in $\Lambda_T$, so fixing $\Lambda_T$ would understate their uncertainty; the level is exactly
+interchangeable with the mean tape speed, and a never-read tape re-opens that symmetry under a mean constraint.
+**Options.** (A) $\log\Lambda_T\sim\mathcal N(\log4,0.5)$ fixed, weakly informative — prior weight ≤ 1% (Gaussian
+$w=\sigma_L^2/(\sigma_L^2+s^2)$ with $\sigma_L$ = width/3.92); covers the library; prior predictive 0.4–96% of tapes saturated.
+(B) very wide / log-uniform — equally irrelevant for estimation (same evidence), but SBC draws absurd clones and the
+evidence (method C) is penalised ≈ log of the extra width. (C) informative from the in-vitro clock — the only option that
+would matter when $\Lambda_{\rm pre}$ is added (both put edits on the stem); ⚠ conversion problems (capped, per *recovered*
+tape, $A<N$, flask ≠ lung). (D) data-informed centre — unnecessary (A already negligible) and breaks SBC. (E) fix
+$\Lambda_T$ — understates height uncertainty (the 2.5–3× above). **Where the level lives:** (F1) $\Lambda_T$ plus a non-centred
+hierarchical $\log r_z=-\sigma_r^2/2+\sigma_r\eta_z$ — the prior holds an unread tape; (F2) hard mean-log-$r$ constraint —
+**shown to leak** (flat $\Lambda_T$ 1.2–3.5 with one unread tape); (F3) no $\Lambda_T$: $\log(\Lambda_Tr_z)\sim\mathcal N(\mu,\sigma_r)$ with a
+hyperprior on $\mu$ — the same model as F1 written as a hierarchical mean.
+**F1 + A in practice (2026-10-21).** Sampled: $u_\Lambda=\log\Lambda_T$, $\eta_z$ ($k$), $u_\sigma=\log\sigma_r$; derived $r_z=\exp(-\sigma_r^2/2+\sigma_r\eta_z)$.
+Log prior $=-\frac{(u_\Lambda-\log4)^2}{2\cdot0.5^2}-\frac12\sum_z\eta_z^2+\log p(u_\sigma)$, all on sampled coordinates ⇒ no Jacobian. The likelihood
+sees only the absolute rates $a_z=\log\Lambda_T+\log r_z$; the split into level and speeds is the prior's. ⇒ $\Lambda_T$ means "the
+average tape" and inherits the uncertainty of an average over $k$ tapes, $\approx\sigma_r/\sqrt k$: Park-like panel SD of $\log r$
+**0.352** (200,000 simulated tapes; this clone's 30: 0.281) ⇒ **0.064 at $k$=30, 0.027 at $k$=166**, against the profile's
+$\sigma_L$ 0.018–0.047 (which had the split fixed by the mean constraint). ⇒ Prediction: under F1 the posterior of $\Lambda_T$ is
+wider than the profile suggested — correct, not a defect; dates depend on the $a_z$, not on the split. Non-centred is the safe
+default (an unread tape is a weakly-informed group); per-tape widths 0.14–0.47 log units vs $\sigma_r\approx0.35$ say most tapes
+are moderately informed, so centred might also work — a geometry choice, same model; decide from divergences/E-BFMI.
+Interaction: prior predictive check; contraction (posterior SD / prior SD) per parameter; sensitivity by importance
+reweighting the posterior draws with $p'/p$ (PSIS, check $\hat k$) instead of re-running; SBC draws truths from the same prior.
+Under F1 the level's prior pull is still small: $w=0.064^2/(0.064^2+0.5^2)=1.6\%$ at $k$=30. **Why $\sigma_r$ and $\eta_z$:** a fixed
+$\log r_z\sim\mathcal N(0,1)$ asserts the tape spread (×/÷7 at 95%) instead of learning it; learning $\sigma_r$ from the read tapes
+is what informs unread/weakly-read ones (partial pooling). $\eta$ is only a change of coordinates for HMC (non-centred ⇒ no
+funnel); centred and non-centred are the same model. Option: drop the $-\sigma_r^2/2$ ⇒ $\Lambda_T$ = the *median* (geometric-mean)
+tape and no $\Lambda_T$–$\sigma_r$ coupling; simulator truth then converts as $\Lambda_T\,e^{-\sigma_r^2/2}$. Open (Justin).
+⭐ **DECIDED (Justin, 2026-10-21): drop the constant** — $\log r_z=\sigma_r\eta_z$, $\Lambda_T$ = the median tape's expected edits.
+(Why the constant gave mean 1: $E[e^X]=e^{m+\sigma^2/2}$ for $X\sim\mathcal N(m,\sigma^2)$, by completing the square; checked by
+2·10⁶ draws: mean 1.000 / 1.002 with it at $\sigma$ = 0.35 / 1, 1.063 / 1.651 without.)
+
+### G.4.46 Prior options for the tape-speed spread $\sigma_r$ (2026-10-21, session 27; DISCUSSION)
+
+**Evidence.** Simulator Park-like panel: SD of $\log r$ 0.352 (this clone's 30 tapes 0.281); its truth is a two-class
+mixture (closed loci ×0.6, 15%) × lognormal ($s_r$=0.3), so a single lognormal is already an approximation. Profile run:
+read tapes pinned to $\sigma_L$ ≈ 0.036–0.12 (widths 0.14–0.47/3.92) ≪ $\sigma_r$ ⇒ tapes individually well measured ⇒ $\sigma_r$ is
+learned from the $k$ tapes with relative SE ≈ $1/\sqrt{2(k-1)}$ = 0.13 at $k$=30, 0.055 at 166 (derived approximation; per-tape
+noise inflates it slightly) ⇒ a log-scale prior of SD 0.5 pulls by ≈ 6%, SD 1 by ≈ 2%. Boundary: $\sigma_r\to0$ = all tapes
+identical; Park clearly is not (per-tape depth 1.33–5.54 on Mouse3; $A<N$).
+**Options.** (A) half-normal on $\sigma_r$ — standard weakly informative, allows "no spread", needs the $+\log\sigma_r$ Jacobian
+when sampled in log. (B) $\log\sigma_r\sim\mathcal N(\mu,s)$ — no Jacobian, density → 0 at $\sigma_r$=0 (keeps SBC draws and the
+sampler away from the zero-spread neck), but excludes "identical tapes" a priori. (C) PC prior: exponential on $\sigma_r$ set by
+$P(\sigma_r>U)=\alpha$ — shrinks toward identical tapes unless the data object; Jacobian; mass at 0. (D) half-Cauchy — heavy
+tail admits absurd spreads (SBC, E-BFMI). (E) fix $\sigma_r$ — asserts; plug-in double counts (small, the data pin it).
+(F) Park: the 166 integrations are **shared by every clone and arm**, so $r_z$ can be one parameter per tape across clones
+(pooling across clones), or an independent arm (Initial/Subclone) can supply a per-tape prior — ⚠ in vitro ≠ in vivo.
+(G) extensions: a two-class mixture (closed/open loci), or a joint prior on $(\log r_z,\beta_z)$ with a correlation (Park:
+corr(rate, dropout) −0.33 to −0.63).
+⭐ **DECIDED (Justin, 2026-10-21):** toy uses **(B) $\log\sigma_r\sim\mathcal N(\log0.35,\,0.5)$** (95% 0.13–0.93), non-centred
+$\log r_z=\sigma_r\eta_z$. ⚠ SBC must draw tapes from this lognormal, not the simulator's closed-locus mixture (that is a separate
+misspecification test). **Scope: one tree at a time** for now — no parameters shared across clones; (F) kept as a possible
+later direction, not ruled out.
+
+### G.4.47 Prior options for the silencing exposure $\Gamma_T$ (2026-10-21, session 27; DISCUSSION)
+
+**Evidence (§G.4.44 measured).** $\bar H$=0: left shelf; data exclude $\Gamma_T$ > 0.021 / 0.0048 ($\Lambda_T$ 2.9 / 5.5) and say nothing
+below. $\bar H$=0.10: pinned, width 0.70 log units (prior pull ≈ 3% at SD 1). One tree at a time (decided) ⇒ no pooling across
+clones, so in a clone with weak or no silencing — and Park's median clone is ~7–8 cells — **the prior alone sets the answer
+below the data's edge.** Soft trades: dropout $\alpha,\beta$ (only heritability separates them), depth-0 censoring, unread tapes.
+**The decisive property is the prior's density near $\Gamma_T=0$, not its width.** Treating the data edge $w$ as a hard wall:
+a prior whose density vanishes at 0 (lognormal) and rises up to $w$ piles the posterior against the wall ("silencing ≈ $w$");
+a prior with nonzero density at 0 gives ≈ uniform on $(0,w)$ (median ≈ $w/2$, "silencing below $w$"). Derived, not run.
+**Candidates, prior properties only (exact):**
+| prior | median $\Gamma_T$ | $P(\Gamma_T<0.0048)$ | $P(\Gamma_T<0.021)$ | 95% upper $\bar H$ | $P(\bar H>0.33)$ | density at 0 |
+| (A) $\log\Gamma_T\sim\mathcal N(\log0.06,1)$ | 0.060 | 0.006 | 0.147 | 0.267 | 0.029 | 0 |
+| (A2) $\mathcal N(\log0.03,1.5)$ | 0.030 | 0.111 | 0.406 | 0.298 | 0.042 | 0 |
+| (B) half-normal on $\Gamma_T$, scale 0.15 | 0.101 | 0.026 | 0.111 | 0.255 | 0.008 | > 0 |
+| (E) exponential on $\Gamma_T$, mean 0.1 | 0.069 | 0.047 | 0.189 | 0.259 | 0.018 | > 0 |
+| (F) Beta(1,10) on $\bar H$ | ($\bar H$) 0.067 | 0.046 | 0.190 | 0.259 | 0.018 | > 0 |
+(E) and (F) are nearly the same prior (Beta(1,$b$) ≈ exponential at small $\bar H$). B/E/F are stated on $\Gamma_T$ or $\bar H$ ⇒ sampled
+in $\log\Gamma_T$ they need the Jacobian $+u_\Gamma$; their left tail in $u$ then decays like $e^{u}$ — proper, HMC-friendly.
+Also: (C) a natural-scale/softplus coordinate (boundary at 0 ⇒ the V5-type divergences); (D) spike-and-slab or a
+$\Gamma_T=0$ vs $>0$ model comparison — answers "is there silencing?" but discrete / slab-width-sensitive (Lindley);
+(G) external informative prior (another arm in vitro; or two-stage: large clones' posterior → prior for small ones, which
+keeps single-tree fits); (H) fix $\Gamma_T=0$ — misattributes heritable loss to dropout; a sensitivity run only.
+**Jacobian for (E), checked.** $p_u(u)=p_\Gamma(e^u)\,e^u$ ⇒ $\log p_u=-e^u/m-\log m+u$. Numerically: integrates to 1.000000; mean $u$
+−2.8798 vs −2.8774 from 2·10⁶ exact draws; $P(\Gamma<0.0048)$ 0.0469 vs 0.0464. **Without the $+u$ the target is improper**: its
+integral over $u\in(-L,5)$ is 7.1 / 27.1 / 97.1 at $L$ = 10 / 30 / 100 (grows ∝ $L$) — on the silencing shelf the particle would
+drift to $-\infty$. With it the left tail decays as $e^u$.
+**Over-attribution to silencing (Justin's concern).** The model does not assign events; pruning sums both explanations and
+the posterior weighs them. Rough arithmetic (equal technical dropout $\pi$=0.3, silencing only on the clade's stem, median
+stem lengths of the run's tree): P(silencing | all $m$ cells of a clade missing) ≈ $s/(s+(1-s)\pi^m)$, $s=1-e^{-\Gamma_T\ell}$ —
+at $\Gamma_T$=0.1: **0.05 (single cell, stem 0.16), 0.09 (2), 0.32 (3), 0.64 (5)**; at $\Gamma_T$=0.0048: 0.003 / 0.005 / 0.02 / 0.08.
+⇒ a lone missing entry among relatives that have the tape is ~95% dropout *because $\pi\gg s$*; the prior acts only through
+$\Gamma_T$, which the data pin wherever silencing is substantive. ⚠ **The real over-attribution risk is misspecification, which
+no prior fixes:** heritable *technical* missingness — related cells sharing low expression ($\alpha_c$ is a cell state, §H.9) —
+can only be explained by this model as silencing. Defences: a cell-factor / heritable-$\alpha$ model; posterior predictive checks
+(`73`/`77`); per-entry P(silenced | data) from the pruning (gradients w.r.t. tip emissions) checked for calibration in
+simulation; a negative control fitted to correlated-but-non-heritable dropout. ✓ Partial evidence: in the profile run's
+$\bar H$=0 clones (iid dropout + heritable depth-0 censoring) the likelihood's maximum sat at the grid floor $\Gamma_T=10^{-5}$ —
+no silencing invented. Not tested: correlated technical dropout.
+**Teaching figure `fig_jacobian.png` (`src/26`, numbers `results/fig_jacobian_numbers.json`; 2026-10-22).** Likelihoods are the
+profile curves of the 10-21 run (illustrative; profile ≠ marginal). Shelf clone ($\Lambda_T$ 2.9, $\bar H$=0): posterior median $\Gamma_T$
+**0.0066 with the Jacobian, 2.3e-8 without** (cut at $u=-30$; keeps falling as the cut moves). Pinned clone ($\Lambda_T$ 5.5,
+$\bar H$=0.10): **0.0798 vs 0.0773** — the Jacobian matters where the data are silent. **Shelf, E vs A:** median 0.0066 vs 0.0128,
+95% upper 0.023 vs 0.028; E's posterior is highest at 0, A's is 0 at 0. Rough attribution P(silencing | m cells missing
+together), m = 1/3/5: shelf **E 0.005/0.037/0.12, A 0.007/0.060/0.19**; data-silent (posterior = prior) **E 0.049/0.27/0.52, A
+0.048/0.26/0.52** ⇒ ⭐ the density near 0 matters only where the data cap $\Gamma_T$ from above; where the data say nothing,
+attribution is set by the prior's **scale** (means: E 0.1, A 0.099), not its shape. ⇒ the mean $m$ is the real knob for
+data-poor clones; smaller $m$ = fewer silencing calls but under-calls real heritable loss. Not a substitute for the
+misspecification defences above.
+⭐ **DECIDED (Justin, 2026-10-22): the toy includes a no-silencing clone** ($\bar H$=0) as the shelf test.
+⚠ **CORRECTION to the table above ("E and F are nearly the same prior"): they are EXACTLY the same prior.** With
+$\bar H=1-e^{-\Gamma_T}$, $d\Gamma_T/d\bar H=1/(1-\bar H)$, an exponential of mean $m$ on $\Gamma_T$ becomes
+$p(\bar H)=\frac1m(1-\bar H)^{1/m-1}$ = **Beta(1, 1/m)** on $\bar H$ (checked: pdf difference 8.9e-15; quantiles of 2·10⁶ draws match
+Beta(1,10) to ≤6e-5). In $u=\log\Gamma_T$ both reduce to $\log p(u)=-\Gamma_T/m+u-\log m$. The table's small differences were
+$\Gamma_T$-vs-$\bar H$ thresholds (0.0048 vs 0.0047), not different priors. ⇒ The choice is only of **how to state it** (Beta(1,$b$)
+on the readable fraction $\bar H$; exponential on the engine's hazard $\Gamma_T$) and of **how it generalises**: Beta($a$,$b$) with
+$a>1$ moves the mode off 0 (silencing "probably present", without the log-normal's zero at 0), $a<1$ spikes at 0; the
+exponential's generalisation is Gamma($k$) on $\Gamma_T$. They differ only once $a\ne1$ / $k\ne1$. The remaining real choice is $m$ ($=1/b$).
+⭐ **DECIDED (Justin, 2026-10-22): silencing prior for the toy = Beta(1,10) on $\bar H$ ≡ exponential (mean 0.1) on $\Gamma_T$**,
+sampled as $\log\Gamma_T$ with the $+u$ Jacobian; revisit after the toy has been run.
+
+### G.4.48 Prior options for cell and tape dropout $\alpha_c$, $\beta_z$ (2026-10-22, session 27; DISCUSSION)
+
+**Model:** $\pi_{cz}=\sigma(\alpha_c+\beta_z)$, $n$ cell offsets + $k$ tape offsets. **Evidence.** Profile run: shift $\alpha+c$/$\beta-c$ exactly
+flat; $\alpha_c$ widths 1.7–2.5 logit units ($\sigma_L$ 0.43–0.64, 30 entries/cell) against the simulated spread 0.70 ⇒ a
+hierarchical prior shrinks a cell 28–45% toward the mean (Gaussian weight); $\beta_z$ widths 0.66–1.7 ($\sigma_L$ 0.17–0.43, 210
+entries/tape) against the simulated spread **1.23** (panel: $s_\beta$=1 plus the closed-locus shift 2 on 15% of tapes; 2·10⁵
+tapes) ⇒ shrinkage 2–11%; a never-read tape's $\beta_z$ is flat. Simulated corr($\log r_z$, $\beta_z$) = **−0.30** (closed loci are
+slow and poorly read); Park −0.33 to −0.63. Simulated clone: 35% of entries missing, typical tape dropout $\sigma(\bar\beta)$=0.24.
+Park: the ladder's per-cell rung (M2) was **negative out of sample on Subclone and Pre-TX** (strict ≥100-tape QC) and
+positive on the mice ⇒ per-cell offsets can be pure noise where QC is strict; the cell axis is a QC artefact carrying no
+editing information (fig 3); $\alpha_c$ behaves as a heritable cell state (§H.9).
+**Where the level lives:** (D1) $\pi=\sigma(\mu+\sigma_\alpha\eta_c+\sigma_\beta\zeta_z)$, non-centred, both offsets mean-zero by prior —
+mirrors the tape-speed decision; (D2) hard mean-zero constraint on $\alpha$ — safe here (every cell passes QC, so every $\alpha_c$ is
+pinned; the leak needs an unidentified member) but $\beta$ of an unread tape still needs a prior; (D3) drop $\alpha_c$ —
+misspecified for the toy (simulator $s_\alpha$=0.7), possibly right for strict-QC arms.
+**Spreads:** $\sigma_\beta$ — tapes clearly differ ⇒ log-normal like $\sigma_r$; $\sigma_\alpha$ — "no per-cell variation" is plausible
+(M2) ⇒ a prior with mass near 0 (half-normal / exponential on $\sigma_\alpha$, with the Jacobian) lets the model switch the cell
+term off. **Level $\mu$:** pinned by $nk$ entries; weak $\mathcal N(0,1.5)$ (typical dropout 5–95%).
+**Extensions:** joint prior on $(\log r_z,\beta_z)$ with a correlation; a closed/open mixture for $\beta$; ⭐ a **tree-structured
+(OU/Brownian) prior on $\alpha_c$** — gives the model a third explanation for correlated missingness among relatives, the
+over-attribution risk of §G.4.47. Identifiable in principle: silencing removes ONE tape in a clade; a heritable $\alpha$ raises
+missingness on ALL tapes in a clade.
+⭐ **DECIDED (Justin, 2026-10-22): D1** — $\pi_{cz}=\sigma(\mu+\sigma_\alpha\eta_c+\sigma_\beta\zeta_z)$, non-centred; allow $\sigma_\alpha$ near 0.
+**Why a log-normal on $\sigma_\alpha$ does not allow it, even though $\eta_c\to0$ would zero the offsets (Justin's question).** (i) A
+sampler visits the typical set, not the mode: 210 draws of $\eta_c\sim\mathcal N(0,1)$ sit at radius ≈ $\sqrt{210}$, so every cell
+carries an offset of order $\sigma_\alpha$; "all $\eta_c\approx0$" is the mode but has negligible volume. (An *optimiser* would
+collapse $\eta\to0$ — the known degeneracy of MAP in hierarchical models.) ⇒ offsets vanish only if $\sigma_\alpha$ does. (ii) Near 0 the
+data cannot tell $\sigma_\alpha$=0 from ≈0.2 (each cell is measured to SD ≈0.5 from 30 entries) ⇒ a shelf in $\log\sigma_\alpha$, where the
+prior's density at 0 decides — the silencing lesson again. **Checked (normal–normal stand-in, 210 cells, per-cell noise SD
+0.5, exact 1-D posterior):** true $\sigma_\alpha$=0 → log-normal $\mathcal N(\log0.5,0.5)$: median **0.148**, 95% [0.082, 0.232] (excludes 0);
+exponential (mean 0.5, with Jacobian): median **0.047**, [0.002, 0.156]. True 0.15: 0.194 vs 0.089. True 0.7: **0.627 vs 0.629**
+(identical). Prior $P(\sigma_\alpha<0.2)$: 0.033 vs 0.33.
+⭐ **DECIDED (Justin, 2026-10-22), dropout priors for the toy:** $\mu\sim\mathcal N(0,1.5)$; $\log\sigma_\beta\sim\mathcal N(\log1,0.5)$; $\sigma_\alpha\sim$
+Exponential(mean 0.5), sampled as $\log\sigma_\alpha$ with the $+u$ Jacobian; no ($r,\beta$) correlation, no tree prior on $\alpha$ yet.
+
+### G.4.49 The rate shape $W$ (and the other piecewise shapes) (2026-10-22, session 27; DISCUSSION)
+
+**Structure (engine `make_loglik`/`_cumulative`).** $\lambda_0(t)$ is piecewise constant; the **knot positions are fixed by us**
+(passed to `make_loglik`, so changing them recompiles); the **levels** (`rate_levels`, $G$ of them) are inputs, normalised inside
+the engine so $W(1)=\int_0^1\lambda_0=1$ ⇒ $G-1$ free shape numbers, the overall scale being $\Lambda_T$. Same structure for the
+silencing shape $\zeta_0$ (`sil_knots`, `sil_levels`) and for composition epochs (`comp_knots`).
+**Identification (§G.4.42, §G.4.44 measured):** the reads see only $\Lambda(t_v)$ ⇒ $W$ and the node times are exactly
+interchangeable (profile flat to 4.6e-7 at $\bar H$=0); broken only by calendar-time information: the tree prior, an assumed
+silencing shape (≤4.3 nats over a 20-fold early/late ratio at $\bar H$=0.10), composition knots, and **tips sampled at
+different known times** (⭐ heterochronous tips — e.g. Park's Pre-TX cells at day 10 — pin $\Lambda$ at their sampling day; the
+standard way serially-sampled phylodynamics identifies rate variation).
+**Options.** (W1) fix constant — SciPhy's clock; the toy's truth. (W2) fix an external shape (in-vitro clock, after a
+saturation + heterogeneity fit). (W3) a few pieces at design knots with free levels and a prior (e.g. knot at day 10:
+flask vs lung) — identified only by the tree prior unless heterochronous tips are present; ⚠ then absorbs any error in
+$(b,\delta,\rho)$ (§S4 confound: early shape ↔ $\theta,\rho$). (W4) many pieces + smoothing prior (skyline/GMRF/OU) — prior-dominated.
+⭐ **DECIDED (Justin, 2026-10-22): fix $W$ constant for the toy — "for now, not forever".** Justin's view, agreed: the
+posterior is *meant* to carry every explanation the data allow, so for Park $W$ should be **sampled** with a prior tightened by
+independent calendar data (Pre-TX, in-vitro clock); fixing it hides clock-shape uncertainty and makes date intervals too
+narrow if the shape is wrong. Points recorded with it: (i) along an exact symmetry the posterior of $W$ — and the part of
+every date's interval it drives — is prior × tree prior, so the W prior must come from real data (a vague one makes the date
+interval width arbitrary, §G.4.43) and errors in $(b,\delta,\rho)$ flow into $W$. (ii) ⭐ **Data sources:** in-vitro clock (bulk days
+17–45 + single-cell day 10/24) → the in-vitro shape, but only after fitting it through our capped-Poisson + tape-speed model
+($A<N$); Pre-TX cells at day 10 → best as **heterochronous tips in the same trees** where they share ClonalBCs with mouse
+clones (data, not prior; needs engine extension 3.8), otherwise a prior on $\Lambda(10\,\mathrm d)$. ⚠ **Neither anchors days 10–45
+in vivo**, which is exactly where the dissemination dates sit (resolution budget: last quarter = 2.7% of the record) ⇒ the
+in-vivo shape stays prior-set; centre it on the in-vitro rate with a stated deviation (e.g. ×/÷1.5) and report the dates'
+sensitivity to that deviation. (iii) ⭐ **Sampling idea (untested):** sample node positions in editing time, $\tau_v=W(t_v)$, instead
+of calendar time — the likelihood then does not depend on $W$ (exactly, when the silencing shape and composition knots are
+constant), and $W$ enters only through the tree prior and its Jacobian, turning the all-nodes collective ridge into one
+axis-aligned direction for HMC. (iv) Before Park: a toy stage with $W$ free under an informative prior, to see the ridge and
+test (iii); SBC then draws $W$ from its prior.
+
+### G.4.50 ⭐ Sampling node positions in editing time — the idea expanded (2026-10-22, session 27; DESIGN, untested)
+
+**Coordinates.** Editing time $\tau=W(t)\in[0,1]$ (founder 0, harvest 1; $W(1)=1$). Sample node positions as $\tau_v$ (ratio
+transform on $1-\tau$, exactly as now) plus the shape's free levels $w$; calendar times are derived per draw,
+$t_v=W^{-1}(\tau_v;w)$, by §S4.9's exact two-step inverse (searchsorted + one line).
+**Likelihood.** Editing on a branch is $\mu=r_z\Lambda_Tm\,(\tau_{\rm child}-\tau_{\rm parent})$ — no $W$. $W$ re-enters only through
+**calendar anchors**: (a) the silencing exposure if silencing runs in calendar time, $G=\Gamma_T[W_\zeta(t_c)-W_\zeta(t_p)]$ with
+$t=W^{-1}(\tau)$ (measured coupling: ≤ 4.3 nats over a 20-fold shape change at $\bar H$=0.10); (b) composition knots fixed in
+calendar time ($W$ at each knot); (c) tips sampled at known earlier days ($\tau_{\rm tip}=W(t_{\rm tip})$ — e.g. Pre-TX at
+day 10). ⇒ **the data inform $W$ only through $W$ evaluated at a few known calendar points**, and that is visible in the code.
+(Exact at $\bar H$=0 with constant composition: follows from the verified symmetry, §G.4.42/§G.4.44.)
+**Tree prior + Jacobian.** The tree prior is a density over calendar heights $h=1-t$; with $t=W^{-1}(\tau)$, $dt/d\tau=1/\lambda_0(t)$:
+$$\log\pi=\ell(\tau,\theta)+\sum_v\Big[\log\tilde p_1\big(1-W^{-1}(\tau_v)\big)-\log\lambda_0\big(W^{-1}(\tau_v)\big)\Big]+\log\Big|\tfrac{\partial(1-\tau)}{\partial x}\Big|+\log p(w)+\dots$$
+(the second term inside the sum is the Jacobian: where editing is fast, a unit of $\tau$ covers little calendar time, so it
+holds less prior mass).
+**What it buys.** (1) Geometry: in calendar coordinates a change in $w$ must be matched by all ~209 node heights at once
+(a collective ridge a diagonal mass matrix cannot follow); in editing time $w$ moves alone, the $x_\tau$ are pinned by the
+reads, and the two talk only through the (weak, smooth) tree prior and the anchors. (2) ⭐ Reporting: a date is
+$t_v=W^{-1}(\tau_v)$, so its uncertainty splits by the law of total variance,
+$\mathrm{Var}(t_v)=\underbrace{E_W[\mathrm{Var}(t_v\mid W)]}_{\text{recording}}+\underbrace{\mathrm{Var}_W(E[t_v\mid W])}_{\text{clock shape}}$ — "the tapes place the founder at
+editing time $\tau$ ± (data); converting to a day needs the in-vivo clock, which adds ± (prior)". A direct answer to the frozen-clock question.
+(3) Transparency: which data identify the clock is a short list of anchors.
+**Costs / caveats.** Engine refactor: editing must take $\tau$ while silencing (and composition) take calendar $t$ — pass two
+time arrays, or make knot positions traced inputs; re-run V3/V5. ⚠ A **zero-rate window** ($\lambda_0=0$, e.g. Dox-off in ENGRAM)
+makes $W$ non-invertible: nodes inside it share one $\tau$, so their calendar position needs its own coordinate (Park's
+recorder is constitutive — no such window). ⚠ $W^{-1}$ has kinks at the knots ⇒ the tree prior is non-smooth in $\tau$ there
+(possible divergences; a smooth shape would remove them). ⚠ The tree prior still couples all nodes to $w$ collectively; the
+claim that this is weak enough is **untested** ⇒ a toy stage comparing calendar vs editing-time coordinates (ESS per gradient
+on $w$ and on dates, divergences, tree depth) before Park. $\Lambda_{\rm pre}$ (pre-founder edits) is a constant offset in $\tau$ — no conflict.
+**Park sketch.** Knots at design days (day 10 transplant; possibly day 3, the clonal bottleneck = founder); in-vitro piece's
+prior from the in-vitro clock fitted through our capped model; in-vivo piece centred on it with a stated deviation; Pre-TX
+cells as day-10 tips where they share a ClonalBC. Days 10–45 stay prior-set — the variance split in (2) shows how much.
+⭐ **Recorded at Justin's request (2026-10-22): the editing-time framing is liked, not yet fully understood — return to it
+after the toy.**
+
+### G.4.51 Prior options for the composition $\xi$ (2026-10-22, session 27; DISCUSSION)
+
+**SciPhy** (`fxtemplates/SciPhy.xml:184–212`): `editProbabilities` estimated (13 edits in their template), prior
+**Dirichlet($\alpha$=1.5 each)**, moved by a DeltaExchange operator; their validation drew $f\sim$ Dirichlet(1.5) and inferred with
+the same prior (§S3 Session 3 read).
+**Dirichlet in one line:** a distribution over probability vectors, density $\propto\prod_i\xi_i^{\alpha_i-1}$; mean $\xi_i=\alpha_i/\sum\alpha$;
+$A=\sum\alpha$ = concentration (how many pseudo-writes the prior is worth); $\alpha_i=1$ ⇒ uniform over the simplex; $\alpha_i>1$ ⇒ pulls
+toward equal; $\alpha_i<1$ ⇒ sparse. Conjugate to counts: with $n_i$ observed writes, posterior Dirichlet($\alpha_i+n_i$), mean
+$(\alpha_i+n_i)/(A+\sum n)$.
+**How much one clone says (simulated toy clone, $n$=210, $k$=30; distinct observed writes = distinct (tape, prefix) nodes):**
+2,854 / 4,461 writes at $\Lambda_T$ 2.9 / 5.5 over **113** symbols with $\xi>0$ ($q$=0.0166, top 10 symbols carry 29%); median
+19 / 32 writes per symbol; **14 symbols with ≤ 2 writes** ⇒ per clone, common symbols are pinned to ~±20%, rare ones are not.
+Population level (all of Park): ~10⁶ writes ⇒ over-determined.
+**Why it matters:** $\xi$ prices homoplasy — a shared *rare* symbol is strong evidence of shared ancestry. Over-estimating a rare
+$\xi_i$ under-weights that evidence; under-estimating over-weights it. A symmetric Dirichlet(1.5) over ~100 symbols pulls rare
+symbols up and common ones down. **Measured on the toy clone (conjugate approximation, observed writes as counts):** $q$ 0.0166 →
+0.0156 / 0.0154 (−6 to −7%; the limit $1/M$=0.0089 is never approached at these counts) but the **rarest symbol's $\xi$ is inflated
+7.1× / 2.8×** (1.16e-4 → 8.3e-4 / 3.2e-4) ⇒ a shared rare symbol is treated as 3–7× more likely to be homoplasy than it is.
+⚠ Not conjugate in our likelihood: histories that write a shared symbol twice (once in each child lineage) carry $\xi_s^2$ —
+the homoplasy channel — so $\xi$ does not factor out of the pruning exactly.
+**Options.** (C1) fix at an external estimate — **leave-this-clone-out pooled counts** (no double counting; ~10⁶ writes ⇒ effectively
+exact), with a small pseudo-count so artefact/unseen symbols are not $\xi=0$ (the engine floors $\log\xi$ at log 1e-300 ≈ −691
+nats — a read with such a symbol would dominate the likelihood). (C2) sample per clone under a symmetric Dirichlet (SciPhy) —
+~100 weakly-informed dimensions, biases $q$ down. (C3) sample per clone under Dirichlet($\kappa\hat\xi$) centred on the pooled
+estimate, $\kappa$ = pseudo-writes the pool is worth — allows clone-specific composition. (C4) mechanics for C2/C3 in HMC:
+softmax / stick-breaking coordinates + Jacobian, or a logistic-normal stated on the logits.
+⚠ ENGRAM: a time-varying signal composition $p_a(t)$ is the *science*, not a nuisance — its prior is a separate discussion.
+⭐ **DECIDED (Justin, 2026-10-22):** toy fixes $\xi$ at truth; Park C1 (leave-clone-out pooled + pseudo-count). ⚠ **Justin: the
+composition will be one of the method's core functionalities (ENGRAM signal) — revisit in depth later.**
+
+### G.4.52 The tree-prior parameters $b,\delta,\rho$ — in light of the clock-shape and branching-time discussions (2026-10-22; DISCUSSION)
+
+**What they do.** They do not enter the likelihood; they set the branching-time curve $\tilde p_1$ that every node height is
+scored on (§G.4.39–40). By the exact ridge (§G.4.44), the curve depends on two combinations only: the net growth
+$r=b-\delta$ (per experiment) and $c=\rho b/r=\rho/(1-\theta)$, via $m(h)=1+c(e^{rh}-1)$, $G(h)=[1-1/m(h)]/[1-1/m(1)]$. Readable
+re-coordinates: **$h^*=\ln(1/c)/r$ = where the hump sits** (≈ the median branching height; where the population was about the
+sample's size) and **$r$ = how sharp it is** (width ∝ 1/r). Putting priors on $(b,\delta,\rho)$ = being unsure where the hump is
+⇒ the branching-time prior becomes a mixture of humps ⇒ wider prior support for late nodes, which the tapes barely inform.
+**⭐ Link to the clock shape (§G.4.42, §G.4.49–50).** The reads fix editing times $\tau_v$; the tree prior is the only thing that
+places them in calendar time (besides anchors). If $W$ AND $(r,c)$ are both free, nothing in one clone ties calendar time
+down: a different clock plus a different hump explains the same $\tau$'s. ⇒ **calendar time must be anchored by one of:** a
+fixed/informed $W$; informed $(r,c)$; or data anchors (day-10 tips). One clone's reads cannot learn both $W$ and $(r,c)$.
+**What informs $(r,c)$ besides priors.** (i) The heights (second-level): mainly the hump's location $h^*$ — §S3.4's "one effective
+number"; its width $1/r$ more weakly (expected, not measured). (ii) ⭐ **The clone size $n$**: the tree prior *conditions* on $n$,
+discarding what $n$ says about growth. For a single founder, $n\mid(\ge1$ sampled$)$ is **geometric with mean $m(1)$** (§S3.3.2,
+verified closed form) ⇒ $L(m)\approx m^{-1}e^{-n/m}$; under a flat prior on $\log m$ this is exactly $\log m(1)=\log n-\log V$, $V\sim$ Exp(1)
+⇒ **median $\log n+0.37$, SD $\pi/\sqrt6=1.28$** (derived; Laplace's ±1 understates it), i.e. $r+\log c\approx\log n$ to about ±1.3 —
+the clone's size says its population was within a factor ~$e^{1.3}\approx3.6$ of $n/c$. Adding $p(n\mid r,c)$ reinstates that information without double counting. ⚠ §S3.4: clone
+sizes ACROSS clones are not one homogeneous BD (heavy tails) — fine here, since each clone gets its own $(r,c)$ (one tree at a time).
+**External facts (Park).** $\rho$: Initial ≤ 0.24, Subclone 0.1–0.3, mice unknown (standing ask: viable cells per organ); nominal
+values overstate effective $\rho$ 4–16× (SciPhy). $\theta$: 0.46–0.60 from the in-vitro pool's realised doubling (55.5 h) vs H1299's
+intrinsic 22–30 h; in vivo unknown. Founder = the day-3 bottleneck cell ⇒ the clone's experiment is days 3–45 (§H.9.6).
+**Options.** (T1) fix at point values (toy: truth) — ⚠ wrong $\rho$ moves late dates (median shifts 0.34 of the experiment
+≈ 15 d over $\rho$ 0.25→0.0008) and, with $W$ free, flows into $W$. (T2) ⭐ sample the identifiable pair ($\log r$, $\log c$) or
+($h^*$, $\log r$), with priors from external $\rho$/$\theta$ and the clone-size term — no flat direction. (T3) sample all three
+(BEAST-style) — one exact ridge set only by the priors; HMC wastes effort on it and the individual values are prior-driven.
+(T4) pool across clones — out of scope (one tree at a time).
+⭐ **Justin leans T2 (2026-10-22).**
+
+### G.4.53 ⚠⚠ Justin's concern: the sampling model behind $\rho$ may not describe how cells were collected (2026-10-22; DISCUSSION)
+
+**The assumption.** The tree prior assumes **Bernoulli sampling at harvest**: every cell alive at $t=1$ that descends from the
+founder is sequenced independently with the same probability $\rho$, and nothing else thinned the population. Violations
+Justin named: (a) **spatially structured collection** — one piece of a tumour holds a local, closely related subclone, so the
+sample's MRCAs are more recent than a uniform $\rho$ implies; (b) **passaging / bottlenecks** — repeated subsampling during
+growth. Park adds (c) the **day-10 transplant** (a subsample of the pool), (d) **organs as separate subpopulations**
+(metastasis is itself a one-cell bottleneck — the event we date), (e) the **day-3 clonal bottleneck** (already the founder).
+**Why it matters most where we care most.** The tapes pin early nodes; late nodes lean on the tree prior (last quarter of the
+experiment = 2.7% of the record, §H.9.12) ⇒ a misspecified sampling model biases exactly the late, prior-dominated dates —
+the dissemination dates (days 21–34).
+**What T2 already absorbs.** The curve depends only on $(r,c)$; a sampling scheme whose net effect is to move the hump (more
+recent coalescences = hump nearer the present = a larger *effective* $c$) is absorbed if $c$ is **free and estimated from the
+heights**, not plugged in from cell counts. ⇒ treat $\rho$ (via $c$) as an **effective** quantity with a wide prior; measured
+counts become weak information at most. (Direction note: SciPhy found nominal $\rho$ *over*-states effective $\rho$ 4–16× — i.e.
+deeper coalescences than counts imply — the opposite direction to (a); both happen, so do not fix the sign a priori.)
+**What T2 cannot absorb: changes of SHAPE.** A bottleneck at a known time (transplant, passage) adds a burst of coalescences
+there — a kinked or two-humped branching-time density that the two-parameter curve cannot represent; spatial sampling of
+an expanding tumour may also distort the shape, not only its location (unknown — needs simulation).
+**Options.** (1) T2 with a wide prior on effective $c$ — cheap, absorbs location shifts. (2) **Known bottlenecks in the
+prior**: time-inhomogeneous BD with sampling ("mass-extinction") events at known times — I believe it stays a coalescent
+point process with a modified curve (Lambert & Stadler 2013 — **citation unverified; derivation owed**), so the iid-heights
+machinery survives. (3) **Structured models**: organs as types (multi-type BD / structured coalescent, as in BEAST's bdmm) —
+the principled metastasis model; dissemination = a migration event; heavy. (4) Flexible tree prior (skyline on $b,\delta$) —
+⚠ trades against a flexible clock $W$ (§G.4.52: both flexible ⇒ no calendar anchor). (5) **Checks:** compare inferred node
+heights against the prior curve (a V8-style decile test on posterior heights, early well-informed nodes especially);
+posterior predictive LTT.
+**Proposed next step (not approved): a robustness study on the SIMULATOR** — simulate collection schemes that break Bernoulli
+sampling (spatial patch on a structured growth model; a passage/transplant bottleneck at a known day; organ-structured
+collection), fit with T2, and measure the bias and coverage of late node dates vs the uniform-$\rho$ control. Tells us how
+much to worry before Park, and which of (2)/(3) is worth building. ⚠ The simulator has no spatial structure yet; a bottleneck
+at a known time is easy (thin the population), spatial sampling is not. The toy is unaffected (its data obey the model).
+⭐ **Justin (2026-10-22): return to the sampling-model concern once toy results exist; get a feel for the method first.**
+**T2 for the toy clone, concretely** (library tree $n$=210, $\rho$=0.1, $\theta$=0.3): $b$=10.93, $\delta$=3.28 ⇒ $r$=7.65 per experiment,
+$c$=0.143, hump at $h^*$=0.254, $m(1)$=300.9 (= $n/(1-\theta)$, the library rule). The engine's `log_tree_prior` depends on
+$(b,\delta,\rho)$ only through $r$ and $b\rho=cr$ (the $\log\rho$ cancels against the normaliser) ⇒ a version taking $(r,c)$ directly is a
+two-line change.
+**$c$ vs $\rho$ (Justin's question, 2026-10-22).** $\rho$ = chance a cell alive at harvest is sequenced. $c=\rho/(1-\theta)$ = expected sampled
+descendants per unit of growth **among lineages that survive** ($m(h)\approx c\,e^{rh}$ for old lineages: $\rho e^{rh}$ expected,
+divided by the survival chance $1-\theta$). Functionally: the reconstructed tree cannot tell "not sampled" from "died out" —
+both are lineages that left no sampled descendant — so only the combination matters: e.g. ($\rho$=0.1, $\theta$=0.3) and
+($\rho$=0.0714, $\theta$=0.5) both give $c$=0.143 and the same prior (at the same $r$). $c$ can exceed 1 (not a probability).
+**The readable version for priors.** With deterministic growth from one founder, the effective final population is
+$N_{\rm eff}=N_C(1-\theta)\approx e^{r}$ and $c\,e^r\approx n$ ⇒ **$h^*\approx1-\ln n/\ln N_{\rm eff}$: the hump sits where the growing clone
+passed the sample's size on a log-time scale.** Approximate: vs the exact medians of §G.4.39 ($n$=210, $\theta$=0.5) 0.115/0.423/0.564 vs
+0.163/0.395/0.533 at $\rho$ = 0.25/0.01/0.0005 (within 0.03–0.05). Sensitivity ($n$=210): $N_{\rm eff}$ = 10³/10⁴/10⁵/10⁶ ⇒ $h^*$ ≈
+0.23/0.42/0.54/0.61 — 1,000 → 10⁶ cells moves the hump ~0.39 of the experiment (~17 d at 45 d); each 10× matters less as $N$ grows.
+⇒ **Outside knowledge enters as (i) the clone's population at harvest, $N_C$** = cells in the sampled tissue × the clone's share
+(its share of sequenced cells estimates that, if collection is uniform) — the standing ask to Jihye Park — and, per Justin's
+§G.4.53 concern, really the **population actually sampled from** (a patch, not the whole tumour); **(ii) turnover $\theta$** —
+in vitro 0.46–0.60; it moves $c$ by at most ×2.5 ($1-\theta$ from 1 to 0.4) while $N_C$ is uncertain by orders of magnitude, so
+$N_C$ dominates (= "$\rho$ dominates $\theta$"); **(iii) $n$** via the clone-size term. ⚠ In this approximation $r\approx\ln N_{\rm eff}$ and $c\approx n/N_{\rm eff}$ — both
+follow from $N_{\rm eff}$ once $n$ is known; the exact model keeps them separate, tied only in expectation ($c\,e^r\approx n$, ±1.28 in
+log, the clone-size term). ⇒ outside knowledge of $N_{\rm eff}$ is a prior on $r$; the clone-size term then ties $c$ to it; the heights
+refine both — consistent with §S3.4's "one effective number".
+
 ---
 
 # Pilarski, Stadler & Seidel 2026 (PLOS Comp Biol 22:e1014370)

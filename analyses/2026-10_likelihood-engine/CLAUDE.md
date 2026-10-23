@@ -726,7 +726,7 @@ Park-calibrated —
    $\Lambda_{\rm pre}=0$ as in the simulator — so the engine's $\Lambda_{\rm pre}=0$ is not a blocker for the toy);
 2. **fixed, true topology**; NUTS on $q=(x,\tilde\theta)$ with a small free set first (node coordinates +
    $\log\Lambda_T$, maybe $\log\Gamma_T$), everything else fixed at truth, then free more blocks one at a time;
-3. NumPyro or BlackJAX with the engine's J as the potential (`sample=True` + the caller's transforms/priors);
+3. **BlackJAX** (decided 2026-10-20, notes §G.4.37; env `/data1/choij10/justin/envs/pando-hmc`) with the engine's J as the potential (`sample=True` + the caller's transforms/priors);
    target acceptance 0.8; ≥ 4 chains from dispersed starts; warm-up adapts ε and $M$ then freezes;
    initial $M$ from the Laplace Hessian at the MAP is the planned improvement (method A, §G.4.5);
 4. the **§G.4.36 dashboard** for every run (divergences, E-BFMI, tree depth, adapted ε and $M$, acceptance, split
@@ -754,3 +754,84 @@ and read its diagnostics himself. Explain in his images — a particle on the �
 Betancourt's notation (§G.4.1). Teaching figures he has seen: `figures/fig_coord_*`, `fig_volume_*`,
 `fig_funnel_pathology.png`, `fig_hmc_*` (`src/07`–`22`). He values a small figure after each concept, numbers
 checked by quick probes before being quoted, and corrections flagged rather than buried.
+
+## 9. PROPOSAL (2026-10-21) — the likelihood's shape, parameter by parameter (awaiting Justin's go)
+
+**Question.** Does each parameter sit in the situation derived in notes §G.4.44 (pinned / shelf / exact symmetry / trade)?
+What changes: a confirmed shelf gets a designed, reported prior; a confirmed pinned parameter gets a default weak one; any
+mismatch overturns that row of §G.4.44 before the toy's priors are fixed.
+**Math.** $\ell(\phi,\psi)=\sum_z\ell_z$ (nats; no prior, no Jacobian), $\phi$ = the profiled quantity in its *sampled* coordinate
+($\log\Lambda_T$, $\log\Gamma_T$, $\log r_z$, $\alpha_c$, $\beta_z$), $\psi$ = all other free quantities (209 $x_v$, $\log\Lambda_T$, $\log\Gamma_T$, 30 $\log r_z$,
+210 $\alpha_c$, 30 $\beta_z$ — 481 dims; constraints mean$\log r$=0, mean $\alpha$=0; $W$, $\xi$, $m$, silencing shape at truth).
+Profile drop $P(\phi)=\max_\psi\ell(\phi,\psi)-\max_{\phi,\psi}\ell$; slice drop $S(\phi)=\ell(\phi,\psi_{\rm true})-\max_\phi\ell(\phi,\psi_{\rm true})$, nats, ≤0.
+Null for "pinned": none needed — a shape classification; the 1.92-nat line is the one-parameter 95% likelihood interval.
+Plus three symmetry profiles, constraints removed: common shift of $\alpha$ vs $\beta$; $\Lambda_T$ with mean $\log r$ free; the $W$ level
+ratio (2 levels) with heights free. Predicted $P\equiv0$ (to optimiser tolerance). Heights: slices only (3 nodes: early/mid/late).
+**Data.** One library tree $n$=210, $\rho$=0.1, $\theta$=0.3, Park-like panel, 2 × 2: $\Lambda_T\in\{2.9,5.5\}$ × $\bar H\in\{0,0.10\}$. Grid 21
+points per $\phi$, spanning ±3 prior SD of §G.4.41 (Λ: 0.9–18; Γ: 0.003–1.2, extended to 1e-5 at $\bar H$=0); $r_z$ for 3 tapes
+(fastest / median / slowest true speed), $\alpha_c$ 2 cells (most-missing / median), $\beta_z$ 2 tapes; ±3 log units about truth.
+**Could be wrong.** Defeated: under-maximisation (forward and backward warm-started sweeps, keep the max, flag disagreement
+>0.1 nats; at truth the optimum must reach ≥ $\ell$(truth)); dataset dependence of shelves (the 2 × 2). Not defeated: **profile ≠
+marginal** — maximising 210 per-cell $\alpha_c$ fitted from 30 entries each overfits (Neyman–Scott), so widths are not posterior
+widths; a level direction stays level, so the *class* survives, the numbers do not. One tree, $k$=30: classes, not Park
+magnitudes. **Abandon** if sweeps disagree by >0.5 nats at >10% of grid points, or the truth check fails ⇒ re-propose.
+**Output.** Fig: one panel per $\phi$ × dataset; $x$ = sampled coordinate, $y$ = drop (nats, 0 to −10); solid $P$, dashed $S$, line
+at −1.92, tick at truth, the §G.4.41 log prior (dotted, rescaled). Table (one row per $\phi$ × dataset, 48 rows), columns:
+`class` | `P at left end (nats)` | `P at right end (nats)` | `95% width (sampled units)` | `prior SD` | `width / prior SD`.
+**Reading rule.** End drop > −0.5 nats on a side ⇒ shelf there (the prior sets that tail); < −1.92 both sides ⇒ pinned;
+$|P|<10^{-4}$ across the grid ⇒ exact symmetry; $S<-1.92$ while $P>-0.5$ ⇒ trade. width/prior SD < 0.2 ⇒ prior negligible;
+> 1 ⇒ prior dominates; between ⇒ report sensitivity.
+**Cost.** ≈ 2,000 L-BFGS fits × ~30–60 s (0.094 s/gradient, ~300–600 gradients, warm-started) ≈ 20–30 core-h; array of ~48
+one-core tasks on `-p cpu` (not `lesliec`), ~30–60 min each. `src/24_profile_shapes.py` + submit script + `src/25_fig_profiles.py`.
+**GO 2026-10-21 (Justin, full version). Launched as array `1577097` (48 tasks, `-p cpu`, `src/24_submit_profiles.sh`).**
+⚠ **Change made after the smoke test, before any real run (disclosed):** on the $n$=25 smoke tree the right→left Γ sweep
+ended 93–180 nats below the left→right one at small $\Gamma_T$ — a warm start from heavy silencing carries the dropout logits
+into the flat tail of the sigmoid (vanishing gradients), not a second optimum. Added **start C** (each grid point fitted
+afresh from the full fit); profile = max of A, B, C. C matched the best value at every smoke point. The abandon rule is
+re-stated as **best minus second-best of the three > 0.5 nats at > 10% of points**; the original |A−B| rule is still
+reported. Also: out-of-support trial steps return a large finite value so L-BFGS-B backtracks (it previously stopped at the
+start point after one iteration). Decorations are regenerated with the library generator (`03`'s `simulate`, one seed for
+all four datasets), not read from the stored library files.
+
+## 10. PROPOSAL (2026-10-22) — the toy: fixed-topology NUTS on one simulated clone (awaiting Justin's go)
+
+Priors and parameterisations decided in session 27: notes §G.4.41–§G.4.52. Topology moves, free $W$, free $(r,c)$ and SBC are
+LATER proposals.
+**1. Question.** On data where everything is known, does fixed-topology NUTS sample the posterior we wrote down, and does each
+diagnostic fire on its known cause? Pass ⇒ the continuous block is the base for HMC-within-Gibbs and the dating study; fail ⇒
+change the parameterisation before building on it. Machinery only; no evidence about Park.
+**2. Target** (all priors on the sampled coordinate; Jacobians listed). Position $q$: $x$ (209), $u_\Lambda=\log\Lambda_T$, $\eta_z$ (30),
+$u_{\sigma_r}$, $u_\Gamma=\log\Gamma_T$, $\mu$, $\eta^{\alpha}_c$ (210), $u_{\sigma_\alpha}$, $\zeta_z$ (30), $u_{\sigma_\beta}$ — 485 dims at stage D. Derived:
+$r_z=e^{\sigma_r\eta_z}$ ($\Lambda_T$ = median tape), $\pi_{cz}=\sigma(\mu+\sigma_\alpha\eta^\alpha_c+\sigma_\beta\zeta_z)$, $t=t(x)$.
+$$\log\pi=\textstyle\sum_z\ell_z+\sum_v\log\tilde p_1(h_v;r,c)+\sum_v[\log h_{\rm pa}+\log\sigma(x_v)+\log(1-\sigma(x_v))]
+-\frac{(u_\Lambda-\log4)^2}{2(0.5)^2}-\frac{\sum\eta_z^2}{2}-\frac{(u_{\sigma_r}-\log0.35)^2}{2(0.5)^2}$$
+$$\qquad-\frac{e^{u_\Gamma}}{0.1}+u_\Gamma-\frac{\mu^2}{2(1.5)^2}-\frac{\sum\eta^{\alpha2}}{2}-\frac{e^{u_{\sigma_\alpha}}}{0.5}+u_{\sigma_\alpha}-\frac{\sum\zeta^2}{2}-\frac{(u_{\sigma_\beta}-\log1)^2}{2(0.5)^2}+{\rm const}.$$
+Fixed at truth: topology; $r$=7.65, $c$=0.143 (T1); $W$, silencing shape constant; $\xi$; $m=1$; $\Lambda_{\rm pre}=0$.
+**Stages** (one free block added at a time): A $x$ · B + $\Lambda_T$, tape speeds · C + $\Gamma_T$ · D + dropout (full).
+**Data.** The profile run's library tree ($n$=210, $\rho$=0.1, $\theta$=0.3, $k$=30, Park-like panel), $\Lambda_T$=5.5, two clones:
+$\bar H$=0.10 and **$\bar H$=0 (the shelf test, decided)**. ⚠ Truth for comparison uses invariant quantities (per-tape absolute rates
+$\Lambda_Tr_z$; per-entry logits; $\Gamma_T$; node times) because the simulator uses mean-1 speeds and un-centred offsets.
+**3. Checks.** C1 likelihood off vs an exact sampler (heights: iid $G^{-1}$ draws on a uniform linear extension of $\tau$;
+parameters: their closed-form priors) — per quantity $z=(\bar q_{\rm NUTS}-\bar q_{\rm exact})/\sqrt{{\rm MCSE}^2+{\rm SE}^2}$, mean and
+variance; PASS worst $|z|\le3.5$. C2 dashboard (§G.4.36): 4 dispersed chains + 1 from the mode; divergences (any is a finding);
+E-BFMI ≥ 0.3; tree-depth saturation < 1%; acceptance ≈ 0.8; split $\hat R\le1.01$ and bulk/tail ESS ≥ 400 on every reported quantity
+and $\log\pi$; the mode-start chain must drop ≈ $D/2\pm\sqrt{D/2}$ nats in warm-up. C3 truth vs posterior (weak, one dataset):
+fraction of the 209 true node times inside their 95% intervals (expect ≈0.95; correlated), each parameter in or out.
+C4 shelf clone: $\bar H$ posterior median and 95% upper bound vs the data edge; contraction of $\Gamma_T$.
+**Provoked failures** (small extra runs): drop the $x$ Jacobian (C1 must fail, dashboard stay green); centred instead of
+non-centred $\sigma_\alpha$ (divergences expected); diagonal vs dense mass matrix at stage B (tree depth / ESS on $\Lambda_T$).
+**4. Could be wrong.** Defeated: wiring and Jacobians (C1); geometry (C2). Not defeated: one dataset ⇒ no calibration claim
+(SBC next); mild misspecification (simulator's tape panel is a closed-locus mixture with corr($\log r$,$\beta$) −0.30; model
+priors are independent lognormals); intervals are conditional on the fixed $W$, $\xi$, $(r,c)$, topology ⇒ narrower than a
+real analysis's. ⚠ Watch: the profile maximum of $\Lambda_T$ sat 8% above truth at 5.5 — the posterior will show whether that
+was maximisation bias. **Abandon** if C1 fails twice (stop and find the bug), or divergences persist at target acceptance 0.95
+(reparameterise and re-propose; never patch the sampler).
+**5. Output (mock; reading rule above each).** Dashboard table, one row per stage × clone × check:
+`stage | clone | D | div | E-BFMI min | depth-sat % | accept | max R̂ | min bulk ESS | min tail ESS | D/2 drop (nats, expect) | C1 worst |z| | C3 cover`
+e.g. `D | Hbar0.10 | 485 | 0 | 0.71 | 0.0 | 0.81 | 1.004 | 612 | 455 | 238 (243±16) | 2.9 | 0.94`. Figures: C1 quantile plots
+(3 nodes + each parameter); posterior vs truth for node times (209 intervals, ordered by true time); per-parameter
+prior-vs-posterior with truth; the shelf clone's $\bar H$ posterior over its prior; traces + energy histograms.
+**Deliverables:** `src/28_sampler.py` (target with plug-in priors, BlackJAX warm-up/NUTS, dashboard record),
+`src/29_exact_prior.py`, `src/30_toy.py` + submit script, `src/31_toy_report.py`. **Cost (arithmetic):** gradient ≈0.1 s;
+2,000 transitions × 2⁵–2⁷ leapfrog steps ⇒ 1.8–7 h per chain; 5 chains × 4 stages × 2 clones = 40 chains + ~10 provoked
+⇒ 90–350 core-h, one core per chain on `-p cpu`, wall-clock ≲ 1 day in parallel. C1 minutes.

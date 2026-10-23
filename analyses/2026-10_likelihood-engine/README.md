@@ -1,5 +1,58 @@
 # likelihood engine — findings
 
+## Session 27 (2026-10-21) — the likelihood's shape, parameter by parameter (`src/24`, `src/25`)
+
+Approved proposal: `CLAUDE.md` §9 (full version). Array `1577097`, 48/48 COMPLETED, longest task 45 min, ~1.9 GB.
+**One simulated clone** (library tree $n$=210, $\rho$=0.1, $\theta$=0.3, $k$=30, Park-like panel), 2 × 2 over $\Lambda_T\in\{2.9,5.5\}$
+× $\bar H\in\{0,0.10\}$. Profile drop $P$ (others re-fitted) and slice drop $S$ (others at truth), nats, likelihood only.
+Figures `fig_profiles_main.png`, `fig_profiles_tape_cell.png`, `fig_height_slices.png`; numbers
+`results/profile_shapes_summary.json`. ⚠ **Profile ≠ marginal**: classes, not posterior widths.
+
+**Reliability.** Truth check PASS 48/48. Points where only one of three starts found the maximum (> 0.5 nats): **39 of
+1,008 (3.9%)** — the run stands. Per curve, **8 of 48 trip the 10% rule** and are not used for classification: logr_slow
+(2.9, 0); logLam, logGam, logr_fast, logr_slow, beta_hi, sym_W (2.9, 0.10); beta_hi (5.5, 0.10). Five of the eight are the
+(2.9, 0.10) dataset, whose full fit also stopped 1.87 nats short of the best profile point — see the ⚠ finding below.
+
+**Results, by the pre-registered rule** (95% width = extent of $P\ge-1.92$, sampled units; ⚠ for $\Lambda_T$ the width is
+below the grid spacing 0.15, so it is a coarse interpolation):
+- **$\Lambda_T$: pinned.** 95% width 0.18 log units at $\Lambda_T$=2.9 ($\bar H$=0), 0.078 / 0.071 at 5.5 ($\bar H$=0 / 0.10). Width ÷ prior SD
+  (0.5) = 0.37 / 0.16 / 0.14 ⇒ rule: "report sensitivity" at 2.9, "negligible" at 5.5. ⚠ The rule compares a 95% width
+  (≈ 4 likelihood SDs) with one prior SD, so it is ~4× conservative: the Gaussian shrinkage weight
+  $w=\sigma_L^2/(\sigma_L^2+s^2)$ is 0.9% / 0.15% / 0.12%. ⚠ **At $\Lambda_T$=5.5 the maximum sits 0.08 log units (8%) above
+  the truth** (1.69 vs 1.61, centred coordinates), outside the ±0.04 profile half-width in both silencing settings — a bias
+  of maximisation over 481 nuisance parameters (Neyman–Scott), or one dataset; the toy's posterior will say which.
+- **$\Gamma_T$, no silencing ($\bar H$=0): left shelf, both $\Lambda_T$.** The data exclude $\Gamma_T$ above **0.021 ($\bar H$ 2.1%)** at
+  $\Lambda_T$=2.9 and **0.0048 ($\bar H$ 0.47%)** at 5.5 (−1.92 crossing); the drop is < 0.5 nats below 0.0056 / 0.0012 and
+  ~0 at the grid floor (1e-5). The proposed prior $\mathcal N(\log0.06,1)$ puts **14.8% / 0.6%** of its mass below those
+  edges — at 5.5 the prior and the data barely overlap, so the posterior would sit against the data's wall, placed by the
+  conflict. ⇒ §G.4.43's stylised case, seen.
+- **$\Gamma_T$, $\bar H$=0.10: pinned.** (5.5, 0.10): 95% width 0.70 log units (factor ×/÷1.42), width ÷ prior SD 0.70 ⇒ rule:
+  "report sensitivity"; shrinkage weight ≈ 3%. Maximum at $\Gamma_T$=0.081 vs truth 0.105, truth inside. (2.9, 0.10) flagged.
+- **Tape speeds $r_z$: pinned** for every read tape (widths 0.14–0.47 log units; slowest tape widest). No right shelf: at
+  these $\Lambda_T$ no tape is full in every cell.
+- **Cell offsets $\alpha_c$: pinned but weak** — widths 1.7–2.5 logit units (30 entries per cell), $\sigma_L\approx0.5$ against the
+  true spread $s_\alpha$=0.7 ⇒ a hierarchical prior would shrink each cell ~1/3 of the way to the mean. "Many weak", as derived.
+- **Tape offsets $\beta_z$: pinned**, widths 0.66–1.7 logit units (210 entries per tape).
+- **Symmetries, exact**: $\alpha+c/\beta-c$ max $|P|$ ≤ 7e-6 (3 datasets), 1.6e-4 (2.9, 0.10); $\Lambda_T$ × mean $r$ ≤ 3e-8 (3),
+  1.4e-3 (2.9, 0.10). **Rate shape $W$ vs node times: exact at $\bar H$=0** (max $|P|$ 4.6e-7 / 1.0e-4) — the 12-tip probe of
+  §G.4.42 at full scale. **At $\bar H$=0.10 broken, weakly:** at (5.5, 0.10) the whole ±3 log-ratio range (20-fold early/late
+  rate) costs at most 4.3 nats and the 95% set spans roughly −1.8 to +1.8 (factor ~6 either way); ⚠ that curve is jagged
+  (optimiser), so read the size, not the shape. ⇒ silencing timing carries only a few nats about the rate shape.
+- **Node heights (slices, others at truth): no shelves.** 95% slice sets cover 29–95% of each node's window (between its
+  children and its parent). ⚠ **My §G.4.44 prediction "late nodes near-flat once tapes are full" was not seen here**: the
+  late 2-tip node is *better* constrained at $\Lambda_T$=5.5 (29–34% of its 0.24-wide window) than at 2.9 (56–59%); at 5.5
+  only about half of tapes saturate, so more edits simply mean more information. Slices understate uncertainty.
+
+⚠⚠ **Finding not in §G.4.44: a never-read tape re-opens the $\Lambda_T$ × $r$ symmetry.** In (2.9, 0.10) tape 15 was silenced on
+the founder's stem — **0 reads in 210 cells**. Its $r_z$ and $\beta_z$ are then completely free (its $\beta$ profile is flat to
+2e-7), and under the "mean log r = 0" constraint its $r_z$ absorbs the overall level: the $\Lambda_T$ profile is **flat over
+$\Lambda_T$ ≈ 1.2–3.5** (log 0.19–1.24). Verified by re-fitting at three points: tape 15's log speed went −13.6 / 0.2 / 8.9
+while log $\Lambda_T$ + mean log speed of the other 29 tapes stayed 0.82 / 0.94 / 0.94. This also explains the wide
+"trade" widths of the other $r_z$ there and plausibly the optimiser trouble. ⇒ a constraint on the mean is not enough:
+the **hierarchical prior on $\log r_z$ is required**, because it holds an unread tape's speed (and so $\Lambda_T$). ⚠ **Park
+relevance:** the "clone-wide layer" (7–33% of missing entries, §0) is exactly such tapes, so per-clone fits will carry
+several; each needs its speed and dropout held by priors shared across tapes/clones.
+
 ## Session 26 (2026-10-12 → 10-20) — sampler design; HMC deep dive (Betancourt §1–§6, complete); teaching figures; implementation handoff
 
 No scientific run. HMC deep dive under way (Betancourt 2017, `refs/hmc.pdf`, his notation); records in

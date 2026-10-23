@@ -2093,3 +2093,96 @@ of position); why not integrate exactly. ⚠ Corrections this stretch, all flagg
 start is not rare (≈1/number of states); the whole-trajectory pick is not better at every length; the fixed-
 length periodicity trap with a learned M. **Implementation starts in a new chat — engine CLAUDE.md §8
 "IMPLEMENTATION HANDOFF"; first deliverable is a proposal for an interpretable simulated-clone toy.**
+
+## 2026-10-20 — session 27: sampler implementation begins — library choices; environment built
+
+**Decided (Justin):** BlackJAX for the NUTS transition, our own Gibbs loop, ArviZ for $\hat R$/ESS/MCSE/E-BFMI;
+topology moves ported to numpy and cross-checked against BEAST 2's operators via JPype (test harness only).
+Stan and NumPyro rejected, reasons in **§G.4.37**. Checked in `tools/sciphy_src`: SciPhy has no topology code —
+its moves are BEAST 2 core `Exchange`/`SubtreeSlide`/`WilsonBalding`. ⚠ Found by reading `02_engine.py`: the
+engine assumes child id < parent id (`internal = arange(n, nn)`) and root = `nn − 1`; narrow exchange can break
+the first silently ⇒ pass a per-topology post-order in `data.internal` (§G.4.37 item 2).
+**Environment** `envs/pando-hmc` (clone of `pando-jax` + blackjax 1.7.1, arviz 1.3.0, jax/numpy/scipy pinned);
+engine output bitwise identical to `pando-jax` on an $n$=25 probe. Toy proposal: discussing the idea and math first.
+**(2026-10-21)** Toy target $\log\pi(q)$ taken apart term by term for Justin (**§G.4.38**): likelihood (no Jacobian —
+not a density over parameters), tree prior (density over heights), the $x$ Jacobian (triangular ⇒ product of
+$h_{\rm pa}\sigma(1-\sigma)$; acts as a pull toward $x=0$ cancelling the squashing), priors. Grid check: dropping the
+log-scale Jacobian on a LogNormal(log 5.5, 1) prior moves the median $\Lambda_T$ 5.500 → 2.023 (exactly $\mathcal N(\mu-s^2,s)$).
+⚠ Corrected my own sketch: "$+\sum\tilde\theta$" double-counts if priors are stated on the log scale ⇒ rule: state
+priors on the sampled coordinate, no parameter Jacobians. Prior families for $\Lambda_T$, $\Gamma_T$ open.
+**(cont.)** Tree prior explained (**§G.4.39**): one shared curve for all $n-1$ heights (iid, ordered onto $\tau$), CDF from
+$s(h)$ = P(lineage leaves a sampled descendant); V8a/V8⁺ are its checks. Closed-form medians at $n$=210: 0.099 ($\rho$=1,
+$\theta$=0.3) → 0.542 ($\rho$=0.0008); sparse sampling clusters nodes at $h^*$ where the population was ≈ $n/(1-\theta)$ cells
+(≤0.002 from the median). Data used: $n$ only (plus design $T$); no edits. Choice of $(b,\delta,\rho)$ for Park open.
+**(cont.)** Teaching figure `fig_tree_prior.png` (`src/23`, 6 panels) + **§G.4.40**: $1/s(h)$ decays from $1/\rho$ to
+$1/(1-\theta)$ as $e^{-rh}$; three fates of a family; $m(h)=1+\rho(e^{rh}-1)/(1-\theta)$; the comb ⇒ $P(\text{node older than }h)=1/m(h)$,
+so the prior is the normalised expected LTT. Checks: closed forms vs simulator to 1e-15, MC worst |z| 2.62, library deciles
+0.090–0.109. ⚑ $m(1)=n/(1-\theta)$ at every $\rho$ is the library rule $r=\ln(n/\rho)$, not a law.
+**(cont.)** Justin's reading of the tree prior recorded in §G.4.40 at his request (the side conversation he opened is not
+in the session transcript — checked — so his own summary is what is recorded), with a gloss: low $\rho$ does not stop recent
+divisions, it makes them invisible to the sampled tree. **§G.4.41 (PROPOSED, not approved): parameter priors for the toy.**
+$u_\Lambda\sim\mathcal N(\log4,0.5)$ (95% 1.50–10.7 edits/tape; centre = geometric mean of the library's 2.9/5.5),
+$u_\Gamma\sim\mathcal N(\log0.06,1.0)$ (95% $\bar H$ 0.008–0.35). Key point: in log coordinates the likelihood has a flat shelf
+as $\Gamma_T\to0$, so the $\Gamma_T$ prior is load-bearing when silencing is weak; $\Lambda_T$ is walled by the data on both sides.
+⚠ Retracted-in-advance: my predicted "broad prior ⇒ E-BFMI < 0.3" fingerprint is a guess and may not fire for a Gaussian on $u$.
+**(cont.)** **§G.4.42 (discussion, nothing approved): which editing/silencing parameters get priors.** $\Lambda_T$, $r_z$, $W$ enter as one
+product, so $\Lambda_T$ = "average tape" only by a convention on $r$; $r_z$ → hierarchical non-centred prior. ⭐ **Verified in the
+engine (scratch probe):** a rate burst with node times remapped by $W^{-1}$ gives the identical log-likelihood (diff 0.0) — the
+reads never see calendar time, so a sampled shape $W$ is set by its prior + the tree prior, and every date moves with it ⇒
+recommend fixing $W$ with a sensitivity analysis. $\Gamma_T$ prior from the event catalogue rejected: double count, different
+quantity, and zero power (no events in clones < 20 cells) exactly where the prior is load-bearing ⇒ hierarchical across
+clones; the event tests / `73` / `77` become posterior predictive checks.
+**(cont.)** **§G.4.43: why a prior is needed even when not meant to inform.** Stylised shelf (data exclude $\Gamma_T>0.02$ only):
+posterior median $\Gamma_T$ 0.018 → $3.5\times10^{-5}$ as the log-prior SD goes 0.5 → 10 — vague is not neutral on a flat direction.
+Rule: weakly informative, physically scaled, sensitivity-checked.
+**(cont.)** **§G.4.44: every likelihood parameter classified** (pinned / shelf / exact symmetry / soft trade / many weak /
+second-level / discrete plateau / fixed). ⭐ A shelf in $\log$ coordinates = a boundary maximum in linear ones. ⭐ The tree prior
+depends on $(b,\delta,\rho)$ only through $r$ and $\rho/(1-\theta)$ — exact one-dimensional ridge, read off $m(h)$.
+**(cont.)** Proposal written (engine CLAUDE.md §9, awaiting go): profile + slice likelihood curves for $\Lambda_T$, $\Gamma_T$, 3 $r_z$,
+2 $\alpha_c$, 2 $\beta_z$ and three symmetry directions, on one $n$=210 library tree × {Λ 2.9, 5.5} × {H̄ 0, 0.10}, to confirm §G.4.44's
+classes before priors are fixed. ⚠ Profile ≠ marginal (Neyman–Scott over 210 $\alpha_c$): classes survive, widths do not.
+**(cont.)** **Profile/slice run DONE** (array `1577097`, 48/48; engine README "Session 27"; `src/24`/`25`). Run stands (3.9% of
+points found by one start only; truth check 48/48); 8 of 48 curves trip the per-curve rule, 5 of them in ($\Lambda_T$ 2.9, $\bar H$
+0.10). §G.4.44 confirmed for $\Lambda_T$ (pinned, prior weight ≤ 1%), $\Gamma_T$ (shelf at $\bar H$=0: data exclude only $\bar H$ > 2.1% /
+0.47%; pinned at 0.10), $r_z$/$\beta_z$ pinned, $\alpha_c$ many-weak, three symmetries exact ($W$ broken ≤ 4.3 nats by silencing).
+⚠ Corrected: late-node flatness not seen. ⚠⚠ New: a never-read tape (silenced on the stem) re-opens $\Lambda_T$ × $r$ through
+the mean constraint (verified) ⇒ hierarchical $r_z$ prior required; Park's clone-wide layer makes this common.
+⚠ $\Lambda_T$ ML 8% above truth at 5.5, outside its half-width. ⚠ My reading rule compared a 95% width with one prior SD (~4×
+conservative); shrinkage weights given alongside. Optimiser change after the smoke test (start C) disclosed in CLAUDE.md §9.
+**(cont., 2026-10-22)** Prior decisions recorded: drop the $-\sigma_r^2/2$ ($\Lambda_T$ = median tape); $\log\sigma_r\sim\mathcal N(\log0.35,0.5)$; one
+tree at a time (sharing across clones kept open). §G.4.47: silencing prior options; recommendation exponential (mean 0.1) on
+$\Gamma_T$ with the $+u$ Jacobian — checked (integrates to 1; without it the target's integral grows ∝ window). Teaching figure
+`fig_jacobian.png` (`src/26`): shelf median 0.0066 with vs 2.3e-8 without the Jacobian; E roughly halves silencing
+attribution vs log-normal on a no-silencing clone, but in data-silent clones attribution is set by the prior's mean, not its
+shape. ⚠ The real over-attribution risk (correlated technical dropout) is misspecification — untested.
+**(cont.)** Decided: toy includes a no-silencing clone. ⚠ Corrected my "E and F nearly the same": exponential(mean $m$) on $\Gamma_T$
+IS Beta(1, 1/$m$) on $\bar H$ exactly (change of variables; pdf diff 8.9e-15). Choice = statement + generalisation, and $m$.
+**(cont.)** Silencing prior decided (Beta(1,10) ≡ Exp(mean 0.1) on $\Gamma_T$). §G.4.48 dropout: D1 decided. Why a log-normal on
+$\sigma_\alpha$ cannot reach 0 even though $\eta\to0$ would zero offsets: samplers visit the typical set; and near 0 there is a shelf.
+Stand-in check (210 cells): true $\sigma_\alpha$=0 → posterior median 0.148 (log-normal, 95% excludes 0) vs 0.047 (exponential).
+**(cont.)** Dropout priors decided. §G.4.49: rate shape fixed constant for the toy ("not forever"); for Park sample $W$ with a
+prior tightened by in-vitro clock + Pre-TX (ideally Pre-TX as heterochronous tips). ⚠ Nothing anchors days 10–45 in vivo —
+where dissemination dates sit — so the in-vivo shape stays prior-set; report sensitivity. Idea (untested): sample nodes in
+editing time $\tau=W(t)$ so $W$ leaves the likelihood.
+**(cont.)** Editing-time plan recorded (§G.4.50), revisit after the toy. §G.4.51 composition: SciPhy uses Dirichlet(1.5) on 13 edit
+probabilities. One toy clone has 2,854–4,461 distinct writes over 113 symbols (14 with ≤ 2); a symmetric Dirichlet(1.5) moves $q$
+only −6 to −7% but inflates the rarest symbol 3–7×. Recommendation: fix $\xi$ (toy: truth; Park: leave-clone-out pooled + pseudo-count).
+**(cont.)** Teaching figure `fig_dirichlet.png` (`src/27`): Dirichlet on 3 symbols at α = 1 / 1.5 / 10 / 0.4 / (6,3,1), the count
+update, one-symbol marginals (Beta), and the rare-symbol case at the toy clone's scale (113 symbols, 2,854 writes, one write):
+posterior mean 8.3e-4 under Dirichlet(1.5) vs 3.7e-4 under α=0.05, truth 1.2e-4 (arithmetic, no fit).
+**(cont.)** $\xi$ decided (toy truth; Park pooled) — Justin flags composition as a core functionality to revisit. §G.4.52: tree-prior
+parameters. Curve depends on $r$ and $c=\rho/(1-\theta)$ only (hump location $h^*=\ln(1/c)/r$, sharpness $r$). ⭐ With $W$ and $(r,c)$ both
+free, nothing in one clone anchors calendar time. Clone size reinstated via its geometric likelihood: $\log m(1)=\log n-\log V$,
+$V\sim$Exp(1) (median +0.37, SD 1.28). Options T1–T4; recommendation pending.
+**(cont.)** ⚠⚠ §G.4.53 — Justin's concern recorded: Bernoulli-at-harvest sampling ($\rho$) may not hold (spatial collection,
+passaging, transplant, organs). Matters most for late, prior-dominated dates (the dissemination dates). T2 with $c$ as an
+*effective*, estimated quantity absorbs hump-location shifts, not shape changes (bottleneck kinks). Options: known-bottleneck
+BD-with-sampling-events (CPP likely survives — citation unverified), multi-type/structured models, checks. Proposed (not
+approved): simulator robustness study of collection schemes, fit with T2. Toy unaffected.
+**(cont.)** T2 restated; toy truth $r$=7.65, $c$=0.143, $h^*$=0.254. $c$ vs $\rho$: $c$ = sampled descendants per unit growth among
+surviving lineages; the tree cannot tell unsampled from extinct. Readable form: $h^*\approx1-\ln n/\ln N_{\rm eff}$ (within 0.03–0.05 of
+exact medians) ⇒ outside knowledge = the clone's (effectively sampled) population at harvest, then turnover; 10³→10⁶ cells moves the
+hump ~0.39 of the experiment. Sampling-model concern deferred until toy results (Justin).
+**(cont.)** **Toy proposal written** (engine CLAUDE.md §10, awaiting go): fixed true topology, stages A (heights) → B (+$\Lambda_T$,
+tape speeds) → C (+$\Gamma_T$) → D (+dropout, 485 dims), clones $\bar H$ 0.10 and 0 at $\Lambda_T$ 5.5; checks C1 exact prior, C2
+dashboard, C3 truth, C4 shelf; three provoked failures; ~90–350 core-h on `-p cpu`.
