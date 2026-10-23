@@ -23,3 +23,6 @@ decisions recorded there on 2026-10-23. This file is the run record.
   paired clone (10 seeds of `7d`; 10 NJ starts perturbed by 30 random rooted NNIs), each through 7b→7g; array `2199021`.
 - Step 4: launch delegated to me under Justin's rule (engine CLAUDE.md, 2026-10-23): T-C1 v2 PASS ✅ (worst |z| 2.70/438,
   0 divergences) + parsimony trees present + the ESS(RF)/hour choice at the 4 h read; 48 h cap.
+- Step 3 ✅ Park grid complete (1,200/1,200, no errors): **96.0% correct**; failure region only (a) $\rho$=0.1 EEE (40–45%), EE and
+  EEL (80–85%) — README. Near-optimal arm running. ⚑ Our 24 do not include the failure region except via (a)-0.1 patterns with a
+  late migration; whether to swap some in is Justin's call (asked 2026-10-23).

@@ -1,0 +1,97 @@
+gen	setting	clock	pattern	clones	mF_median	correct_pct	under_pct	over_pct	RF_norm_median
+a	rho 0.002	i	E	20	1	100	0	0	0.062
+a	rho 0.002	i	EE	20	2	100	0	0	0.050
+a	rho 0.002	i	EEE	20	3	100	0	0	0.055
+a	rho 0.002	ii	E	20	1	100	0	0	0.077
+a	rho 0.002	ii	EE	20	2	100	0	0	0.072
+a	rho 0.002	ii	EEE	20	3	100	0	0	0.072
+a	rho 0.1	i	E	20	1	100	0	0	0.043
+a	rho 0.1	i	L	20	1	100	0	0	0.048
+a	rho 0.1	i	EE	20	2	85	15	0	0.053
+a	rho 0.1	i	EL	20	2	100	0	0	0.053
+a	rho 0.1	i	LL	20	2	100	0	0	0.053
+a	rho 0.1	i	EEE	20	3	45	55	0	0.050
+a	rho 0.1	i	EEL	20	3	80	20	0	0.050
+a	rho 0.1	i	ELL	20	3	100	0	0	0.046
+a	rho 0.1	i	LLL	20	3	100	0	0	0.043
+a	rho 0.1	ii	E	20	1	100	0	0	0.123
+a	rho 0.1	ii	L	20	1	100	0	0	0.099
+a	rho 0.1	ii	EE	20	2	85	15	0	0.111
+a	rho 0.1	ii	EL	20	2	100	0	0	0.111
+a	rho 0.1	ii	LL	20	2	100	0	0	0.103
+a	rho 0.1	ii	EEE	20	3	40	60	0	0.108
+a	rho 0.1	ii	EEL	20	3	80	20	0	0.111
+a	rho 0.1	ii	ELL	20	3	100	0	0	0.106
+a	rho 0.1	ii	LLL	20	3	95	5	0	0.113
+b	rho_L 0.0005, n_L 20	i	E	10	1	100	0	0	0.060
+b	rho_L 0.0005, n_L 20	i	L	10	1	100	0	0	0.076
+b	rho_L 0.0005, n_L 20	i	EE	10	2	100	0	0	0.053
+b	rho_L 0.0005, n_L 20	i	EL	10	2	100	0	0	0.088
+b	rho_L 0.0005, n_L 20	i	LL	10	2	100	0	0	0.117
+b	rho_L 0.0005, n_L 20	i	EEE	10	3	100	0	0	0.055
+b	rho_L 0.0005, n_L 20	i	EEL	10	3	100	0	0	0.079
+b	rho_L 0.0005, n_L 20	i	ELL	10	3	100	0	0	0.110
+b	rho_L 0.0005, n_L 20	i	LLL	10	3	100	0	0	0.118
+b	rho_L 0.0005, n_L 20	ii	E	10	1	100	0	0	0.070
+b	rho_L 0.0005, n_L 20	ii	L	10	1	90	0	10	0.093
+b	rho_L 0.0005, n_L 20	ii	EE	10	2	100	0	0	0.076
+b	rho_L 0.0005, n_L 20	ii	EL	10	2	100	0	0	0.117
+b	rho_L 0.0005, n_L 20	ii	LL	10	2	90	0	10	0.173
+b	rho_L 0.0005, n_L 20	ii	EEE	10	3	100	0	0	0.079
+b	rho_L 0.0005, n_L 20	ii	EEL	10	3	100	0	0	0.123
+b	rho_L 0.0005, n_L 20	ii	ELL	10	3	100	0	0	0.191
+b	rho_L 0.0005, n_L 20	ii	LLL	10	3	100	0	0	0.215
+b	rho_L 0.0005, n_L 63	i	E	10	1	100	0	0	0.070
+b	rho_L 0.0005, n_L 63	i	L	10	1	100	0	0	0.139
+b	rho_L 0.0005, n_L 63	i	EE	10	2	90	10	0	0.080
+b	rho_L 0.0005, n_L 63	i	EL	10	2	100	0	0	0.169
+b	rho_L 0.0005, n_L 63	i	LL	10	2	100	0	0	0.251
+b	rho_L 0.0005, n_L 63	i	EEE	10	3	80	20	0	0.078
+b	rho_L 0.0005, n_L 63	i	EEL	10	3	100	0	0	0.128
+b	rho_L 0.0005, n_L 63	i	ELL	10	3	100	0	0	0.206
+b	rho_L 0.0005, n_L 63	i	LLL	10	3	100	0	0	0.269
+b	rho_L 0.0005, n_L 63	ii	E	10	1	100	0	0	0.103
+b	rho_L 0.0005, n_L 63	ii	L	10	1	90	0	10	0.206
+b	rho_L 0.0005, n_L 63	ii	EE	10	2	90	10	0	0.128
+b	rho_L 0.0005, n_L 63	ii	EL	10	2	100	0	0	0.255
+b	rho_L 0.0005, n_L 63	ii	LL	10	2	100	0	0	0.368
+b	rho_L 0.0005, n_L 63	ii	EEE	10	3	90	10	0	0.166
+b	rho_L 0.0005, n_L 63	ii	EEL	10	3	100	0	0	0.225
+b	rho_L 0.0005, n_L 63	ii	ELL	10	3	100	0	0	0.327
+b	rho_L 0.0005, n_L 63	ii	LLL	10	3	100	0	0	0.427
+b	rho_L 0.25, n_L 20	i	E	10	1	100	0	0	0.056
+b	rho_L 0.25, n_L 20	i	L	10	1	100	0	0	0.079
+b	rho_L 0.25, n_L 20	i	EE	10	2	100	0	0	0.038
+b	rho_L 0.25, n_L 20	i	EL	10	2	100	0	0	0.073
+b	rho_L 0.25, n_L 20	i	LL	10	2	100	0	0	0.067
+b	rho_L 0.25, n_L 20	i	EEE	10	3	100	0	0	0.052
+b	rho_L 0.25, n_L 20	i	EEL	10	3	90	10	0	0.055
+b	rho_L 0.25, n_L 20	i	ELL	10	3	100	0	0	0.079
+b	rho_L 0.25, n_L 20	i	LLL	10	3	100	0	0	0.086
+b	rho_L 0.25, n_L 20	ii	E	10	1	100	0	0	0.066
+b	rho_L 0.25, n_L 20	ii	L	10	1	100	0	0	0.089
+b	rho_L 0.25, n_L 20	ii	EE	10	2	100	0	0	0.058
+b	rho_L 0.25, n_L 20	ii	EL	10	2	100	0	0	0.102
+b	rho_L 0.25, n_L 20	ii	LL	10	2	100	0	0	0.132
+b	rho_L 0.25, n_L 20	ii	EEE	10	3	100	0	0	0.086
+b	rho_L 0.25, n_L 20	ii	EEL	10	3	90	10	0	0.084
+b	rho_L 0.25, n_L 20	ii	ELL	10	3	100	0	0	0.149
+b	rho_L 0.25, n_L 20	ii	LLL	10	3	100	0	0	0.170
+b	rho_L 0.25, n_L 63	i	E	10	1	100	0	0	0.057
+b	rho_L 0.25, n_L 63	i	L	10	1	100	0	0	0.108
+b	rho_L 0.25, n_L 63	i	EE	10	2	100	0	0	0.062
+b	rho_L 0.25, n_L 63	i	EL	10	2	100	0	0	0.113
+b	rho_L 0.25, n_L 63	i	LL	10	2	100	0	0	0.128
+b	rho_L 0.25, n_L 63	i	EEE	10	3	100	0	0	0.067
+b	rho_L 0.25, n_L 63	i	EEL	10	3	100	0	0	0.097
+b	rho_L 0.25, n_L 63	i	ELL	10	3	100	0	0	0.133
+b	rho_L 0.25, n_L 63	i	LLL	10	3	100	0	0	0.192
+b	rho_L 0.25, n_L 63	ii	E	10	1	100	0	0	0.080
+b	rho_L 0.25, n_L 63	ii	L	10	1	100	0	0	0.170
+b	rho_L 0.25, n_L 63	ii	EE	10	2	100	0	0	0.136
+b	rho_L 0.25, n_L 63	ii	EL	10	2	100	0	0	0.179
+b	rho_L 0.25, n_L 63	ii	LL	10	2	100	0	0	0.249
+b	rho_L 0.25, n_L 63	ii	EEE	10	3	100	0	0	0.134
+b	rho_L 0.25, n_L 63	ii	EEL	10	3	100	0	0	0.180
+b	rho_L 0.25, n_L 63	ii	ELL	10	3	100	0	0	0.237
+b	rho_L 0.25, n_L 63	ii	LLL	10	3	100	0	0	0.314
