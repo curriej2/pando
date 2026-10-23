@@ -194,20 +194,32 @@ def fitch(parent, h, organ, n):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("task", type=int)
+    ap.add_argument("task", type=int, nargs="?")
+    ap.add_argument("--clone", default=None, help="run this clone directly (dating arm) instead of a counting task")
+    ap.add_argument("--chain", type=int, default=0, help="with --clone: 0-1 parsimony start, 2-3 truth start")
+    ap.add_argument("--rho-mult", type=float, default=1.0,
+                    help="multiply the tree prior's rho, i.e. c = rho b / r, by this (misspecified-prior arm; r unchanged)")
     ap.add_argument("--version", required=True, choices=list(SCHED))
     ap.add_argument("--hours", type=float, default=46.0)
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
-    clones = (SIMS / "ours_clones.txt").read_text().split()
-    clone, chain = clones[a.task // 4], a.task % 4
+    if a.clone:
+        clone, chain = a.clone, a.chain
+        seed_id = int(clone[1:]) * 10 + chain + (0 if a.rho_mult == 1.0 else 5 if a.rho_mult > 1 else 7)
+    else:
+        clones = (SIMS / "ours_clones.txt").read_text().split()
+        clone, chain = clones[a.task // 4], a.task % 4
+        seed_id = a.task
     schedule, retune_at = SCHED[a.version]
     n_warm = 30 if a.smoke else 1000
     t0 = time.time()
     model, arr, meta = build(clone)
+    if a.rho_mult != 1.0:
+        b_, d_, rho_ = model.tree
+        model.tree = (b_, d_, rho_ * a.rho_mult)
     n = meta["n"]
     G = T.Gibbs(model)
-    rng = np.random.default_rng([SEED, a.task])
+    rng = np.random.default_rng([SEED, seed_id])
     parent_true = np.asarray(arr["parent"], np.int64)
     h_true = 1.0 - np.asarray(arr["t"])
     true_cl = T.clades(parent_true, h_true, n)
@@ -230,15 +242,15 @@ def main():
         if np.isfinite(float(ld(pos, G.data(parent, h)))):
             break
     organ = arr["organ"]
-    key = jax.random.PRNGKey(SEED + a.task)
+    key = jax.random.PRNGKey(SEED + seed_id)
     k_warm, key = jax.random.split(key)
     state, ss, im, data, warm_lp = G.warmup(k_warm, pos, parent, h, n_warm)
-    info = dict(task=a.task, clone=clone, chain=chain, version=a.version, schedule=list(schedule), retune_at=retune_at,
+    info = dict(task=a.task, rho_mult=a.rho_mult, clone=clone, chain=chain, version=a.version, schedule=list(schedule), retune_at=retune_at,
                 start=start, n=n, k=int(arr["D"].shape[1]), m=meta["m"], mF=meta["mF"], gen=meta["gen"],
                 pattern=meta["pattern"], rf_start=len(T.clades(parent, h, n) ^ true_cl), k_start=fitch(parent, h, organ, n),
                 tree_prior=list(model.tree), step_size=ss, warm_seconds=round(time.time() - t0, 1), smoke=a.smoke)
     OUT.mkdir(parents=True, exist_ok=True)
-    tag = ("smoke_" if a.smoke else "") + f"{clone}_ch{chain}"
+    tag = ("smoke_" if a.smoke else "") + f"{clone}_ch{chain}" + ("" if a.rho_mult == 1.0 else f"_rho{a.rho_mult:g}x")
     cols, parents, heights = {}, [], []
 
     def save():

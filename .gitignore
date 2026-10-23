@@ -74,3 +74,5 @@ analyses/2026-10_likelihood-engine/results/toy/
 analyses/2026-10_migration-benchmark/results/sims/
 analyses/2026-10_migration-benchmark/park_out/
 analyses/2026-10_migration-benchmark/results/ours/
+analyses/2026-10_migration-benchmark/park_out_w*/
+analyses/2026-10_migration-benchmark/results/park_dating/

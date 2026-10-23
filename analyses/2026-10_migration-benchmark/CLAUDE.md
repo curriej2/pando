@@ -62,3 +62,14 @@ the simulator is our model under (a). **Stop** if `Step8b` needs code changes be
 e.g. `Park | 143 | late | +1.8 | +4.9 | 5.2 | 61% | 6.0 | 22%` · `ours | 4 | late | +0.3 | +2.1 | 2.4 | 4/4 | 9.5 | —`.
 Figure: estimate against truth (days) per clone, both methods, with intervals; Park's grid-wide bias by pattern, generator, clock.
 **Cost.** `Step8b` on 286 clones: minutes. Ours: 16 more chains at the step-4 settings (48 h cap). Per-clone clock fits: seconds.
+- **Dating APPROVED (Justin, 2026-10-23) with the misspecified-prior bracket:** ours = oracle tree prior (r, c fixed at the library
+  values) + $\rho$×10 and $\rho$×0.1 (c scaled, r unchanged; chains 0 and 2 each), on 8 single-founder clones (clock ii): early
+  S0361, S0363 ((a) ρ0.1 E), S0901, S1261 ((b) n_L 63 E); late S0401, S0403, S0921, S1281 (already in our 24). S0443 (EE whose
+  two clades are sisters, $m^F$=1) excluded: its seeding day is ambiguous. ⚠ Report dating only as the bracket, never the oracle
+  alone (Park's estimator has no tree prior). T2 (sampled r, c) to be built separately.
+  Park side (`src/06_park_dating.py`): `Step8b` unchanged on all 280 single-founder E/L clones, true clock in Park's form per clone
+  (config input: `params.dated_clones` per worker + `clock_params.json`); 10 workers with their own repo copy and clock dir.
+  Smoke: S0000 (E) Park 18.0 d [14.9, 22.7] vs true seeding 12.2 d / liver MRCA 18.3 d — it measures the MRCA, as expected.
+  ⚠ Park's functional form misfits the true B2 clock by up to ~0.75 edits/tape (days 1–45; the 10–45 range recorded separately).
+- **⚠ Fixed before launch (2026-10-23):** `34_topology.Gibbs.warmup` closed over the tree's Data, so XLA constant-folded the
+  (nn, k, N) arrays; at k = 166 compilation stalled (32 min for a 30-step smoke). Now compiled with Data as a traced argument.

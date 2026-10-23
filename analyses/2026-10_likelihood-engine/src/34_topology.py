@@ -317,11 +317,18 @@ class Gibbs:
         return {k: float(v) for k, v in out.items()}
 
     def warmup(self, key, start, parent, h, n_warm, target=0.8):
+        """Window adaptation at a fixed tree. Compiled with the tree's Data as a traced ARGUMENT: closing over it made XLA
+        constant-fold the (nn, k, N) arrays, which at k = 166 stalled compilation (found 2026-10-23)."""
         data = self.data(parent, h)
-        warm = blackjax.window_adaptation(blackjax.nuts, partial(self.logdensity, data=data),
-                                          is_mass_matrix_diagonal=True, target_acceptance_rate=target)
-        (state, params), winfo = warm.run(key, start, num_steps=n_warm)
-        return state, float(params["step_size"]), params["inverse_mass_matrix"], data, np.asarray(winfo.state.logdensity)
+
+        def run(key, start, data):
+            warm = blackjax.window_adaptation(blackjax.nuts, partial(self.logdensity, data=data),
+                                              is_mass_matrix_diagonal=True, target_acceptance_rate=target)
+            (state, params), winfo = warm.run(key, start, num_steps=n_warm)
+            return state, params["step_size"], params["inverse_mass_matrix"], winfo.state.logdensity
+
+        state, ss, im, wlp = jax.jit(run)(key, start, data)
+        return state, float(ss), im, data, np.asarray(wlp)
 
     def iterate(self, key, state, parent, data, ss, im, rng, K, schedule=("narrow", "wide"), slide_size=0.05):
         """One NUTS transition, then K topology moves cycling through `schedule` (narrow / wide / slide)."""
