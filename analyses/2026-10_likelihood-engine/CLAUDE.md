@@ -1027,3 +1027,36 @@ in-vitro mean depth over ALL tapes 3.64 / 4.06 / 4.32 / 4.41 / 4.55 at days 17 /
 mean). ⇒ the check needs `TAPE_Amplicon_Global_Summary.csv` (per-site %) or better `TAPE_Amplicon_Detailed_Counts.csv` (per tape)
 from Jihye Park. ⚑ Also public in `demo/`: one real dated clone (GCATTAGCGA, Mouse2) in their input format with their trees — a
 test case for the pipeline adapter.
+
+## 13. PROPOSAL (2026-10-23) — per-tape editing clock across days 10 / 24 / 45 (awaiting go)
+
+**Context.** Justin chose B2 for the benchmark's clock (clock from Cre at day 0, a shared day 0–3 stem, piecewise-constant
+rate). This check sets B2's levels from data we hold instead of from Park's in-vitro mean curve.
+**1. Question.** Does each tape keep editing at a constant rate from day 0 to 24 in vitro and on to day 45 in vivo, or does the
+rate fall? ⇒ constant: B2 is nearly A (late migrations well recorded); falling: B2 is front-loaded as Park's clock says; the in-vivo
+ratio is the first measurement of editing in the mouse.
+**2. Math.** Arms: Initial (Pre-TX, day 10, in vitro), Subclone (colonies, day 24, in vitro), Mouse1/2/3 (day 45, in vivo; pooled
+and per mouse); same 166 tapes in every arm; cached `dropout_matrix_{arm}.npz`, Park's cell filters. Tape $z$, arm at day $d$:
+recovered depth $D=\min(X,6)$, $X\sim\mathrm{Pois}(\mu_{z}(d))$, observed only if $D\ge1$ (unedited and missing are indistinguishable
+at a tip ⇒ zero-truncated). $\mu_z(d)$ = expected edits on tape $z$ by day $d$ since Cre had it never filled (edits/tape); MLE per tape
+per arm. Window rates (edits/tape/day): $R_1=\mu_z(10)/10$ (days 0–10, vitro), $R_2=[\mu_z(24)-\mu_z(10)]/14$ (days 10–24, vitro),
+$R_3=[\mu_z(45)-\mu_z(10)]/35$ (days 10–45, vivo). **Statistics:** $S_2=\mathrm{median}_z(R_2/R_1)$, $S_3=\mathrm{median}_z(R_3/R_1)$.
+**Null** (one constant rate, vivo = vitro): $S_2=S_3=1$, i.e. $\mu_z$ in ratio 10 : 24 : 45 for every tape — the tape's own speed
+$r_z$ cancels. *Eligibility* without selecting on noise: day-10 cells split in two by clone; half A selects tapes with
+$0.2\le\hat\mu^A_z(10)$ and $4.5\,\hat\mu^A_z(10)\le4$ (day-45 depth not driven into the 6-slot cap under the null); half B estimates
+$\mu_z(10)$. Uncertainty: 1,000 bootstraps resampling **clones** within each arm (cells of a clone are related). Context only: Park's
+curve gives depth-increment ratios 0.34 and 0.18 for the same windows, but those include slot saturation, which this removes.
+**3. Could be wrong.** Defeated: tape-speed spread (each tape its own control); the 6-slot cap (capped likelihood + eligibility from
+an independent half); unedited-vs-missing (zero truncation); related cells (clone bootstrap). **Not defeated:** arms are different
+populations (clone mixes; Subclone is 15 colonies, so its CI rests on 15 units); **cell-to-cell rate variation within a tape** makes
+$\hat\mu$ an effective mean whose bias grows with depth — it can mimic a decline (would show as $S$ falling with the tape's depth;
+reported); recovery–depth coupling. **Abandon** if < 30 tapes are eligible, or per-tape fits fail on > 10%.
+**4. Output.** Reading rule: 1 = constant rate; < 1 = slowing. CI entirely below 0.8 ⇒ decisive decline; CI inside 0.9–1.1 ⇒
+constant supported; otherwise marginal.
+`comparison | window | arm(s) | tapes used | median R_later/R_1 [95% CI] | null`
+e.g. `vitro | days 10–24 vs 0–10 | Subclone | 92 | 0.71 [0.58, 0.86] | 1` · `vivo | days 10–45 vs 0–10 | Mice pooled | 92 | 0.45 [0.40, 0.51] | 1`
+(+ one row per mouse). Plus the B2 levels this implies: relative rate days 0–10 = 1, days 10–45 = $S_3$ (vivo has one time point,
+so its within-window shape stays unknown). Figure: per-tape $\hat\mu$ (log) at days 10/24/45 with each tape's constant-rate line;
+histogram of $\log(R_3/R_1)$ with the null; $S$ against the tape's depth (the within-tape-heterogeneity check).
+**Deliverable / cost.** `src/37_tape_clock.py`, seconds to minutes on `cpushort`. Per-tape table gitignored (TargetBC ids); summary
+JSON + figure committed.
