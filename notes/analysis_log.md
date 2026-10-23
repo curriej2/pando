@@ -2208,3 +2208,8 @@ metastases → dating (T2, editing time). Timing concern raised; topology mixing
 strict clock LogNormal(−2, 0.5) — same family as ours. Topology toy (k = 30 only; k = 166 on hold, Justin) built and launched:
 `src/34`/`35`, arrays `2126242` (T-C1) and `2126243` (T-D). Relabelling check exact (0.00 nats); ⚠ smoke random start diverged
 15/60 (watching).
+**(cont., 2026-10-23)** Migration-benchmark proposal written (engine CLAUDE.md §12). ⚠⚠ Justin queried "62% of edits before day 10":
+verified as $E(10)/E(45)$ on Park's clock, but it includes pre-founder days 0–3. Post-founder: Park 49.0% in days 3–10 and 3.6% in
+days 34–45 vs 20.4% / 17.8% under §12's constant clock ⇒ the constant clock would give late migrations ~5× Park's record. Proposed: a
+piecewise-constant editing rate matched to Park's window increments (awaiting decision). Also found: published dated-clone cell
+counts 154/210/177 (Park `Step7a`, TargetBC ≥ 20).

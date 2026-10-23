@@ -1004,3 +1004,12 @@ on the truth; the painted/grafted tree passes `check_tree`. (iii) Parsimony grid
 `-p cpu`, 2 cores, 24 h cap each; cost per iteration at k = 166 unmeasured (≈ 20–30 s by linear arithmetic).
 ⚠ Found while reading their code: `Step7a` gives the published dated-clone cell counts as **154 / 210 / 177** (TargetBC ≥ 20;
 89 / 153 / 136 at ≥ 100) — bears on our unreconciled cell sets (root CLAUDE.md 0-SAMPLING), to be reconciled separately.
+⚠⚠ **Clock check (2026-10-23, Justin's question; arithmetic, no data).** The "62% before day 10" is $E(10)/E(45)=3.008/4.881=0.616$ on
+Park's fitted $E(d)=A(1-e^{-d/\tau})$ ($A$=4.9553, $\tau$=10.71 d; notes §H.9.5) and includes days 0–3, which precede our clone founder.
+The comparison that matters for the simulation is the **post-founder record (days 3–45)**: Park's clock puts **49.0%** of it in days
+3–10 and **3.6%** in days 34–45; §12's constant clock ($\Lambda_T$=5.5, log $r_z\sim N(0,0.3)$, $N$=6, empty tapes) puts **20.4%** and
+**17.8%** there. ⇒ as proposed, late migrations would get **~5× more record** than in Park — a design flaw, not a caveat. Proposed
+amendment (awaiting Justin): a time-varying editing rate, piecewise-constant $\lambda_0(t)$ with knots at days 10, 21, 34, levels set so
+the simulator's mean depth increments match Park's per window (the simulator and the engine both support this, §S4.9; inference
+uses $W$ at its true shape, as $\xi$). ⚠ Calibrating to their fit inherits its caveats: per *recovered* tape (depth-biased up),
+effective $A<N$, and an exponential form that cannot by itself separate a falling rate from saturation and slow/dead tapes.
