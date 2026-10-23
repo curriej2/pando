@@ -938,3 +938,9 @@ named risk (mass matrix adapted on the start tree); watched in the real runs und
 runs until 11 h of wall-clock (12 h limit) rather than stopping at 4 h — the pre-registered read is still at ~4 h of sampling;
 longer chains add data and cost no decision time now that k = 166 is on hold. **Launched:** T-C1 array `2126242` (tasks 0–3),
 T-D array `2126243` (tasks 4–9), `-p cpu -c 2 --mem 8G`. Raw output `results/topo_toy/` (gitignored).
+**T-C1 PASS (2026-10-23, `src/36_topo_report.py`):** with the likelihood off, HMC-within-Gibbs with topology moves reproduces
+the exact prior — worst |z| 3.07 (pass ≤ 3.5) over 438 tests (root-split smaller side vs its closed form: z −0.86 / −1.05 on
+mean / 2nd moment; the 209 sorted branching heights vs 20,000 exact iid draws; the 9 parameter coordinates), 0 divergences;
+4 chains × 3,600 iterations after dropping 10%. Move acceptance with the likelihood off: narrow 99.9% (Hastings ratio only),
+wide 50.1% (= the share of wide proposals that are valid trees). ⇒ moves, Hastings ratios, order-aware data build and the
+Gibbs glue are correct.
