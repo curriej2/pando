@@ -1018,3 +1018,12 @@ effective $A<N$, and an exponential form that cannot by itself separate a fallin
 clock is only *validated* (day-45 captures held out). ⇒ Park's whole clock, including its front-loading, is an in-vitro shape
 assumed to hold in the mouse ("frozen clock", §H.9). Calibrating our simulation to it reproduces Park's *assumption*, not a
 measured in-vivo rate. `TAPE_Amplicon_Detailed_Counts.csv` is per TargetBC (per tape) — the basis of any check of the shape.
+**Bulk-amplicon check — data availability (2026-10-23, probes only, nothing run).** Justin asked to run the check before fixing
+the grids. ⚠ **The per-tape amplicon data are not public**: GEO GSE339406 returns nothing (private, paper under review);
+Zenodo 21875723 is the code only; not in our copies. Public (repo `demo/tree_input/clock/`): the 7 fitted points only — bulk
+in-vitro mean depth over ALL tapes 3.64 / 4.06 / 4.32 / 4.41 / 4.55 at days 17 / 24 / 31 / 38 / 45 (increments per week 0.42, 0.26,
+0.08, 0.14), single-cell in-vitro anchors 3.03 (day 10) and 4.42 (day 24) per EDITED tape, and in-vivo day-45 validation 4.83 /
+5.00 / 5.04 (Mouse1/2/3; fit predicts 4.88). Five means cannot separate a falling rate from slow/dead tapes (both bend the
+mean). ⇒ the check needs `TAPE_Amplicon_Global_Summary.csv` (per-site %) or better `TAPE_Amplicon_Detailed_Counts.csv` (per tape)
+from Jihye Park. ⚑ Also public in `demo/`: one real dated clone (GCATTAGCGA, Mouse2) in their input format with their trees — a
+test case for the pipeline adapter.
