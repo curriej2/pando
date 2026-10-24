@@ -1180,3 +1180,14 @@ likelihood-off chains (2,000 draws): max 0.013, median 0 ⇒ anything above ~0.0
   $s<0.5$ cells vs 35% in the rest). The low-$s$ cells are members of the short-branch triplets above: a cell in an unresolved
   3-group polytomy has two candidate sisters by construction. So $s_c$ here measures local order uncertainty, not wandering;
   no wandering cells were found in the toy. A wandering-specific score would need placement distance, not sister identity.
+**§14 (cont.) — resolvability (Justin's go 2026-10-24; `src/40_resolvability.py`, `figures/fig_post_resolvability.png`,
+`results/resolvability_toy.json`).** Clades = the MCC tree's 208. 85% at p > 0.95; U = Σ(1 − p) = 11.8 (MCC clades a typical
+draw lacks — a different denominator from §14 (a)'s 19.1 TRUE clades missing). Resolution profile, share at p > 0.95 by size:
+2 cells 87% (70 clades) · 3–4 80% (61) · 5–8 82% (34) · 9–16 76% (17) · 17–64 95% (22) · ≥65 100% (4). ⭐ **Size does not predict
+support (Spearman −0.03); stem-branch edits do (0.74).** Calibration (one clone, anecdotal): p > 0.95 → 98.9% true (176);
+0.8–0.95 → 91% (11); 0.6–0.8 → 40% (10, CI 10–70%); 0.4–0.6 → 25% (4); 0.2–0.4 → 29% (7).
+⚠ Deviation from the approved design, disclosed: E_C uses the TRUE per-tape rates (the chains store Λ_T and σ_r per draw but not
+the 30 r_z), with per-draw stem times. On real data this needs the sampler to save per-tape rates (the running benchmark chains
+do not either) or posterior-median rates.
+Nesting example (a 3-group consensus polytomy, groups of 3/3/4 cells): parent clade p = 1.00; groups 1.00 / 1.00 / 0.62;
+pairings A+B 0.30, A+C 0.30, B+C 0.20 — each branch's support is about that branch's own edits.

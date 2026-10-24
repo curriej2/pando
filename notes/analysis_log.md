@@ -2246,3 +2246,5 @@ delegated under a pre-agreed rule.
   branches; 3-group polytomies split ~1/3 each (no information on order); support vs expected branch edits Spearman 0.68,
   ≈1 from ~11 edits. ⚠ My rogue score did not detect missingness-driven wandering (unrelated to missing fraction); it measures
   local order uncertainty.
+- 2026-10-24 resolvability figure (engine `src/40`): toy MCC clades 85% at p > 0.95; support independent of clade size
+  (Spearman −0.03), driven by stem-branch edits (0.74). E_C used true rates (per-tape rates not stored per draw) — disclosed.
