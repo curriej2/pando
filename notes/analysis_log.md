@@ -2242,3 +2242,7 @@ delegated under a pre-agreed rule.
   (watermarked). ⚠ Fixed before reporting: toy truth-start chains shared the label of the true tree (wrong star, wrong RF
   histogram). ⚠ MDS of RF is weak on the toy (8% variance in 2 axes). ⚠ S0921 (generator b) dating interval excluded the truth on
   unconverged chains — watch.
+- 2026-10-24 resolution views (engine `src/39`, §14 cont.): 174/208 true clades at p > 0.95; unresolved = short mid-to-late
+  branches; 3-group polytomies split ~1/3 each (no information on order); support vs expected branch edits Spearman 0.68,
+  ≈1 from ~11 edits. ⚠ My rogue score did not detect missingness-driven wandering (unrelated to missing fraction); it measures
+  local order uncertainty.

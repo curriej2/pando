@@ -588,7 +588,10 @@ def cache_truth():
     sys.modules["topology"] = T
     spec.loader.exec_module(T)
     d = T.S.p24.build(210, 5.5, 0.10, False)
-    np.savez(ENG / "results" / "topo_toy" / "truth.npz", parent=np.asarray(d["parent"]), t=np.asarray(d["sim"]["t"]), n=210)
+    sim, rec = d["sim"], d["sim"]["rec"]
+    np.savez(ENG / "results" / "topo_toy" / "truth.npz", parent=np.asarray(d["parent"]), t=np.asarray(sim["t"]), n=210,
+             r=np.asarray(rec.r), Lam_T=float(rec.Lam_T), N=int(rec.N), rate_knots=np.asarray(rec.rate_knots, float),
+             rate_levels=np.asarray(rec.rate_levels, float), Y=np.asarray(sim["Y"]), D=np.asarray(sim["D"]))
 
 
 def main():

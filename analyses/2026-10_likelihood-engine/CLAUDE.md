@@ -1162,3 +1162,21 @@ Overview page `figures/fig_post_overview.png`. Benchmark versions are watermarke
    their 95% interval (pairs are strongly dependent, so this is not a calibration statement).
 5. **The answer** (benchmark only): per clone P(k) with truth and Park's k_sel; per single-founder clone the liver-MRCA day and
    the seeding window (parent of the MRCA → MRCA) against the true seeding day, true MRCA day and Park's Step8b date.
+**§14 (cont.) — where the tree is unresolved, and why (Justin's go 2026-10-24; `src/39_resolution_views.py`, toy only;
+`results/resolution_views_toy.json`).** $p_C$ = share of 1,500 draws containing true clade $C$; prior baseline from the
+likelihood-off chains (2,000 draws): max 0.013, median 0 ⇒ anything above ~0.01 is data.
+- (a) `fig_post_support_truth`: 174 of 208 true clades at $p_C>0.95$, 30 between 0.05 and 0.95, 4 at ≤ 0.05. Expected true
+  clades missing per draw $\sum(1-p_C)$ = 19.1 ⇒ RF ≈ 38, matching §14.3's median 38 (consistency check). Unresolved branches
+  are short, scattered and mid-to-late (t ≈ 0.5–0.9); no large unresolved region.
+- (a′) `fig_post_support_consensus`: consensus (200 kept, 7 polytomies) | MCC (9 of 208 clades at p < 0.5; MCC RF to truth 34).
+- (b) `fig_post_unres_alternatives`: at three 3-group polytomies the arrangements split 35/34/31%, 37/35/28%, 38/36/26% ⇒
+  essentially no information on the order (uniform = 33%); at a 4-group one all 15 rooted arrangements occur, top 15% (uniform
+  6.7%). P4: 575 of 1,500 draws skipped because a group was not monophyletic.
+- (d) `fig_post_support_mechanism`: $p_C$ vs $E_C$ (expected edits the stem branch could write, summed over 30 tapes, no
+  dropout): Spearman 0.68; mean $p_C$ 0.51 at $E_C\approx1$, 0.87 at ≈3, ≈1.00 from ≈11 edits. ⚑ Shape resembles
+  $1-e^{-E}$ (chance at least one edit lands) lowered by dropout — interpretation, unchecked.
+- ⚠ **Rogue score did not measure what I said it would.** I proposed $s_c$ to catch cells that WANDER because of missing tapes.
+  39 cells have $s_c<0.9$, 10 below 0.5 — but $s_c$ is unrelated to the cell's missing fraction (Spearman 0.00; 31% missing in
+  $s<0.5$ cells vs 35% in the rest). The low-$s$ cells are members of the short-branch triplets above: a cell in an unresolved
+  3-group polytomy has two candidate sisters by construction. So $s_c$ here measures local order uncertainty, not wandering;
+  no wandering cells were found in the toy. A wandering-specific score would need placement distance, not sister identity.
