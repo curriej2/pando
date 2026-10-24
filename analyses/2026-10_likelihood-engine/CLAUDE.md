@@ -1138,3 +1138,27 @@ understand before T2 or any Park-data run (§G.4.36: treat any divergence as a f
 ⚠ **The k = 166 projection above (~18 s/iteration, burn-in 5–6 h) is superseded by measurement:** gradient 0.34 s, warm-up
 5.3–8.3 h, **11.8 s/iteration** (first 24 of 144 chains). The 30-step smoke stalled on long NUTS trajectories in young adaptation,
 not on compilation.
+
+## 14. Posterior-over-trees views — prototypes (Justin's go 2026-10-24; figures for when the benchmark lands)
+
+`src/38_posterior_views.py` (`--toy`, `--bench CLONE`, `--answer`; numpy/scipy/matplotlib only; toy truth cached once by
+`--cache-truth` under pando-hmc to `results/topo_toy/truth.npz`). Draws = second half of every chain, thinned evenly. Numbers
+behind the captions: `results/posterior_views_toy.json`, benchmark `results/posterior_views_{bench_S0483,answer}.json`.
+Overview page `figures/fig_post_overview.png`. Benchmark versions are watermarked PROTOTYPE (chains unconverged at drawing time).
+1. **Consensus** (`fig_post_consensus`): majority-rule (clade kept if in > 50% of draws; rest → polytomies); branch colour =
+   clade probability; bar = 95% interval of the clade's date across the draws containing it (conditional); × = kept clade not
+   in the true tree. Toy (1,500 draws): 200 of 208 clades kept, 7 polytomies; 164 at p > 0.99, 176 > 0.95; true clades kept
+   188 / 208; 12 false clades kept, mostly at lower probability. ⚠ A consensus can combine clades no single draw has.
+2. **DensiTree** (`fig_post_densitree`): 200 draws at opacity 0.02, tips in the consensus order, node at mean y of children;
+   truth beside it drawn the same way.
+3. **Tree space** (`fig_post_treespace`): classical MDS of RF among 100 draws/chain + truth (+ Park's 21 parsimony trees on the
+   benchmark); right panel = exact RF to truth. ⚠ **The 2-D map is weak on the toy**: 2 axes carry 8% of the positive variance,
+   rank agreement 2-D vs RF 0.36 ⇒ read the histogram, not the map. Toy posterior RF to truth median 38 [30, 46] (matches the
+   §11 stationary band 30–48 — an independent check). ⚠ **Bug found and fixed before reporting:** the toy's truth-START chains
+   were named "truth", the same label as the true tree, so the first version measured distance to one draw (median 30) and
+   dropped 200 draws; the true tree now has its own key.
+4. **MRCA matrix** (`fig_post_mrca_matrix`): per cell pair, the date of the MRCA — truth, posterior median, 95% width, median −
+   truth. Toy: median |error| 0.011 of the experiment (≈ 0.5 d at 45 d), median width 0.087 (≈ 3.9 d); 99.8% of pairs inside
+   their 95% interval (pairs are strongly dependent, so this is not a calibration statement).
+5. **The answer** (benchmark only): per clone P(k) with truth and Park's k_sel; per single-founder clone the liver-MRCA day and
+   the seeding window (parent of the MRCA → MRCA) against the true seeding day, true MRCA day and Park's Step8b date.

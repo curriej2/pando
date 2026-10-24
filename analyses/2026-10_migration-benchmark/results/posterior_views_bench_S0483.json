@@ -1,0 +1,181 @@
+{
+ "label": "S0483: generator a, pattern EL, true seedings m^F = 2, k = 166",
+ "chains": [
+  [
+   "parsimony ch0",
+   1050
+  ],
+  [
+   "parsimony ch1",
+   850
+  ],
+  [
+   "truth ch2",
+   600
+  ]
+ ],
+ "consensus": {
+  "draws": 900,
+  "kept": 193,
+  "possible": 208,
+  "polytomies": 13,
+  "true_kept": 186,
+  "true_total": 208,
+  "false_kept": 7,
+  "kept_by_p": {
+   ">0.5": 193,
+   ">0.75": 184,
+   ">0.95": 175,
+   ">0.99": 171
+  }
+ },
+ "densitree": {
+  "trees": 200
+ },
+ "treespace": {
+  "trees": 322,
+  "var_2axes": 0.22850672847632128,
+  "spearman_2d_vs_rf": 0.6085027040881494,
+  "rf_post_to_truth_median": 38.0,
+  "rf_post_to_truth_95": [
+   28.0,
+   48.0
+  ],
+  "rf_post_pairwise_median": 36.0,
+  "parsimony": [
+   {
+    "tree": "S0483_NO00",
+    "score": 6912,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO01",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO02",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO03",
+    "score": 6910,
+    "rf_truth": 54.0,
+    "rf_to_posterior_median": 52.0
+   },
+   {
+    "tree": "S0483_NO04",
+    "score": 6912,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO05",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO06",
+    "score": 6912,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO07",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO08",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO09",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO10",
+    "score": 6927,
+    "rf_truth": 66.0,
+    "rf_to_posterior_median": 62.0
+   },
+   {
+    "tree": "S0483_NO11",
+    "score": 6912,
+    "rf_truth": 64.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO12",
+    "score": 6916,
+    "rf_truth": 68.0,
+    "rf_to_posterior_median": 62.0
+   },
+   {
+    "tree": "S0483_NO13",
+    "score": 6909,
+    "rf_truth": 50.0,
+    "rf_to_posterior_median": 50.0
+   },
+   {
+    "tree": "S0483_NO14",
+    "score": 6903,
+    "rf_truth": 42.0,
+    "rf_to_posterior_median": 46.0
+   },
+   {
+    "tree": "S0483_NO15",
+    "score": 6910,
+    "rf_truth": 52.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO16",
+    "score": 6915,
+    "rf_truth": 62.0,
+    "rf_to_posterior_median": 58.0
+   },
+   {
+    "tree": "S0483_NO17",
+    "score": 6915,
+    "rf_truth": 58.0,
+    "rf_to_posterior_median": 56.0
+   },
+   {
+    "tree": "S0483_NO18",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   },
+   {
+    "tree": "S0483_NO19",
+    "score": 6903,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 52.0
+   },
+   {
+    "tree": "S0483_Sim",
+    "score": 6911,
+    "rf_truth": 60.0,
+    "rf_to_posterior_median": 54.0
+   }
+  ]
+ },
+ "mrca_matrix": {
+  "trees": 300,
+  "median_abs_err": 0.3484783172607422,
+  "median_width": 1.9835537433624264,
+  "pair_coverage_95": 0.9955342902711324,
+  "unit": "day"
+ }
+}

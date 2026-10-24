@@ -2237,3 +2237,8 @@ delegated under a pre-agreed rule.
 - 2026-10-24 09:20 cost check (24 of 144 chains past warm-up): warm-up 5.3–8.3 h, 11.8 s/iteration ⇒ 7,300–12,000 post-warm-up
   iterations projected (stop line 2,000); 0 divergences. ⚠ Corrects my end-time statement: chains stop at the 46 h cap counted
   from launch (≈ 22:50 Sun 10-25), not at the 48 h Slurm limit.
+- 2026-10-24 posterior-over-trees prototypes (engine `src/38`, engine CLAUDE.md §14): consensus / DensiTree / tree space / MRCA
+  matrix on the k = 30 toy, and the same plus "the answer" (P(k), seeding window) on benchmark chains at 350–1,050 iterations
+  (watermarked). ⚠ Fixed before reporting: toy truth-start chains shared the label of the true tree (wrong star, wrong RF
+  histogram). ⚠ MDS of RF is weak on the toy (8% variance in 2 axes). ⚠ S0921 (generator b) dating interval excluded the truth on
+  unconverged chains — watch.

@@ -43,3 +43,14 @@ over days 10–45 for clocks ii / i). Full table `results/dating_park.tsv`.
 ## Ours (k = 166): running
 
 144 chains (96 counting, 48 dating), sampler v1, launched 2026-10-24 00:51; each stops at 46 h ⇒ **≈ 22:50 Sun 2026-10-25**.
+
+## Posterior-over-trees views — PROTOTYPES on unconverged chains (2026-10-24; engine CLAUDE.md §14)
+
+`figures/fig_post_{consensus,densitree,treespace,mrca_matrix}_S0483.png`, `fig_post_answer_{count,dating}.png`, drawn from the
+chains at 350–1,050 iterations. **Layout tests only — no number here is to be quoted.** What they showed at drawing time, to be
+re-checked on the full runs: P(k) mode = $m^F$ on all 7 clones then past warm-up (none from parsimony's failure region yet);
+S0483's 21 parsimony trees sit 42–68 RF from the truth vs the posterior's 28–48, apart from the posterior cloud in the MDS
+(2 axes 23% of variance, rank agreement 0.61); in 3 of 4 dated clones the posterior liver-MRCA interval contained the true MRCA,
+but ⚠ in **S0921** (generator b, misspecified tree prior, 2 chains, 375 draws) the 95% interval [30.6, 33.3] d **excluded** the
+true MRCA (35.3 d) and the seeding window excluded the true seeding day (34.2 d) — unconverged and misspecified at once; exactly
+the case the ρ-bracket is for. Watch it in the full run.

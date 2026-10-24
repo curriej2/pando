@@ -1,0 +1,131 @@
+{
+ "answer": {
+  "S0363": {
+   "pattern": "E",
+   "gen": "a",
+   "mF": 1,
+   "park_k_sel": 1,
+   "post_mode": 1,
+   "post_p_true": 1.0,
+   "draws": 1725,
+   "liver_mrca_median": 17.96829789876938,
+   "liver_mrca_95": [
+    16.9556640163064,
+    18.96383672207594
+   ],
+   "seeding_window_95": [
+    8.414785914123058,
+    18.96383672207594
+   ],
+   "true_seeding": 18.42,
+   "true_mrca": 18.428872302174568,
+   "park": [
+    20.28,
+    16.11,
+    27.3961
+   ]
+  },
+  "S0401": {
+   "pattern": "L",
+   "gen": "a",
+   "mF": 1,
+   "park_k_sel": 1,
+   "post_mode": 1,
+   "post_p_true": 1.0,
+   "draws": 875,
+   "liver_mrca_median": 35.23521088063717,
+   "liver_mrca_95": [
+    33.25513806939125,
+    37.08048230409622
+   ],
+   "seeding_window_95": [
+    31.259148359298706,
+    37.08048230409622
+   ],
+   "true_seeding": 34.15,
+   "true_mrca": 34.8279992043972,
+   "park": [
+    22.52,
+    17.6,
+    "inf"
+   ]
+  },
+  "S0403": {
+   "pattern": "L",
+   "gen": "a",
+   "mF": 1,
+   "park_k_sel": 1,
+   "post_mode": 1,
+   "post_p_true": 1.0,
+   "draws": 1475,
+   "liver_mrca_median": 32.859364449977875,
+   "liver_mrca_95": [
+    31.209666967391968,
+    34.588160410523415
+   ],
+   "seeding_window_95": [
+    28.436957269906998,
+    34.588160410523415
+   ],
+   "true_seeding": 31.65,
+   "true_mrca": 32.643705792725086,
+   "park": [
+    40.46,
+    23.91,
+    "inf"
+   ]
+  },
+  "S0483": {
+   "pattern": "EL",
+   "gen": "a",
+   "mF": 2,
+   "park_k_sel": 2,
+   "post_mode": 2,
+   "post_p_true": 0.956,
+   "draws": 1250
+  },
+  "S0643": {
+   "pattern": "ELL",
+   "gen": "a",
+   "mF": 3,
+   "park_k_sel": 3,
+   "post_mode": 3,
+   "post_p_true": 1.0,
+   "draws": 475
+  },
+  "S0681": {
+   "pattern": "LLL",
+   "gen": "a",
+   "mF": 3,
+   "park_k_sel": 3,
+   "post_mode": 3,
+   "post_p_true": 0.9866666666666667,
+   "draws": 750
+  },
+  "S0921": {
+   "pattern": "L",
+   "gen": "b",
+   "mF": 1,
+   "park_k_sel": 1,
+   "post_mode": 1,
+   "post_p_true": 1.0,
+   "draws": 375,
+   "liver_mrca_median": 32.15133771300316,
+   "liver_mrca_95": [
+    30.601096875965595,
+    33.260107800364494
+   ],
+   "seeding_window_95": [
+    29.167247146368027,
+    33.260107800364494
+   ],
+   "true_seeding": 34.19,
+   "true_mrca": 35.26909890010368,
+   "park": [
+    26.66,
+    19.99,
+    "inf"
+   ]
+  }
+ }
+}

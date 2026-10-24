@@ -1,0 +1,66 @@
+{
+ "label": "topology toy, k = 30, n = 210",
+ "chains": [
+  [
+   "truth",
+   11102
+  ],
+  [
+   "truth",
+   11439
+  ],
+  [
+   "perturbed",
+   10231
+  ],
+  [
+   "perturbed",
+   10195
+  ],
+  [
+   "random",
+   3305
+  ],
+  [
+   "random",
+   9050
+  ]
+ ],
+ "consensus": {
+  "draws": 1500,
+  "kept": 200,
+  "possible": 208,
+  "polytomies": 7,
+  "true_kept": 188,
+  "true_total": 208,
+  "false_kept": 12,
+  "kept_by_p": {
+   ">0.5": 200,
+   ">0.75": 190,
+   ">0.95": 176,
+   ">0.99": 164
+  }
+ },
+ "densitree": {
+  "trees": 200
+ },
+ "treespace": {
+  "trees": 601,
+  "var_2axes": 0.07561828933708671,
+  "spearman_2d_vs_rf": 0.3631586156596391,
+  "rf_post_to_truth_median": 38.0,
+  "rf_post_to_truth_95": [
+   30.0,
+   46.0
+  ],
+  "rf_post_pairwise_median": 30.0,
+  "parsimony": []
+ },
+ "mrca_matrix": {
+  "trees": 300,
+  "median_abs_err": 0.01084032654762268,
+  "median_width": 0.08733434826135635,
+  "pair_coverage_95": 0.9978582820688083,
+  "unit": "time (0 = recording start, 1 = harvest)"
+ }
+}
