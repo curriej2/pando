@@ -1,0 +1,156 @@
+{
+ "note": "k = 30 topology toy (CLAUDE.md section 11). Partial while chains run.",
+ "TC1": {
+  "chains": 4,
+  "iterations_per_chain": 4000,
+  "dropped": 400,
+  "tests": 438,
+  "worst": [
+   "alpha0, 2nd moment",
+   -2.704655450904452
+  ],
+  "n_abs_z_gt_3p5": 0,
+  "PASS": true,
+  "root_split_tests": [
+   [
+    "root split min, mean",
+    -0.9095488129663368
+   ],
+   [
+    "root split min, 2nd moment",
+    -0.7279535282959481
+   ]
+  ],
+  "divergent": 0,
+  "accept_narrow": 0.99936875,
+  "accept_wide": null,
+  "accept_slide": 0.785775
+ },
+ "TD": {
+  "chains": {
+   "14": {
+    "start": "truth",
+    "iterations": 5100,
+    "s_per_iter": 3.48,
+    "rf_start": 0,
+    "rf_end_median": 36.0,
+    "burn_in": 52,
+    "accept_narrow": 0.0988235294117647,
+    "accept_wide": null,
+    "accept_slide": 0.40178431372549017,
+    "ess_rf_per_hour": 23.042005845207758,
+    "retune_seconds": null,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7775594698638002,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 56.73421880878592,
+    "step_size": 0.15031280199471245
+   },
+   "15": {
+    "start": "truth",
+    "iterations": 5000,
+    "s_per_iter": 3.5,
+    "rf_start": 0,
+    "rf_end_median": 40.0,
+    "burn_in": 26,
+    "accept_narrow": 0.10074,
+    "accept_wide": null,
+    "accept_slide": 0.40306,
+    "ess_rf_per_hour": 28.05721419659594,
+    "retune_seconds": null,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.8163009483867009,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 68.2094258131078,
+    "step_size": 0.1374832900302756
+   },
+   "16": {
+    "start": "perturbed",
+    "iterations": 4100,
+    "s_per_iter": 3.98,
+    "rf_start": 208,
+    "rf_end_median": 38.0,
+    "burn_in": 594,
+    "accept_narrow": 0.11073170731707317,
+    "accept_wide": null,
+    "accept_slide": 0.396609756097561,
+    "ess_rf_per_hour": 28.799063858698613,
+    "retune_seconds": null,
+    "divergent": 18,
+    "divergent_second_half": 6,
+    "nuts_accept": 0.5783266474412804,
+    "mean_steps": 37.40365853658537,
+    "ess_rf_second_half": 65.26267857379143,
+    "step_size": 0.11790523751077742
+   },
+   "17": {
+    "start": "perturbed",
+    "iterations": 4700,
+    "s_per_iter": 3.58,
+    "rf_start": 186,
+    "rf_end_median": 38.0,
+    "burn_in": 670,
+    "accept_narrow": 0.1107872340425532,
+    "accept_wide": null,
+    "accept_slide": 0.40102127659574466,
+    "ess_rf_per_hour": 34.601109724651906,
+    "retune_seconds": null,
+    "divergent": 1,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.697587259720587,
+    "mean_steps": 31.020212765957446,
+    "ess_rf_second_half": 80.88586083299461,
+    "step_size": 0.12607609111978185
+   },
+   "18": {
+    "start": "random",
+    "iterations": 1700,
+    "s_per_iter": 8.66,
+    "rf_start": 416,
+    "rf_end_median": 38.0,
+    "burn_in": 881,
+    "accept_narrow": 0.193,
+    "accept_wide": null,
+    "accept_slide": 0.38335294117647056,
+    "ess_rf_per_hour": 26.902747883765453,
+    "retune_seconds": null,
+    "divergent": 68,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7051834130653569,
+    "mean_steps": 87.8670588235294,
+    "ess_rf_second_half": 55.03741743104167,
+    "step_size": 0.10668512095521321
+   },
+   "19": {
+    "start": "random",
+    "iterations": 3700,
+    "s_per_iter": 3.94,
+    "rf_start": 416,
+    "rf_end_median": 38.0,
+    "burn_in": 1136,
+    "accept_narrow": 0.14575675675675676,
+    "accept_wide": null,
+    "accept_slide": 0.3912702702702703,
+    "ess_rf_per_hour": 23.70705074487024,
+    "retune_seconds": null,
+    "divergent": 81,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.6540457249950791,
+    "mean_steps": 33.90945945945946,
+    "ess_rf_second_half": 47.96265630280928,
+    "step_size": 0.11316300700597653
+   }
+  },
+  "band_rf": [
+   28.0,
+   46.0
+  ],
+  "asdsf_truth_perturbed": 0.015130704047912407,
+  "asdsf_all": 0.018072019040175785,
+  "true_clades_p_gt_half": 0.9038461538461539,
+  "false_clades_p_gt_half": 11,
+  "n_true_clades": 208
+ }
+}

@@ -87,3 +87,12 @@ Figure: estimate against truth (days) per clone, both methods, with intervals; P
   (depth ≥ A − 0.02, or an unbounded bootstrap / sweep end) using `park_out_w*/work/clock/seeding_days.csv`. Coverage and width
   columns were never affected. ⚑ Also: Step8b floors the clone-founder day at the day-10 transplant in 170/280 clones (our founder
   is day 3) — affects only the founder-anchored variant, not `seeding_day`.
+- **Step 4 LAUNCHED 2026-10-24 with sampler v1** (narrow + wide exchange, no re-tuning), under Justin's rule applied at MATCHED
+  sampling time (every k = 30 chain truncated to its first 4 h after warm-up; v1 had run ~8 h, so its untruncated second half
+  would have been flattered). Median ESS(RF) per sampling-hour / ASDSF (truth+perturbed) / far-start burn-in (iterations) /
+  second-half divergences per chain: **v1 22.2 / 0.0153 / 783–1,140 / ≤ 1** · **v2a 24.9 / 0.0161 / 594–1,136 / 7 in one
+  perturbed-start chain ⇒ DISQUALIFIED** (limit 1) · **v2b 16.4 / 0.0193 / 585–1,078 / 0** (the 1,000-step re-tuning costs
+  ~1.2 h at k = 30, which the rate pays for). Highest qualifying rate = v1. ⚠ 6 chains per version, so the 22 vs 25 vs 16 spread
+  is not a precise ranking; v2a's slide moved far starts in faster (median far burn-in 776 vs 1,075) but the divergence limit was
+  set in advance and is applied as written. Arrays: counting `2253508` (96 tasks), dating `2253795` (48 tasks; the first
+  submission `2253509` failed at once — `--wrap` runs `sh`, no process substitution; fixed in `08`). `-p cpu -c 2 --mem 6G`, 48 h.

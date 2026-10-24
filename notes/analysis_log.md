@@ -2223,3 +2223,14 @@ variants for the benchmark: flat 0.25 from day 10, or 0.45 then 0.12.
 simulated clones; 1,200 clones simulated (240 infeasible (a)-ρ0.002-late cells dropped — neutral painting cannot make a ≥ 5-cell
 late clade at sparse capture); Park grid and near-optimal arm launched. T-C1 for sampler v2 PASS (worst |z| 2.70). Step 4 launch
 delegated under a pre-agreed rule.
+
+### 2026-10-24 — benchmark step 4 launched (v1); Park dating table; k = 166 cost probe
+- k = 166 smoke timed out (1.5 h, no output); stage probe: gradient 0.34 s/eval, compile seconds — the stall was long NUTS
+  trajectories in young adaptation (10 warm-up steps 1,101 s, step size 0.012), not compilation. Projection (unmeasured):
+  ≈ 10 h warm-up, ≈ 3,500 iterations in the 46 h cap. Stop rule: < 2,000 projected post-warm-up iterations ⇒ ask Justin.
+- Park dating on 280 single-founder clones with the true clock in Park's form (`06`, `07`): early migrations — bias vs the true
+  seeding day +0.8 to +6.5 d, median |error| 1.3–6.5 d, 95% CI coverage 30–90% (over-confident in most cells; 10–20 clones per
+  cell ⇒ ±10–20 points); late — open upper bound in 90–100%, |error| 4.4–9.0 d. Estimate lies between seeding and liver MRCA.
+  ⚠ Step8b's open-bound flag was 100% because we give no clock bootstrap; recomputed from its other limbs (CI unaffected).
+- Step-4 rule at matched 4 h: v1 22.2 ESS(RF)/h, v2a 24.9 but 7 second-half divergences in one chain (disqualified), v2b 16.4 ⇒
+  v1. Launched 96 counting + 48 dating chains (benchmark CLAUDE.md).

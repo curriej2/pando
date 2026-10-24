@@ -1,0 +1,156 @@
+{
+ "note": "k = 30 topology toy (CLAUDE.md section 11). Partial while chains run.",
+ "TC1": {
+  "chains": 4,
+  "iterations_per_chain": 4000,
+  "dropped": 400,
+  "tests": 438,
+  "worst": [
+   "alpha0, 2nd moment",
+   -2.704655450904452
+  ],
+  "n_abs_z_gt_3p5": 0,
+  "PASS": true,
+  "root_split_tests": [
+   [
+    "root split min, mean",
+    -0.9095488129663368
+   ],
+   [
+    "root split min, 2nd moment",
+    -0.7279535282959481
+   ]
+  ],
+  "divergent": 0,
+  "accept_narrow": 0.99936875,
+  "accept_wide": null,
+  "accept_slide": 0.785775
+ },
+ "TD": {
+  "chains": {
+   "20": {
+    "start": "truth",
+    "iterations": 3300,
+    "s_per_iter": 5.3,
+    "rf_start": 0,
+    "rf_end_median": 38.0,
+    "burn_in": 66,
+    "accept_narrow": 0.09775757575757575,
+    "accept_wide": null,
+    "accept_slide": 0.4061818181818182,
+    "ess_rf_per_hour": 19.34749533355312,
+    "retune_seconds": 4856.1,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.8275068216218582,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 46.987810854450444,
+    "step_size": 0.15031280199471245
+   },
+   "21": {
+    "start": "truth",
+    "iterations": 3500,
+    "s_per_iter": 4.92,
+    "rf_start": 0,
+    "rf_end_median": 36.0,
+    "burn_in": 32,
+    "accept_narrow": 0.10028571428571428,
+    "accept_wide": null,
+    "accept_slide": 0.4017428571428571,
+    "ess_rf_per_hour": 19.828588384317342,
+    "retune_seconds": 4523.9,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.8076274477948224,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 47.40299450331955,
+    "step_size": 0.1374832900302756
+   },
+   "22": {
+    "start": "perturbed",
+    "iterations": 3000,
+    "s_per_iter": 5.33,
+    "rf_start": 208,
+    "rf_end_median": 38.0,
+    "burn_in": 585,
+    "accept_narrow": 0.11523333333333333,
+    "accept_wide": null,
+    "accept_slide": 0.3947333333333333,
+    "ess_rf_per_hour": 21.73640717388557,
+    "retune_seconds": 4618.9,
+    "divergent": 8,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7609830120117013,
+    "mean_steps": 32.904333333333334,
+    "ess_rf_second_half": 48.24244624971862,
+    "step_size": 0.11790523751077742
+   },
+   "23": {
+    "start": "perturbed",
+    "iterations": 3300,
+    "s_per_iter": 5.04,
+    "rf_start": 186,
+    "rf_end_median": 38.0,
+    "burn_in": 667,
+    "accept_narrow": 0.11206060606060606,
+    "accept_wide": null,
+    "accept_slide": 0.4052727272727273,
+    "ess_rf_per_hour": 18.145035724498985,
+    "retune_seconds": 4558.3,
+    "divergent": 1,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7830207054537294,
+    "mean_steps": 30.99969696969697,
+    "ess_rf_second_half": 41.91049626466153,
+    "step_size": 0.12607609111978185
+   },
+   "24": {
+    "start": "random",
+    "iterations": 1900,
+    "s_per_iter": 8.03,
+    "rf_start": 416,
+    "rf_end_median": 36.0,
+    "burn_in": 874,
+    "accept_narrow": 0.18168421052631578,
+    "accept_wide": null,
+    "accept_slide": 0.3900526315789474,
+    "ess_rf_per_hour": 7.718102006511724,
+    "retune_seconds": 4303.0,
+    "divergent": 68,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7454409528572671,
+    "mean_steps": 56.66842105263158,
+    "ess_rf_second_half": 16.35315740974152,
+    "step_size": 0.10668512095521321
+   },
+   "25": {
+    "start": "random",
+    "iterations": 3200,
+    "s_per_iter": 4.63,
+    "rf_start": 416,
+    "rf_end_median": 40.0,
+    "burn_in": 1078,
+    "accept_narrow": 0.15521875,
+    "accept_wide": null,
+    "accept_slide": 0.38703125,
+    "ess_rf_per_hour": 14.175225976037629,
+    "retune_seconds": 3860.7,
+    "divergent": 81,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.75653453986412,
+    "mean_steps": 31.8340625,
+    "ess_rf_second_half": 29.19466541020372,
+    "step_size": 0.11316300700597653
+   }
+  },
+  "band_rf": [
+   30.0,
+   48.0
+  ],
+  "asdsf_truth_perturbed": 0.018707657533776418,
+  "asdsf_all": 0.02117705144243901,
+  "true_clades_p_gt_half": 0.9038461538461539,
+  "false_clades_p_gt_half": 12,
+  "n_true_clades": 208
+ }
+}
