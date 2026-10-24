@@ -73,3 +73,17 @@ Figure: estimate against truth (days) per clone, both methods, with intervals; P
   ⚠ Park's functional form misfits the true B2 clock by up to ~0.75 edits/tape (days 1–45; the 10–45 range recorded separately).
 - **⚠ Fixed before launch (2026-10-23):** `34_topology.Gibbs.warmup` closed over the tree's Data, so XLA constant-folded the
   (nn, k, N) arrays; at k = 166 compilation stalled (32 min for a 30-step smoke). Now compiled with Data as a traced argument.
+- **⚠ k = 166 smoke (2026-10-23/24).** Job `2206385` (30-step warm-up) TIMED OUT at 1.5 h with no output, after the compile fix.
+  Stage probe (`2228494`, S0401, n = 210): logdensity compiles in 3 s, 0.114 s/eval; gradient compiles in 7 s, **0.338 s/eval**
+  (3.6× k = 30's 0.094); warm-up 3 steps 15 s (step size 0.70), **10 steps 1,101 s (step size 0.012)** — so the stall was long
+  NUTS trajectories while dual averaging is young, not compilation. Peak RSS 3.3 G. k = 30 chains adapted to step size 0.15 in
+  ~4,000 s / 1,000 steps (≈ 4 s/step) and sample at 3.2 s/iteration. ⇒ projection (NOT measured): k = 166 adapts to ≈ 0.06
+  (posterior ≈ √(166/30) tighter), ≈ 100 gradients ≈ 35 s/step, warm-up ≈ 10 h, ≈ 3,500 iterations in the 46 h cap vs burn-in
+  780–1,120 at k = 30. **Launch check:** at the first checkpoints, if measured cost projects < 2,000 post-warm-up iterations in
+  46 h, stop and ask Justin.
+- **⚠ Park dating — open-bound flag was 100% everywhere (found 2026-10-24).** `Step8b` sets `open_upper` if its clock-bootstrap
+  upper end is non-finite; we supply the exact clock and no `clock_bootstrap.csv`, so `clock_hi` = NaN and every clone was flagged.
+  The reported `seeding_ci` is the tape-bootstrap CI and is unaffected. `07` now recomputes the flag from Park's other limbs
+  (depth ≥ A − 0.02, or an unbounded bootstrap / sweep end) using `park_out_w*/work/clock/seeding_days.csv`. Coverage and width
+  columns were never affected. ⚑ Also: Step8b floors the clone-founder day at the day-10 transplant in 170/280 clones (our founder
+  is day 3) — affects only the founder-anchored variant, not `seeding_day`.

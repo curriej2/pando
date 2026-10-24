@@ -31,8 +31,21 @@ def ci(x):
     return float(lo), (math.inf if str(hi) == "inf" else float(hi))
 
 
+def open_upper(rows):
+    """Step8b's open-upper-bound flag WITHOUT its clock-bootstrap limb: we supply the exact clock and no clock_bootstrap.csv,
+    so its clock_hi is NaN and the published flag is True for every clone (found 2026-10-24). Kept: consensus depth within
+    0.02 of A (saturation_margin default), or an unbounded tape-bootstrap or threshold-sweep upper end."""
+    return {r["clone"]: (float(r["mrca_depth"]) >= float(r["saturation_A"]) - 0.02 or r["boot_hi"] == "inf"
+                         or r["sweep_hi"] == "inf") for r in rows}
+
+
 def park_table():
     recs = [json.loads(f.read_text()) for f in sorted(PD.glob("S*.json"))]
+    import csv
+    rows = [r for f in sorted(ROOT.glob("park_out_w*/work/clock/seeding_days.csv")) for r in csv.DictReader(open(f))]
+    opn = open_upper(rows)
+    for r in recs:
+        r["park"]["seeding_open_upper"] = opn[r["clone"]]
     groups = {}
     for r in recs:
         setting = f"rho {r['rho']}" if r["gen"] == "a" else f"rho_L {r['rho_L']}, n_L {r['n_L']}"

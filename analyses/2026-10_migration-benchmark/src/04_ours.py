@@ -205,7 +205,7 @@ def main():
     a = ap.parse_args()
     if a.clone:
         clone, chain = a.clone, a.chain
-        seed_id = int(clone[1:]) * 10 + chain + (0 if a.rho_mult == 1.0 else 5 if a.rho_mult > 1 else 7)
+        seed_id = 10 ** 6 + int(clone[1:]) * 100 + chain + (0 if a.rho_mult == 1.0 else 10 if a.rho_mult > 1 else 20)   # distinct per (clone, chain, arm); clear of counting tasks 0-95
     else:
         clones = (SIMS / "ours_clones.txt").read_text().split()
         clone, chain = clones[a.task // 4], a.task % 4
