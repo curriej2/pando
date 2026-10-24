@@ -1128,3 +1128,13 @@ perturbed NJ starts), keep distinct trees within 1% of the best parsimony score;
 the spread of Fitch $k$ across them (unweighted), RF among them and to the truth, our posterior mass on each one's clades, and
 our $P(k)$. (ii) **Our two non-truth chains start from two different near-optimal parsimony trees** (the most dissimilar pair) —
 the realistic start for Park data and a direct check that "equally parsimonious" starts reach one posterior.
+
+**v2 RESULT and step 4 (2026-10-24).** T-C1 v2b PASS (worst |z| 2.70 of 438, 0 divergences; slide accepted 78.6% with the
+likelihood off). At MATCHED sampling time (every chain truncated to its first 4 h after warm-up): median ESS(RF) per hour / ASDSF /
+far-start burn-in / second-half divergences — v1 22.2 / 0.0153 / 783–1,140 / ≤ 1; **v2a 24.9 / 0.0161 / 594–1,136 / 7 in one
+perturbed chain (disqualified)**; v2b 16.4 / 0.0193 / 585–1,078 / 0. ⇒ **v1 by the pre-set rule**; benchmark launched with it.
+Slide acceptance 38–41% with the likelihood on (wide exchange 0.05–0.12%). ⚠ v2a's second-half divergences are a finding to
+understand before T2 or any Park-data run (§G.4.36: treat any divergence as a finding).
+⚠ **The k = 166 projection above (~18 s/iteration, burn-in 5–6 h) is superseded by measurement:** gradient 0.34 s, warm-up
+5.3–8.3 h, **11.8 s/iteration** (first 24 of 144 chains). The 30-step smoke stalled on long NUTS trajectories in young adaptation,
+not on compilation.

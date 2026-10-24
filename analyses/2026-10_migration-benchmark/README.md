@@ -22,3 +22,24 @@ Full table `results/park_tableA.tsv` (per clone: `results/park_perclone.tsv`); f
 - Clock ii (front-loaded) vs i: counts barely differ; tree accuracy is worse under ii (RF roughly 1.5–2× in (b)).
 - ⚠ Favourable to parsimony in ways Park's data are not: no collision screen needed, organ labels exact, one organ pair, no
   ClonalBC multiplicity, the simulator's dropout model. And favourable to us under (a), where the simulator is our model.
+
+## Park's dating (Step8b) on the 280 single-founder clones, given the true clock (`src/06`, `src/07`; 2026-10-24)
+
+Reading rule: error = Park's seeding day − the true seeding day (days; 0 = unbiased); coverage = share of clones whose reported
+95% interval (tape bootstrap) contains the true day (95% = honest; well below = over-confident). 10–20 clones per cell ⇒ coverage
+good to ±10–20 points. Clock given in Park's form $A(1-e^{-d/\tau})$, fitted to the true B2 clock (misfit 0.11 / 0.28 edits/tape
+over days 10–45 for clocks ii / i). Full table `results/dating_park.tsv`.
+
+- **Early migrations (days 12–20):** bias +0.8 to +6.5 d, median |error| 1.3–6.5 d, coverage **30–90%** — over-confident in most
+  cells (worst: (b) $\rho_L$ 0.25, $n_L$ 20, clock ii — 30%, +6.5 d). Median interval width 6–12 d.
+- **Late migrations (days 31–40):** 90–100% reported "late, open upper bound"; median |error| 4.4–9.0 d; coverage 90–100%, which
+  the open bound makes nearly automatic.
+- The estimate sits **between** the seeding day and the liver cells' MRCA (bias vs the MRCA 0 to −7 d) — ⚠ corrects my smoke
+  reading (one clone) that it measures the MRCA.
+- ⚠ Step8b's own open-bound flag was 100% because we supply no clock bootstrap; recomputed from its other limbs. The interval
+  itself was never affected. Step8b also floors the clone-founder day at the day-10 transplant in 170/280 clones (our founder is
+  day 3); this touches only its founder-anchored variant, not the seeding day scored here.
+
+## Ours (k = 166): running
+
+144 chains (96 counting, 48 dating), sampler v1, launched 2026-10-24 00:51; each stops at 46 h ⇒ **≈ 22:50 Sun 2026-10-25**.

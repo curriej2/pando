@@ -2234,3 +2234,6 @@ delegated under a pre-agreed rule.
   ⚠ Step8b's open-bound flag was 100% because we give no clock bootstrap; recomputed from its other limbs (CI unaffected).
 - Step-4 rule at matched 4 h: v1 22.2 ESS(RF)/h, v2a 24.9 but 7 second-half divergences in one chain (disqualified), v2b 16.4 ⇒
   v1. Launched 96 counting + 48 dating chains (benchmark CLAUDE.md).
+- 2026-10-24 09:20 cost check (24 of 144 chains past warm-up): warm-up 5.3–8.3 h, 11.8 s/iteration ⇒ 7,300–12,000 post-warm-up
+  iterations projected (stop line 2,000); 0 divergences. ⚠ Corrects my end-time statement: chains stop at the 46 h cap counted
+  from launch (≈ 22:50 Sun 10-25), not at the 48 h Slurm limit.

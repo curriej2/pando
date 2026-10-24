@@ -3,6 +3,12 @@
 **Design and approvals:** `../2026-10_likelihood-engine/CLAUDE.md` §12 (proposal), §13 (per-tape clock → B2), and the
 decisions recorded there on 2026-10-23. This file is the run record.
 
+**⭐ CURRENT STATE (2026-10-24 09:30).** Park side complete: grid (Table A), near-optimal arm (28 clones × 21 trees), dating
+(280 clones, README). Ours: 144 chains running (counting `2253508` 96, dating `2253795` 48; v1; 46 h cap ⇒ **all end ≈ 22:50
+Sun 2026-10-25**). Measured at k = 166 on the first 24 past warm-up: warm-up 5.3–8.3 h, **11.8 s/iteration** (10.6–19.3) ⇒
+7,300–12,000 post-warm-up iterations projected (stop line 2,000 — clear); 0 divergences; parsimony-start chains already inside the
+truth-start chains' RF range. Owed before results land: the counting / near-optimal report script (design §12).
+
 **State (2026-10-23).**
 - Step 1 ✅ Park's repo cloned to `/data1/choij10/justin/tools/lung-xenograft-lineage` (@01b7629, unmodified); env
   `/data1/choij10/justin/envs/park-cass` (py 3.11, their pinned numpy/pandas/scipy/dendropy/networkx/PyYAML/matplotlib +
@@ -19,7 +25,7 @@ decisions recorded there on 2026-10-23. This file is the run record.
   $m^F<m$ (sister liver clades). **Our 24** (clock ii): (a) E/EE/EEE at $\rho$ 0.002 and L/EL/LL/ELL/LLL at $\rho$ 0.1, reps 0–1
   (late patterns moved to 0.1 because they are infeasible at 0.002 — my adjustment, flagged); (b) $n_L$ 63, both $\rho_L$,
   L/EL/LL/ELL, rep 0. Check clones: mean edited depth 4.8 (Park mice 4.83–5.04), missing 37%.
-- Step 3 ⏳ Park grid: array `2198359` (100 tasks over the manifest). Near-optimal arm (`src/03_near_optimal.py`): 20 starts per
+- Step 3 ✅ (see below) Park grid: array `2198359` (100 tasks over the manifest). Near-optimal arm (`src/03_near_optimal.py`): 20 starts per
   paired clone (10 seeds of `7d`; 10 NJ starts perturbed by 30 random rooted NNIs), each through 7b→7g; array `2199021`.
 - Step 4: launch delegated to me under Justin's rule (engine CLAUDE.md, 2026-10-23): T-C1 v2 PASS ✅ (worst |z| 2.70/438,
   0 divergences) + parsimony trees present + the ESS(RF)/hour choice at the 4 h read; 48 h cap.
@@ -32,7 +38,7 @@ decisions recorded there on 2026-10-23. This file is the run record.
   correctly-counted, to see whether our posterior separates them. ⚠ Chosen on parsimony's outcome: our numbers on these six
   are not representative of the grid. Near-optimal arm for them: array `2203896`.
 
-## PROPOSAL (2026-10-23) — dating the metastatic founder: Park's consensus depth vs our posterior (awaiting go)
+## PROPOSAL (2026-10-23) — dating the metastatic founder: Park's consensus depth vs our posterior (✅ APPROVED 2026-10-23, run)
 
 **1. Question.** On single-founder clones (the only case Park's estimator is defined for), how far from the truth, in days, are
 Park's dating and our posterior, and do their intervals contain the truth at the stated rate? ⇒ whether our pipeline adds value on
