@@ -1,0 +1,832 @@
+% !TEX program = pdflatex
+% ---------------------------------------------------------------------------
+% sampler_and_priors.tex -- how the posterior is sampled (HMC-within-Gibbs, and why
+% not MH-within-Gibbs), every prior chosen so far and why, and what the toy runs showed.
+%
+% Build: pdflatex sampler_and_priors.tex  (twice, for cross-references).
+% Companion to likelihood_engine.tex (the likelihood this document samples).
+% Code: analyses/2026-10_likelihood-engine/src/28 (target, priors, NUTS), 29 (exact prior
+% sampler), 30-33 (fixed-topology toy), 34-36 (topology moves, Gibbs loop, topology toy).
+% Design record: notes/sciphy_notes.md G.4 (G.4.9, G.4.15, G.4.25, G.4.37-G.4.54);
+% run record: analyses/2026-10_likelihood-engine/CLAUDE.md sections 10-14.
+%
+% Notation follows the house register (sciphy_notes.md, H.6.0) and, for the sampler,
+% Betancourt (2017): q position, p momentum, pi target, H = K + V, epsilon step, M mass
+% matrix. The topology is the script T; tau is reserved for editing time.
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\LamT}{\Lambda_T}
+\newcommand{\GamT}{\Gamma_T}
+\newcommand{\Hbar}{\bar H}
+\newcommand{\pa}{\mathrm{pa}}
+\newcommand{\Top}{\mathcal{T}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\sig}{\sigma}
+\newcommand{\note}[1]{\par\smallskip\noindent\emph{#1}\par\smallskip}
+
+\title{Sampling the posterior:\\ HMC-within-Gibbs, and the priors it samples under}
+\author{Justin}  % edit
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\noindent The likelihood engine (\texttt{likelihood\_engine.tex}) answers one question: given a
+clone's tree and the parameters, how probable are the tapes we read? This document is about the next
+step, turning that number into a \emph{posterior}, a distribution over trees, node dates and
+parameters that says which of them the data support and how firmly. It records three groups of
+decisions:
+
+\begin{enumerate}
+\item \textbf{How the posterior is explored} (Sections~\ref{sec:target}--\ref{sec:impl}): HMC for the
+  continuous unknowns, Metropolis--Hastings moves for the tree's shape, alternated in a Gibbs loop,
+  and why this replaced the Metropolis-within-Gibbs scheme that SciPhy and BEAST use.
+\item \textbf{Which prior each unknown gets} (Sections~\ref{sec:whyprior}--\ref{sec:priortable}):
+  the principles, and the decision for every parameter, with the evidence behind it.
+\item \textbf{What the first runs showed} (Section~\ref{sec:results}): the checks the sampler passed,
+  the ones it failed, and what the failures taught about the geometry.
+\end{enumerate}
+
+\noindent Section~\ref{sec:open} lists what is still open. Every decision is dated and attributed;
+the design record is \texttt{notes/sciphy\_notes.md} \S G.4 and the run record is the engine's
+\texttt{CLAUDE.md} \S\S10--14.
+
+% ===========================================================================
+\section*{Notation}
+% ===========================================================================
+Model symbols are those of the engine write-up; the new ones are the sampler's.
+
+\begin{center}\small
+\begin{tabular}{@{}lp{0.54\textwidth}l@{}}
+\toprule
+symbol & meaning & units / range \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{The unknowns}}\\
+$\Top$ & the tree's topology: who is grouped with whom (ranked, labelled, rooted, binary) & discrete \\
+$h_v$, $t_v$ & height and time of internal node $v$; $t=1-h$; founder $h=1$, harvest $h=0$ & $[0,1]$ \\
+$x_v$ & ratio coordinate of node $v$: $h_v=\sig(x_v)\,h_{\pa(v)}$ & real \\
+$\theta$ & all continuous parameters (editing, silencing, dropout) & --- \\
+$D$ & the data: every cell's read of every tape & --- \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Model parameters (engine write-up)}}\\
+$\LamT$ & expected edits on the \emph{median} tape over the whole experiment, before the $N=6$ cap & edits/tape \\
+$r_z$ & speed of tape $z$ relative to the median tape & $>0$ \\
+$W(t)$ & share of the experiment's editing done by time $t$ (the clock's shape) & $[0,1]$ \\
+$\GamT$, $\Hbar$ & silencing exposure on a root-to-tip path; $\Hbar=1-e^{-\GamT}$ = expected silenced share of entries & $\ge0$; $[0,1)$ \\
+$\pi_{cz}$ & probability that tape $z$ of cell $c$ is lost technically & $[0,1]$ \\
+$\xi_i$ & probability that an edit writes symbol $i$ & simplex \\
+$b,\delta,\rho$ & division rate, death rate (per experiment), sampled fraction at harvest & --- \\
+$r=b-\delta$, $c=\rho b/r$ & the two combinations of $(b,\delta,\rho)$ the tree prior depends on & per experiment; $>0$ \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Sampler (Betancourt's notation)}}\\
+$q$ & position: the vector of unconstrained continuous coordinates the sampler moves & real \\
+$\pi(q)$ & the target density over $q$, known up to a constant & --- \\
+$V(q)=-\log\pi(q)$ & potential energy: the landscape the particle moves on & nats \\
+$p$, $M$ & momentum, and the mass matrix that sets its covariance, $p\sim\N(0,M)$ & --- \\
+$H=V(q)+\tfrac12p^\top M^{-1}p$ & total energy, conserved along an exact trajectory & nats \\
+$\epsilon$ & leapfrog step size & --- \\
+$D_q$ & dimension of $q$ (485 in the toy) & count \\
+$K$ & topology moves per Gibbs iteration (20) & count \\
+RF & Robinson--Foulds distance: clades in one tree and not the other; 0 = identical, max $2(n-2)$ & clades \\
+ESS & effective sample size: draws worth this many independent ones & count \\
+$\hat R$ & split potential scale reduction: 1 = chains agree & ratio \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ===========================================================================
+\section{The target: what has to be sampled}\label{sec:target}
+% ===========================================================================
+Bayes' rule over the unknowns of one clone:
+\begin{equation}
+\underbrace{\pi(\Top,\mathbf h,\theta\mid D)}_{\text{posterior}}\;\propto\;
+\underbrace{\mathcal L(D\mid\Top,\mathbf h,\theta)}_{\text{the engine}}\;
+\underbrace{p(\Top,\mathbf h\mid b,\delta,\rho)}_{\text{tree prior}}\;
+\underbrace{p(\theta)}_{\text{parameter priors}} .
+\label{eq:bayes}
+\end{equation}
+The normalising constant $p(D)$ is never computed: a sampler only compares the posterior at two
+points, and the constant cancels. Neither is any summary computed in closed form. The posterior is
+\emph{explored}: a chain of states is generated whose long-run frequencies match
+\eqref{eq:bayes}, and every reported quantity (a clade's probability, a node's date interval, the
+number of liver seedings) is read off those states, computed once per state and then summarised
+(\S G.4.10).
+
+Three things make this hard. The unknowns are of two kinds: the topology $\Top$ is \emph{discrete}
+(for 210 cells there are more possible trees than atoms in the universe), the heights and
+parameters are \emph{continuous}. The continuous block is large: 209 node heights plus up to 276
+parameters in the toy, $D_q=485$. And the blocks are correlated, because the right heights depend
+on the topology and vice versa.
+
+% ===========================================================================
+\section{Splitting the unknowns into blocks: Gibbs}\label{sec:gibbs}
+% ===========================================================================
+\subsection{Why alternating blocks still targets the right posterior}
+Split the unknowns into two blocks, $q=(q_A,q_B)$. A Gibbs sampler alternates
+$q_A'\sim\pi(q_A\mid q_B)$ and $q_B'\sim\pi(q_B\mid q_A')$. Each step leaves $\pi$ unchanged:
+if $(q_A,q_B)$ is already a draw from $\pi$, then $q_B$ alone is a draw from its marginal
+$\pi(q_B)$, and redrawing $q_A$ from its conditional gives a pair with density
+$\pi(q_A'\mid q_B)\,\pi(q_B)=\pi(q_A',q_B)$, a draw from $\pi$ again. Two steps that each preserve
+$\pi$ preserve it together. That is the whole proof; it needs nothing about how each step is done,
+only that each step preserves its conditional.
+
+\note{Two consequences follow.}
+\begin{itemize}
+\item \textbf{Any $\pi$-preserving move can stand in for an exact draw}, which is what
+  ``X-within-Gibbs'' means: the block structure is kept, and each exact conditional draw is replaced
+  by an MCMC move of type X that preserves that conditional. No block here is an exact draw; the
+  name records the structure.
+\item \textbf{Only the joint density is ever needed.} Within a block, $\pi(q_A\mid q_B)\propto
+  \pi(q_A,q_B)$ as a function of $q_A$, so every acceptance ratio is a ratio of joint densities with
+  the other block held fixed. The engine's objective is all any block needs.
+\end{itemize}
+
+\subsection{The weakness: correlated blocks}
+If $q_A$ and $q_B$ are strongly correlated, each conditional is narrow, and alternating them
+zig-zags slowly along the correlation. For two unit-variance Gaussians with correlation $r$, the
+$q_A$ chain has lag-1 autocorrelation $r^2$, so
+\begin{equation}
+\frac{\text{ESS}}{\text{draws}}=\frac{1-r^2}{1+r^2},
+\end{equation}
+which is 1 for independent blocks and $0.010$ at $r=0.99$: about 100 iterations per independent
+draw. \textbf{Rule: strongly correlated quantities go in the same block.} That is the reason all
+heights and all parameters share one block below, and the reason the topology moves remain the
+slow part: topology and heights \emph{are} correlated, and they sit in different blocks.
+
+% ===========================================================================
+\section{Why HMC, and not Metropolis--Hastings, for the continuous block}\label{sec:whyhmc}
+% ===========================================================================
+\subsection{What SciPhy and BEAST do}
+SciPhy has no sampler of its own; it runs inside BEAST~2, whose MCMC is a \emph{random-scan
+Metropolis-within-Gibbs} sampler. Each iteration picks one \emph{operator} at random by weight and
+makes one Metropolis--Hastings (MH) proposal with it. In SciPhy's template
+(\texttt{fxtemplates/SciPhy.xml}, lines 231--250) the topology operators are BEAST's
+narrow \texttt{Exchange} (weight 15), wide \texttt{Exchange} (3), \texttt{SubtreeSlide} (15) and
+\texttt{WilsonBalding} (3); the continuous operators move one node height (\texttt{Uniform}, 30),
+scale the whole tree, scale rates, trade the clock rate against the heights (\texttt{UpDown}), and
+shift the composition (\texttt{DeltaExchange}). Their published analyses run on the order of $10^9$
+iterations, nearly all of them tiny moves.
+
+\subsection{Why random-walk proposals scale badly}
+An MH step proposes $q'\sim Q(q'\mid q)$ and accepts with probability
+$\min\!\big(1,\tfrac{Q(q\mid q')\,\pi(q')}{Q(q'\mid q)\,\pi(q)}\big)$. In high dimension the
+posterior's mass sits on a thin shell, the \emph{typical set}, and a random step leaves it. From a
+point on the shell, an isotropic step $\delta\sim\N(0,s^2I)$ changes the squared radius by
+$2q\cdot\delta+\|\delta\|^2$, whose mean is $D_qs^2>0$: every step pushes outward. Keeping the
+acceptance rate up therefore needs $D_qs^2=O(1)$, so $s\propto D_q^{-1/2}$. Each coordinate then
+moves by about $D_q^{-1/2}$ per step, and a random walk needs about $D_q$ such steps to cross one
+standard deviation. \textbf{Cost per independent draw: $O(D_q)$ likelihood evaluations.}
+
+Hamiltonian Monte Carlo (HMC) instead gives the position a random momentum and lets it roll on the
+landscape $V(q)=-\log\pi(q)$ for many steps along the gradient before deciding. The picture used
+throughout the notes is a swing: launch it with a random push, let it swing, take a photograph at a
+random moment, relaunch. Because the trajectory follows the energy contours, it stays on the typical
+set and travels far, and its cost per independent draw grows only like $D_q^{1/4}$.
+
+\note{Checked by Monte Carlo (2026-10-13, standard Gaussian target, ESS by batch means):}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+dimension $D_q$ & 10 & 100 & 400 & 1{,}000\\
+\midrule
+random-walk MH, likelihoods per independent draw (optimal step) & 25 & 253 & 1{,}136 & 2{,}388\\
+static HMC, gradients per independent draw & 3 & 8 & 10 & 18\\
+\bottomrule
+\end{tabular}
+\end{center}
+Random-walk cost is about $2.5\times D_q$, as derived. At $D_q=400$ HMC needs about 117 times fewer
+evaluations; one gradient costs about 2.4 likelihoods in our engine (0.094 vs 0.039\,s at 210 cells,
+30 tapes), so the wall-clock advantage is about \textbf{50 times}, on an ideal target.
+
+The gap widens on elongated targets, such as the trade between editing rate and node times. For
+a two-dimensional Gaussian with standard-deviation ratio $k$, random-walk cost grows like $k^2$
+(6, 17, 599 and 2{,}280 evaluations at $k$ = 1, 5, 20, 50) and HMC's like $k$ (1.4, 10, 50, 121
+gradients). A mass matrix removes a \emph{global} elongation for either method; HMC keeps its edge
+on curvature that changes from place to place, which no single rescaling removes.
+
+\subsection{What this justifies, and what it does not}
+\begin{itemize}
+\item \textbf{It justifies HMC for the continuous block.} Joint random-walk proposals over hundreds
+  of correlated continuous unknowns are the wrong tool by a large factor. HMC also brings a
+  diagnostic a random walk lacks: a \emph{divergence}, a trajectory whose energy blows up, flags a
+  region of the posterior the sampler cannot explore faithfully, at the place it happens.
+\item \textbf{It is not ``HMC is 50 times faster than BEAST''.} BEAST does not use isotropic joint
+  random walks; it moves one node at a time with cheap partial recomputation, plus moves built for
+  known ridges. Its bottleneck is the zig-zag between correlated coordinates (Section~\ref{sec:gibbs}),
+  not dimension as such. The fair claim: HMC handles a large, correlated continuous block without
+  hand-built operators, and tells you when it fails.
+\item \textbf{It says nothing about the topology.} The topology is discrete, has no gradient, and
+  stays a random walk under any scheme considered here. HMC is necessary for the continuous block,
+  not sufficient for the whole problem.
+\end{itemize}
+
+\subsection{The decision}
+\textbf{HMC-within-Gibbs} (decided as the direction 2026-10-12, Justin; revisited after the HMC
+deep dive 2026-10-20). It keeps BEAST's block structure and topology operators and replaces every
+continuous operator by \emph{one} joint No-U-Turn (NUTS) transition over all heights and parameters.
+Justin's steer that motivated it: ``we ultimately want our posteriors to include topologies'',
+which overturned the earlier architecture of a fixed point-estimate topology with a posterior on
+everything else (notes \S F.3). Fixed-topology HMC remains the first step and the continuous block of
+the hybrid.
+
+An alternative Justin raised, making the topology continuous so that HMC moves everything (a
+pairwise-distance matrix clustered into a tree, notes \S G.4.24), was discussed and not pursued:
+the map from distances to trees is piecewise constant, so the gradient carries no information about
+which topology to move to.
+
+% ===========================================================================
+\section{One iteration of the sampler}\label{sec:iteration}
+% ===========================================================================
+\subsection{The picture: rooms and floors}
+Each topology is a separate \emph{room}. Inside a room the floor is a smooth landscape over the node
+heights and parameters, the conditional $-\log\pi(\mathbf h,\theta\mid\Top)$. Rooms meet at walls,
+where some internal branch has zero length. One iteration does two things:
+\begin{enumerate}
+\item[(A)] \textbf{Roll inside the room.} One NUTS transition of $(\mathbf h,\theta)$ given $\Top$:
+  draw a fresh momentum, follow the leapfrog trajectory on the engine's gradient until it starts to
+  turn back, and pick one point along it with the correct probability.
+\item[(B)] \textbf{Try to step into neighbouring rooms at the same spot.} $K=20$ MH topology moves
+  with heights and parameters frozen. No momentum, no gradient.
+\end{enumerate}
+A room change is judged by the neighbouring room's floor \emph{at the current spot}, not at its
+lowest point. So moves succeed mainly where the heights suit both rooms, near a wall, which means a
+short internal branch. This is the Gibbs zig-zag of Section~\ref{sec:gibbs} in picture form.
+
+\subsection{The continuous block (A)}
+NUTS samples the unconstrained position $q=(x,\mathbf u)$: the ratio coordinates $x$ of the node
+heights and the parameters on log or logit scales (Section~\ref{sec:priortable}). Its potential is
+$V(q)=-\log\pi(q)$ with the topology held constant. Warm-up runs 1{,}000 NUTS steps on the starting
+tree, adapting the step size $\epsilon$ toward an acceptance rate of 0.8 and a diagonal mass matrix
+$M$ from the draws' variances; both are then \textbf{frozen}. They must be, because the conditional
+the block targets changes every time the topology does: a frozen $M$ stays valid, merely less
+efficient on a tree it was not tuned on.
+
+\subsection{The topology block (B): moves and their acceptance}
+At fixed heights the tree prior is the same for every topology consistent with those heights
+(the birth--death prior is uniform over ranked labelled topologies given the heights), and the
+parameter prior does not involve the topology. Both cancel, so a topology move from $\Top$ to
+$\Top'$ is accepted with probability
+\begin{equation}
+a=\min\Big(1,\ \exp\big[\ell(\Top',\mathbf h,\theta)-\ell(\Top,\mathbf h,\theta)\big]\times\text{Hastings ratio}\Big),
+\label{eq:topo_accept}
+\end{equation}
+with $\ell$ the engine's log-likelihood. This ratio is stated in \textbf{height space}. A ratio
+coordinate $x_v$ is ``the fraction of the way up to the parent'', so the same $x$ means different
+heights under a different parent; a move made in $x$ without its Jacobian would sample the wrong
+posterior, with no error raised. The code therefore converts $x\to\mathbf h$, moves, evaluates in
+$\mathbf h$ and converts back.
+
+\begin{description}
+\item[Narrow exchange] (BEAST's \texttt{Exchange}, narrow). Pick a node $g$ whose two children $p$ and
+  $u$ satisfy $h_p>h_u$; swap one child of $p$ with $u$. Heights stay valid. Hastings ratio = the
+  number of eligible nodes before the move divided by the number after.
+\item[Wide exchange] (BEAST's \texttt{Exchange}, wide). Swap two random subtrees whose parents are each
+  older than the other subtree. Symmetric.
+\item[Subtree slide] (BEAST's \texttt{SubtreeSlide}, root fixed). Pick a node $i$ whose parent $p$ is not
+  the root; move $p$ to height $h_p'=h_p+\N(0,0.05^2)$ inside $(h_i,h_{\rm root})$, reattaching the
+  subtree below it on the unique lineage above (moving up) or uniformly on a lineage alive at $h_p'$
+  in the sibling's subtree (moving down). Log Hastings ratio $+\log(\#\text{down destinations})$ for a
+  move down, $-\log(\#\text{reverse destinations})$ for a move up. It changes one height, so the tree
+  prior enters as $\log\tilde p_1(h_p')-\log\tilde p_1(h_p)$.
+\end{description}
+
+\subsection{Points where an implementation can go silently wrong}
+\begin{enumerate}
+\item Moves made in $x$ instead of $\mathbf h$ (above).
+\item The tree prior's normalising constant must not depend on the topology. Under the
+  birth--death model it does not, and the likelihood-off check of Section~\ref{sec:results}
+  (T-C1) confirms the combined sampler reproduces the exact prior.
+\item Node identities must persist through moves, and the engine must visit nodes in a valid
+  children-before-parents order. The engine originally assumed child id $<$ parent id, which a
+  narrow exchange can break with a wrong likelihood and no error; the sampler now passes an explicit
+  post-order (\texttt{prepare\_ordered}), checked by permuting node ids (log posterior identical to
+  0.00 nats under 5 random permutations).
+\item After an accepted topology move, NUTS's cached log density and gradient belong to the old tree,
+  so the state is re-initialised (one gradient).
+\item ``Propose a topology, re-optimise the heights, then accept'' is \emph{not} valid unless the
+  optimisation is part of the proposal density. It is not done.
+\end{enumerate}
+
+\subsection{Move schedule chosen for the benchmark}
+Version v1 runs 10 narrow and 10 wide exchanges per iteration. A second version replaced wide
+exchange, which was accepted only 0.05--0.12\% of the time, by subtree slide (accepted 38--41\%), and
+a third added one re-tuning of $\epsilon$ and $M$ at iteration 1{,}000. They were compared on the
+$k=30$ toy at matched sampling time (Section~\ref{sec:results}) under a rule Justin set in advance;
+v1 was chosen, because the slide version had seven divergences in the second half of one chain.
+
+% ===========================================================================
+\section{Implementation decisions}\label{sec:impl}
+% ===========================================================================
+Decided 2026-10-20 (Justin):
+\begin{itemize}
+\item \textbf{BlackJAX} runs the NUTS transition; \textbf{our own loop} does the Gibbs alternation;
+  \textbf{ArviZ} computes $\hat R$, bulk and tail ESS, Monte Carlo standard errors and E-BFMI.
+\item \textbf{Topology moves are ported to numpy} on our parent arrays, following BEAST~2's own
+  operators.
+\end{itemize}
+\textbf{Why not Stan:} the likelihood would have to be rewritten in Stan and re-validated, and Stan
+has no discrete parameters or external Gibbs step, so it could only ever do the fixed-topology case.
+\textbf{Why not NumPyro:} its HMC-within-Gibbs needs the topology step written in JAX, while the
+engine's data preparation for a new topology is numpy. BlackJAX exposes one transition as a function
+of the state and the log density, so the toy's continuous block runs unchanged inside the loop.
+\textbf{Why not a hand-written NUTS:} the U-turn rule, the choice of a point along the trajectory,
+the divergence flag and the adaptation can each fail silently; a widely used implementation is the
+safer base.
+
+\note{One engineering fix worth recording (2026-10-23).} At 166 tapes, compiling the warm-up stalled
+(32 minutes for a 30-step test) because the tree's data arrays were captured as constants and
+folded into the compiled program. Passing them as an argument removed the stall. The remaining
+warm-up cost at 166 tapes is real: one gradient takes 0.34\,s, and early in adaptation, when the
+step size is still poorly tuned, NUTS trajectories run to hundreds of gradients per step.
+
+% ===========================================================================
+\section{Why a prior is needed, and how weak is safe}\label{sec:whyprior}
+% ===========================================================================
+\subsection{A sampler needs a distribution}
+The likelihood $L(\theta)=p(D\mid\theta)$ is a density over \emph{data}, not over $\theta$; it need
+not integrate to anything finite over $\theta$. The prior turns $L\,p$ into a distribution that can
+be sampled. ``No prior'' means a flat prior in whatever coordinate the code happens to use: still a
+choice, and a different one in each coordinate (flat in $\GamT$ is not flat in $\log\GamT$).
+
+\subsection{Where the data are strong, the prior washes out, computably}
+With a Gaussian likelihood of standard deviation $\sig_L$ and a Gaussian prior of standard deviation
+$s$ on the same coordinate, the posterior mean is
+\begin{equation}
+w\,\mu_{\rm prior}+(1-w)\,\hat u,\qquad w=\frac{\sig_L^2}{\sig_L^2+s^2}.
+\end{equation}
+The weight $w$ is the prior's pull. ``Weak'' therefore means $s\gg\sig_L$ \emph{relative to the
+data}, not wide in absolute terms.
+
+\subsection{Where the data are flat, the prior is the answer}
+Suppose the data say only ``silencing is below about 2\%'': a likelihood flat for $\GamT<0.02$ and
+zero above. With a prior $\log\GamT\sim\N(\log0.06,s)$, the posterior median of $\GamT$ is 0.018,
+0.013, 0.0038 and $3.5\times10^{-5}$ for $s$ = 0.5, 1, 3 and 10. Same data; a vaguer prior reports
+\emph{less} silencing, because it puts more mass far out on the flat stretch. \textbf{Vague is not
+neutral.}
+
+\subsection{What very wide priors cost}
+Long trajectories along flat directions; warm-up that starts and adapts in absurd regions; numerical
+underflow far out; funnel geometry under wide hyperpriors; marginal likelihoods lowered by roughly
+the log of (prior width / posterior width) for every parameter the data pin, which makes model
+comparison arbitrary; and simulation-based calibration (SBC) tests run on absurd simulated clones,
+because SBC draws its truths from the prior.
+
+\subsection{The rule}
+\textbf{Weakly informative:} exclude only the physically absurd, state the scale in readable units,
+then check sensitivity. Where a parameter is strongly identified, any weak prior is fine and the
+claim is checkable. Where it sits on a flat direction, no setting is neutral, so the choice is stated
+and reported as an assumption.
+
+\subsection{Priors are stated on the coordinate the sampler moves}
+A density is probability per unit length, so changing coordinates multiplies it by the stretch:
+if $\theta=g(u)$, then $p_u(u)=p_\theta(g(u))\,|g'(u)|$. For $u=\log\LamT$ the stretch is $e^u$, a
+log-Jacobian of $+u$. The rule adopted (2026-10-21): \textbf{state each prior directly on the
+coordinate NUTS samples}, so that no parameter Jacobian appears. Where a prior is more naturally
+stated on the original scale (silencing, cell-dropout spread), the $+u$ term is added explicitly.
+
+Getting this wrong is invisible to every diagnostic: the chain samples the wrong density perfectly
+well. Checked on a grid ($2\times10^5$ points) with $\LamT\sim$ LogNormal$(\log5.5,1)$ sampled as
+$u=\log\LamT$: with the Jacobian, the median $\LamT$ is 5.500; without it, the target becomes
+exactly $\N(\mu-s^2,s)$ and the median is \textbf{2.023}, a 2.7-fold shift. The mirror error, adding
+$+u$ to a prior already stated on $u$, shifts the other way.
+
+The node coordinates $x$ keep their Jacobian, because the tree prior is fixed by the model as a
+density over \emph{heights}:
+\begin{equation}
+\log\Big|\frac{\partial\mathbf h}{\partial x}\Big|=\sum_{v}\Big[\log h_{\pa(v)}+\log\sig(x_v)+\log\big(1-\sig(x_v)\big)\Big].
+\end{equation}
+The $\sig(1-\sig)$ factor undoes the squashing of the logistic map; without it the particle drifts to
+$|x|\to\infty$, jamming nodes against their parents or the present. Dropping it in the toy was
+caught by the likelihood-off check as a 609-standard-error failure (Section~\ref{sec:results}).
+
+% ===========================================================================
+\section{The likelihood's situation, parameter by parameter}\label{sec:situations}
+% ===========================================================================
+How much work a prior does depends on the shape of the likelihood along that parameter. Five
+situations recur (notes \S G.4.44):
+\begin{description}
+\item[Pinned.] The likelihood falls on both sides. A weak prior is enough, and checkable.
+\item[Shelf.] In the sampled coordinate the likelihood goes level toward one end because the effect
+  becomes invisible: no silencing, a tape already full. The prior alone sets that tail. A shelf and
+  a maximum on a boundary are the same thing seen in two coordinates: in $\GamT$ the likelihood peaks
+  against the wall at 0; in $\log\GamT$ that wall is pushed to $-\infty$ and becomes a shelf.
+\item[Exact symmetry.] A direction along which the likelihood is exactly constant. It is fixed by a
+  constraint or a reparameterisation, not by leaning on a prior.
+\item[Many weak.] Many individually weak parameters (per cell, per tape): a hierarchical prior that
+  learns their spread from the group.
+\item[Second level.] Not in the likelihood at all; informed only through the heights.
+\end{description}
+
+\note{Measured on one simulated clone (2026-10-21; profile and slice likelihoods, 210 cells, 30 tapes,
+$\LamT\in\{2.9,5.5\}$, $\Hbar\in\{0,0.10\}$):}
+\begin{itemize}
+\item $\LamT$ \textbf{pinned}: 95\% profile width 0.07--0.18 log units; prior pull at most 1\%.
+\item $\GamT$: a \textbf{left shelf} when there is no silencing (the data exclude only $\Hbar$ above
+  2.1\% or 0.47\% at $\LamT$ 2.9 or 5.5), \textbf{pinned} at $\Hbar=0.10$ (width 0.70 log units).
+\item Tape speeds $r_z$ and tape dropout $\beta_z$ \textbf{pinned} for tapes that were read; cell dropout
+  $\alpha_c$ \textbf{many weak} (width 1.7--2.5 logit units from 30 entries per cell).
+\item Exact symmetries confirmed: a common shift of cell against tape dropout; $\LamT$ against the
+  mean tape speed; the clock shape $W$ against the node times (exact without silencing, broken by at
+  most 4.3 nats with 10\% silencing).
+\item New: a tape never read in any cell leaves its speed completely free. Under a hard
+  ``mean log-speed = 0'' constraint that free speed absorbed the overall level, and $\LamT$ went flat
+  over 1.2--3.5. The hierarchical prior on tape speeds is therefore \textbf{required}, not optional.
+\end{itemize}
+
+% ===========================================================================
+\section{The priors, one by one}\label{sec:priors}
+% ===========================================================================
+
+\subsection{Node heights: the birth--death tree prior}\label{sec:treeprior}
+No per-node prior is chosen. Under a constant-rate birth--death process from one founder at height 1,
+with each cell alive at harvest sequenced independently with probability $\rho$, and conditioned on
+the $n$ cells actually sampled, the $n-1$ internal heights are independent draws from \textbf{one
+curve}, placed on the tree uniformly among orderings consistent with the topology (the coalescent
+point process). Its distribution function is
+\begin{equation}
+G(h)=\frac{1-1/m(h)}{1-1/m(1)},\qquad m(h)=1+c\,\big(e^{rh}-1\big),\qquad r=b-\delta,\quad c=\frac{\rho b}{r},
+\end{equation}
+and the prior density on a node height is $\tilde p_1(h)=G'(h)$. Here $m(h)$ is the expected number of
+sampled descendants of a lineage alive at height $h$, given that it has any. Figure~\ref{fig:treeprior}
+builds the curve from that quantity.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_tree_prior.png}
+\caption{\small The tree prior on branching heights (turnover $\delta/b=0.5$, a clone of 210 cells).
+\textbf{(a)}~Probability that a cell at height $h$ has at least one sequenced descendant: $\rho$ at
+harvest, rising to the survival probability $1-\delta/b$ far back. \textbf{(b)}~The three fates of a
+cell's family. \textbf{(c)}~$m(h)$, the sampled family size given one exists. \textbf{(d)}~The comb:
+each branch point is a tooth; teeth taller than a cut separate the families at that height, and the
+probability that a tooth is taller than $h$ is $1/m(h)$. \textbf{(e)}~The resulting prior density on
+one branching height, against node heights of 20 forward-simulated trees per $\rho$.
+\textbf{(f)}~Every node is scored on the same curve; its slope is the prior's pull.}
+\label{fig:treeprior}
+\end{figure}
+
+Three properties matter for every later decision.
+\begin{itemize}
+\item \textbf{It depends on two numbers, not three.} The curve involves $(b,\delta,\rho)$ only through
+  $r$ and $c$: an exact ridge. Readable versions: the hump sits near $h^*=\ln(1/c)/r$ (the height at
+  which the clone's population was about the sample's size), and its width scales as $1/r$.
+\item \textbf{Capture moves it most.} At 210 cells, the median branching height moves by 0.34 of the
+  experiment (about 15 days of 45) as $\rho$ falls from 0.25 to 0.0008, and by at most 0.06 across
+  turnovers at fixed $\rho$.
+\item \textbf{It matters most where the tapes say least.} Late nodes, recorded by few edits, are
+  placed largely by this curve, and the dissemination dates are late nodes.
+\end{itemize}
+It is verified in our code: the engine's density integrates to the simulator's distribution to
+$1.3\times10^{-15}$, and against 2,000 freshly simulated trees per setting the worst decile deviation
+is $|z|=2.55$.
+
+\note{Decisions.}
+\begin{itemize}
+\item \textbf{Toy and benchmark: fixed at the true $(r,c)$} (option T1). For the toy clone (210 cells,
+  $\rho=0.1$, turnover 0.3): $r=7.65$ per experiment, $c=0.143$, hump at $h^*=0.254$.
+\item \textbf{Benchmark dating arm} (Justin, 2026-10-23): the oracle prior \emph{and} two misspecified
+  ones, $\rho\times10$ and $\rho\times0.1$ (that is, $c$ scaled; $r$ unchanged). Dating is reported only
+  as this bracket, never the oracle alone, because Park's estimator has no tree prior to get right.
+\item \textbf{For real data, Justin leans to T2} (2026-10-22): sample the identifiable pair
+  $(\log r,\log c)$, with priors from external facts (the clone's population at harvest, turnover
+  0.46--0.60 from the in-vitro pool) plus the information in the clone's own size, which the
+  conditioned prior otherwise discards. Building it is the next sampler task (``T2'').
+\item SciPhy, for comparison, frees $b$ and $\delta$ with $\rho$ fixed and the origin at the experiment
+  length, which is the same family as ours with $\rho$ known.
+\end{itemize}
+\textbf{Topology.} Given the heights, all ranked labelled topologies are equally likely
+(marginally this is the Yule--Harding distribution on shapes). Nothing is chosen.
+
+\subsection{Editing level $\LamT$}
+Sampled as $u_\Lambda=\log\LamT$ with
+\begin{equation}
+u_\Lambda\sim\N(\log4,\ 0.5)\quad\Longleftrightarrow\quad \LamT\in[1.50,\ 10.7]\ \text{edits per tape at 95\%}.
+\end{equation}
+Read through what it predicts for one median-speed tape (capped at 6 slots): at $\LamT$ = 1.5, 4 and
+10.7, the share of tapes full at harvest is 0.4\%, 21\% and 96\%, and the share still empty is 22\%,
+1.8\% and 0.002\%. The centre is the geometric mean of the simulator library's two values (2.9 and 5.5),
+chosen because SBC will draw its truths from this prior. The data pin $\LamT$ on both sides (too small
+leaves tapes empty; too large fills every tip), so the prior's pull is about 1.6\% at 30 tapes:
+a backstop, not a source of information. Proposed 2026-10-21; used in the toy. For real data the
+in-vitro clock can supply an informative centre, but never the published $E(45)=4.88$ edits per
+recovered tape, which conditions on recovery and is biased upward.
+
+\subsection{Tape speeds $r_z$ and their spread $\sig_r$}
+Sampled non-centred:
+\begin{equation}
+\log r_z=\sig_r\,\eta_z,\qquad \eta_z\sim\N(0,1),\qquad \log\sig_r\sim\N(\log0.35,\ 0.5),
+\end{equation}
+so $\sig_r$ lies in $[0.13,0.93]$ at 95\%. Three decisions sit here.
+\begin{itemize}
+\item \textbf{Hierarchical, not fixed.} A fixed $\log r_z\sim\N(0,1)$ would assert the spread of tape
+  speeds (a factor of 7 either way at 95\%) instead of learning it. Learning $\sig_r$ from the tapes
+  that were read is what holds an unread or always-full tape in place.
+\item \textbf{$\LamT$ is the median tape} (Justin, 2026-10-21). The simulator writes
+  $\log r_z=-\sig_r^2/2+\sig_r\eta_z$ so that the \emph{mean} speed is 1; dropping the constant makes
+  $\LamT$ the median tape's level and removes a coupling between $\LamT$ and $\sig_r$.
+\item \textbf{Non-centred} ($\eta_z$ sampled, $r_z$ derived), because the centred form of a hierarchical
+  scale is Neal's funnel. Section~\ref{sec:results} shows this choice was right for cells and probably
+  wrong for tapes.
+\end{itemize}
+The centre 0.35 is the spread in the simulator's Park-like panel; the data learn $\sig_r$ with a
+relative standard error of about $1/\sqrt{2(k-1)}$ (0.13 at 30 tapes, 0.055 at 166), so the prior pulls
+by a few per cent. Decided 2026-10-21 (Justin), one tree at a time; sharing speeds across clones (the
+166 integrations are the same in every clone) is kept as a later option.
+
+\subsection{Silencing exposure $\GamT$}
+The prior's \emph{density near zero}, not its width, decides what a clone with weak silencing reports.
+If the data rule out silencing above some edge $w$ and are silent below it, a prior whose density
+vanishes at 0 (log-normal) piles the posterior up against the edge (``silencing $\approx w$''); a prior
+with positive density at 0 gives roughly uniform mass on $(0,w)$ (``silencing below $w$''). Five
+candidates were compared on their properties alone:
+\begin{center}\small
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+prior & median $\GamT$ & $P(\GamT<0.021)$ & 95\% upper $\Hbar$ & density at 0\\
+\midrule
+(A) $\log\GamT\sim\N(\log0.06,1)$ & 0.060 & 0.147 & 0.267 & 0\\
+(A2) $\log\GamT\sim\N(\log0.03,1.5)$ & 0.030 & 0.406 & 0.298 & 0\\
+(B) half-normal on $\GamT$, scale 0.15 & 0.101 & 0.111 & 0.255 & $>0$\\
+(E) exponential on $\GamT$, mean 0.1 & 0.069 & 0.189 & 0.259 & $>0$\\
+(F) Beta(1,10) on $\Hbar$ & 0.067 & 0.190 & 0.259 & $>0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(0.021 is the no-silencing clone's data edge at $\LamT=2.9$.) \textbf{(E) and (F) are the same prior.}
+With $\Hbar=1-e^{-\GamT}$, an exponential of mean $m$ on $\GamT$ becomes Beta$(1,1/m)$ on $\Hbar$
+(checked: density difference $8.9\times10^{-15}$); the small differences in the table are thresholds
+stated on $\GamT$ versus $\Hbar$.
+
+\textbf{Decided (Justin, 2026-10-22): Beta(1,10) on $\Hbar$, equivalently exponential with mean 0.1 on
+$\GamT$}, sampled as $u_\Gamma=\log\GamT$ with the Jacobian:
+\begin{equation}
+\log p(u_\Gamma)=-\frac{e^{u_\Gamma}}{0.1}+u_\Gamma+\text{const}.
+\end{equation}
+Without the $+u_\Gamma$ the target is improper: its integral over $u\in(-L,5)$ grows in proportion to
+$L$ (7.1, 27.1, 97.1 at $L$ = 10, 30, 100), and on the silencing shelf the particle would drift to
+$-\infty$. Figure~\ref{fig:jacobian} shows what each choice does. The toy also includes a clone with
+no silencing at all, as a test of the shelf (decided 2026-10-22).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_jacobian.png}
+\caption{\small The silencing prior and its Jacobian (likelihoods are profile curves from the
+2026-10-21 run; illustrative). \textbf{(a)}~The chosen exponential prior and the log-normal
+alternative, with the no-silencing clone's allowed range shaded. \textbf{(b)}~The same prior on the
+sampled coordinate $u=\log\GamT$: with the Jacobian it matches $2\times10^6$ exact draws; without it,
+it is flat to the left forever. \textbf{(c)}~No-silencing clone: posterior median $\GamT$ 0.0066 with
+the Jacobian, $2.3\times10^{-8}$ without (and still falling as the cut-off moves).
+\textbf{(d)}~Clone with 10\% silencing: the data dominate, 0.0798 vs 0.0773. \textbf{(e)}~No-silencing
+clone under the two priors. \textbf{(f)}~Rough probability that cells missing a tape together are
+called silenced, by prior and by how many cells.}
+\label{fig:jacobian}
+\end{figure}
+
+\note{Will the model over-attribute missing tapes to silencing?} The model does not assign events: the
+pruning sums both explanations and weighs them. With 30\% technical dropout and $\GamT=0.1$, the
+probability that a missing entry was silenced is about 0.05 for a single cell, 0.32 when three related
+cells miss the tape together, and 0.64 for five; a lone missing entry among relatives that have the
+tape is about 95\% dropout, because dropout is far more common than silencing on one short branch.
+\textbf{The real risk is misspecification, which no prior fixes:} heritable \emph{technical} loss
+(related cells sharing low expression) can only be explained by this model as silencing. In the
+simulated no-silencing clones, whose dropout is not heritable, the likelihood's maximum sat at the
+smallest silencing tested, so the model invented none; correlated technical dropout has not been tested.
+
+\subsection{Technical dropout: $\mu$, $\alpha_c$, $\beta_z$}
+\begin{equation}
+\pi_{cz}=\sig\big(\mu+\sig_\alpha\eta^{\alpha}_c+\sig_\beta\zeta_z\big),\qquad
+\eta^\alpha_c,\ \zeta_z\sim\N(0,1),
+\end{equation}
+\begin{equation}
+\mu\sim\N(0,1.5),\qquad \log\sig_\beta\sim\N(0,\ 0.5),\qquad \sig_\alpha\sim\text{Exponential(mean 0.5)}.
+\end{equation}
+Readable: typical dropout between 5\% and 95\% at 95\% prior probability; tape spread $\sig_\beta$ in
+$[0.38,2.66]$ logit units; cell spread $\sig_\alpha$ with median 0.35 and 95\% upper bound 1.50, sampled
+as $\log\sig_\alpha$ with the $+u$ Jacobian. Decided 2026-10-22 (Justin, option D1), with no
+correlation between tape speed and tape dropout and no tree-structured prior on the cell offsets yet.
+
+\textbf{Why the cell spread is exponential and not log-normal.} On Park's strictly filtered arms a
+per-cell dropout term lost out of sample, so ``no real cell-to-cell variation'' must remain possible.
+A log-normal on $\sig_\alpha$ does not allow it even though shrinking every $\eta^\alpha_c$ to 0 would
+zero the offsets: a sampler visits the typical set, where 210 standard-normal $\eta$'s sit at radius
+about $\sqrt{210}$, so every cell carries an offset of order $\sig_\alpha$. Offsets vanish only if
+$\sig_\alpha$ does, and near 0 the data cannot tell 0 from about 0.2, a shelf again. Checked on a
+normal--normal stand-in (210 cells, per-cell noise 0.5): with true $\sig_\alpha=0$, the log-normal
+prior returns a median of 0.148 and an interval that excludes 0, the exponential 0.047 with an interval
+reaching 0.002; with true $\sig_\alpha=0.7$ both return 0.63.
+
+\subsection{The clock's shape $W$}
+The reads see each node only through the editing time $W(t_v)$, never through $t_v$ itself. Replacing
+a constant rate by a burst and remapping every node time by $W^{-1}$ gives the \emph{identical}
+log-likelihood ($-507.8042828675$ both ways, difference 0 to the last digit; the burst at the
+unmapped times differs by 52.5 nats). Only calendar-time information separates the shape from the
+dates: the tree prior, an assumed silencing shape, composition epochs, and tips sampled at known
+earlier days. A sampled $W$ is therefore decided by its prior and the tree prior, and every date moves
+with it.
+
+\textbf{Decided (Justin, 2026-10-22): fixed constant for the toy, ``for now, not forever''.} For Park,
+$W$ should be sampled under a prior tightened by independent calendar data (the in-vitro clock, fitted
+through our capped model; the day-10 Pre-TX cells as tips of known date), because fixing it hides
+clock-shape uncertainty and makes date intervals too narrow if the shape is wrong. Neither data
+source anchors days 10--45 in vivo, which is exactly where the dissemination dates sit, so that part of
+the shape will stay prior-set and must be reported as such. The per-tape clock analysis (engine
+\texttt{CLAUDE.md} \S13) has since measured the in-vivo rate over days 10--45 at 25\% of the days
+0--10 rate (95\% CI 24--26\%), the first number available to centre that prior.
+
+\textbf{An idea recorded for later (2026-10-22, untested):} sample node positions in editing time,
+$\tau_v=W(t_v)$, instead of calendar time. The likelihood then no longer depends on $W$ at all; $W$
+enters only through the tree prior and a few calendar anchors, and a date's uncertainty splits by the
+law of total variance into a recording part and a clock-shape part:
+\begin{equation}
+\mathrm{Var}(t_v)=\underbrace{\E_W\big[\mathrm{Var}(t_v\mid W)\big]}_{\text{what the tapes leave open}}
++\underbrace{\mathrm{Var}_W\big(\E[t_v\mid W]\big)}_{\text{what the clock leaves open}} .
+\end{equation}
+
+\subsection{Composition $\xi$}
+\textbf{Fixed at the truth in the toy; for Park, fixed at a pooled estimate that leaves the analysed
+clone out} (Justin, 2026-10-22), with a small pseudo-count so unseen symbols are not assigned
+probability 0. One clone pins its common symbols to about $\pm20\%$ but not its rare ones, and the rare
+ones matter: a shared rare symbol is strong evidence of shared ancestry. SciPhy's symmetric
+Dirichlet(1.5) prior, applied per clone, inflates the rarest symbol's probability 3--7 times on our toy
+clone, making a shared rare symbol look 3--7 times more likely to be a coincidence than it is.
+Pooled over all of Park (about $10^6$ edits), the composition is effectively known. Justin's note:
+composition is the ENGRAM signal and will be one of the method's core functions, to be revisited in depth.
+
+\subsection{Fixed structure}
+Not sampled in any run so far: the slot count $N=6$; the experiment length and the founder at height
+1; all tips sampled at harvest; the knot positions of every piecewise shape; per-branch rate
+multipliers ($m=1$); and editing before the founder, $\Lambda_{\rm pre}=0$. The last is correct for the
+simulator but not for Park, whose clone founders already carried about 1.21 edits per tape at the
+day-3 bottleneck.
+
+% ===========================================================================
+\section{Summary of the target and the priors}\label{sec:priortable}
+% ===========================================================================
+The full target of the toy's final stage, every term on the coordinate the sampler moves
+($D_q=485$: 209 node coordinates and 276 parameter coordinates):
+\begin{align}
+\log\pi(q)={}&\sum_z\ell_z\big(t(x),\theta(\mathbf u)\big)
+&&\text{likelihood (engine)}\nonumber\\
+&+\sum_v\log\tilde p_1(h_v;r,c)
+&&\text{tree prior}\nonumber\\
+&+\sum_v\Big[\log h_{\pa(v)}+\log\sig(x_v)+\log(1-\sig(x_v))\Big]
+&&\text{$x$ Jacobian}\nonumber\\
+&-\frac{(u_\Lambda-\log4)^2}{2\cdot0.5^2}-\frac12\sum_z\eta_z^2-\frac{(u_{\sig_r}-\log0.35)^2}{2\cdot0.5^2}
+&&\text{editing}\nonumber\\
+&-\frac{e^{u_\Gamma}}{0.1}+u_\Gamma
+&&\text{silencing}\nonumber\\
+&-\frac{\mu^2}{2\cdot1.5^2}-\frac12\sum_c(\eta^\alpha_c)^2-\frac{e^{u_{\sig_\alpha}}}{0.5}+u_{\sig_\alpha}
+&&\text{dropout: level, cells}\nonumber\\
+&-\frac12\sum_z\zeta_z^2-\frac{u_{\sig_\beta}^2}{2\cdot0.5^2}+\text{const}
+&&\text{dropout: tapes}
+\end{align}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.17\textwidth}p{0.27\textwidth}p{0.18\textwidth}p{0.07\textwidth}@{}}
+\toprule
+quantity & sampled as & prior & readable 95\% range & decided\\
+\midrule
+node heights & ratio coords $x$ & birth--death, $(r,c)$ fixed at truth (T1) & --- & 10-21\\
+topology & MH moves & uniform over ranked trees given heights & --- & 10-12\\
+$\LamT$ (median tape) & $\log\LamT$ & $\N(\log4,0.5)$ & 1.5--10.7 edits/tape & 10-21\\
+tape speeds & $\eta_z$, $\log r_z=\sig_r\eta_z$ & $\eta_z\sim\N(0,1)$ & --- & 10-21\\
+$\sig_r$ & $\log\sig_r$ & $\N(\log0.35,0.5)$ & 0.13--0.93 & 10-21\\
+$\GamT$ & $\log\GamT$ & exp.\ mean 0.1 $\equiv$ Beta(1,10) on $\Hbar$, $+u$ & $\Hbar\le0.26$ & 10-22\\
+dropout level $\mu$ & $\mu$ & $\N(0,1.5)$ & dropout 5--95\% & 10-22\\
+cell offsets & $\eta^\alpha_c$ & $\N(0,1)$ & --- & 10-22\\
+$\sig_\alpha$ & $\log\sig_\alpha$ & exp.\ mean 0.5, $+u$ & $\le1.50$ & 10-22\\
+tape offsets & $\zeta_z$ & $\N(0,1)$ & --- & 10-22\\
+$\sig_\beta$ & $\log\sig_\beta$ & $\N(0,0.5)$ & 0.38--2.66 & 10-22\\
+clock shape $W$ & fixed (constant) & --- & --- & 10-22\\
+composition $\xi$ & fixed (truth / pooled) & --- & --- & 10-22\\
+$(b,\delta,\rho)$ & fixed via $(r,c)$ & T2 to be built & --- & 10-22\\
+\bottomrule
+\end{tabular}
+\end{center}
+All dates are 2026; every row was decided by Justin after the discussion recorded in notes
+\S\S G.4.41--G.4.53.
+
+% ===========================================================================
+\section{What the runs showed}\label{sec:results}
+% ===========================================================================
+\subsection{Fixed topology: the toy (engine \texttt{CLAUDE.md} \S10, 2026-10-22/23)}
+One simulated clone (210 cells, 30 tapes, $\LamT=5.5$) in two versions, 10\% silencing and none,
+with the topology fixed at the truth and the unknowns freed in four stages: A, heights only; B, plus
+editing level and tape speeds; C, plus silencing; D, plus dropout ($D_q=485$). Five chains per stage.
+
+\begin{itemize}
+\item \textbf{The sampler targets the posterior we wrote down.} With the likelihood switched off, the
+  sampler must reproduce the prior, which can be drawn exactly. Over 436 tests (each node height and
+  each parameter coordinate, mean and second moment), the worst deviation was $|z|=2.83$ against a pass
+  line of 3.5, with no divergences. Dropping the $x$ Jacobian on purpose made the same check fail at
+  $|z|=609$, with 207 of 436 tests beyond the line.
+\item \textbf{No divergences} in any of the 44 likelihood-on chains; acceptance 0.87--0.92 against a
+  target of 0.8; 15--36 leapfrog steps per draw.
+\item \textbf{Truth recovered:} 96--98\% of the 209 true node heights inside their 95\% intervals,
+  and every scalar truth inside its interval. With 10\% true silencing, $\Hbar$ came out at 7.8\%
+  [5.1, 10.4]. In the no-silencing clone, the 95\% upper bound on $\Hbar$ was 0.85--0.89\%, against
+  25.9\% under the prior alone.
+\item \textbf{Two pre-registered checks failed, and both failures were about the checks or the
+  parameterisation, not the sampler.}
+\end{itemize}
+
+\note{What the failures taught (notes \S G.4.54).}
+\begin{enumerate}
+\item \textbf{The joint mode of a non-centred hierarchical model is not where the posterior lives.}
+  The density can always rise by shrinking every $\eta$ toward 0 and inflating the matching spread to
+  compensate, so the joint mode is the \emph{unpooled} fit: at the mode the cell spread was 4.40
+  against a posterior median of 0.63, with $\sum_c(\eta^\alpha_c)^2=7.8$ where about 210 is typical.
+  A check that assumed a chain started at the mode would fall by about $D_q/2$ nats therefore failed by
+  8 standard deviations, exactly when hierarchical blocks were added. The joint mode is useless as a
+  point estimate or as a centre for a Laplace approximation here; it remains a fine \emph{start}.
+\item \textbf{The slowest direction is the level of a block whose members the data pin.} Bulk ESS per
+  5,000 draws: the dropout level $\mu$ 308, $\LamT$ 649, $\sig_\beta$ 748, against 2,500--9,700 for
+  every quantity the data identify. Moving $\mu$ while every tape's dropout is pinned means moving all
+  30 tape coordinates together, a direction a diagonal mass matrix cannot follow; $\mu$ narrowly failed
+  the $\hat R\le1.01$ rule (1.013--1.014). The standard rule, now seen here: \textbf{centre a
+  hierarchical block when its members are individually well measured (tapes, about 210 cells each),
+  non-centre it when they are weak (cells, 30 tapes each).} Proposed, not yet tested.
+\item \textbf{On a shelf, judge contraction by the bound, not the spread.} Below the data's edge the
+  posterior keeps the prior's tail shape in $\log\GamT$, so its standard deviation hardly changes
+  (0.95--0.96 of the prior's) while its 95\% bound falls 29-fold.
+\end{enumerate}
+
+\subsection{With topology moves: the $k=30$ topology toy (\S11, 2026-10-23/24)}
+\begin{itemize}
+\item \textbf{Likelihood-off check passed:} with topology moves, the sampler reproduced the exact prior
+  over 438 tests (worst $|z|=3.07$, pass 3.5), including the closed-form distribution of the smaller
+  side of the root split ($z=-0.86$ and $-1.05$ on its mean and second moment). The moves, their
+  Hastings ratios, the ordering fix and the Gibbs glue are correct.
+\item \textbf{Mixing} (Figure~\ref{fig:topo}): chains started 186--208 clades from the truth (perturbed)
+  or at 416 (random) reached the stationary band in 800--1,100 iterations. The stationary posterior sits
+  30--48 clades from the true tree, not at 0: those are the clades the data cannot resolve.
+\item \textbf{Moves:} narrow exchange accepted 10--11\% of the time; wide exchange 0.05--0.12\%, useless
+  here; subtree slide 38--41\%.
+\item \textbf{Schedule choice} (rule set in advance, applied at 4 hours of sampling for every version):
+  effective topologies per hour (ESS of the RF distance to the truth) v1 22.2, slide version 24.9,
+  slide plus re-tuning 16.4. The slide version burned in faster but had seven divergences in the second
+  half of one chain, against a limit of one, so the rule chose v1. Those divergences are a finding to
+  understand before the next design.
+\item Divergences in v1 occurred only during burn-in from far starts, where the mass matrix tuned on
+  the starting tree fits poorly.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_topo_rf.png}
+\caption{\small The $k=30$ topology toy: RF distance from each chain's current tree to the true tree
+(0 = identical; 416 = no clade in common) against Gibbs iteration (one NUTS transition plus 20
+topology moves), on a log axis. Two chains start at the true tree, two from a perturbed tree, two from
+a random one. All six end in the same band (grey: central 95\% of the truth-start chains' second
+halves), 30--48 clades from the truth.}
+\label{fig:topo}
+\end{figure}
+
+\subsection{At Park's scale (166 tapes): what the benchmark runs cost}
+Measured on the migration benchmark's 144 chains (2026-10-24/25): one gradient costs 0.34\,s;
+warm-up took 5.3--34 hours (median 15) and sampling 11--65\,s per iteration, rising with clone size
+(210-cell clones about 24\,s, 259-cell clones about 59\,s). A projection made from the first 24 chains
+to finish warm-up (about 12\,s per iteration) was biased low, because the cheapest chains finish
+warm-up first. Several of the largest clones will end their 46-hour allowance with fewer than 2,000
+iterations, and two did not finish warm-up. Cost, not correctness, is now the binding constraint at
+Park scale; the fixes on the table are level-batched pruning in the engine, partial re-pruning for
+topology moves, and a cheaper warm-up.
+
+% ===========================================================================
+\section{Open questions}\label{sec:open}
+% ===========================================================================
+\begin{enumerate}
+\item \textbf{Sample $(r,c)$} under priors (T2), instead of fixing the tree prior at the truth; and the
+  clone-size term that reinstates what $n$ says about growth.
+\item \textbf{Centre the tape blocks} (speeds and dropout) while keeping cells non-centred, and check
+  that the slow directions speed up as predicted.
+\item \textbf{Amend the mode-start check} for hierarchical models, or replace it with ``the mode-start
+  chain settles at the other chains' mean log density''.
+\item \textbf{Understand the slide version's divergences} before any further sampler design.
+\item \textbf{Save per-tape rates for every draw}, so that per-branch information (expected edits) can
+  be computed on real data.
+\item \textbf{Sample the clock shape $W$} under a prior from independent calendar data, possibly in
+  editing-time coordinates; test the coordinates on a toy stage first.
+\item \textbf{The sampling model behind $\rho$} (Justin, 2026-10-22): the tree prior assumes every cell
+  at harvest is sampled independently with one probability. Spatial collection, passaging, the day-10
+  transplant and organ structure all break this, and a misspecified sampling model biases exactly the
+  late, prior-dominated dates. A wide prior on an \emph{effective} $c$ absorbs shifts of the hump but not
+  changes of its shape. A simulator study is proposed.
+\item \textbf{Overconfidence that no prior fixes:} tapes are treated as independent given the tree,
+  while a cell's tapes share latent factors, so the posterior is too narrow by an unknown amount
+  (rows A5/A8). It needs a cell-factor model or a calibrated tempered likelihood.
+\item \textbf{Under-dispersion of edit counts} (\S13 side finding): per-cell edit depth varies less than
+  a Poisson process allows (dispersion index 0.44--0.91), which the engine's per-branch Poisson editing
+  does not represent. Unverified.
+\item \textbf{$\Lambda_{\rm pre}$}, editing before the clone founder, must be added before any Park run.
+\end{enumerate}
+
+\end{document}

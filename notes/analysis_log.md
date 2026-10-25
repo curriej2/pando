@@ -2248,3 +2248,11 @@ delegated under a pre-agreed rule.
   local order uncertainty.
 - 2026-10-24 resolvability figure (engine `src/40`): toy MCC clades 85% at p > 0.95; support independent of clade size
   (Spearman −0.03), driven by stem-branch edits (0.74). E_C used true rates (per-tape rates not stored per draw) — disclosed.
+
+### 2026-10-25 — sampler/priors write-up; benchmark cost stop-rule caught late
+- Write-up `analyses/2026-10_likelihood-engine/writeup/sampler_and_priors.tex` (18 pp, builds clean): why HMC-within-Gibbs,
+  one iteration and its moves, implementation choices, prior principles, every prior (tree prior T1/T2 and the ρ bracket,
+  Λ_T, tape speeds, Γ_T, dropout, W, ξ, fixed structure) with a summary table, the toy and topology-toy results, open items.
+- ⚠⚠ Benchmark: 18 chains project < 2,000 post-warm-up iterations, 8 never left warm-up (n = 259 graft clones, ρ×0.1 arm);
+  the stop rule was not applied in time because the waiter died with a session. Early projection biased low (first chains to
+  finish warm-up are the cheapest). Run record updated; follow-up is Justin's call.

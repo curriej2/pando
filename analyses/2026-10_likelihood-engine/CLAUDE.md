@@ -10,6 +10,8 @@ finite-difference comparison at a high-curvature boundary point (diagnosed: step
 correct) and V8 one deterministic library cell; V1–V4 and V7 PASS. Amended V5 + a V8 follow-up
 proposed to Justin; level-batched pruning proposed for gradient scaling; V6 (SciPhy Java) not done.
 Findings: README.md "Session 22". Write-up: writeup/likelihood_engine.tex.**
+⭐ **2026-10-25: second write-up `writeup/sampler_and_priors.tex` (18 pp) — HMC-within-Gibbs vs MH-within-Gibbs, every prior
+decided so far with its evidence, the toy and topology-toy results, open questions (Justin's request).**
 ✅ **2026-10-12 (Session 25) — closeout: V8 and V6 PASS; V5′ re-proposed.** V8a (engine prior density
 integrates to `bds_G`, 1.3e-15) and V8⁺ (2,000 fresh trees: the failing cell's deciles −3.00/−3.03 → +0.53/+0.35,
 worst |z| 2.55 of 55) ⇒ the trip was chance, and the old V8 rule was miscalibrated ($t_{19}$, not normal).

@@ -102,3 +102,12 @@ Figure: estimate against truth (days) per clone, both methods, with intervals; P
   is not a precise ranking; v2a's slide moved far starts in faster (median far burn-in 776 vs 1,075) but the divergence limit was
   set in advance and is applied as written. Arrays: counting `2253508` (96 tasks), dating `2253795` (48 tasks; the first
   submission `2253509` failed at once — `--wrap` runs `sh`, no process substitution; fixed in `08`). `-p cpu -c 2 --mem 6G`, 48 h.
+- **⚠⚠ Cost stop-rule TRIGGERED, caught late (2026-10-25 18:12).** My waiter died when a session ended, so the check I
+  promised at the first checkpoints was not applied while it could still act. State at 41 h: 136 of 144 chains past warm-up;
+  warm-up 5.3–34.4 h (median 14.9); sampling 10.7–65.5 s/iteration (median 26.5); **18 chains project < 2,000 post-warm-up
+  iterations** by the 46 h cap (as low as ~710) — almost all generator (b) $n_L$ 63 clones (n = 259: warm-up median 29.8 h,
+  59 s/iteration, vs n = 210: 15.2 h, 24 s) and the ρ×0.1 dating chains (≈ 44–51 s/iteration); **8 chains (S1041, S1401, all
+  four each) never finished warm-up** and will produce nothing. ⚠ My earlier projection (≈ 3,500, then 7,300–12,000) was
+  biased low by the same error the HPC notes warn about for MaxRSS: it was measured on the first chains to finish warm-up,
+  which are the cheapest. Not cancelled: the cap ends every chain ≈ 22:50 tonight, and cancelling would only lose draws.
+  Justin asked to decide follow-ups (rerun the slow clones with a longer cap; resume support; or report them as not converged).
