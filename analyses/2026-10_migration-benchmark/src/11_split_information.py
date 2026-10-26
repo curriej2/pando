@@ -400,8 +400,8 @@ def addsil_fig():
     import matplotlib.pyplot as plt
     o = json.loads(OUTF.read_text())["addsil"]
     fig = plt.figure(figsize=(10.5, 5.0))
-    ax = fig.add_axes([0.08, 0.17, 0.52, 0.70])
-    js = [int(j) for j in o["by_j"]]
+    ax = fig.add_axes([0.08, 0.27, 0.52, 0.6])
+    js = [int(j) for j in o["by_j"] if int(j) <= 2]           # slide: j = 3 and 5 not shown (Justin 2026-10-26)
     meds = {}
     for j in js:
         rs = o["by_j"][str(j)]
@@ -419,10 +419,8 @@ def addsil_fig():
         if frag:
             ax.plot(j, m, "o", ms=8, mfc="white", mec=SH.POST_C, mew=1.6)
             ax.text(j + 0.12, m - 0.06, f"only {k} of {nrep}\nchoices estimable", fontsize=8.5, color="#6b7280")
-    ax.axhline(1 / 3, color="#9ca3af", ls=":", lw=1.2)
-    ax.text(4.9, 1 / 3 + 0.02, "no information (1/3)", fontsize=9, color="#6b7280", ha="right")
     ax.set_xticks(js)
-    ax.set_xlim(-0.4, 5.4)
+    ax.set_xlim(-0.4, 2.6)
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("tapes silenced on the branch the two groups share (what-if)")
     ax.set_ylabel("posterior probability of the true order")
@@ -432,7 +430,7 @@ def addsil_fig():
     ax2 = fig.add_axes([0.64, 0.2, 0.34, 0.6])
     ax2.axis("off")
     ax2.set_xlim(0, 2)
-    ax2.set_ylim(-0.75, 1.15)
+    ax2.set_ylim(-0.95, 1.15)
     for j_, (cx, lab_) in enumerate(((0.5, "true order:\none silencing event\non the shared branch"),
                                      (1.5, "other orders:\ntwo independent\nsilencing events"))):
         inner, top = (cx - 0.15, 0.35), (cx + 0.075, 0.65)
@@ -440,9 +438,10 @@ def addsil_fig():
         ax2.plot([inner[0], top[0], cx + 0.3], [inner[1], top[1], 0], color="#374151", lw=2)
         ax2.plot([top[0], top[0]], [top[1], 0.8], color="#374151", lw=2)
         cols = SH.GROUP_C if j_ == 0 else (SH.GROUP_C[0], SH.GROUP_C[2], SH.GROUP_C[1])
+        gidx = (0, 1, 2) if j_ == 0 else (0, 2, 1)
         for g, gx in zip(range(3), (cx - 0.3, cx, cx + 0.3)):
             ax2.add_patch(plt.Polygon([(gx, 0), (gx - 0.11, -0.2), (gx + 0.11, -0.2)], color=cols[g], lw=0))
-            ax2.text(gx, -0.24, ("1", "2", "3")[g] if j_ == 0 else ("1", "3", "2")[g], ha="center", va="top", fontsize=9)
+            ax2.text(gx, -0.24, f"{gidx[g] + 1}\n({o['group_sizes'][gidx[g]]})", ha="center", va="top", fontsize=8.5)
         if j_ == 0:
             m_ = ((top[0] + inner[0]) / 2, (top[1] + inner[1]) / 2)
             ax2.text(*m_, "⊘", fontsize=15, color="#b91c1c", ha="center", va="center")
@@ -450,11 +449,11 @@ def addsil_fig():
             for gx in (cx - 0.3, cx + 0.3):
                 p_ = inner if gx < cx else top
                 ax2.text((p_[0] + gx) / 2, (p_[1]) / 2, "⊘", fontsize=15, color="#b91c1c", ha="center", va="center")
-        ax2.text(cx, -0.42, lab_, ha="center", va="top", fontsize=9)
+        ax2.text(cx, -0.55, lab_, ha="center", va="top", fontsize=9)
     fig.suptitle("Tapes that fall silent together are evidence that two groups are relatives", fontsize=13)
-    fig.text(0.01, 0.01, f"Simulated clone {o['clone']} (groups of {o['group_sizes'][0]}, {o['group_sizes'][1]} and "
-             f"{o['group_sizes'][2]} cells; inner branch 4.5 h). What-if: j tapes made missing in every cell of groups 1 and 2, "
-             f"group 3 untouched;\nposterior re-weighted by the exact likelihood ({o['draws']:,} posterior trees, true parameters; "
+    fig.text(0.01, 0.01, f"Simulated clone {o['clone']}, the low-confidence split: no edits written or visible on the shared "
+             f"branch (groups of {o['group_sizes'][0]}, {o['group_sizes'][1]} and {o['group_sizes'][2]} cells; inner branch 4.5 h).\nWhat-if: j tapes made missing in every cell of groups 1 and 2, "
+             f"group 3 untouched;\nposterior re-weighted by the exact likelihood ({o['draws']:,} posterior trees, true parameters;\n"
              f"dots = {o['reps']} random tape choices, kept only where the re-weighting is reliable, effective sample size ≥ 200).",
              fontsize=8, color="#4b5563")
     fig.savefig(ROOT / "figures" / "fig_show_A5_silencing.png", dpi=200)
