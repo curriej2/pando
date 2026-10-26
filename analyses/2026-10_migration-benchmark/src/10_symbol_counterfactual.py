@@ -313,6 +313,96 @@ def branch_figure():
              f"clock; one tape and one slot only\n(later edits, missing cells and other tapes ignored). Lines: closed form; circles: the "
              f"engine's\nexact likelihood ratio for the same tape at the same node times (max difference {out['max_abs_diff']:.2f} nats over "
              f"{len(check)} comparisons).", fontsize=8, color="#4b5563")
+    fig.savefig(ROOT / "figures" / "fig_A4b_branch_check.png", dpi=200)      # analysis record (engine check)
+    plt.close(fig)
+
+
+def branch_figure2():
+    """Slide version (Justin 2026-10-26): ONE curve -- the chance a branch writes the actual symbol (symbol 1, 4.4%) into the slot,
+    (1 - exp(-mu)) xi_1 with mu = r_30 Lam_T [W(t0 + length) - W(t0)], t0 = the shared branch's start (true tree) -- against the
+    branch's length, on log axes (left) and linear axes (right). Bands: the posterior range (2.5-97.5%) of the SHARED branch in
+    true-order draws, and of group 1's OWN branch in draws with the order pairing groups 1 and 3 (where the same edit would have
+    to be written under that order). Line: the true shared-branch length."""
+    meta = json.loads((ROOT / "results" / "sims" / f"{CLONE}.json").read_text())
+    arr = np.load(ROOT / "results" / "sims" / f"{CLONE}.npz")
+    n = meta["n"]
+    P0, h0 = arr["parent"].astype(np.int64), 1 - arr["t"]
+    m0 = SH.masks(P0, h0, n)
+    kids = T.children_of(P0)
+    v, pv = NODE, P0[NODE]
+    x, y = kids[v]
+    zs = next(c for c in kids[pv] if c != v)
+    X, Y, Z = m0[x], m0[y], m0[zs]
+    inner_h, own1_h = [], []
+    for f in sorted((ROOT / "results" / "ours").glob(f"{CLONE}_ch[0-3].npz")):
+        with np.load(f) as zf:
+            Pz, Hz = zf["parent"], zf["h"]
+        idx = np.arange(len(Pz) // 2, len(Pz))
+        idx = idx[np.linspace(0, len(idx) - 1, min(PER_CHAIN, len(idx))).round().astype(int)]
+        for i in idx:
+            p = Pz[i].astype(np.int64)
+            h = SH.full_h(Hz[i], n)
+            mk = SH.masks(p, h, n)
+            st = set(mk)
+            if not (X in st and Y in st and Z in st):
+                continue
+            if X | Y in st:
+                w = mk.index(X | Y)
+                inner_h.append(45 * 24 * (h[p[w]] - h[w]))
+            elif X | Z in st:
+                w = mk.index(X)
+                own1_h.append(45 * 24 * (h[p[w]] - h[w]))          # group 1's own branch: from the (1+3) node down to group 1
+    inner_h, own1_h = np.array(inner_h), np.array(own1_h)
+    q = lambda a: (float(np.quantile(a, 0.025)), float(np.median(a)), float(np.quantile(a, 0.975)))
+    r = meta["tape_r"][TAPE] * meta["Lam_T"]
+    kap, om = np.asarray(meta["rate_knots"], float), np.asarray(meta["rate_levels"], float)
+    om = om / np.sum(om * np.diff(kap))
+    W = lambda t: np.interp(t, kap, np.concatenate([[0.0], np.cumsum(om * np.diff(kap))]))
+    xi1 = float(json.loads((ROOT / "results" / "symbol_counterfactual.json").read_text())["versions"][0]["share"])
+    t0 = 1 - h0[pv]
+    prob = lambda hours: (1 - np.exp(-r * (W(t0 + np.asarray(hours) / 24 / 45) - W(t0)))) * xi1
+    true_h = 45 * 24 * (h0[pv] - h0[v])
+    qi, qo = q(inner_h), q(own1_h)
+    out = dict(shared_branch_true_order=dict(q025=qi[0], median=qi[1], q975=qi[2], draws=int(inner_h.size), true=float(true_h)),
+               group1_own_branch_order_1_3=dict(q025=qo[0], median=qo[1], q975=qo[2], draws=int(own1_h.size)),
+               prob_at=dict(true_shared=float(prob(true_h)), shared_median=float(prob(qi[1])), own_median=float(prob(qo[1]))))
+    (ROOT / "results" / "branch_length_slide.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+    fig.subplots_adjust(top=0.84, bottom=0.2, wspace=0.25)
+    for k_, ax in enumerate(axes):
+        log = k_ == 0
+        hx = np.exp(np.linspace(np.log(0.05), np.log(400), 400)) if log else np.linspace(0, 1.15 * qo[2], 400)
+        ax.axvspan(qi[0], qi[2], color="#c7d2fe", alpha=0.8, lw=0, label="shared branch, true order (posterior range)")
+        ax.axvspan(qo[0], qo[2], color="#fde68a", alpha=0.8, lw=0,
+                   label="group 1's own branch, if paired with group 3 (posterior range)")
+        ax.plot(hx, prob(hx), color=SH.POST_C, lw=2.6)
+        ax.axvline(true_h, color="black", lw=1.6, label=f"true shared branch ({true_h:.1f} h)")
+        for med, col in ((qi[1], "#4338ca"), (qo[1], "#b45309")):
+            ax.plot(med, prob(med), "o", ms=8, color=col, zorder=5)
+        if log:
+            ax.set_xscale("log")
+            ax.set_yscale("log")
+            ax.set_xlim(0.05, 400)
+        else:
+            ax.set_xlim(0, hx[-1])
+            ax.set_ylim(0, prob(hx[-1]) * 1.1)
+        ax.set_xlabel("length of the branch (hours)")
+        ax.set_ylabel(f"chance the branch writes symbol {SYM}\ninto the slot")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title("log scale" if log else "linear scale", fontsize=11, loc="left")
+        odds = lambda pr: f"about 1 in {1 / pr:,.0f}" if 1 / pr < 200 else f"about 1 in {round(1 / pr, -2):,.0f}"
+        ax.annotate(odds(prob(qi[1])), (qi[1], prob(qi[1])), xytext=(10, -4 if log else 12), textcoords="offset points",
+                    fontsize=10, color="#4338ca", weight="bold")
+        ax.annotate(odds(prob(qo[1])), (qo[1], prob(qo[1])), xytext=(-118, 4 if log else 10), textcoords="offset points",
+                    fontsize=10, color="#b45309", weight="bold")
+    axes[0].legend(fontsize=8.5, frameon=False, loc="lower right")
+    fig.suptitle(f"The same edit is far more likely on a long branch than on a short one", fontsize=13)
+    fig.text(0.01, 0.01, f"Simulated clone {CLONE}, the intermediate split: symbol {SYM} ({100 * xi1:.1f}% of edits) at slot {SLOT + 1} of "
+             f"tape {TAPE + 1}. Curve: chance that a branch starting on day {45 * t0:.1f} writes this symbol into the slot, at the "
+             f"true tape speed and editing clock.\nBands: 95% posterior ranges ({inner_h.size:,} and {own1_h.size:,} posterior trees "
+             f"with that order); dots: posterior medians. The bend near 250 h on the log scale is the editing rate dropping at day 24.",
+             fontsize=8, color="#4b5563")
     fig.savefig(ROOT / "figures" / "fig_show_A4b_branch.png", dpi=200)
     plt.close(fig)
 
@@ -320,5 +410,6 @@ def branch_figure():
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "branch":
         branch_figure()
+        branch_figure2()          # the slide version overwrites the two-panel analysis figure
     else:
         main()

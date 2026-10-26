@@ -164,6 +164,12 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   alternative; alone that gives P(true) ≈ 3/(3+1+1) ≈ 0.6, close to the posterior's 0.63 — suggesting the edit IS what lifts this
   split, and that my "not the edit's doing" correction was wrong. Not settled: fixed heights, not the marginal; the "edit not
   shared" counterfactual (awaiting Justin's go) would settle it.
+- **A4b slide version** (Justin 2026-10-26): `fig_show_A4b_branch.png` = ONE curve (symbol 1) on log and linear axes; bands =
+  95% posterior ranges of the shared branch in true-order draws (0.1–9.0 h, median
+  2.3 h, 2,518 draws) and of group 1's own branch in draws pairing groups 1+3
+  (100–147 h, median 122 h, 715 draws). Chance of writing
+  symbol 1 into the slot at the medians: **~1 in 2,065 vs ~1 in 50**. The two-panel analysis version
+  with the engine check is kept as `fig_A4b_branch_check.png`.
 - **A5 — silencing in action, Proposal 4** (Justin's go 2026-10-26; `11 addsil` job `2855874`, `addsil_report`, `addsil_fig`;
   `fig_show_A5_silencing.png`; numbers in `results/split_information.json` "addsil"). The LOW split (S0603 node 301, groups
   40/53/91, inner branch 4.5 h, no defining edits, P(true) 0.36): what-if j tapes (read in all three groups, 155 candidates) are
