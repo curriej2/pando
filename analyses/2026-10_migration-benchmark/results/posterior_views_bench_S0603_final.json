@@ -1,0 +1,40 @@
+{
+ "label": "S0603: generator a, pattern EEL, true seedings m^F = 3, k = 166",
+ "chains": [
+  [
+   "parsimony ch0",
+   4058
+  ],
+  [
+   "parsimony ch1",
+   4021
+  ],
+  [
+   "truth ch2",
+   5824
+  ],
+  [
+   "truth ch3",
+   5836
+  ]
+ ],
+ "final": true,
+ "consensus": {
+  "draws": 1200,
+  "kept": 193,
+  "possible": 208,
+  "polytomies": 11,
+  "true_kept": 187,
+  "true_total": 208,
+  "false_kept": 6,
+  "kept_by_p": {
+   ">0.5": 193,
+   ">0.75": 187,
+   ">0.95": 176,
+   ">0.99": 169
+  }
+ },
+ "densitree": {
+  "trees": 200
+ }
+}

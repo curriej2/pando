@@ -1,0 +1,40 @@
+{
+ "label": "S0363: generator a, pattern E, true seedings m^F = 1, k = 166",
+ "chains": [
+  [
+   "parsimony ch0",
+   10311
+  ],
+  [
+   "parsimony ch1",
+   10890
+  ],
+  [
+   "truth ch2",
+   10959
+  ],
+  [
+   "truth ch3",
+   10913
+  ]
+ ],
+ "final": true,
+ "consensus": {
+  "draws": 1200,
+  "kept": 191,
+  "possible": 208,
+  "polytomies": 13,
+  "true_kept": 183,
+  "true_total": 208,
+  "false_kept": 8,
+  "kept_by_p": {
+   ">0.5": 191,
+   ">0.75": 180,
+   ">0.95": 177,
+   ">0.99": 168
+  }
+ },
+ "densitree": {
+  "trees": 200
+ }
+}

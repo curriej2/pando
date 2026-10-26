@@ -40,9 +40,60 @@ over days 10–45 for clocks ii / i). Full table `results/dating_park.tsv`.
   itself was never affected. Step8b also floors the clone-founder day at the day-10 transplant in 170/280 clones (our founder is
   day 3); this touches only its founder-anchored variant, not the seeding day scored here.
 
-## Ours (k = 166): running
+## Ours (k = 166): finished 2026-10-25/26 — FIRST READ, PRELIMINARY (formal §12 report not yet written)
 
-144 chains (96 counting, 48 dating), sampler v1, launched 2026-10-24 00:51; each stops at 46 h ⇒ **≈ 22:50 Sun 2026-10-25**.
+144 chains (96 counting, 48 dating), sampler v1, launched 2026-10-24 00:51, 46 h cap. **136 finished; the 8 chains of S1041 and
+S1401 (generator b, n = 322) never left warm-up and returned no draws** (killed at the 48 h limit) ⇒ counting covers 22 of 24
+clones. Probe scripts outside the repo (`/data1/choij10/justin/tmp_probe/bench_first_read.py`); nothing below is a Table B number yet.
+- **Convergence (pre-registered rule: ASDSF > 0.05 ⇒ "not converged", not a result).** ASDSF = mean over clades (≥ 0.1 in any
+  chain) of the SD of clade frequency across chains; 200 thinned draws per chain, so ~0.01–0.02 is its noise floor. Every
+  n = 196/210 configuration passes (0.007–0.025, 34 configurations); **all four n = 259 grafted clones fail** (S0961 0.063,
+  S0981 0.101, S1321 0.058, S1341 0.065) — 674–2,424 iterations after ~30 h warm-ups. 0 divergences in every second half.
+- **Counting, 18 converged clones.** Park's $k_{\rm sel}=m^F$ in 14/18 (misses S0449, S0561, S0567, S0603, all under-counts with
+  early migrations) ⚠ on a set enriched for Park's failure region (the 2026-10-23 swap) — not Park's rate (96.0% on 1,200).
+  Our $P(k=m^F)\ge0.94$ in 17/18; S0603 0.68 (see the showcase: that number is an unresolved triplet, not evidence for 3).
+- ⚠ **S1341** (b, LL, n = 259; unconverged): our $P(k=3)=1.00$ vs $m^F=2$ (Park correct). Both truth-start chains left $k=2$
+  within 3 and 22 iterations and never returned ⇒ the posterior as written prefers three seedings on this clone; candidates are
+  tree-prior misspecification under grafting or data. Undiagnosed; a proposal is owed before it is quoted either way.
+- **Parameter-level gate (2026-10-26, `src/09_showcase.py check` + a probe over all 22 converged clones):** the dropout
+  hyper-level μ fails split R̂ ≤ 1.01 / bulk ESS ≥ 400 in **17 of 22** converged clones (R̂ to 1.036, ESS 83–504) — the toy's
+  known slow direction (engine CLAUDE.md §10: moving μ moves all tape offsets together; diagonal metric). The identified mean
+  logit passes everywhere. Where the count is genuinely uncertain the count indicator's ESS is short (S0603 362, S0483 208,
+  S0523 100): topology moves slowly between near-equivalent arrangements. The liver-MRCA day passes in every arm of S0361,
+  S0363, S0401, S0403. Clones passing every quantity: S0363, S0403, S0563, S0901, S1261.
+
+## Showcase for presentations — "what a posterior gives you" (Justin's go 2026-10-26; `src/09_showcase.py`)
+
+Truth shown; Park's estimates deliberately NOT shown (a Park version may follow once these are digested). Examples fixed by rule
+before drawing; clones simulated under our model (generator a), tree prior at the simulated values except in C.
+**Gate, amended by Justin before any figure was drawn:** R̂ ≤ 1.01 and bulk/tail ESS ≥ 400 on what each figure reports plus the
+log posterior; parameter failures recorded as caveats. S0603 kept by Justin's choice as a declared exception (count indicator
+ESS 362; P(k) shown with ±2 MCSE). S0361/S0401 swapped for **S0363/S0403** by the original rule (they pass everything). C's ρ×0.1
+arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclosed in its caption; Justin decides whether C stays.
+- **A1** `fig_post_consensus_S0603.png` (38 `--final`, no watermark) · **D** `fig_post_densitree_S0363.png` (+ consensus).
+- **A2** `fig_show_A2_count.png`: S0603 (EEL, $m^F$ = 3, 210 cells, 149 liver). P(3) = **0.68 ± 0.05**, P(2) = 0.32 ± 0.05
+  (±2 MCSE; 9,870 draws, 4 chains). Tree prior alone: median **55** seedings (95%: 49–59), ≤ 4 in 0 of 4,000 draws.
+- **A3** `fig_show_A3_why.png`: three groups — liver A (53 cells), a lung group (35 lung cells + the 5-cell late liver group
+  nested inside it), liver B (91). True splits at days 13.43 / 13.62 (**4.5 h apart**); expected new slots filled on that inner
+  branch, summed over 166 tapes at the true rates, **3.2** (4.1 uncapped), before dropout. Posterior over the three
+  arrangements: **36% (true) / 32% / 33%** — i.e. **uniform within Monte Carlo error.** ⚠⚠ **This changes how A2 reads:** the
+  data carry essentially no information on the ORDER of these three lineages; P(3) = 0.68 ≈ 2/3 because two of the three orderings
+  imply three seedings. The posterior is right to be unsure, but 0.68 is not "leaning to the truth" — show A2 only with A3.
+  The 5-cell group is one clade in 100% of draws. ⚠ First version of A3 drew 100% "other": the lung group was defined without
+  the nested liver cells, so it was never a clade — fixed before reporting.
+- **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
+  **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
+  28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in
+  emphasis**: the ancestor intervals differ only 1.7×; the larger contrast is the seeding window, which is the length of the
+  branch above the ancestor — 10.5 d in the early clone because its liver ancestor's parent is the clone's root (~day 9). The
+  message the figure supports: the ancestor is dated to days; the seeding is bracketed by a branch.
+- **C** `fig_show_C_robustness.png`. Reading rule (set in the proposal): ancestor median shift < half the simulated-ρ 95% width ⇒
+  robust. **Not robust in either clone:** early ×10 **+1.5 d**, ×0.1 **−1.5 d** vs half-width 1.0; late ×10 **+2.3 d**, ×0.1
+  **−3.2 d** vs 1.7. ⚠⚠ **All four wrong-ρ ancestor intervals exclude the true ancestor day** (early [18.5, 20.4] and [15.4, 17.5]
+  vs 18.4; late [33.7, 36.7] and [27.6, 31.6] vs 32.6); the seeding windows still contain the true seeding day in 3 of 4 (early
+  ×0.1 [7.6, 17.5] misses 18.4). Direction: assumed capture higher ⇒ later dates. ⇒ **A 10× error in ρ moves dates by more than
+  their stated precision**; mouse ρ is unknown, so a Park dating claim needs ρ sampled (T2) or bracketed, as already decided
+  ("never the oracle alone"). Two clones; magnitude only indicative.
 
 ## Posterior-over-trees views — PROTOTYPES on unconverged chains (2026-10-24; engine CLAUDE.md §14)
 

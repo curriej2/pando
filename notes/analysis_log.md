@@ -2265,3 +2265,18 @@ delegated under a pre-agreed rule.
   reversed relative to the loss. ⭐ Design: learned tree proposals corrected by the exact likelihood; independence-MH acceptance
   $2\Phi(-\sigma/\sqrt2)$ checked by simulation (e.g. 0.481 vs 0.480 at σ = 1); clade regeneration with size as tuning knob; no-ML
   step 0. Parked by Justin until the exact sampler is further along.
+
+### Session — 2026-10-26: benchmark chains finished; first read; presentation showcase
+
+136 of 144 benchmark chains returned draws (S1041/S1401, n = 322 grafted, never left warm-up). First read (probes, not Table B):
+ASDSF < 0.05 in every n ≤ 210 configuration (0.007–0.025), > 0.05 in all four n = 259 grafted clones; 0 second-half divergences.
+On 18 converged counting clones our $P(k=m^F)\ge0.94$ in 17. ⚠ S1341 (unconverged): $P(k=3)=1.00$ vs $m^F=2$, undiagnosed.
+Parameter gate: μ (dropout hyper-level) fails R̂/ESS in 17/22 converged clones — the toy's known slow direction; gate amended by
+Justin (before drawing) to the reported quantities + log posterior. Showcase (`analyses/2026-10_migration-benchmark/src/09_showcase.py`,
+README "Showcase"), truth only, no Park: A (S0603 count), B (S0363/S0403 dating), C (ρ bracket), D (S0363 DensiTree).
+⚠⚠ **S0603's P(3 seedings) = 0.68 is a uniform posterior over the three orderings of lineages that split 4.5 h apart** (36/32/33%;
+~3.2 expected edits over 166 tapes could record the order) — honest uncertainty, but not evidence for the true count.
+⚠ My B prediction (early tight, late wide) was wrong in emphasis: ancestor widths 2.0 vs 3.4 d; the seeding window (branch above
+the ancestor) is the wide one, 10.5 d early. ⚠⚠ **C: a 10× ρ error shifts the liver-ancestor date 1.5–3.2 d, more than the
+half-width, and every wrong-ρ interval excludes the true ancestor day** (2 clones). Bugs caught before reporting: A3's group
+definition (nested liver cells), an O(draws²) npz access pattern.

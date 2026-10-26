@@ -9,6 +9,14 @@ Sun 2026-10-25**). Measured at k = 166 on the first 24 past warm-up: warm-up 5.3
 7,300–12,000 post-warm-up iterations projected (stop line 2,000 — clear); 0 divergences; parsimony-start chains already inside the
 truth-start chains' RF range. Owed before results land: the counting / near-optimal report script (design §12).
 
+**⭐ STATE (2026-10-26).** All chains ended: 136 of 144 returned draws (S1041/S1401 never left warm-up). First read (README
+"Ours … FIRST READ"): ASDSF passes in every n = 196/210 configuration, fails in all four n = 259 grafted clones; ⚠ S1341 (unconverged)
+puts P(k=3) = 1.00 vs $m^F$ = 2, undiagnosed. **Presentation showcase built** (`src/09_showcase.py`, README "Showcase"): A1–A3
+(S0603), B (S0363/S0403), C (ρ bracket), D (S0363). ⚠⚠ Two findings from it: S0603's P(3) = 0.68 is a uniform split over three
+orderings (no information), and a 10× ρ error moves the liver-ancestor date outside its own 95% interval in all four arms.
+Owed: formal §12 Table B + near-optimal report, `07` on ours, S1341 diagnosis (proposal), a decision on rerunning the grafted
+clones (warm-up cost; engine CLAUDE.md §13), a Park version of the showcase on request.
+
 **State (2026-10-23).**
 - Step 1 ✅ Park's repo cloned to `/data1/choij10/justin/tools/lung-xenograft-lineage` (@01b7629, unmodified); env
   `/data1/choij10/justin/envs/park-cass` (py 3.11, their pinned numpy/pandas/scipy/dendropy/networkx/PyYAML/matplotlib +

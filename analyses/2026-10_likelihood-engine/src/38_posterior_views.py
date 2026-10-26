@@ -5,6 +5,8 @@ r"""
   --toy          the converged k = 30 topology-toy chains (tasks 4-9, sampler v1; one simulated 210-cell clone, no organs)
   --bench CLONE  one benchmark clone at k = 166 (results of ../2026-10_migration-benchmark; organs known; chains UNCONVERGED
                  at the time of writing -> every figure is watermarked as a prototype)
+  --final        with --bench: chains finished and gated (benchmark 09_showcase.py check) -> no watermark, and only views 1-2
+                 (the tree-space view would show Park's parsimony trees, which the presentation versions leave out)
 
 Draws: the second half of every chain, thinned evenly. Time axis: toy = 1 - h (0 = recording start, 1 = harvest);
 bench = 45 (1 - h) days. Heights h are the sampler's node heights (tips 0).
@@ -181,7 +183,7 @@ def draws(D, per_chain):
 
 
 def watermark(fig, D):
-    if D["tag"].startswith("bench"):
+    if D["tag"].startswith("bench") and not D.get("final"):
         it = ", ".join(str(len(P)) for _, P, _ in D["chains"])
         fig.text(0.5, 0.5, "PROTOTYPE — unconverged chains, do not quote", ha="center", va="center", rotation=30,
                  fontsize=34, color="grey", alpha=0.18, zorder=100)
@@ -600,6 +602,7 @@ def main():
     ap.add_argument("--bench", default=None)
     ap.add_argument("--answer", action="store_true")
     ap.add_argument("--cache-truth", action="store_true")
+    ap.add_argument("--final", action="store_true")
     a = ap.parse_args()
     if a.cache_truth:
         cache_truth()
@@ -607,12 +610,16 @@ def main():
     for D in ([load_toy()] if a.toy else []) + ([load_bench(a.bench)] if a.bench else []):
         fig_dir = ENG / "figures" if D["tag"] == "toy" else BENCH / "figures"
         fig_dir.mkdir(exist_ok=True)
-        out = dict(label=D["label"], chains=[(nm, len(P)) for nm, P, _ in D["chains"]])
+        D["final"] = a.final and D["tag"] != "toy"
+        out = dict(label=D["label"], chains=[(nm, len(P)) for nm, P, _ in D["chains"]], final=D["final"])
         dr = draws(D, 250 if D["tag"] == "toy" else 300)
         print(D["tag"], "draws", len(dr), flush=True)
         order = view_consensus(D, dr, out, fig_dir)
         print(" consensus", out["consensus"], flush=True)
         view_densitree(D, dr, order, out, fig_dir)
+        if D["final"]:
+            (BENCH / "results" / f"posterior_views_{D['tag']}_final.json").write_text(json.dumps(out, indent=1, default=float))
+            continue
         view_treespace(D, out, fig_dir)
         print(" treespace", {k: v for k, v in out["treespace"].items() if k != "parsimony"}, flush=True)
         view_matrix(D, dr, order, out, fig_dir)
