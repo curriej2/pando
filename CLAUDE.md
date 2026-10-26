@@ -301,6 +301,9 @@ the **symbol-depletion test** of row A9's untested *trans* limb. |
    random-walk MH and is the likely bottleneck** — §G.4.15. ⚠ My "κ vs κ^½" (§G.1 correction) holds only
    for κ a variance ratio; κ² vs κ for SD ratio. Teaching figures: engine `figures/fig_coord_*`,
    `fig_volume_*`, `fig_funnel_pathology.png`, `fig_hmc_*` (`src/07`–`22`).
+   **⏸ PARKED 2026-10-25 (Justin: return after more exact-sampler work) — §G.4.55–G.4.57:** PPHMC / M-HMC judged not
+   better than HwG now; topology mixing may be *proposal-limited* (⇒ a $K$-sweep, not approved); NPE / Phyloformer 2 read;
+   ⭐ design for learned tree proposals corrected by the exact likelihood (clade regeneration; no-ML step 0 first).
 
 0-NOW. **⭐⭐ 2026-10-09/11 — PARK METHODS RE-READ FRONT-TO-BACK; TIER 3 CHOSEN. NO COMPUTE.**
    Close read: `notes/sciphy_notes.md` **§H.9** (13 subsections). Programme:

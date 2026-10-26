@@ -30,6 +30,10 @@
 >   (§G.4.27), NUTS trajectory length (§G.4.28), the ODE system + leapfrog (§G.4.29), accept/reject and the
 >   $e^{-H}$ pick incl. the shadow-landscape explanation (§G.4.30–34), step-size tuning (§G.4.35), diagnostics
 >   and **the run dashboard (§G.4.36)**. Teaching figures in `analyses/2026-10_likelihood-engine/figures/` (`src/07`–`22`).
+  **§G.4.55–G.4.57 (2026-10-25, read + design, no compute):** PPHMC and M-HMC vs HwG — neither now; topology may be
+  proposal-limited, $K$-sweep proposed (§G.4.55) · NPE explained + Phyloformer 2 read (§G.4.56) · ⭐ learned tree proposals
+  corrected by the exact likelihood — independence acceptance $2\Phi(-\sigma/\sqrt2)$ checked, clade regeneration, network-in-CSMC,
+  no-ML step 0 (§G.4.57). Parked until the exact sampler is further along.
 > - Architecture decision: **point-estimate topology + full posterior on continuous parameters** —
 >   defensible, and already published in this literature (§F.3, §H.2).
 > - **The A1–A9 table** of SciPhy assumptions vs. molecular reality — the master list of extension
@@ -3107,7 +3111,11 @@ the neighbouring resolutions and reflecting/refracting the momentum at the creas
 HMC (Dinh, Bilge, Zhang & Matsen 2017, verify) in the space of ultrametric/ranked trees (Gavryushkin &
 Drummond 2016, verify). Then one trajectory can pass through several topologies with no separate MH step.
 ⚠ Our ratio coordinates put those boundaries at infinity (§G.4.9), so this needs height coordinates with
-walls at finite distance. Related continuous-embedding work (mostly variational, with non-differentiable
+walls at finite distance.
+⚠ **Correction (2026-10-25, after reading the paper, §G.4.55):** PPHMC as published is defined only for *unrooted,
+non-clock* trees in BHV space (branch-length orthants). There is no ultrametric/ranked version; Gavryushkin & Drummond
+supply the space, not a sampler, so "PPHMC in the space of ultrametric trees" would be new work. Citation verified: Dinh,
+Bilge, Zhang & Matsen, ICML 2017. Related continuous-embedding work (mostly variational, with non-differentiable
 decoders handled by gradient estimators): GeoPhy (Mimori & Hamada 2023), Dodonaphy / hyperbolic
 embeddings (Macaulay, Darling & Fourment 2023) — all verify.
 **Recommendation:** keep HMC-within-Gibbs as the baseline (exact, simple); measure topology mixing
@@ -4104,6 +4112,235 @@ centre a block when its members are individually pinned (our tapes: ~210 cells e
 cells: 30 tapes each).** Proposed, not tested.
 **(3) On a shelf, measure contraction by the bound, not the log-SD.** Below the data edge the posterior keeps the prior's left-tail
 shape in $\log\Gamma_T$, so the SD barely changes (0.95–0.96 of the prior's) while the 95% bound falls 29×.
+
+### G.4.55 Two papers on removing the topology random walk: PPHMC and M-HMC (2026-10-25; READ, no compute)
+
+*Papers (both read in full): `refs/PPHMC.pdf` = Dinh, Bilge, Zhang & Matsen, "Probabilistic Path Hamiltonian Monte Carlo",
+ICML 2017 · `refs/M-HMC.pdf` = Zhou, "Mixed Hamiltonian Monte Carlo for Mixed Discrete and Continuous Variables", NeurIPS
+2020 (arXiv 1909.04852). Justin's question: could either be more effective than HMC-within-Gibbs (§G.4.9, §G.4.25)?*
+
+**Verdict: neither, not now.** Both target the right weakness — the topology block is still random-walk MH, which §G.4.15
+predicted would bind — but both were built for differently shaped problems, neither reports a gain *per unit of compute*,
+and our own runs suggest a cheaper fix inside the current design (below).
+
+**PPHMC, in the rooms picture (§G.4.25).** HwG rolls inside a room, then tries blind steps through a wall at a frozen spot.
+PPHMC lets the particle **roll through the wall**. Its space is BHV tree space: one orthant $\mathbb R^{2N-3}_{\ge0}$ of branch
+lengths per unrooted topology, glued along faces; a wall is an internal branch length reaching 0, where the three NNI
+resolutions coincide. Dynamics (Eq. 2.1): ordinary Hamiltonian flow while every coordinate is positive; when coordinate $i$ hits
+0, the new topology is drawn **uniformly** from the neighbouring set $N(\tau,q)$ (current one included) and $p_i\to-p_i$. The
+"leap-prog" integrator (Alg. 1) splits each step at these events; static HMC with fixed $\epsilon$ and $T$ steps, accepted with
+$\min(1,e^{H(s)-H(s^*)})$. Proved: probabilistic reversibility, a generalised volume preservation (Eq. 3.1, a sum over the
+countably many end points), $k$-accessibility ($k$ = diameter of the NNI graph, $O(N\log N)$), ergodicity.
+*Surrogate.* $U$ is continuous across a wall but its slope jumps, so leapfrog's local error at a crossing is $\Omega(\epsilon)$
+(Prop. 3.1) and the global error $O(C\epsilon+T\epsilon^3)$ with $C$ crossings. Fix: run the dynamics on $\tilde U(\tau,q)=U(\tau,G(q))$
+with $g_\delta(x)=x$ for $x\ge\delta$, $(x^2+\delta^2)/2\delta$ below (zero slope at 0), refract or reflect at the now
+discontinuous walls (Alg. 2), and accept on the **true** $H$.
+*Evidence.* $N$=50 simulated taxa, 1,000 sites ($\epsilon$=0.0015, $\delta$=0.003, $T$=200, acceptance ≈0.68): top-10 tree
+frequencies match a $10^7$-iteration MrBayes run. DS4 (41 taxa): acceptance best at $\delta\approx2\epsilon$, and the surrogate
+allows an $\approx10\times$ larger $\epsilon$ at acceptance 0.65. **No ESS-per-compute comparison against MrBayes anywhere.**
+
+**Why PPHMC does not transfer.**
+1. **Unrooted, non-clock trees only.** Our trees are rooted and ultrametric; moving one node height changes three branch lengths,
+   so a room is the polytope $h_{\rm child}<h_{\rm parent}$, not an orthant. Assumption 2.1 (consistent coordinates across shared
+   faces) and Lemma 3.2 would need re-deriving for time trees — a research project, not a port.
+2. **Our ratio coordinates put the walls at infinity** ($h_v\to h_{{\rm pa}(v)}$ is $x_v\to+\infty$; already noted in §G.4.5 row F
+   and §G.4.24). PPHMC needs walls at finite distance ⇒ re-parameterise the continuous block in heights with reflection, redo C1.
+3. **Static HMC**: fixed $\epsilon$, fixed $T$=200, no adaptation (adaptive path length is listed as future work) — the
+   fixed-length periodicity trap (§G.4.27) — and a hand-written event-detecting integrator, which BlackJAX cannot host and which
+   §G.4.37 decided against.
+4. **Exactness of the smoothed version is not proved** ("beyond the scope of the paper"); without smoothing each crossing costs
+   $\Omega(\epsilon)$ error.
+5. **Thin evidence** (correctness at 50 taxa; acceptance rates on DS4).
+6. **Moves only through NNI walls.** A cell misplaced deep in the wrong clade — the liver-monophyly question — still needs many
+   crossings through low-probability walls.
+
+⚠ **Correction to §G.4.24** (flagged there too): §G.4.24 describes PPHMC "in the space of ultrametric/ranked trees". The paper
+has no ultrametric version — Gavryushkin & Drummond supply the *space*, not a sampler on it.
+
+**M-HMC.** Generic for discrete $\times$ continuous. Each discrete variable $x_j$ gets an auxiliary position on a flat torus and
+a momentum — a **clock** — and fires an MH proposal $\tilde x\sim Q_j(\cdot\mid x)$ *inside* the trajectory each time its clock
+wraps. With Laplace momentum (Alg. 1) the clock's kinetic energy is $k_j\sim{\rm Exp}(1)$ and a discrete step with
+$\Delta E=\log\frac{\pi(x,q)Q_j(\tilde x|x)}{\pi(\tilde x,q)Q_j(x|\tilde x)}$ is taken iff $k_j>\Delta E$, then $k_j\leftarrow k_j-\Delta E$; one MH
+correction on $E-E^{(0)}-\Delta U_D$ closes the trajectory. (Since $P({\rm Exp}(1)>\Delta E)=e^{-\Delta E}$, each discrete step accepts
+at the MH rate; the difference is that energy is carried between steps and the continuous variables keep moving.) For us:
+one discrete variable, the topology, with our narrow exchange / subtree slide as $Q$.
+*Evidence.* 24-D Gaussian mixture: MRESS $1.91\times10^{-3}$ vs NUTS-within-Gibbs $3.32\times10^{-4}$ (5.8×) and HMC-within-Gibbs
+$4.24\times10^{-4}$ (4.5×); NUTS on the marginal $1.06\times10^{-3}$ (at target acceptance 0.6). Variable selection, 20 binary
+indicators: M-HMC and DHMC beat Gibbs/HwG/NwG; performance oscillates in $T$ and $L$ (a U-turn effect). Correlated topic model:
+MRESS 8.76× NwG and 8.65× HwG, averaged over 17 documents. ⚠ **MRESS = minimum ESS ÷ number of draws — per draw, not per
+gradient or per second**; and discrete updates there use exact Gibbs conditionals, which a topology does not have.
+
+**Why M-HMC's gains are unlikely to carry over.**
+1. **Its premise is that discrete updates are cheap relative to gradients.** Ours cost one likelihood: 0.039 s vs 0.094 s for a
+   gradient at $k$=30, $n$=210 (ratio 0.41; the likelihood alone is not timed at $k$=166). The paper's gains used $L$=200–1,000
+   discrete updates per trajectory; $L$=200 would add the cost of ≈80 gradients per transition, against our 15–36 leapfrog steps.
+2. **Gains are per draw** (above).
+3. **A mid-trajectory topology change needs a shared continuous position.** Our MH moves are stated in heights for exactly this
+   reason (§G.4.9). In ratio coordinates the move is valid (target $\pi(\mathcal T,h_{\mathcal T}(x))\,|J_{\mathcal T}(x)|$ integrates to
+   $\pi(\mathcal T)$) but it is a different, probably worse, proposal than a move at fixed $h$.
+4. **Static**: fixed $T$ and $L$; NUTS-like tuning is future work. A final rejection discards every topology change along the
+   trajectory.
+5. **Its warning does not apply to us.** "Naive MH within HMC" is biased when the MH steps sit *inside* a trajectory; ours sit
+   *between* NUTS transitions (plain Gibbs), and T-C1 confirmed the combined sampler targets the prior exactly (worst $|z|$ 3.07
+   of 438).
+
+**What our runs suggest the bottleneck is — a HYPOTHESIS from arithmetic on recorded numbers, not measured.** k = 30 topology
+toy (engine CLAUDE.md §11): topology autocorrelation ≈ **50–100 Gibbs iterations** (ESS of RF 25–56 per chain-half); 10 narrow
+exchanges per iteration at 10–11% acceptance, spread over ≈150 eligible nodes ⇒ a given node is proposed about **once per 15–20
+iterations**. The unresolved part is short branches (§14: stem-branch edits predict support, Spearman 0.74; 3-group polytomies
+split ≈1/3 each), and near a wall a fixed-height swap is accepted almost free. If decorrelation needs a few swaps to land on
+each short branch, 50–100 iterations is what proposal frequency alone predicts ⇒ **the limit would be "how often a short branch
+is proposed", not the height–topology zig-zag.** Fixes inside HwG: (1) partial re-pruning (an NNI changes only the root-ward
+path); (2) more moves per iteration (topology moves are ≈25% of the 3.0–3.4 s/iteration at $k$=30); (3) proposals targeted at
+short internal branches, Hastings-corrected. The zig-zag clearly costs us only in burn-in from far starts (800–1,100
+iterations), which parsimony / Park-tree starts already address.
+
+**Proposed test (NOT approved; returns as a proposal):** a **$K$-sweep** on the k = 30 toy at matched wall-clock ($K$ = topology
+moves per iteration, e.g. 20 / 100 / 200). ESS(RF) per hour rising with $K$ until move cost dominates ⇒ proposal-limited ⇒ fixes
+1–3. Flat ⇒ zig-zag-limited ⇒ M-HMC is the one to prototype (it reuses our moves as $Q$); PPHMC stays research in time-tree
+space. Neither paper touches the cost side (warm-up 5–34 h, gradient 0.34 s at $k$=166) — level-batched pruning remains the lever.
+
+### G.4.56 Neural posterior estimation, and Phyloformer 2 (2026-10-25; READ, no compute)
+
+*Paper: `refs/phyloformer2.pdf` = Blassel, Boussau, Lartillot & Jacob, "Likelihood-free inference of phylogenetic tree
+posterior distributions", arXiv 2510.12976 (Oct 2025). Earlier SBI material in these notes: the A-table's SBI column (§1a),
+"Open methodological question: transferring SBI calibration across experiments", §2a.4 (the random walk over tree space, not
+the likelihood, is the bottleneck), and "Where SBI actually helps — three distinct programs" (Programs A/B/C). Context
+(Justin): a long-term interest, behind the exact sampler; his advisor (Christina Leslie) is an ML expert; leaves may gain
+multi-modal profiling that makes full likelihoods hard to write.*
+
+**How NPE works.** (1) Draw $\theta_i$ from the prior (tree, $\Lambda_T$, silencing, dropout, …). (2) Run the forward simulator:
+$D_i\sim p(D\mid\theta_i)$. (3) Repeat $\sim10^6$ times. (4) Train a network that maps $D$ to a distribution $q_\phi(\theta\mid D)$
+by minimising $-\sum_i\log q_\phi(\theta_i\mid D_i)$. Why this is the posterior: averaged over simulated pairs,
+$$\mathbb E_{p(\theta,D)}[\log q_\phi(\theta\mid D)]=-\mathbb E_D\big[{\rm KL}\big(p(\theta\mid D)\,\|\,q_\phi(\theta\mid D)\big)\big]-\mathbb E_D\big[H(p(\theta\mid D))\big],$$
+so the best network in a flexible enough family *is* the posterior. **"Likelihood-free" = $p(D\mid\theta)$ is never evaluated,
+only sampled.** ⇒ **The training set comes from the forward simulator alone** (`2026-09_simulator` `src/01`, `14`, `17`, `22`) —
+no MCMC. Data cost: editing decoration 0.05 s/tree at $n$=210 (§S4.9) ⇒ $10^6$ clones ≈ tens of core-hours by arithmetic (full
+rung-2 pipeline at this volume unmeasured). Training dominates: PF2's base models took 62 h (topology only) / 80 h (full) on 4
+H100s (Table S.1) ≈ 250–320 GPU-hours, plus 2–42 h per fine-tune; the lab's 16 A100s (`lesliec`) make that reachable. **The
+exact sampler's role is grading**: a learned posterior must be checked against a gold-standard posterior (PF2 uses RevBayes)
+and by SBC.
+
+**What the paper does.** *EvoPF*: an AlphaFold-EvoFormer-style encoder keeping one embedding per (sequence, site) and one per
+sequence *pair*, 12 blocks. *BayesNJ*: a distribution over trees as a sequence of merges — at each step a softmax(min) over
+bilinear pair scores picks the pair to join; branch lengths via their sum (Gamma shifted by an order constraint) and ratio
+(Beta), with the $1/s$ Jacobian. Many merge orders give one tree, so they impose a **canonical order** (closest pair first) that
+sampling always obeys and evaluation always recovers ⇒ $q(\mathcal T,\text{lengths}\mid D)$ is **exactly computable** for any given
+tree. Training: 1,295,604 simulated 50-taxon tree/alignment pairs (birth–death, LG+G8, indels); fine-tuned on ≈155,000 pairs of
+10–170 taxa.
+
+**What it shows, and what it does not.**
+- *Point estimates*: greedy-MAP normalised RF beats IQ-TREE and FastTree at 10–175 tips on test data drawn from the training prior.
+  They credit the correct prior ⇒ this is a Bayes estimator beating ML, not NPE beating likelihood inference (a likelihood MCMC
+  with the same prior would get the same advantage).
+- *Speed*: 10–100× faster than ML at inference, once trained (training cost above).
+- *Posterior*: **one** 50-sequence alignment against RevBayes (Fig. S.3). Splits in every RevBayes tree get PF2 frequency > 0.6;
+  absent splits mostly < 0.3 ⇒ PF2 is more diffuse; the authors say calibration "will require further investigation". No
+  coverage, no SBC.
+- ⚠ **KL direction in their §2.2**: they write the objective as $\mathbb E_D[{\rm KL}(q\|p)]$; the loss they minimise is
+  $\mathbb E_D[{\rm KL}(p\|q)]$ (identity above), which is **mass-covering**. With their stated restrictions (embeddings not updated
+  during merging; Gamma/Beta shapes) it predicts exactly the over-dispersion of Fig. S.3.
+- *Scale*: ≤ ≈200 sequences of length 500 on a 16 GB V100 (> 300 at length 250); pair embeddings grow as $n^2$. Our dated clones
+  (153–249 cells, set still unreconciled) fit; Park's largest clone (≈11,000 cells, ≈$6\times10^7$ pairs) does not.
+- *Out of distribution*: "would currently produce poor estimates with no warning" — the misspecification worry of the SBI
+  calibration section above, stated by the authors.
+- *Tree type*: unrooted, lengths in substitutions — not dated time trees.
+
+**Application here.**
+- ⭐ **The merge family fits time trees better than theirs** (my reasoning, untested). For an ultrametric tree "closest pair first"
+  = "merge in order of node height, youngest first": every ranked tree has exactly one such sequence, so the canonical-order
+  device becomes trivial, and branch lengths collapse to one height per merge constrained above its children's — the same $n-1$
+  heights our sampler moves, and the same picture as our tree prior (iid heights on one curve placed on a uniform ranked
+  topology, §G.4.39).
+- **Encoder** must be redesigned: per-tape embeddings with missingness channels; a pairwise feature from the shared prefix of two
+  cells' reads per tape (the analogue of their pair embedding); cell-permutation symmetry.
+- **Three uses, easiest first:** (1) NPE straight onto the target quantity — dissemination day, seeding count, $\xi(t)$ knots —
+  with the tree marginalised by simulation (Program A extended); (2) **amortised proposals for the exact sampler** (§G.4.57);
+  (3) full amortised tree posteriors (Program B; PF2 is one), only if calibration is shown on our problem.
+- **Amortisation pays across many clones**: Park's pooled table has 3,294 ClonalBC clones; one benchmark chain on a 210–260-cell
+  clone needs up to 46 h at $k$=166, a trained network seconds per clone (most clones are tiny, median 7 cells).
+- **Multi-modal leaves**: SBI removes the need for the model's *density*, **not for the model** — expression along the tree still
+  needs a generative simulator, and an unrealistic one makes NPE confidently wrong, more so than a likelihood (simulated scRNA
+  and sequence evolution are notoriously unrealistic; PF2 cites Trost et al. 2024). Likely design: keep the exact tape likelihood,
+  learn only the modality without a tractable model (e.g. a learned emission for expression given a latent cell state).
+
+**Why exact first (agreed with Justin, 2026-10-25).** (1) NPE must be graded against a gold-standard posterior — the exact
+sampler is it. (2) The simulator built to validate the engine *is* the NPE training generator; nothing is wasted. (3) The most
+useful hybrid (network proposes, likelihood corrects, §G.4.57) needs the exact likelihood. (4) For the reviewer question a
+likelihood posterior is far easier to defend than a neural one with open calibration — as the paper itself concedes.
+
+### G.4.57 ⭐ Learned tree proposals corrected by the exact likelihood (2026-10-25; DESIGN, untested; one closed form checked)
+
+*Parked by Justin until the exact sampler is further along. Nothing here is approved.*
+
+**Picture.** Our topology moves are short blind steps through one wall (§G.4.25). A network trained on simulated clones is **a
+map of the building**: given this clone's reads it suggests rooms likely to be good, including distant ones. **The map proposes;
+it never decides** — each proposed tree is accepted or rejected by MH with our exact likelihood, so the chain stays exact however
+bad the map is; the map sets only the speed.
+
+**Exactness.** Network density $q_\phi(\mathcal T,h\mid D)$, exactly computable (BayesNJ-style, §G.4.56). Independence move: draw
+$(\mathcal T',h')\sim q_\phi(\cdot\mid D)$, accept with
+$$a=\min\Big(1,\frac{w'}{w}\Big),\qquad w=\frac{\pi(\mathcal T,h\mid\theta,D)}{q_\phi(\mathcal T,h\mid D)} .$$
+$w$ = how much the network **under-rates** a tree relative to the posterior; you move to a tree more under-rated than the
+current one (if $q$ were the posterior every $w$ would be equal and everything accepted). Conditions: (i) $q$ computable both
+ways; (ii) $q>0$ wherever $\pi>0$ (a softmax is never 0); (iii) $q$ may depend on $D$ but not on the chain's history — a trained
+network is a fixed function of $D$. As a Gibbs block it slots in beside narrow exchange and subtree slide (mixtures of
+$\pi$-preserving kernels preserve $\pi$).
+
+**The catch: dimension (closed form checked).** Let $\sigma$ = SD of $\log w$. If $\log w$ is normal: under $q$,
+$\log w\sim N(\mu,\sigma^2)$; under $\pi$ (current state at stationarity) it is tilted to $N(\mu+\sigma^2,\sigma^2)$; so
+$Z=\log(w'/w)\sim N(-\sigma^2,2\sigma^2)$ and
+$$\mathbb E[\min(1,e^Z)]=P(Z>0)+\mathbb E[e^Z;Z<0]=\Phi(-\sigma/\sqrt2)+\Phi(-\sigma/\sqrt2)=2\,\Phi(-\sigma/\sqrt2).$$
+✅ Checked 2026-10-25 by running independence-MH chains (400,000 iterations; target $N(\sigma,1)$, proposal $N(0,1)$, so $\log w$ is
+exactly normal with SD $\sigma$): simulated / closed form = 0.724 / 0.724 ($\sigma$=0.5), 0.481 / 0.480 (1), 0.158 / 0.157 (2),
+0.029 / 0.034 (3), 0.0016 / 0.0024 (4.3), 0.0009 / 0.0004 (5) — agreement to Monte Carlo noise, which grows at small acceptance
+because the chain sticks. Errors in $\log q$ add across the 209 internal nodes of a 210-cell tree: *illustratively*, an
+independent 0.3 nats per node gives $\sigma=0.3\sqrt{209}\approx4.3$ ⇒ fewer than 1 in 400 whole-tree proposals accepted.
+⇒ **one-shot whole-tree proposals need a near-perfect network; useful designs keep each proposal small.**
+
+**Designs that dodge the catch (least to most ambitious).**
+1. **Network-guided local moves.** Keep narrow exchange; the network chooses *where* (which node) and *which* alternative, from its
+   pair/merge scores; Hastings-corrected. The cheap version of §G.4.55 fix 3 (today a node is proposed ≈ once per 15–20 iterations).
+2. **Re-rank at fixed heights.** Keep the height multiset; redraw the ranked topology: at each height, youngest first, the network
+   picks which two current lineages merge (softmax over pair scores); $q$ = product of the softmaxes. Under the BD prior the ranked
+   topology is uniform given the heights (§G.4.39), so **the tree prior cancels** (as for narrow exchange) and $a$ = likelihood ratio
+   × $q$ ratio. Needs only a topology network (the cheaper PF2topo analogue).
+3. ⭐ **Clade regeneration.** Pick node $v$ (clade of $m$ cells) by a rule depending only on what the move leaves unchanged (the
+   clade's cell set and $h_v$), so selection is symmetric; redraw the clade's interior from the network conditioned on those cells
+   and that height; accept with $\min\big(1,\frac{\pi({\rm new})\,q({\rm old\ interior})}{\pi({\rm old})\,q({\rm new\ interior})}\big)$.
+   Proposal dimension ≈ $m-2$ ⇒ $\sigma\propto\sqrt m$ roughly ⇒ **$m$ is a tuning knob like a step size** (aim ≈ 20–50%
+   acceptance). Only the clade's partials and its root-ward path change ⇒ with partial re-pruning, a fraction of a full likelihood.
+4. **Network inside combinatorial SMC** (method E, §G.4.5): build trees from the tips by merges, youngest first, many particles; each
+   merge proposed by the network and weighted by its incremental $\pi/q$; resample on weight degeneracy, which stops errors
+   compounding over 209 steps. Intermediate targets are free choices (only the final one must be exact); natural choice for a forest
+   of partial subtrees: each subtree's likelihood with its root state from "founder blank, edited up to that height" = the stem
+   kernel $K_{\rm stem}[0,\cdot]$ (needs checking). Gives $\hat p(D\mid\theta)$; particle Gibbs / PMMH make it an exact MCMC move.
+
+**Two properties in its favour.** (i) **What hurts PF2 as a posterior helps it as a proposal**: the forward-KL loss errs wide, and
+$q$ approximates $p(\mathcal T,h\mid D)$ marginal over $\theta$, wider than the conditional $\pi(\mathcal T,h\mid\theta,D)$ the Gibbs block needs.
+For proposals, too wide only costs acceptance; too narrow misses regions and gives wild weights. (ii) **The encoder runs once per
+clone** (the data do not change during MCMC); each proposal costs only the merge head + one (partial) likelihood.
+
+**What it buys and does not.** + A free per-clone diagnostic: network-move acceptance measures how well the trained map fits this
+clone; on out-of-distribution or misspecified data the moves are rejected and the chain falls back on local moves — the safety net
+plain NPE lacks. − No speed-up of the continuous block (warm-up, gradient; level-batched pruning is the lever). − Exact only for
+**our model** (misspecification, A5/A8 overconfidence remain). − Big jumps land where the frozen mass matrix fits poorly (cf. v2a's
+post-move divergences) ⇒ expect re-tuning or local steps after a jump.
+
+**Staging (each step its own proposal).**
+- **Step 0 — no ML.** Hand-built $q$: stochastic agglomeration with pair score = shared-prefix similarity and a softmax temperature;
+  density exact, so it plugs into designs 1–3 unchanged. Tests the machinery (T-C1 likelihood-off must still pass; Hastings bugs
+  show there) and asks the real question on the k = 30 toy: **do data-informed proposals raise ESS(RF) per hour over sampler v1?**
+  Pairs naturally with the $K$-sweep of §G.4.55 (is topology proposal-limited at all?).
+- **Step 1.** Train a small topology network on the simulator ($n\le256$, $k$=30; `lesliec` A100s); swap it in for step 0's $q$. The
+  gain over step 0 = the value of *learning*, separated from the value of being *data-informed*.
+- **Step 2.** Combinatorial SMC with the learned proposal, if steps 0–1 show the network carries real information.
+
+**Prior art (from memory, verify):** combinatorial SMC for phylogenies, Bouchard-Côté, Sankararaman & Jordan 2012 (in PF2's
+reference list); learned CSMC proposals, "variational combinatorial SMC" (Moretti et al., ~2021, verify); variational tree
+distributions as importance-sampling proposals for marginal likelihoods, Zhang & Matsen's VBPI line (verify); learned MCMC proposals
+generally (e.g. meta-learned proposals, Wang et al., ~2018, verify). The specific combination — BayesNJ-style learned proposal +
+exact recorder likelihood + Hastings-corrected clade regeneration — not seen.
 
 ---
 

@@ -1193,3 +1193,12 @@ the 30 r_z), with per-draw stem times. On real data this needs the sampler to sa
 do not either) or posterior-median rates.
 Nesting example (a 3-group consensus polytomy, groups of 3/3/4 cells): parent clade p = 1.00; groups 1.00 / 1.00 / 0.62;
 pairings A+B 0.30, A+C 0.30, B+C 0.20 — each branch's support is about that branch's own edits.
+
+## 15. Parked sampler ideas (2026-10-25; discussion only — Justin will return after more exact-sampler work)
+
+Full record: `notes/sciphy_notes.md` §G.4.55–G.4.57. (i) PPHMC and M-HMC are not better than HwG for us now (unrooted/static;
+discrete-update cost; per-draw metrics). (ii) Hypothesis: topology mixing is proposal-limited — a node gets a narrow exchange ≈ once
+per 15–20 iterations vs topology autocorrelation 50–100 (§11) — testable by a $K$-sweep at matched wall-clock (not approved).
+(iii) ⭐ Learned (or, first, hand-built shared-prefix) tree proposals with exact $q$, Hastings-corrected by the engine: re-rank at
+fixed heights, clade regeneration with clade size as the tuning knob, network-in-CSMC. Whole-tree independence proposals fail by
+dimension (acceptance $2\Phi(-\sigma/\sqrt2)$, checked). Each step returns as its own proposal.

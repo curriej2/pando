@@ -2256,3 +2256,12 @@ delegated under a pre-agreed rule.
 - ⚠⚠ Benchmark: 18 chains project < 2,000 post-warm-up iterations, 8 never left warm-up (n = 259 graft clones, ρ×0.1 arm);
   the stop rule was not applied in time because the waiter died with a session. Early projection biased low (first chains to
   finish warm-up are the cheapest). Run record updated; follow-up is Justin's call.
+- 2026-10-25 (later) — three papers read, design discussion only (`notes/sciphy_notes.md` §G.4.55–G.4.57). **PPHMC** (Dinh et al.
+  2017) and **M-HMC** (Zhou 2020) vs HwG: neither now — PPHMC is unrooted/non-clock only and static; M-HMC assumes discrete updates
+  cheap vs gradients (ours 0.41 of a gradient at k = 30) and reports ESS per draw, not per compute. Hypothesis from recorded numbers:
+  topology mixing is proposal-limited (a node proposed ≈ once per 15–20 iterations vs autocorrelation 50–100) ⇒ $K$-sweep proposed,
+  not approved. ⚠ Correction flagged in §G.4.24 (PPHMC has no ultrametric version). **Phyloformer 2** (Blassel et al. 2025): NPE
+  explained (training needs only the forward simulator); posterior calibration unshown (one alignment); their §2.2 KL direction is
+  reversed relative to the loss. ⭐ Design: learned tree proposals corrected by the exact likelihood; independence-MH acceptance
+  $2\Phi(-\sigma/\sqrt2)$ checked by simulation (e.g. 0.481 vs 0.480 at σ = 1); clade regeneration with size as tuning knob; no-ML
+  step 0. Parked by Justin until the exact sampler is further along.
