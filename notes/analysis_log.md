@@ -2298,3 +2298,6 @@ usable candidates removing or restoring the inner-branch-silenced tapes moves P(
 visible shared edits those long branches carry, not shown to be ignored.
 A5 added-silencing what-if on the low split: P(true order) 0.36 → 0.54 (1 tape co-silenced) → 0.75 (2) → ≈0.86 (3, 2/20 choices
 estimable); 5 not estimable by re-weighting. Shared silencing is used as evidence; ⚠ predicted "near 1 at j=1" was wrong (~2:1).
+A4b branch-length closed form (one tape, one slot) vs engine: within 0.40 nats for 1–10 h inner branches; 0.74 at 19 h. Supports
+Justin's reading (a shared edit on a short branch is weak). ⚠ At true heights the edit gives ~3:1 per alternative ≈ P 0.6 — my
+A4 "correction" (0.63 not the edit's doing) now looks wrong; pending the "edit not shared" counterfactual.

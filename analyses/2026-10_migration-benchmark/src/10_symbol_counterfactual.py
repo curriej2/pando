@@ -214,5 +214,111 @@ def main():
     plt.close(fig)
 
 
+def branch_figure():
+    """Why a short branch weakens a shared edit (Justin's go 2026-10-26). One tape (30), one slot (2), closed form:
+         P_s(branch) = (1 - exp(-mu)) xi_s,   mu = r_30 Lam_T [W(t1) - W(t0)]   (an edit happens on the branch, and it is s)
+       true order : one write on the inner branch        -> P_s(inner)
+       wrong order: two independent writes, one on each group's own branch -> P_s(a) P_s(b)
+       log-odds for the truth = log(1 - e^-mu_i) - log xi_s - log(1 - e^-mu_a) - log(1 - e^-mu_b)   (nats)
+    Checked against the engine's exact tape-30 log-likelihood ratio at the same node heights (11 decompose, branch what-if)."""
+    meta = json.loads((ROOT / "results" / "sims" / f"{CLONE}.json").read_text())
+    arr = np.load(ROOT / "results" / "sims" / f"{CLONE}.npz")
+    P0, h0 = arr["parent"].astype(np.int64), 1 - arr["t"]
+    kids = [[] for _ in P0]
+    for v_, p_ in enumerate(P0):
+        if p_ >= 0:
+            kids[p_].append(v_)
+    v, pv = NODE, P0[NODE]
+    x, y = kids[v]
+    r = meta["tape_r"][TAPE] * meta["Lam_T"]
+    kap, om = np.asarray(meta["rate_knots"], float), np.asarray(meta["rate_levels"], float)
+    om = om / np.sum(om * np.diff(kap))
+    W = lambda t: np.interp(t, kap, np.concatenate([[0.0], np.cumsum(om * np.diff(kap))]))
+    mu = lambda h_top, h_bot: r * (W(1 - h_bot) - W(1 - h_top))          # heights -> times
+    shares = {"symbol 1 (4.4%, the commonest)": float(json.loads((ROOT / "results" / "symbol_counterfactual.json").read_text())
+                                                      ["versions"][0]["share"]),
+              "an average symbol (1.8%)": 1 / 57, "a rare symbol (0.1%)": 0.001}
+    eng_pts = json.loads((ROOT / "results" / "split_information.json").read_text())["mid"]["branch_whatif"]
+    L0 = h0[pv] - h0[v]
+    floor = max(h0[x], h0[y])
+
+    def logodds(hv, xi_s):
+        out = {}
+        mi = mu(h0[pv], hv)
+        for alt, (a_top, b_top) in (("XZ", (hv, h0[pv])), ("YZ", (h0[pv], hv))):
+            ma, mb = mu(a_top, h0[x]), mu(b_top, h0[y])                # group 1's and group 2's own branches
+            out[alt] = float(np.log1p(-np.exp(-mi)) - np.log(xi_s) - np.log1p(-np.exp(-ma)) - np.log1p(-np.exp(-mb)))
+        return out
+    mults = np.exp(np.linspace(np.log(0.05), np.log(10), 60))
+    hours = 45 * 24 * mults * L0
+    ok = hours / 24 / 45 < (h0[pv] - floor)
+    curves = {lab: {alt: [logodds(h0[pv] - m * L0, xi)[alt] for m in mults[ok]] for alt in ("XZ", "YZ")} for lab, xi in shares.items()}
+    check = []
+    for key, val in eng_pts.items():
+        m = float(key[1:])
+        cf = logodds(h0[pv] - m * L0, shares["symbol 1 (4.4%, the commonest)"])
+        for alt in ("XZ", "YZ"):
+            check.append(dict(mult=m, hours=val["inner_hours"], alt=alt, engine=val["dl"][alt]["tape30"], closed=cf[alt],
+                              diff=cf[alt] - val["dl"][alt]["tape30"]))
+    post = json.loads((ROOT / "results" / "symbol_counterfactual.json").read_text())["inner_hours_true_order"]
+    ta = 45 * 24 * np.array([h0[v] - h0[x], h0[pv] - h0[y]])
+    out = dict(true_inner_hours=float(45 * 24 * L0), group_branch_hours_XZ=[float(45 * 24 * (h0[v] - h0[x])),
+               float(45 * 24 * (h0[pv] - h0[y]))], check=check, max_abs_diff=float(max(abs(c["diff"]) for c in check)))
+    (ROOT / "results" / "branch_length_check.json").write_text(json.dumps(out, indent=1))
+    for c in check:
+        print(f"x{c['mult']:<4g} {c['hours']:5.1f} h  {c['alt']}: engine {c['engine']:+.2f}  closed form {c['closed']:+.2f}  "
+              f"diff {c['diff']:+.2f} nats")
+    # figure
+    cols = {"symbol 1 (4.4%, the commonest)": SH.POST_C, "an average symbol (1.8%)": "#0d9488", "a rare symbol (0.1%)": "#ca8a04"}
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(13, 5.8), gridspec_kw=dict(wspace=0.28))
+    fig.subplots_adjust(top=0.78, bottom=0.22, wspace=0.32)
+    tau = np.exp(np.linspace(np.log(0.05), np.log(120), 200))                # hours, starting where the inner branch starts
+    for lab, xi in shares.items():
+        pr = [(1 - np.exp(-mu(h0[pv], h0[pv] - t_ / 24 / 45))) * xi for t_ in tau]
+        ax.plot(tau, pr, color=cols[lab], lw=2.2, label=lab)
+        two = np.prod([(1 - np.exp(-mu(*hh))) * xi for hh in ((h0[v], h0[x]), (h0[pv], h0[y]))])
+        ax.axhline(two, color=cols[lab], ls="--", lw=1.2)
+    ax.axvspan(post["q025"], post["q975"], color="#e5e7eb", zorder=0)
+    ax.axvline(45 * 24 * L0, color="black", lw=1.6)
+    ax.text(45 * 24 * L0 * 1.08, 0.12, "true inner\nbranch (1.9 h)", fontsize=9, va="top")
+    ax.text(post["q025"] * 1.1, 1.5e-6, "posterior range\n(true order)", fontsize=8.5, color="#4b5563")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(0.05, 120)
+    ax.set_ylim(2e-8, 0.5)
+    ax.set_xlabel("length of the branch (hours)")
+    ax.set_ylabel("chance the branch writes this symbol into the slot")
+    ax.legend(fontsize=8.5, frameon=False, loc="upper left")
+    ax.set_title("solid: ONE write on the shared branch (true order)\ndashed: TWO coincident writes on the groups' own\n"
+                 f"branches ({ta[0]:.0f} h and {ta[1]:.0f} h; other order)", fontsize=10, loc="left")
+    ax.spines[["top", "right"]].set_visible(False)
+    hk = hours[ok]
+    for lab in shares:
+        ax2.plot(hk, curves[lab]["XZ"], color=cols[lab], lw=2)
+    ex = [c for c in check if c["alt"] == "XZ"]
+    ax2.plot([c["hours"] for c in ex], [c["engine"] for c in ex], "o", ms=8, mfc="white", mec="black", mew=1.6,
+             label="exact likelihood (engine), symbol 1")
+    ax2.axhline(0, color="#9ca3af", ls=":")
+    ax2.axvline(45 * 24 * L0, color="black", lw=1.6)
+    ax2.axvspan(post["q025"], post["q975"], color="#e5e7eb", zorder=0)
+    ax2.set_xscale("log")
+    ax2.set_xlabel("length of the shared (inner) branch (hours)")
+    ax2.set_ylabel("evidence for the true order from this edit (nats)")
+    ax2.set_title("0 = no evidence; above 0 favours the true order\n(vs the order pairing groups 1 and 3)", fontsize=10, loc="left")
+    ax2.legend(fontsize=8.5, frameon=False, loc="upper left")
+    ax2.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("A shared edit is strong evidence only if writing it once on the shared branch is more likely than writing it twice "
+                 "by chance", fontsize=12, y=0.99)
+    fig.text(0.01, 0.01, f"Simulated clone {CLONE}, the intermediate split; tape {TAPE + 1}, slot {SLOT + 1}; true tape speed and editing "
+             f"clock; one tape and one slot only\n(later edits, missing cells and other tapes ignored). Lines: closed form; circles: the "
+             f"engine's\nexact likelihood ratio for the same tape at the same node times (max difference {out['max_abs_diff']:.2f} nats over "
+             f"{len(check)} comparisons).", fontsize=8, color="#4b5563")
+    fig.savefig(ROOT / "figures" / "fig_show_A4b_branch.png", dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "branch":
+        branch_figure()
+    else:
+        main()

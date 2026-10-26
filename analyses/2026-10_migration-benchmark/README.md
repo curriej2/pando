@@ -151,6 +151,19 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   **By the pre-set rule (< 0.03 across all candidates) silencing adds nothing measurable here** — but every candidate's order is
   already carried by 16–71 visible shared edits on a 30–233 h branch (a ceiling), so this says
   "silencing is redundant where it occurs at these settings", not "the method ignores it".
+- **A4b — why a short branch weakens a shared edit** (Justin's suggestion and go 2026-10-26; replaces "refit node times per
+  order"; `10_symbol_counterfactual.py branch`, `fig_show_A4b_branch.png`, `results/branch_length_check.json`). One tape (30), one
+  slot (2), closed form: chance a branch writes symbol s = (1 − e^(−μ)) ξ_s, μ = r₃₀ Λ_T ΔW; true order = one write on the inner
+  branch, other order = two coincident writes on the groups' own branches (true tree: 117 h and
+  36 h for the order pairing groups 1+3). Log-odds for the truth vs the engine's exact tape-30 ratio at the
+  same node heights: **agree within 0.40 nats for inner branches 1–10 h** (the posterior's range is 0.1–9 h); at 19 h the closed
+  form overshoots by 0.74 nats for one alternative (beyond the 0.5-nat check — later edits/saturation the closed form ignores;
+  outside the posterior's range). Justin's interpretation is **supported**: the same edit is worth ~0.4–0.8 nats at 1 h, ~1.2
+  at the true 1.9 h, ~2.4–3 at 10 h; as a 0.1% symbol it would be worth ~5 nats at 1.9 h.
+  ⚠ **Bears on the A4 correction under review:** at the true heights the edit is worth +1.1 to +1.3 nats (~3:1) against EACH
+  alternative; alone that gives P(true) ≈ 3/(3+1+1) ≈ 0.6, close to the posterior's 0.63 — suggesting the edit IS what lifts this
+  split, and that my "not the edit's doing" correction was wrong. Not settled: fixed heights, not the marginal; the "edit not
+  shared" counterfactual (awaiting Justin's go) would settle it.
 - **A5 — silencing in action, Proposal 4** (Justin's go 2026-10-26; `11 addsil` job `2855874`, `addsil_report`, `addsil_fig`;
   `fig_show_A5_silencing.png`; numbers in `results/split_information.json` "addsil"). The LOW split (S0603 node 301, groups
   40/53/91, inner branch 4.5 h, no defining edits, P(true) 0.36): what-if j tapes (read in all three groups, 155 candidates) are
