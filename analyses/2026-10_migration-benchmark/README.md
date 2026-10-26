@@ -86,6 +86,23 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   imply three seedings. The posterior is right to be unsure, but 0.68 is not "leaning to the truth" — show A2 only with A3.
   The 5-cell group is one clade in 100% of draws. ⚠ First version of A3 drew 100% "other": the lung group was defined without
   the nested liver cells, so it was never a clade — fixed before reporting.
+- **A3 — the edits that define a split, as a GENERAL property** (Justin's go 2026-10-26: not tied to seedings; groups relabelled
+  1/2/3). `fig_show_A3_evidence.png`, `fig_show_A3_all_splits.png`; `09_showcase.py evidence`. Every internal branch v of the true
+  tree poses a three-way question (v's two child groups X, Y; v's sister Z). Group reading $s_z(G)$ = longest common prefix of tape
+  z over G's cells — **written** (true tapes, before dropout) or **observed** (reads we have); shared edits supporting pairing
+  (X,Y): $S_{XY}=\sum_z(|\mathrm{lcp}(s_X,s_Y)|-|\mathrm{lcp}(s_X,s_Y,s_Z)|)$ over tapes where all three have a reading.
+  Posterior from 2,000 thinned draws (4 chains' second halves). Examples fixed by rule before drawing: candidates = branches
+  with all three groups ≥ 5 cells and < 20% of draws breaking a group (8 of 208); LOW = the most even
+  posterior over the three orders; HIGH = the median observed S among candidates with posterior ≥ 0.99 (7).
+  **LOW** = the A1 triplet (40/53/91 cells; inner branch 4.5 h, ~3.2 edits expected): **0 written, 0 visible** on every pairing ⇒
+  posterior 36/32/32%. The recorder happened to write nothing on that branch (Poisson), so dropout is not the reason here.
+  **HIGH**: groups 15/28/18 cells, inner branch 2.3 d (day 19.3), ~32 expected: **30 written, 29 visible** for the true pairing,
+  0 and 1 (a coincidental match) for the others ⇒ 100%. **All 208 branches** (`_all_splits`): posterior clade probability
+  vs observed defining edits, Spearman **0.71**; 0 visible edits ⇒ 0.03–0.58; 1 ⇒ mostly 0.85–1.0 (a few
+  0.27–0.63, unexamined); ≥ 2 ⇒ ≈ 1 (one at 0.88). Consistent with the proposal's prediction that one visible shared symbol is
+  strong evidence (q ≈ 0.017 ⇒ ~4 nats). ⚠ S is a parsimony-style count on groups taken from the TRUE tree — an illustration of
+  what the posterior responds to, not its computation; impossible on real data as drawn. ⚑ The search did not need to leave S0603;
+  a third category ("written but lost to dropout") was not sought.
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in

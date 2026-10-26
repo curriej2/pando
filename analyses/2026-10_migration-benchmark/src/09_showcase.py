@@ -318,6 +318,198 @@ def figure_A(out):
     plt.close(fig)
 
 
+
+# ---------------------------------------------------------------------------------------------------------------
+# A3: the edits that define a split -- a general property, not a seeding one (Justin's go 2026-10-26)
+# ---------------------------------------------------------------------------------------------------------------
+GROUP_C = ("#7c3aed", "#0d9488", "#ca8a04")
+
+
+def lcp(*seqs):
+    m = 0
+    for col in zip(*seqs):
+        if any(c != col[0] for c in col):
+            break
+        m += 1
+    return seqs[0][:m]
+
+
+def node_readings(parent, n, sym, D, ok):
+    """per node, per tape: the longest common prefix of the tapes of its cells with ok (None if none) -- the group reading"""
+    k = sym.shape[1]
+    kids = [[] for _ in parent]
+    for v, pv in enumerate(parent):
+        if pv >= 0:
+            kids[pv].append(v)
+    R = [None] * len(parent)
+    for c in range(n):
+        R[c] = [tuple(int(x) for x in sym[c, z, :D[c, z]]) if ok[c, z] else None for z in range(k)]
+    order, stack = [], [len(parent) - 1]
+    while stack:
+        v = stack.pop()
+        order.append(v)
+        stack += kids[v]
+    for v in reversed(order):
+        if v >= n:
+            R[v] = []
+            for z in range(k):
+                ch = [R[c][z] for c in kids[v] if R[c][z] is not None]
+                R[v].append(lcp(*ch) if ch else None)
+    return R, kids
+
+
+def shared(rx, ry, rz):
+    """S_XY: symbols X and Y share beyond what all three share, summed over tapes where all three have a reading"""
+    tot, tapes = 0, []
+    for z, (a, b, c) in enumerate(zip(rx, ry, rz)):
+        if a is None or b is None or c is None:
+            continue
+        d = len(lcp(a, b)) - len(lcp(a, b, c))
+        if d:
+            tot += d
+            tapes.append(z)
+    return tot, tapes
+
+
+def figure_evidence(out, clone=COUNT_CLONE, thin_draws=2000, min_group=5):
+    meta, arr = truth(clone)
+    n = meta["n"]
+    P0, h0 = arr["parent"].astype(np.int64), 1 - arr["t"]
+    m0 = masks(P0, h0, n)
+    Rw, kids = node_readings(P0, n, arr["sym"], arr["D"], np.ones_like(arr["Y"]))      # written: true tapes, no dropout
+    Ro, _ = node_readings(P0, n, arr["sym"], arr["D"], arr["Y"])                        # observed: the reads we have
+    runs = chains(clone)
+    sets = []
+    for _, z in runs:
+        idx = np.arange(len(z["k"]) // 2, len(z["k"]))
+        for i in idx[np.linspace(0, len(idx) - 1, thin_draws // len(runs)).round().astype(int)]:
+            sets.append(set(masks(z["parent"][i].astype(np.int64), full_h(z["h"][i], n), n)))
+    rows = []
+    for v in range(n, len(P0) - 1):
+        pv = P0[v]
+        x, y = kids[v]
+        zsib = next(c for c in kids[pv] if c != v)
+        X, Y, Z = m0[x], m0[y], m0[zsib]
+        sizes = [X.bit_count(), Y.bit_count(), Z.bit_count()]
+        S = {}
+        for key, (a, b, c), R in [(k_, t_, R_) for R_, lab in ((Rw, "w"), (Ro, "o")) for k_, t_ in
+                                  ((lab + "_XY", (x, y, zsib)), (lab + "_XZ", (x, zsib, y)), (lab + "_YZ", (y, zsib, x)))]:
+            S[key] = shared(R[a], R[b], R[c])
+        cnt = Counter()
+        for st in sets:
+            if X in st and Y in st and Z in st:
+                cnt["XY" if X | Y in st else "XZ" if X | Z in st else "YZ" if Y | Z in st else "other"] += 1
+            else:
+                cnt["other"] += 1
+        p_clade = float(np.mean([X | Y in st for st in sets]))
+        E_fill, _ = expected_edits(meta, 1 - h0[pv], 1 - h0[v])
+        rows.append(dict(node=int(v), sizes=sizes, p_clade=p_clade, orders={k: c / len(sets) for k, c in cnt.items()},
+                         S={k: [val[0], val[1]] for k, val in S.items()}, E_fill=E_fill,
+                         branch_days=float(45 * (h0[pv] - h0[v])), day=float(45 * (1 - h0[pv]))))
+    cand = [r for r in rows if min(r["sizes"]) >= min_group and r["orders"].get("other", 0) < 0.2]
+    low = min(cand, key=lambda r: max(r["orders"].get(k, 0) for k in ("XY", "XZ", "YZ")))
+    conf = sorted([r for r in cand if r["p_clade"] >= 0.99], key=lambda r: r["S"]["o_XY"][0])
+    high = conf[len(conf) // 2]
+    so = lambda r, k: r["S"][k][0]
+    out["A3"] = dict(clone=clone, draws=len(sets), candidates=len(cand), confident_candidates=len(conf),
+                     low={k: v for k, v in low.items()}, high={k: v for k, v in high.items()},
+                     spearman_obs_vs_p=float(stats.spearmanr([so(r, "o_XY") for r in rows], [r["p_clade"] for r in rows])[0]),
+                     branches=len(rows))
+    # --- figure 1: the two examples
+    fig = plt.figure(figsize=(13, 9.6))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1.15, 0.9, 1.0], hspace=0.45, wspace=0.18)
+    for col, (r, ttl) in enumerate(((low, "LOW confidence"), (high, "HIGH confidence"))):
+        x, y = kids[r["node"]]
+        zs = next(c for c in kids[P0[r["node"]]] if c != r["node"])
+        names = ("group 1", "group 2", "group 3")
+        ax = fig.add_subplot(gs[0, col])
+        ax.axis("off")
+        ax.set_xlim(0, 3)
+        ax.set_ylim(-0.75, 1.3)
+        branch_txt = (f"{24 * r['branch_days']:.1f} hours" if r["branch_days"] < 1 else f"{r['branch_days']:.1f} days")
+        ax.set_title(f"{ttl}: the inner branch lasted {branch_txt} (day {r['day']:.1f})\n"
+                     f"edits on it across 166 tapes: about {r['E_fill']:.0f} expected, {so(r, 'w_XY')} written, "
+                     f"{so(r, 'o_XY')} visible", fontsize=11)
+        for j, (key, pair, third) in enumerate((("XY", (0, 1), 2), ("XZ", (0, 2), 1), ("YZ", (1, 2), 0))):
+            cx = 0.5 + j
+            pos = {pair[0]: cx - 0.3, pair[1]: cx, third: cx + 0.3}
+            ax.plot([cx - 0.3, cx - 0.15, cx], [0, 0.35, 0], color="#374151", lw=2)
+            ax.plot([cx - 0.15, cx + 0.075, cx + 0.3], [0.35, 0.65, 0], color="#374151", lw=2)
+            ax.plot([cx + 0.075, cx + 0.075], [0.65, 0.8], color="#374151", lw=2)
+            for g, gx in pos.items():
+                ax.add_patch(plt.Polygon([(gx, 0), (gx - 0.11, -0.2), (gx + 0.11, -0.2)], color=GROUP_C[g], lw=0))
+                ax.text(gx, -0.25, str(g + 1), ha="center", va="top", fontsize=9)
+            ax.text(cx, 0.95, f"{r['orders'].get(key, 0):.0%}", ha="center", fontsize=17, weight="bold", color=POST_C)
+            if key == "XY":
+                ax.text(cx, -0.55, "★ true", ha="center", fontsize=9.5, weight="bold")
+        ax.text(1.5, 1.22, f"groups of {r['sizes'][0]}, {r['sizes'][1]} and {r['sizes'][2]} cells; % = share of posterior trees",
+                ha="center", fontsize=9, color="#4b5563")
+        ax = fig.add_subplot(gs[1, col])
+        lab = ["1 + 2\n(true)", "1 + 3", "2 + 3"]
+        w = [so(r, k) for k in ("w_XY", "w_XZ", "w_YZ")]
+        o = [so(r, k) for k in ("o_XY", "o_XZ", "o_YZ")]
+        xx = np.arange(3)
+        ax.bar(xx - 0.18, w, width=0.34, color="#cbd5e1", label="written on the tapes (truth, before dropout)")
+        ax.bar(xx + 0.18, o, width=0.34, color=POST_C, label="visible in the reads we have")
+        for i_ in range(3):
+            ax.text(xx[i_] - 0.18, w[i_] + 0.3, str(w[i_]), ha="center", fontsize=10)
+            ax.text(xx[i_] + 0.18, o[i_] + 0.3, str(o[i_]), ha="center", fontsize=10)
+        ax.set_xticks(xx, lab)
+        ax.set_ylabel("shared edits supporting\nthis pairing")
+        ax.set_ylim(0, max(max(w + o) * 1.25, 4))
+        ax.spines[["top", "right"]].set_visible(False)
+        if col == 0:
+            ax.legend(fontsize=8.5, frameon=False, loc="upper right")
+        ax = fig.add_subplot(gs[2, col])
+        ax.axis("off")
+        tapes = r["S"]["o_XY"][1] + r["S"]["o_XZ"][1] + r["S"]["o_YZ"][1]
+        lines = []
+        for z in tapes[:5]:
+            rd = [Ro[g][z] for g in (x, y, zs)]
+            base = len(lcp(*rd))
+            pair = next(pq for pq in ((0, 1), (0, 2), (1, 2)) if len(lcp(rd[pq[0]], rd[pq[1]])) > base)
+            ext = len(lcp(rd[pair[0]], rd[pair[1]]))
+
+            def show(i_):
+                sy = [str(s_) for s_ in rd[i_]]
+                if not sy:
+                    return "(blank)"
+                if i_ in pair:
+                    sy = sy[:base] + ["[" + "·".join(sy[base:ext]) + "]"] + sy[ext:]
+                return "·".join(sy)
+            lines.append(f"tape {z + 1:3d}   " + "   ".join(f"{i_ + 1}: {show(i_)}" for i_ in range(3)))
+        hdr = ("The evidence itself" + (f" (5 of {len(tapes)} tapes)" if len(tapes) > 5 else "")
+               + ":\ntapes where two groups share an edit\n[in brackets] that the third lacks")
+        ax.text(0.0, 1.0, hdr, fontsize=10, weight="bold", va="top", transform=ax.transAxes)
+        body = "\n".join(lines) if lines else ("none: no tape we can read records which split came first,\n"
+                                               "so every order explains the data equally well")
+        ax.text(0.0, 0.62, body, fontsize=8.5, family="monospace", va="top", transform=ax.transAxes)
+        if lines:
+            ax.text(0.0, 0.0, "group reading = the tape prefix every read cell in the group shares; numbers = inserted symbols",
+                    fontsize=8, color="#4b5563", transform=ax.transAxes)
+    fig.suptitle("A split is resolved when edits were written on the branch that defines it — and we can read them", fontsize=13)
+    fig.savefig(FIG / "fig_show_A3_evidence.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    # --- figure 2: every split in the clone
+    fig, ax = plt.subplots(figsize=(7.2, 4.8))
+    xo = np.array([so(r, "o_XY") for r in rows])
+    yp = np.array([r["p_clade"] for r in rows])
+    jit = np.random.default_rng(0).uniform(-0.25, 0.25, len(xo))
+    ax.scatter(np.log1p(xo) + jit * 0.15, yp, s=16, color=POST_C, alpha=0.55, lw=0)
+    for r, lab_ in ((low, "low example"), (high, "high example")):
+        ax.scatter(np.log1p(so(r, "o_XY")), r["p_clade"], s=90, facecolor="none", edgecolor="black", lw=1.6)
+        ax.annotate(lab_, (np.log1p(so(r, "o_XY")), r["p_clade"]), xytext=(8, -14), textcoords="offset points", fontsize=9)
+    tk = [0, 1, 2, 5, 10, 20, 50, 100]
+    ax.set_xticks(np.log1p(tk), [str(t) for t in tk])
+    ax.set_xlabel("visible edits that define the split\n(shared by its two sides, absent from its sister group)")
+    ax.set_ylabel("posterior probability of the split")
+    ax.set_ylim(-0.03, 1.05)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_title(f"Every split in this clone ({len(rows)} branches): confidence follows the visible edits", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_show_A3_all_splits.png", dpi=200)
+    plt.close(fig)
+
 # ---------------------------------------------------------------------------------------------------------------
 # B, C: dating
 # ---------------------------------------------------------------------------------------------------------------
@@ -424,13 +616,22 @@ def figure_C(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["check", "figures", "A"])
+    ap.add_argument("mode", choices=["check", "figures", "A", "evidence"])
     a = ap.parse_args()
     if a.mode == "check":
         check()
         return
     FIG.mkdir(exist_ok=True)
-    out = json.loads((ROOT / "results" / "showcase.json").read_text()) if a.mode == "A" else {}
+    out = json.loads((ROOT / "results" / "showcase.json").read_text()) if a.mode in ("A", "evidence") else {}
+    if a.mode == "evidence":
+        figure_evidence(out)
+        (ROOT / "results" / "showcase.json").write_text(json.dumps(out, indent=1, default=float))
+        print(json.dumps({k: v for k, v in out["A3"].items() if k not in ("low", "high")}, indent=1))
+        for k in ("low", "high"):
+            r = out["A3"][k]
+            print(k, r["node"], r["sizes"], "p", round(r["p_clade"], 3), "orders", {a_: round(b_, 3) for a_, b_ in r["orders"].items()},
+                  "S", {a_: b_[0] for a_, b_ in r["S"].items()}, "E", round(r["E_fill"], 1), "branch d", round(r["branch_days"], 3))
+        return
     figure_A(out)
     if a.mode == "A":
         (ROOT / "results" / "showcase.json").write_text(json.dumps(out, indent=1, default=float))

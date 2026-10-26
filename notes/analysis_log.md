@@ -2280,3 +2280,8 @@ README "Showcase"), truth only, no Park: A (S0603 count), B (S0363/S0403 dating)
 the ancestor) is the wide one, 10.5 d early. ⚠⚠ **C: a 10× ρ error shifts the liver-ancestor date 1.5–3.2 d, more than the
 half-width, and every wrong-ρ interval excludes the true ancestor day** (2 clones). Bugs caught before reporting: A3's group
 definition (nested liver cells), an O(draws²) npz access pattern.
+Showcase revised the same day after Justin's reading: S0603 consensus dropped (its by-size layout of a three-way polytomy read
+as one seeding); orders figure first with every seeding marked. **A3 (new, general):** shared defining edits per split vs posterior.
+The low-confidence split had 0 edits written on its 4.5 h inner branch (≈3.2 expected) and 0 visible → posterior ≈⅓ each; a typical
+confident split had 30 written / 29 visible → 100%. Over all 208 branches of S0603, posterior clade probability vs visible defining
+edits: Spearman 0.71; 0 edits ⇒ 0.03–0.58, ≥2 ⇒ ≈1. Illustration on true-tree groups, not the posterior's computation.
