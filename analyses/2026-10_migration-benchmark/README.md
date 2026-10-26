@@ -119,6 +119,22 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   depend on the symbol, and the row states 1 in 23. ⚠ Also seen in the candidate search: "visible" can exceed "written"
   (S1261 node 377: 1 written, 2 visible) — a group reading over only the read cells can extend past the true common prefix when
   the cells lacking a symbol were not read. The statistic is an illustration; this is one way it differs from the posterior.
+- **A4 — symbol frequency** (Justin's go 2026-10-26; `src/10_symbol_counterfactual.py`, `fig_show_A4_symbol.png`,
+  `results/symbol_counterfactual.json`). On the intermediate split (S0901 node 380), symbol 1 at slot 2 of tape 30 — the one
+  visible defining edit — is replaced by a symbol of another frequency in every cell of groups 1+2; the posterior is re-weighted
+  by the engine's exact tape-30 likelihood at the simulation's true tape parameters (true dropout regenerated from the
+  simulator's seeds; the regenerated `detected` and symbols are identical to the stored ones). 4,000 draws; weight ESS
+  ≥ 2,400 at every point. **P(true order) by the symbol's share of edits: 0.1% → 0.98, 0.3% → 0.95, 0.6% → 0.90, 1.8% → 0.78, 3.1% → 0.69, 3.4% → 0.68, 4.4% → 0.63.** Symbol 1 is the MOST common symbol in
+  the alphabet, so the ladder spans the alphabet's common end. ⭐ The method weighs how surprising a match is: the same edit
+  as a 0.1% symbol would give 0.98; as an average symbol (1.8%), 0.78.
+  ⚠⚠ **This corrects the A3 intermediate row's attribution (a claim, not just a number):** with the edit NOT seen (tape 30 set
+  missing in groups 1+2) the posterior is **0.67**, slightly ABOVE the actual 0.63. So the 0.63 is
+  **not** "one visible edit's worth": at 4.4% the shared symbol is about neutral (an edit on a 1.9 h branch is about as unlikely as a
+  coincidental double write of the commonest symbol — my interpretation, now supported in direction by the curve crossing the
+  "not seen" line near 3.3%), and the ≈ 0.67 comes from information OTHER than defining edits, which the shared-edit count
+  cannot see. Inner branch in true-order draws: median 2.3 h (95% 0.1–9.0) vs true
+  1.9 h — the posterior does not need to stretch it. ⚠ Parameters fixed at truth: a clean "what if" in the
+  model, not a re-analysis; on real data ξ is estimated.
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in

@@ -2289,3 +2289,7 @@ A3 extended: an intermediate example (S0901 node 380: 2 edits written, 1 visible
 edits marked on the order cartoons (● written once, ○ hidden, red ✕ = a coincidence the order would need). ⚠ Selection rule
 amended after seeing candidates (the first rule picked a 0-edit split at 0.65 — disclosed as a caveat). ⚠ "~50:1 per shared
 symbol" holds only for an average symbol; common symbols (4.4%) give ~1 in 23.
+A4 symbol-frequency counterfactual (S0901 node 380): P(true order) 0.98 / 0.95 / 0.90 / 0.78 / 0.69 / 0.68 / 0.63 at symbol shares
+0.1 / 0.3 / 0.6 / 1.8 / 3.1 / 3.4 / 4.4% (4.4% = symbol 1, the commonest). ⚠⚠ With the edit not seen: 0.67 — so the 0.63 is not
+the edit's doing; the common shared symbol is ~neutral and the order preference comes from non-edit information. A3's intermediate
+caption misattributed it. Low example's 36% vs ⅓: 1.1 MCSE — noise (cheap check).
