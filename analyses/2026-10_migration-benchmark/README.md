@@ -156,6 +156,14 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   example labels and circles and its title now says "every split of the TRUE tree" — each point is a clade of the true tree,
   y = share of posterior trees containing it, x = visible defining edits from the true groups (so posterior-only false clades are
   not shown; a consensus-based version would be needed for real data).
+- **Why some TRUE splits sit near 0 (Justin's question, 2026-10-26; probe on the cached S0603 split table, preliminary).**
+  9 of 208 true splits have posterior < 0.25, all with 0 visible defining edits. Three patterns: (i) **homoplasy + hidden true
+  edit** (3 splits, p 0.04 / 0.05 / 0.11; groups of 1–6 cells): the true pairing's edit was written but hidden by dropout (1 written,
+  0 visible) while a coincidental duplicate write visibly supports a wrong pairing ⇒ 89–96% on a wrong order, 0 "other" — the
+  method weighs the readable evidence correctly; the evidence misleads. (ii) **dilution** (5 splits, p 0.08–0.19): 69–92% "other"
+  — tiny groups with no edits holding them together; the true order not specifically disfavoured. (iii) one unexplained case
+  (p 0.10, three single cells, 90% on wrong orders, no visible shared edit either way; plausibly timing/depth). ⚠ Whether such
+  confident errors are as rare as the posterior says is a calibration question across clones — not yet measured properly.
 - **A4b — why a short branch weakens a shared edit** (Justin's suggestion and go 2026-10-26; replaces "refit node times per
   order"; `10_symbol_counterfactual.py branch`, `fig_show_A4b_branch.png`, `results/branch_length_check.json`). One tape (30), one
   slot (2), closed form: chance a branch writes symbol s = (1 − e^(−μ)) ξ_s, μ = r₃₀ Λ_T ΔW; true order = one write on the inner
