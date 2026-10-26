@@ -127,6 +127,11 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   ≥ 2,400 at every point. **P(true order) by the symbol's share of edits: 0.1% → 0.98, 0.3% → 0.95, 0.6% → 0.90, 1.8% → 0.78, 3.1% → 0.69, 3.4% → 0.68, 4.4% → 0.63.** Symbol 1 is the MOST common symbol in
   the alphabet, so the ladder spans the alphabet's common end. ⭐ The method weighs how surprising a match is: the same edit
   as a 0.1% symbol would give 0.98; as an average symbol (1.8%), 0.78.
+  ⚠⚠⚠ **UNDER REVIEW (2026-10-26, later the same day): the correction below rests on the "not seen" counterfactual, which set
+  ALL of groups 1+2's tape-30 reads missing — removing timing/depth information as well as the shared edit — so it is not "the
+  edit absent". At the true node times tape 30's shared edit favours the true order by +1.2 / +1.3 nats (`11`), which suggests
+  the edit does contribute. An "edit not shared" counterfactual is re-proposed; until it runs, neither the correction nor the
+  original A3 caption should be quoted. The ladder points are unaffected.**
   ⚠⚠ **This corrects the A3 intermediate row's attribution (a claim, not just a number):** with the edit NOT seen (tape 30 set
   missing in groups 1+2) the posterior is **0.67**, slightly ABOVE the actual 0.63. So the 0.63 is
   **not** "one visible edit's worth": at 4.4% the shared symbol is about neutral (an edit on a 1.9 h branch is about as unlikely as a
@@ -135,6 +140,17 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   cannot see. Inner branch in true-order draws: median 2.3 h (95% 0.1–9.0) vs true
   1.9 h — the posterior does not need to stretch it. ⚠ Parameters fixed at truth: a clean "what if" in the
   model, not a re-analysis; on real data ξ is estimated.
+- **Silencing in action — Proposal 3 (Justin's go 2026-10-26; `11 silencing`, array `2846846`, `results/silencing/`,
+  `results/silencing_summary.json`).** First a search for splits informed ONLY by silencing (no visible defining edit, ≥ 1 tape
+  silenced on the inner branch) found none: across 746 splits with groups ≥ 3, 376 have inner-branch silencing (196 with ≥ 2
+  tapes) but only ONE has no visible defining edit (S0449 node 399, failed the groups-together filter) — silencing and edits both
+  scale with branch length, so they co-occur. ⚠ My earlier "~0.07 expected silencing events" was for the 4.5 h branch only.
+  Then the measured contribution: 15 candidate splits (groups ≥ 3, < 20% other, ≥ 2 tapes silenced on the inner branch,
+  P(true order) 0.40–0.98); 10 with weight ESS ≥ 200 in both counterfactuals. Removing the silenced tapes from all three groups
+  changes P(true order) by -0.017 to +0.007; restoring the silenced reads from the true tapes, -0.015 to +0.012.
+  **By the pre-set rule (< 0.03 across all candidates) silencing adds nothing measurable here** — but every candidate's order is
+  already carried by 16–71 visible shared edits on a 30–233 h branch (a ceiling), so this says
+  "silencing is redundant where it occurs at these settings", not "the method ignores it".
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in

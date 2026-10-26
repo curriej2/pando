@@ -2293,3 +2293,6 @@ A4 symbol-frequency counterfactual (S0901 node 380): P(true order) 0.98 / 0.95 /
 0.1 / 0.3 / 0.6 / 1.8 / 3.1 / 3.4 / 4.4% (4.4% = symbol 1, the commonest). ⚠⚠ With the edit not seen: 0.67 — so the 0.63 is not
 the edit's doing; the common shared symbol is ~neutral and the order preference comes from non-edit information. A3's intermediate
 caption misattributed it. Low example's 36% vs ⅓: 1.1 MCSE — noise (cheap check).
+Silencing counterfactual (Proposal 3): no split informed only by silencing exists (1 of 746, and it failed the filter); on the 10
+usable candidates removing or restoring the inner-branch-silenced tapes moves P(true order) by < 0.02 — redundant with the 16–71
+visible shared edits those long branches carry, not shown to be ignored.
