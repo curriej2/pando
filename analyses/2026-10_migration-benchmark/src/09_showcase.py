@@ -375,7 +375,21 @@ MID_SEARCH = ["S0603", "S0361", "S0363", "S0401", "S0403", "S0441", "S0449", "S0
               "S0563", "S0567", "S0641", "S0643", "S0681", "S0683", "S0901", "S0921", "S1261", "S1281"]   # converged, n <= 210
 
 
+TABLE_CACHE = pathlib.Path("/data1/choij10/justin/tmp_probe/split_tables")      # speed-only cache, outside the repo
+
+
 def split_table(clone, thin_draws=2000):
+    import pickle
+    cf = TABLE_CACHE / f"{clone}_{thin_draws}.pkl"
+    if cf.exists():
+        return pickle.loads(cf.read_bytes())
+    out = _split_table(clone, thin_draws)
+    TABLE_CACHE.mkdir(parents=True, exist_ok=True)
+    cf.write_bytes(pickle.dumps(out))
+    return out
+
+
+def _split_table(clone, thin_draws=2000):
     """every internal branch v of the true tree: X, Y = v's children, Z = v's sister; shared-edit counts (written / observed)
     for the three pairings, and the posterior over the three orders (thinned second-half draws, all chains)"""
     meta, arr = truth(clone)
@@ -461,6 +475,7 @@ def figure_evidence(out, min_group=5, mid_min_group=3):
         if k > shown:
             ax.text((p[0] + q[0]) / 2 + 0.05, (p[1] + q[1]) / 2, f"+{k - shown}", fontsize=8, color=kw.get("color", "black"))
 
+    notes_rows = []
     for row, (r, ttl) in enumerate(exs):
         x, y, zs = r["groups"]
         Ro = tabs[r["clone"]]["Ro"]
@@ -469,11 +484,11 @@ def figure_evidence(out, min_group=5, mid_min_group=3):
         ax.set_xlim(0, 3)
         ax.set_ylim(-0.62, 1.25)
         branch_txt = (f"{24 * r['branch_days']:.1f} hours" if r["branch_days"] < 1 else f"{r['branch_days']:.1f} days")
-        ax.set_title(f"{ttl} — the inner branch lasted {branch_txt} (day {r['day']:.1f}); edits on it across 166 tapes: "
-                     f"about {r['E_fill']:.0f} expected, {so(r, 'w_XY')} written, {so(r, 'o_XY')} visible\n"
-                     f"groups of {r['sizes'][0]}, {r['sizes'][1]} and {r['sizes'][2]} cells"
-                     + ("" if r["clone"] == COUNT_CLONE else f" (another simulated clone, {r['clone']})")
-                     + "; % = share of posterior trees with that order", fontsize=10.5, loc="left")
+        ax.set_title(ttl, fontsize=14, weight="bold", loc="left")
+        notes_rows.append(f"{ttl}: inner branch {branch_txt} (day {r['day']:.1f}); edits on it across 166 tapes: about "
+                          f"{r['E_fill']:.0f} expected, {so(r, 'w_XY')} written, {so(r, 'o_XY')} visible; groups of "
+                          f"{r['sizes'][0]}, {r['sizes'][1]} and {r['sizes'][2]} cells"
+                          + ("." if r["clone"] == COUNT_CLONE else f"; another simulated clone ({r['clone']})."))
         for j, (key, pair, third) in enumerate(PAIRS):
             cx = 0.5 + j
             pos = {pair[0]: cx - 0.3, pair[1]: cx, third: cx + 0.3}
@@ -540,12 +555,13 @@ def figure_evidence(out, min_group=5, mid_min_group=3):
                     sy = sy[:base] + ["[" + "·".join(sy[base:ext]) + "]"] + sy[ext:]
                 return "·".join(sy)
             lines.append(f"tape {z + 1:3d}  " + "  ".join(f"{i_ + 1}: {show(i_)}" for i_ in range(3)))
-        hdr = ("The tapes" + (f" (5 of {len(tapes)})" if len(tapes) > 5 else "")
-               + ": where two groups share an edit [in brackets] that the third lacks")
-        ax.text(0.0, 0.98, hdr, fontsize=10, weight="bold", va="top", transform=ax.transAxes)
-        body = "\n".join(lines) if lines else ("none: no readable tape records which split came first,\n"
-                                               "so every order explains the data equally well")
-        ax.text(0.0, 0.8, body, fontsize=8.5, family="monospace", va="top", transform=ax.transAxes)
+        if row == 0:
+            ax.text(0.0, 1.08, "Tapes where two groups share an edit [in brackets]", fontsize=11, weight="bold", va="bottom",
+                    transform=ax.transAxes)
+        body = "\n".join(lines) if lines else "none"
+        if len(tapes) > 5:
+            body += f"\n… ({len(tapes) - 5} more)"
+        ax.text(0.0, 0.92, body, fontsize=9, family="monospace", va="top", transform=ax.transAxes)
         if lines and len(tapes) <= 3:
             meta_, arr_ = truth(r["clone"])
             Yc = arr_["Y"]
@@ -561,12 +577,13 @@ def figure_evidence(out, min_group=5, mid_min_group=3):
                 notes.append(f"symbol {s_} is {100 * share[s_]:.1f}% of all edits in this clone: a chance match is about "
                              f"1 in {1 / share[s_]:.0f}")
             r["coincidence_notes"] = notes
-            ax.text(0.0, 0.8 - 0.09 * (len(lines) + 1), "\n".join(notes), fontsize=9, color="#b91c1c", va="top",
-                    transform=ax.transAxes)
-    fig.text(0.01, 0.005, "Marks on the trees: ● an edit both groups share, written once on the branch they share  ·  ○ written there "
-             "but unreadable (dropout or silencing)  ·  ✕ a visible shared edit this order can only explain by writing the same symbol "
-             "twice, by coincidence (on average about 1 in 60;\nmore often for a common symbol).  Group reading = the tape prefix every read cell in the group shares; "
-             "numbers are inserted symbols.", fontsize=9, color="#374151")
+            notes_rows[-1] += "  " + "; ".join(notes) + "."
+    foot = ("Percentages: share of posterior trees with that order.  Marks on the trees: ● an edit both groups share, written once "
+            "on the branch they share  ·  ○ written there but unreadable (dropout or silencing)  ·  ✕ a visible shared edit\nthis "
+            "order can only explain by writing the same symbol twice, by coincidence (on average about 1 in 60; more often for a "
+            "common symbol).  Tapes: group reading = the prefix every read cell in the group shares; numbers are inserted symbols.\n"
+            + "\n".join(notes_rows))
+    fig.text(0.01, -0.01, foot, fontsize=9.5, color="#374151", va="top")
     fig.suptitle("A split is resolved when edits were written on the branch that defines it — and we can read them", fontsize=14,
                  y=0.995)
     fig.savefig(FIG / "fig_show_A3_evidence.png", dpi=200, bbox_inches="tight")
