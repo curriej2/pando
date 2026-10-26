@@ -151,6 +151,11 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   **By the pre-set rule (< 0.03 across all candidates) silencing adds nothing measurable here** — but every candidate's order is
   already carried by 16–71 visible shared edits on a 30–233 h branch (a ceiling), so this says
   "silencing is redundant where it occurs at these settings", not "the method ignores it".
+- **Slide trims (Justin 2026-10-26):** `fig_show_A4_symbol.png` is now the curve only (no inner-branch inset, no "not seen",
+  ⅓ or average-symbol lines; the last point labelled "the actual edit (symbol 1)"); `fig_show_A3_all_splits.png` lost its
+  example labels and circles and its title now says "every split of the TRUE tree" — each point is a clade of the true tree,
+  y = share of posterior trees containing it, x = visible defining edits from the true groups (so posterior-only false clades are
+  not shown; a consensus-based version would be needed for real data).
 - **A4b — why a short branch weakens a shared edit** (Justin's suggestion and go 2026-10-26; replaces "refit node times per
   order"; `10_symbol_counterfactual.py branch`, `fig_show_A4b_branch.png`, `results/branch_length_check.json`). One tape (30), one
   slot (2), closed form: chance a branch writes symbol s = (1 − e^(−μ)) ξ_s, μ = r₃₀ Λ_T ΔW; true order = one write on the inner

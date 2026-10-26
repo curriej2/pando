@@ -171,24 +171,16 @@ def main():
           "truth", round(true_inner_h, 1))
     (ROOT / "results" / "symbol_counterfactual.json").write_text(json.dumps(out, indent=1, default=float))
     # figure
-    fig = plt.figure(figsize=(10.5, 5.2))
-    ax = fig.add_axes([0.08, 0.16, 0.58, 0.69])
+    fig = plt.figure(figsize=(8.2, 5.4))
+    ax = fig.add_axes([0.11, 0.23, 0.84, 0.63])
     pts = [v for v in out["versions"] if v["share"] is not None and v["kept"]]
     pts.sort(key=lambda v: v["share"])
     xs = [100 * v["share"] for v in pts]
     ax.plot(xs, [v["P"]["XY"] for v in pts], "-o", color=SH.POST_C, ms=6, lw=2)
     act = out["versions"][0]
     ax.plot(100 * act["share"], act["P"]["XY"], "o", ms=13, mfc="none", mec="black", mew=2)
-    ax.annotate(f"the actual edit: symbol {SYM},\nthe most common symbol\n({100 * act['share']:.1f}% of edits), P = {act['P']['XY']:.2f}",
-                (100 * act["share"], act["P"]["XY"]), xytext=(-175, -85), textcoords="offset points", fontsize=10, arrowprops=dict(arrowstyle="-", color="#6b7280"))
-    ns = out["versions"][-1]
-    if ns["kept"]:
-        ax.axhline(ns["P"]["XY"], color="#6b7280", ls="--", lw=1.4)
-        ax.text(0.085, ns["P"]["XY"] + 0.015, f"if the edit were not seen: {ns['P']['XY']:.2f}", fontsize=9.5, color="#4b5563")
-    ax.axhline(1 / 3, color="#9ca3af", ls=":", lw=1.2)
-    ax.text(0.085, 1 / 3 - 0.045, "no information (1/3)", fontsize=9, color="#6b7280")
-    ax.axvline(100 / 57, color="#9ca3af", lw=1)
-    ax.text(100 / 57 * 1.05, 0.04, "average\nsymbol", fontsize=9, color="#6b7280")
+    ax.annotate(f"the actual edit (symbol {SYM})",
+                (100 * act["share"], act["P"]["XY"]), xytext=(-150, -60), textcoords="offset points", fontsize=10, arrowprops=dict(arrowstyle="-", color="#6b7280"))
     ax.set_xscale("log")
     ax.set_xlim(0.08, 7)
     ax.set_ylim(0, 1.02)
@@ -197,18 +189,10 @@ def main():
     ax.set_ylabel("posterior probability of the true order")
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_title("Same tree, same tape, same position — only the symbol changes", fontsize=12, loc="left")
-    ax2 = fig.add_axes([0.74, 0.16, 0.23, 0.69])
-    ax2.hist(ih, bins=np.linspace(0, max(np.quantile(ih, 0.99), 2 * true_inner_h), 30), color=SH.POST_C, alpha=0.8)
-    ax2.axvline(true_inner_h, color="black", lw=2)
-    ax2.set_xlabel("inner branch (hours)")
-    ax2.set_yticks([])
-    ax2.spines[["top", "right", "left"]].set_visible(False)
-    ax2.set_title("in trees with the true order;\nline = true length", fontsize=10)
-    fig.suptitle("A rare shared symbol is strong evidence; a common one is weak — the method weighs how surprising a match is",
-                 fontsize=12.5)
-    fig.text(0.01, 0.005, f"Simulated clone {CLONE}, the intermediate split of the previous figure. Counterfactual: symbol {SYM} at "
-             f"slot {SLOT + 1} of tape {TAPE + 1} replaced by another symbol in every cell of groups 1 and 2;\nposterior re-weighted "
-             f"by the exact likelihood of that tape ({len(order):,} posterior trees; tape parameters at the simulation's truth).",
+    fig.suptitle("A rare shared symbol is strong evidence; a common one is weak", fontsize=12.5)
+    fig.text(0.01, 0.005, f"Simulated clone {CLONE}, the intermediate split. Counterfactual: symbol {SYM} at slot {SLOT + 1} of tape {TAPE + 1} "
+             f"replaced by another symbol\nin every cell of groups 1 and 2; posterior re-weighted by the exact likelihood of that tape\n"
+             f"({len(order):,} posterior trees; tape parameters at the simulation's truth).",
              fontsize=8, color="#4b5563")
     fig.savefig(ROOT / "figures" / "fig_show_A4_symbol.png", dpi=200)
     plt.close(fig)

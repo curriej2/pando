@@ -594,17 +594,13 @@ def figure_evidence(out, min_group=5, mid_min_group=3):
     yp = np.array([r["p_clade"] for r in rows])
     jit = np.random.default_rng(0).uniform(-0.25, 0.25, len(xo))
     ax.scatter(np.log1p(xo) + jit * 0.15, yp, s=16, color=POST_C, alpha=0.55, lw=0)
-    for r, lab_ in ((low, "low example"), (mid, "intermediate example"), (high, "high example")):
-        if r is not None and r["clone"] == COUNT_CLONE:
-            ax.scatter(np.log1p(so(r, "o_XY")), r["p_clade"], s=90, facecolor="none", edgecolor="black", lw=1.6)
-            ax.annotate(lab_, (np.log1p(so(r, "o_XY")), r["p_clade"]), xytext=(8, -14), textcoords="offset points", fontsize=9)
     tk = [0, 1, 2, 5, 10, 20, 50, 100]
     ax.set_xticks(np.log1p(tk), [str(t) for t in tk])
     ax.set_xlabel("visible edits that define the split\n(shared by its two sides, absent from its sister group)")
     ax.set_ylabel("posterior probability of the split")
     ax.set_ylim(-0.03, 1.05)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.set_title(f"Every split in this clone ({len(rows)} branches): confidence follows the visible edits", fontsize=11)
+    ax.set_title(f"Every split of the true tree ({len(rows)} branches): confidence follows the visible edits", fontsize=11)
     fig.tight_layout()
     fig.savefig(FIG / "fig_show_A3_all_splits.png", dpi=200)
     plt.close(fig)
