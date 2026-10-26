@@ -197,6 +197,23 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   independent silencing events on the groups' own, much longer branches, which is not much less likely than one event on a
   4.5 h branch — the branch-length logic again. A what-if on simulated data; the earlier search showed silencing occurs
   naturally only on long branches that already carry many edits.
+- **Dating views D1–D4** (Justin's go 2026-10-26; `src/12_dating_views.py`, array `2909848`, `results/dating_nodes/`,
+  `results/dating_views.json`). ⚠ **Clock shape known throughout** — the sampler fixes the relative editing rate over time at
+  the truth (only its scale Λ_T is inferred); ξ, silencing shape, tree prior (except the ρ arms) and Λ_pre = 0 also fixed.
+  Every internal node of the TRUE tree in the 22 converged clones (4,542 nodes; 4,108 dated = clade in ≥ 50%
+  of 2,000 posterior trees); date = MRCA of the clade in draws containing it.
+  **D2 calibration (`fig_show_D2_calibration.png`) — STANDS.** Coverage of 50 / 80 / 95% equal-tailed intervals:
+  painted clones **50% / 80% / 95%** (3,407 nodes, 18 clones; clone-bootstrap 95% CI at 95%: 94.6–96.3%) —
+  honest; grafted clones (single-process tree prior misspecified) **40% / 65% / 82%** (701 nodes, 4 clones, per clone 65–97%) —
+  over-confident; tree prior with capture assumed 10× higher **17% / 35% / 54%**, 10× lower **11% / 25% / 44%** (8 clones, 2 short chains each) —
+  badly over-confident and BIASED (PIT piles at one end: higher assumed capture ⇒ dates too late; lower ⇒ too early).
+  ⚠⚠ **Implication for any real-data dating: interval honesty here depends on the tree prior being right; mouse ρ is unknown ⇒
+  ρ must be sampled (T2) or bracketed, as already decided — this now quantifies the cost of not doing so across all nodes.**
+  ⚠⚠ **D1 / D3 / D4 FAILED their own reading rules — my hypothesis was wrong:** width vs expected edits on the node's three
+  adjacent branches, Spearman **+0.15** pooled (+0.24 per-clone median; rule: < −0.5 drives it, |ρ| < 0.2 does
+  not); width vs the recorder's per-day information **-0.20**; and the rule-chosen worked pair had MORE edits around
+  the loose node (W 3.98 d, E 107) than the tight one (W 1.37 d, E 68). Total edits on adjacent branches is not what sets a date's
+  width (plausibly: a long branch carries many edits but its length is uncertain in absolute days). Figures deleted; re-proposal owed.
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in

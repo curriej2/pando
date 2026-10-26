@@ -2301,3 +2301,7 @@ estimable); 5 not estimable by re-weighting. Shared silencing is used as evidenc
 A4b branch-length closed form (one tape, one slot) vs engine: within 0.40 nats for 1–10 h inner branches; 0.74 at 19 h. Supports
 Justin's reading (a shared edit on a short branch is weak). ⚠ At true heights the edit gives ~3:1 per alternative ≈ P 0.6 — my
 A4 "correction" (0.63 not the edit's doing) now looks wrong; pending the "edit not shared" counterfactual.
+Dating views (D1–D4, clock shape known): D2 calibration — painted clones 50/80/95% intervals cover 50/80/96% of true node dates
+(3,407 nodes): honest; grafted 40/65/83% (over-confident); wrong ρ ×10 / ×0.1: 17/35/54% and 11/25/44%, biased late / early.
+⚠⚠ Interval honesty depends on the tree prior; ρ must be sampled or bracketed for real data. ⚠⚠ D1/D3/D4 failed their rules:
+date width does NOT track total edits on adjacent branches (Spearman +0.15) — hypothesis wrong, figures withdrawn, re-proposal owed.
