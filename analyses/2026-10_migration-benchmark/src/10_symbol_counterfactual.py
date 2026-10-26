@@ -368,14 +368,15 @@ def branch_figure2():
                prob_at=dict(true_shared=float(prob(true_h)), shared_median=float(prob(qi[1])), own_median=float(prob(qo[1]))))
     (ROOT / "results" / "branch_length_slide.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
-    fig.subplots_adjust(top=0.84, bottom=0.2, wspace=0.25)
+    fig, ax0 = plt.subplots(figsize=(11, 5.0))
+    fig.subplots_adjust(top=0.88, bottom=0.22, left=0.12, right=0.66)
+    axes = [ax0]
     for k_, ax in enumerate(axes):
-        log = k_ == 0
+        log = False                                   # slide: linear scale only (Justin 2026-10-26)
         hx = np.exp(np.linspace(np.log(0.05), np.log(400), 400)) if log else np.linspace(0, 1.15 * qo[2], 400)
-        ax.axvspan(qi[0], qi[2], color="#c7d2fe", alpha=0.8, lw=0, label="shared branch, true order (posterior range)")
+        ax.axvspan(qi[0], qi[2], color="#c7d2fe", alpha=0.8, lw=0, label="shared branch, true order\n(posterior range)")
         ax.axvspan(qo[0], qo[2], color="#fde68a", alpha=0.8, lw=0,
-                   label="group 1's own branch, if paired with group 3 (posterior range)")
+                   label="group 1's own branch, if paired\nwith group 3 (posterior range)")
         ax.plot(hx, prob(hx), color=SH.POST_C, lw=2.6)
         ax.axvline(true_h, color="black", lw=1.6, label=f"true shared branch ({true_h:.1f} h)")
         for med, col in ((qi[1], "#4338ca"), (qo[1], "#b45309")):
@@ -390,20 +391,19 @@ def branch_figure2():
         ax.set_xlabel("length of the branch (hours)")
         ax.set_ylabel(f"chance the branch writes symbol {SYM}\ninto the slot")
         ax.spines[["top", "right"]].set_visible(False)
-        ax.set_title("log scale" if log else "linear scale", fontsize=11, loc="left")
         odds = lambda pr: f"about 1 in {1 / pr:,.0f}" if 1 / pr < 200 else f"about 1 in {round(1 / pr, -2):,.0f}"
         ax.annotate(odds(prob(qi[1])), (qi[1], prob(qi[1])), xytext=(10, -4 if log else 12), textcoords="offset points",
                     fontsize=10, color="#4338ca", weight="bold")
         ax.annotate(odds(prob(qo[1])), (qo[1], prob(qo[1])), xytext=(-118, 4 if log else 10), textcoords="offset points",
                     fontsize=10, color="#b45309", weight="bold")
-    axes[0].legend(fontsize=8.5, frameon=False, loc="lower right")
+    axes[0].legend(fontsize=9.5, frameon=False, loc="center left", bbox_to_anchor=(1.03, 0.5))
     fig.suptitle(f"The same edit is far more likely on a long branch than on a short one", fontsize=13)
     fig.text(0.01, 0.01, f"Simulated clone {CLONE}, the intermediate split: symbol {SYM} ({100 * xi1:.1f}% of edits) at slot {SLOT + 1} of "
-             f"tape {TAPE + 1}. Curve: chance that a branch starting on day {45 * t0:.1f} writes this symbol into the slot, at the "
+             f"tape {TAPE + 1}.\nCurve: chance that a branch starting on day {45 * t0:.1f} writes this symbol into the slot, at the "
              f"true tape speed and editing clock.\nBands: 95% posterior ranges ({inner_h.size:,} and {own1_h.size:,} posterior trees "
-             f"with that order); dots: posterior medians. The bend near 250 h on the log scale is the editing rate dropping at day 24.",
+             f"with that order); dots: posterior medians.",
              fontsize=8, color="#4b5563")
-    fig.savefig(ROOT / "figures" / "fig_show_A4b_branch.png", dpi=200)
+    fig.savefig(ROOT / "figures" / "fig_show_A4b_branch.png", dpi=200, bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
 
 

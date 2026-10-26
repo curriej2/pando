@@ -164,7 +164,7 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   alternative; alone that gives P(true) ≈ 3/(3+1+1) ≈ 0.6, close to the posterior's 0.63 — suggesting the edit IS what lifts this
   split, and that my "not the edit's doing" correction was wrong. Not settled: fixed heights, not the marginal; the "edit not
   shared" counterfactual (awaiting Justin's go) would settle it.
-- **A4b slide version** (Justin 2026-10-26): `fig_show_A4b_branch.png` = ONE curve (symbol 1) on log and linear axes; bands =
+- **A4b slide version** (Justin 2026-10-26): `fig_show_A4b_branch.png` = ONE curve (symbol 1), linear axes only, legend outside (Justin's choice); bands =
   95% posterior ranges of the shared branch in true-order draws (0.1–9.0 h, median
   2.3 h, 2,518 draws) and of group 1's own branch in draws pairing groups 1+3
   (100–147 h, median 122 h, 715 draws). Chance of writing
