@@ -16,6 +16,10 @@ puts P(k=3) = 1.00 vs $m^F$ = 2, undiagnosed. **Presentation showcase built** (`
 orderings (no information), and a 10× ρ error moves the liver-ancestor date outside its own 95% interval in all four arms.
 Owed: formal §12 Table B + near-optimal report, `07` on ours, S1341 diagnosis (proposal), a decision on rerunning the grafted
 clones (warm-up cost; engine CLAUDE.md §13), a Park version of the showcase on request.
+**Showcase built 2026-10-26 (README "Showcase", "Dating views"):** A1–A5, A4b, B, C, D, D2 calibration. Parked by Justin: the
+explanation of date widths (re-propose with realistic simulations: free clock shape, sampled ρ). Still awaiting Justin's go:
+the A4 "edit not shared" counterfactual (settles the A3 intermediate attribution; the branch-length check suggests the edit DOES
+lift that split, i.e. my earlier "correction" is likely wrong); the low-split decomposition (suggested dropping).
 
 **State (2026-10-23).**
 - Step 1 ✅ Park's repo cloned to `/data1/choij10/justin/tools/lung-xenograft-lineage` (@01b7629, unmodified); env

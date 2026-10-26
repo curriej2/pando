@@ -213,7 +213,10 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   adjacent branches, Spearman **+0.15** pooled (+0.24 per-clone median; rule: < −0.5 drives it, |ρ| < 0.2 does
   not); width vs the recorder's per-day information **-0.20**; and the rule-chosen worked pair had MORE edits around
   the loose node (W 3.98 d, E 107) than the tight one (W 1.37 d, E 68). Total edits on adjacent branches is not what sets a date's
-  width (plausibly: a long branch carries many edits but its length is uncertain in absolute days). Figures deleted; re-proposal owed.
+  width (plausibly: a long branch carries many edits but its length is uncertain in absolute days). Figures deleted.
+  ⏸ **PARKED (Justin, 2026-10-26):** a branch-length-aware measure (node information Σ E_i/L_i² over adjacent branches) was
+  proposed and NOT run — this setting (clock shape known, tree prior at truth) is too unlike real data for an explanation of date
+  widths to transfer. Revisit with more realistic simulations (free clock shape with a prior; sampled ρ / T2).
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in
