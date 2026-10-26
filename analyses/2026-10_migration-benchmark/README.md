@@ -70,10 +70,15 @@ before drawing; clones simulated under our model (generator a), tree prior at th
 log posterior; parameter failures recorded as caveats. S0603 kept by Justin's choice as a declared exception (count indicator
 ESS 362; P(k) shown with ±2 MCSE). S0361/S0401 swapped for **S0363/S0403** by the original rule (they pass everything). C's ρ×0.1
 arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclosed in its caption; Justin decides whether C stays.
-- **A1** `fig_post_consensus_S0603.png` (38 `--final`, no watermark) · **D** `fig_post_densitree_S0363.png` (+ consensus).
+- **Revised 2026-10-26 after Justin's reading** (he read A1 as one big seeding and A3's "3" as two): the S0603 consensus is
+  DROPPED — the unresolved order is a three-way polytomy there, and its by-size layout puts the two liver groups side by side,
+  which reads as one seeding (the true tree drawn the same way looks like that too: the separating branch is 4.5 h). The orders
+  figure is now **A1** (`fig_show_A1_orders.png`, shown first) with every seeding marked ◆ on its branch, including the 5-cell
+  late group nested in the lung group (A3 hid it inside the blue triangle, so its "3" looked like 2). A2 lost its "true number"
+  arrow (truth marked under the axis only). **D** `fig_post_densitree_S0363.png` (+ consensus).
 - **A2** `fig_show_A2_count.png`: S0603 (EEL, $m^F$ = 3, 210 cells, 149 liver). P(3) = **0.68 ± 0.05**, P(2) = 0.32 ± 0.05
   (±2 MCSE; 9,870 draws, 4 chains). Tree prior alone: median **55** seedings (95%: 49–59), ≤ 4 in 0 of 4,000 draws.
-- **A3** `fig_show_A3_why.png`: three groups — liver A (53 cells), a lung group (35 lung cells + the 5-cell late liver group
+- **A1 (was A3)** `fig_show_A1_orders.png`: three groups — liver A (53 cells), a lung group (35 lung cells + the 5-cell late liver group
   nested inside it), liver B (91). True splits at days 13.43 / 13.62 (**4.5 h apart**); expected new slots filled on that inner
   branch, summed over 166 tapes at the true rates, **3.2** (4.1 uncapped), before dropout. Posterior over the three
   arrangements: **36% (true) / 32% / 33%** — i.e. **uniform within Monte Carlo error.** ⚠⚠ **This changes how A2 reads:** the

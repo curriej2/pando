@@ -9,9 +9,11 @@ benchmark README "Showcase"). Truth shown, Park's estimates NOT shown (a Park ve
             caveats, not gating (the dropout hyper-level mu fails in 17 of 22 converged clones: the toy's known slow direction,
             engine CLAUDE.md section 10). S0603 is kept by Justin's choice as a declared exception if its indicator falls short
             (ESS 361 at the first check); its P(k) is shown with Monte Carlo error. Writes results/showcase_check.json.
-  figures   A2 P(k) posterior + prior statement (S0603); A3 the three arrangements of the two big liver groups and the lung group
-            between them (S0603); B liver-MRCA day and seeding window, early vs late (S0363, S0403; S0361 / S0401 swapped out by the original gate); C the same under the
-            tree prior with rho x10 / x0.1. A1 and D are 38_posterior_views.py --bench CLONE --final.
+  figures   A1 the three orders of the two big liver groups and the lung group between them, each seeding marked (S0603;
+            shown FIRST); A2 P(k) posterior + prior statement (S0603); B liver-MRCA day and seeding window, early vs late (S0363, S0403; S0361 / S0401 swapped out by the original gate); C the same under the
+            tree prior with rho x10 / x0.1. D is 38_posterior_views.py --bench S0363 --final. (The S0603 consensus was dropped
+            from the set 2026-10-26: it collapses the unresolved order into a polytomy and its layout places the two liver
+            groups side by side, which reads as one seeding.)
 
 Definitions (as in the proposal):
   P(k = j)       share of posterior draws whose Fitch count of lung->liver changes (lung root) equals j; draws = second halves of
@@ -247,9 +249,7 @@ def figure_A(out):
     for x in j:
         if pk[x] > 0.005:
             ax.text(x + 0.33, pk[x] + 0.015, f"{pk[x]:.2f}", ha="left", fontsize=12)
-    ax.annotate("true number", xy=(meta["mF"], pk[meta["mF"]] + 0.09), xytext=(meta["mF"] + 0.55, 0.93),
-                arrowprops=dict(arrowstyle="->", color="black"), fontsize=11)
-    ax.set_xticks(j, ["1", "2", "3", "4 or more"])
+    ax.set_xticks(j, [f"{x}\n(true)" if x == meta["mF"] else ("4 or more" if x == 4 else str(x)) for x in j])
     ax.set_ylim(0, 1.05)
     ax.set_xlabel("number of lung → liver seedings")
     ax.set_ylabel("posterior probability")
@@ -263,38 +263,58 @@ def figure_A(out):
     fig.tight_layout()
     fig.savefig(FIG / "fig_show_A2_count.png", dpi=200)
     plt.close(fig)
-    # A3: the three arrangements
-    labels = [("L53+U35", "true arrangement", (("L53", "U35"), "L91")), ("L53+L91", None, (("L53", "L91"), "U35")),
-              ("U35+L91", None, (("U35", "L91"), "L53"))]
-    seeds = {"L53+U35": 3, "L53+L91": 2, "U35+L91": 3}
-    col = {"L53": LIVER_C, "L91": LIVER_C, "U35": LUNG_C}
+    # A1 (was A3): the three orders, each seeding marked on its branch, so the count can be read off the picture
+    LIN = "#374151"
+    order = [("L53+U35", True, ("L53", "U35", "L91")), ("L53+L91", False, ("L53", "L91", "U35")),
+             ("U35+L91", False, ("U35", "L91", "L53"))]
     txt = {"L53": f"liver group A\n({g53.bit_count()} cells)", "L91": f"liver group B\n({g91.bit_count()} cells)",
-           "U35": f"lung group\n({(lung & ~L).bit_count()} lung cells\n+ {(lung & L).bit_count()} liver)"}
-    fig, axes = plt.subplots(1, 3, figsize=(12, 4.6))
-    for ax, (key, tag, ((a, b), c)) in zip(axes, labels):
-        xs = {a: 0.0, b: 1.0, c: 2.0}
-        ax.plot([0, 0.5, 1], [0, 0.55, 0], color="#374151", lw=2.2)
-        ax.plot([0.5, 1.25, 2], [0.55, 1.1, 0], color="#374151", lw=2.2)
-        ax.plot([1.25, 1.25], [1.1, 1.35], color="#374151", lw=2.2)
-        for g, x in xs.items():
-            ax.add_patch(plt.Polygon([(x, 0), (x - 0.3, -0.45), (x + 0.3, -0.45)], color=col[g], alpha=0.85, lw=0))
+           "U35": f"lung group ({(lung & ~L).bit_count()} cells)\nwith a late liver\ngroup ({(lung & L).bit_count()}) inside"}
+    TOP, N1, N2 = (1.25, 1.35), (1.25, 1.1), (0.5, 0.55)
+    leaf = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)]
+
+    def branch(ax, p, q, seeded):
+        """lung colour above a seeding, liver colour below it; a diamond where the seeding happens"""
+        mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        if seeded:
+            ax.plot([p[0], mid[0]], [p[1], mid[1]], color=LIN, lw=2.6, solid_capstyle="round")
+            ax.plot([mid[0], q[0]], [mid[1], q[1]], color=LIVER_C, lw=2.6, solid_capstyle="round")
+            ax.plot(*mid, "D", color=LIVER_C, ms=11, mec="white", mew=1.5, zorder=5)
+        else:
+            ax.plot([p[0], q[0]], [p[1], q[1]], color=seeded_color.get((p, q), LIN), lw=2.6, solid_capstyle="round")
+
+    fig, axes = plt.subplots(1, 3, figsize=(12.5, 5.2))
+    for ax, (key, is_true, (a, b, c)) in zip(axes, order):
+        liver_pair = a != "U35" and b != "U35"                       # the two liver groups are sisters -> one shared seeding
+        seeded_color = {(N2, leaf[0]): LIVER_C, (N2, leaf[1]): LIVER_C} if liver_pair else {}
+        branch(ax, TOP, N1, False)
+        branch(ax, N1, N2, liver_pair)
+        branch(ax, N2, leaf[0], (not liver_pair) and a != "U35")
+        branch(ax, N2, leaf[1], (not liver_pair) and b != "U35")
+        branch(ax, N1, leaf[2], c != "U35")
+        nseed = 1
+        for g, (x, y) in zip((a, b, c), leaf):
+            if g == "U35":
+                ax.add_patch(plt.Polygon([(x, y), (x - 0.32, y - 0.45), (x + 0.32, y - 0.45)], color=LUNG_C, alpha=0.85, lw=0))
+                ax.add_patch(plt.Polygon([(x + 0.14, y - 0.27), (x + 0.07, y - 0.45), (x + 0.21, y - 0.45)], color=LIVER_C, lw=0))
+                ax.plot(x + 0.14, y - 0.27, "D", color=LIVER_C, ms=8, mec="white", mew=1.2, zorder=5)
+            else:
+                ax.add_patch(plt.Polygon([(x, y), (x - 0.32, y - 0.45), (x + 0.32, y - 0.45)], color=LIVER_C, alpha=0.85, lw=0))
             ax.text(x, -0.55, txt[g], ha="center", va="top", fontsize=9.5)
-        ax.text(1.0, 1.62, f"{arrp.get(key, 0):.0%}", ha="center", fontsize=22, weight="bold", color=POST_C)
-        ax.text(1.0, 1.47, f"of posterior trees · {seeds[key]} seedings", ha="center", fontsize=10)
-        if tag:
-            ax.text(1.0, -1.25, "★ " + tag, ha="center", fontsize=11, weight="bold")
+        nseed += 1 if liver_pair else 2
+        ax.text(1.0, 1.66, f"{arrp.get(key, 0):.0%}", ha="center", fontsize=22, weight="bold", color=POST_C)
+        ax.text(1.0, 1.5, f"of posterior trees  ·  {nseed} seedings (◆)", ha="center", fontsize=10.5)
+        if is_true:
+            ax.text(1.0, -1.32, "★ true order", ha="center", fontsize=11, weight="bold")
         ax.set_xlim(-0.6, 2.6)
-        ax.set_ylim(-1.4, 1.9)
+        ax.set_ylim(-1.45, 1.9)
         ax.axis("off")
-    fig.suptitle(f"Why the posterior is unsure: three lineages split {24 * (d_inner - d_top):.1f} hours apart around day "
-                 f"{d_top:.1f}.\nAbout {E_fill:.0f} edits across all 166 tapes could have recorded which split came first "
-                 f"(before dropout).", fontsize=12)
-    fig.text(0.5, 0.015, f"Other arrangements (a group not kept together): {arrp.get('other', 0):.1%} of trees.  "
-             f"The third, small liver group ({small.bit_count()} cells, seeded late, inside the lung group) stays together "
-             f"as one clade in {small_together:.0%} of trees.",
-             ha="center", fontsize=9, color="#4b5563")
-    fig.tight_layout(rect=(0, 0.04, 1, 0.9))
-    fig.savefig(FIG / "fig_show_A3_why.png", dpi=200)
+    fig.suptitle(f"The data cannot tell these three orders apart.\nThe three lineages split {24 * (d_inner - d_top):.1f} hours "
+                 f"apart around day {d_top:.1f}; about {E_fill:.0f} edits across all 166 tapes could have recorded which split "
+                 f"came first (before dropout).", fontsize=12)
+    fig.text(0.5, 0.015, f"◆ = a lung → liver seeding. Orders other than these three: {arrp.get('other', 0):.1%} of trees. "
+             f"The late liver group stays one clade in {small_together:.0%} of trees.", ha="center", fontsize=9, color="#4b5563")
+    fig.tight_layout(rect=(0, 0.04, 1, 0.88))
+    fig.savefig(FIG / "fig_show_A1_orders.png", dpi=200)
     plt.close(fig)
 
 
