@@ -2296,3 +2296,5 @@ caption misattributed it. Low example's 36% vs ⅓: 1.1 MCSE — noise (cheap ch
 Silencing counterfactual (Proposal 3): no split informed only by silencing exists (1 of 746, and it failed the filter); on the 10
 usable candidates removing or restoring the inner-branch-silenced tapes moves P(true order) by < 0.02 — redundant with the 16–71
 visible shared edits those long branches carry, not shown to be ignored.
+A5 added-silencing what-if on the low split: P(true order) 0.36 → 0.54 (1 tape co-silenced) → 0.75 (2) → ≈0.86 (3, 2/20 choices
+estimable); 5 not estimable by re-weighting. Shared silencing is used as evidence; ⚠ predicted "near 1 at j=1" was wrong (~2:1).

@@ -151,6 +151,18 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   **By the pre-set rule (< 0.03 across all candidates) silencing adds nothing measurable here** — but every candidate's order is
   already carried by 16–71 visible shared edits on a 30–233 h branch (a ceiling), so this says
   "silencing is redundant where it occurs at these settings", not "the method ignores it".
+- **A5 — silencing in action, Proposal 4** (Justin's go 2026-10-26; `11 addsil` job `2855874`, `addsil_report`, `addsil_fig`;
+  `fig_show_A5_silencing.png`; numbers in `results/split_information.json` "addsil"). The LOW split (S0603 node 301, groups
+  40/53/91, inner branch 4.5 h, no defining edits, P(true) 0.36): what-if j tapes (read in all three groups, 155 candidates) are
+  missing in EVERY cell of groups 1+2 (a silencing event on the shared branch), group 3 untouched; posterior re-weighted by the
+  exact likelihood at true parameters, 4,000 draws, 20 random tape choices per j, a choice kept only if weight ESS ≥ 200.
+  **P(true order): j=0 0.36 · j=1 0.54 (0.46–0.58; 19/20 kept) · j=2 0.75 (0.63–0.79; 13/20) · j=3 ≈ 0.86 (only 2/20 kept,
+  fragile) · j=5 not estimable (0/20)** — the re-weighted posterior moves too far from the existing draws. By the pre-set rule
+  (rise ≥ 0.3 above ⅓ by j=2): **the method clearly uses shared silencing as evidence of relatedness.** ⚠ My prediction "near 1
+  at j=1" was WRONG: one shared silenced tape is only ~2:1. My reading (unverified): as with the edit, the alternative is two
+  independent silencing events on the groups' own, much longer branches, which is not much less likely than one event on a
+  4.5 h branch — the branch-length logic again. A what-if on simulated data; the earlier search showed silencing occurs
+  naturally only on long branches that already carry many edits.
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in
