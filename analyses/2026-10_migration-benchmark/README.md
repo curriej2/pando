@@ -103,6 +103,22 @@ arms fail the log-posterior ESS (163/275; 2 chains of 687/828 draws) — disclos
   strong evidence (q ≈ 0.017 ⇒ ~4 nats). ⚠ S is a parsimony-style count on groups taken from the TRUE tree — an illustration of
   what the posterior responds to, not its computation; impossible on real data as drawn. ⚑ The search did not need to leave S0603;
   a third category ("written but lost to dropout") was not sought.
+- **A3 revised (2026-10-26, Justin): an INTERMEDIATE example and the edits marked on the cartoons.** One row per example
+  (cartoons | shared-edit bars | the tapes). Marks: ● a visible shared edit written once on the branch the order gives the two
+  groups; ○ written there but unreadable; red ✕ on BOTH groups' own branches = a visible shared edit that order can explain only
+  by a coincidental second write. **Intermediate selection rule — AMENDED after seeing the candidates (disclosed):** as first
+  stated (groups ≥ 5, < 20% "other", true order closest to 0.65 in [0.60, 0.75]) it picks S0561 node 412 (0.65) with **0 edits
+  written or visible** — a caveat, not an example: splits with no defining edits can reach ~0.6–0.65 (1 such splits in
+  range across the 22 converged clones), so edits are not the posterior's only information (branch lengths and the tree prior
+  contribute). Final rule: groups ≥ 3; < 20% other; true order in [0.60, 0.75]; ≥ 1 visible edit for the true pairing and none
+  for the others; closest to 0.65 — pool 7 (S0361 234 0.737, S0363 355 0.677, S0641 344 0.717, S0681 412 0.74, S0901 380 0.627, S1261 362 0.682, S1261 377 0.611). Chosen **S0901
+  node 380** (generator b, converged, passes the parameter gate): groups 10/13/4 cells, inner branch 1.9 h, ~1.4 edits expected,
+  **2 written, 1 visible** ⇒ true order **0.63** (0.18 / 0.19). ⚠ One visible edit gave much less than my "~50:1 per shared
+  symbol" (that used the AVERAGE coincidence 1/q ≈ 60): its symbol is common, 4.4% of edits ⇒ ~1 in 23; and an edit on a 1.9 h
+  branch is itself unlikely. That this balance gives ~0.63 is my interpretation, not verified. The legend now says the odds
+  depend on the symbol, and the row states 1 in 23. ⚠ Also seen in the candidate search: "visible" can exceed "written"
+  (S1261 node 377: 1 written, 2 visible) — a group reading over only the read cells can extend past the true common prefix when
+  the cells lacking a symbol were not read. The statistic is an illustration; this is one way it differs from the posterior.
 - **B** `fig_show_B_dating.png` (oracle prior). Liver cells' ancestor 95%: early S0363 **day 17.0–18.9 (2.0 d)**, late S0403
   **31.1–34.5 (3.4 d)**; seeding window (2.5% of parent day → 97.5% of ancestor day): early **8.4–18.9 (10.5 d)**, late
   28.5–34.5 (6.0 d). True ancestor and seeding days inside both. ⚠ **My prediction "early tight, late wide" was wrong in

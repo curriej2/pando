@@ -2285,3 +2285,7 @@ as one seeding); orders figure first with every seeding marked. **A3 (new, gener
 The low-confidence split had 0 edits written on its 4.5 h inner branch (≈3.2 expected) and 0 visible → posterior ≈⅓ each; a typical
 confident split had 30 written / 29 visible → 100%. Over all 208 branches of S0603, posterior clade probability vs visible defining
 edits: Spearman 0.71; 0 edits ⇒ 0.03–0.58, ≥2 ⇒ ≈1. Illustration on true-tree groups, not the posterior's computation.
+A3 extended: an intermediate example (S0901 node 380: 2 edits written, 1 visible on a 1.9 h branch ⇒ true order 0.63) and the
+edits marked on the order cartoons (● written once, ○ hidden, red ✕ = a coincidence the order would need). ⚠ Selection rule
+amended after seeing candidates (the first rule picked a 0-edit split at 0.65 — disclosed as a caveat). ⚠ "~50:1 per shared
+symbol" holds only for an average symbol; common symbols (4.4%) give ~1 in 23.

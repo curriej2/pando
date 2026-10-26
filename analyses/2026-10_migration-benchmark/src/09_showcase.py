@@ -371,7 +371,13 @@ def shared(rx, ry, rz):
     return tot, tapes
 
 
-def figure_evidence(out, clone=COUNT_CLONE, thin_draws=2000, min_group=5):
+MID_SEARCH = ["S0603", "S0361", "S0363", "S0401", "S0403", "S0441", "S0449", "S0481", "S0483", "S0521", "S0523", "S0561",
+              "S0563", "S0567", "S0641", "S0643", "S0681", "S0683", "S0901", "S0921", "S1261", "S1281"]   # converged, n <= 210
+
+
+def split_table(clone, thin_draws=2000):
+    """every internal branch v of the true tree: X, Y = v's children, Z = v's sister; shared-edit counts (written / observed)
+    for the three pairings, and the posterior over the three orders (thinned second-half draws, all chains)"""
     meta, arr = truth(clone)
     n = meta["n"]
     P0, h0 = arr["parent"].astype(np.int64), 1 - arr["t"]
@@ -390,77 +396,133 @@ def figure_evidence(out, clone=COUNT_CLONE, thin_draws=2000, min_group=5):
         x, y = kids[v]
         zsib = next(c for c in kids[pv] if c != v)
         X, Y, Z = m0[x], m0[y], m0[zsib]
-        sizes = [X.bit_count(), Y.bit_count(), Z.bit_count()]
         S = {}
-        for key, (a, b, c), R in [(k_, t_, R_) for R_, lab in ((Rw, "w"), (Ro, "o")) for k_, t_ in
-                                  ((lab + "_XY", (x, y, zsib)), (lab + "_XZ", (x, zsib, y)), (lab + "_YZ", (y, zsib, x)))]:
-            S[key] = shared(R[a], R[b], R[c])
+        for lab, R in (("w", Rw), ("o", Ro)):
+            for key, (a, b, c) in (("XY", (x, y, zsib)), ("XZ", (x, zsib, y)), ("YZ", (y, zsib, x))):
+                S[f"{lab}_{key}"] = list(shared(R[a], R[b], R[c]))
         cnt = Counter()
         for st in sets:
             if X in st and Y in st and Z in st:
                 cnt["XY" if X | Y in st else "XZ" if X | Z in st else "YZ" if Y | Z in st else "other"] += 1
             else:
                 cnt["other"] += 1
-        p_clade = float(np.mean([X | Y in st for st in sets]))
         E_fill, _ = expected_edits(meta, 1 - h0[pv], 1 - h0[v])
-        rows.append(dict(node=int(v), sizes=sizes, p_clade=p_clade, orders={k: c / len(sets) for k, c in cnt.items()},
-                         S={k: [val[0], val[1]] for k, val in S.items()}, E_fill=E_fill,
+        rows.append(dict(clone=clone, node=int(v), groups=[int(x), int(y), int(zsib)],
+                         sizes=[X.bit_count(), Y.bit_count(), Z.bit_count()],
+                         p_clade=float(np.mean([X | Y in st for st in sets])),
+                         orders={k: c / len(sets) for k, c in cnt.items()}, S=S, E_fill=E_fill,
                          branch_days=float(45 * (h0[pv] - h0[v])), day=float(45 * (1 - h0[pv]))))
+    return dict(rows=rows, Ro=Ro, draws=len(sets))
+
+
+def figure_evidence(out, min_group=5, mid_min_group=3):
+    so = lambda r, k: r["S"][k][0]
+    tabs = {COUNT_CLONE: split_table(COUNT_CLONE)}
+    rows = tabs[COUNT_CLONE]["rows"]
     cand = [r for r in rows if min(r["sizes"]) >= min_group and r["orders"].get("other", 0) < 0.2]
     low = min(cand, key=lambda r: max(r["orders"].get(k, 0) for k in ("XY", "XZ", "YZ")))
-    conf = sorted([r for r in cand if r["p_clade"] >= 0.99], key=lambda r: r["S"]["o_XY"][0])
+    conf = sorted([r for r in cand if r["p_clade"] >= 0.99], key=lambda r: so(r, "o_XY"))
     high = conf[len(conf) // 2]
-    so = lambda r, k: r["S"][k][0]
-    out["A3"] = dict(clone=clone, draws=len(sets), candidates=len(cand), confident_candidates=len(conf),
-                     low={k: v for k, v in low.items()}, high={k: v for k, v in high.items()},
+    # intermediate (Justin 2026-10-26: the true order a little over 0.6). Rule AMENDED after seeing the candidate list (disclosed):
+    # as first stated (groups >= 5, 'other' < 0.2, true order closest to 0.65 in [0.60, 0.75]) it picks S0561 node 412 (0.65)
+    # with 0 edits written or visible -- a caveat (no-edit splits can reach ~0.6), not an illustration of "a few edits". Final:
+    # groups >= 3 cells; 'other' < 0.2; true order in [0.60, 0.75]; >= 1 visible edit for the true pairing and none for the
+    # others; closest to 0.65. Searched over every converged n <= 210 clone (MID_SEARCH).
+    pool, zero_edit = [], []
+    for c in MID_SEARCH:
+        if c not in tabs:
+            tabs[c] = split_table(c)
+            print("  searched", c, flush=True)
+        base = [r for r in tabs[c]["rows"] if min(r["sizes"]) >= mid_min_group and r["orders"].get("other", 0) < 0.2
+                and 0.60 <= r["orders"].get("XY", 0) <= 0.75]
+        pool += [r for r in base if so(r, "o_XY") >= 1 and so(r, "o_XZ") == 0 and so(r, "o_YZ") == 0]
+        zero_edit += [dict(clone=r["clone"], node=r["node"], sizes=r["sizes"], p_true=r["orders"]["XY"]) for r in base
+                      if so(r, "o_XY") == 0 and so(r, "o_XZ") == 0 and so(r, "o_YZ") == 0]
+    mid = min(pool, key=lambda r: abs(r["orders"]["XY"] - 0.65)) if pool else None
+    mid_rule = dict(min_group=mid_min_group, pool=[(r["clone"], r["node"], round(r["orders"]["XY"], 3)) for r in pool],
+                    zero_edit_splits_in_range=zero_edit)
+    out["A3"] = dict(clone=COUNT_CLONE, draws=tabs[COUNT_CLONE]["draws"], candidates=len(cand), confident_candidates=len(conf),
+                     low=low, high=high, mid=mid, mid_rule=mid_rule, clones_searched=sorted(tabs),
                      spearman_obs_vs_p=float(stats.spearmanr([so(r, "o_XY") for r in rows], [r["p_clade"] for r in rows])[0]),
                      branches=len(rows))
-    # --- figure 1: the two examples
-    fig = plt.figure(figsize=(13, 9.6))
-    gs = fig.add_gridspec(3, 2, height_ratios=[1.15, 0.9, 1.0], hspace=0.45, wspace=0.18)
-    for col, (r, ttl) in enumerate(((low, "LOW confidence"), (high, "HIGH confidence"))):
-        x, y = kids[r["node"]]
-        zs = next(c for c in kids[P0[r["node"]]] if c != r["node"])
-        names = ("group 1", "group 2", "group 3")
-        ax = fig.add_subplot(gs[0, col])
+    exs = [(low, "LOW confidence"), (mid, "INTERMEDIATE confidence"), (high, "HIGH confidence")]
+    exs = [e for e in exs if e[0] is not None]
+    # --- figure 1: one row per example -- cartoons with the edits marked | shared-edit bars | the tapes themselves
+    fig = plt.figure(figsize=(19, 4.1 * len(exs) + 1.0))
+    gs = fig.add_gridspec(len(exs), 3, width_ratios=[1.55, 0.62, 1.05], hspace=0.55, wspace=0.12)
+    PAIRS = (("XY", (0, 1), 2), ("XZ", (0, 2), 1), ("YZ", (1, 2), 0))
+
+    def dots(ax, p, q, k, **kw):
+        """k markers spread along the middle of segment p->q (at most 7, then '+N')"""
+        shown = min(k, 7)
+        for i_ in range(shown):
+            f = 0.2 + 0.6 * (i_ + 0.5) / max(shown, 1)
+            ax.plot(p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1]), zorder=6, **kw)
+        if k > shown:
+            ax.text((p[0] + q[0]) / 2 + 0.05, (p[1] + q[1]) / 2, f"+{k - shown}", fontsize=8, color=kw.get("color", "black"))
+
+    for row, (r, ttl) in enumerate(exs):
+        x, y, zs = r["groups"]
+        Ro = tabs[r["clone"]]["Ro"]
+        ax = fig.add_subplot(gs[row, 0])
         ax.axis("off")
         ax.set_xlim(0, 3)
-        ax.set_ylim(-0.75, 1.3)
+        ax.set_ylim(-0.62, 1.25)
         branch_txt = (f"{24 * r['branch_days']:.1f} hours" if r["branch_days"] < 1 else f"{r['branch_days']:.1f} days")
-        ax.set_title(f"{ttl}: the inner branch lasted {branch_txt} (day {r['day']:.1f})\n"
-                     f"edits on it across 166 tapes: about {r['E_fill']:.0f} expected, {so(r, 'w_XY')} written, "
-                     f"{so(r, 'o_XY')} visible", fontsize=11)
-        for j, (key, pair, third) in enumerate((("XY", (0, 1), 2), ("XZ", (0, 2), 1), ("YZ", (1, 2), 0))):
+        ax.set_title(f"{ttl} — the inner branch lasted {branch_txt} (day {r['day']:.1f}); edits on it across 166 tapes: "
+                     f"about {r['E_fill']:.0f} expected, {so(r, 'w_XY')} written, {so(r, 'o_XY')} visible\n"
+                     f"groups of {r['sizes'][0]}, {r['sizes'][1]} and {r['sizes'][2]} cells"
+                     + ("" if r["clone"] == COUNT_CLONE else f" (another simulated clone, {r['clone']})")
+                     + "; % = share of posterior trees with that order", fontsize=10.5, loc="left")
+        for j, (key, pair, third) in enumerate(PAIRS):
             cx = 0.5 + j
             pos = {pair[0]: cx - 0.3, pair[1]: cx, third: cx + 0.3}
-            ax.plot([cx - 0.3, cx - 0.15, cx], [0, 0.35, 0], color="#374151", lw=2)
-            ax.plot([cx - 0.15, cx + 0.075, cx + 0.3], [0.35, 0.65, 0], color="#374151", lw=2)
-            ax.plot([cx + 0.075, cx + 0.075], [0.65, 0.8], color="#374151", lw=2)
+            inner, top = (cx - 0.15, 0.35), (cx + 0.075, 0.65)
+            ax.plot([cx - 0.3, inner[0], cx], [0, inner[1], 0], color="#374151", lw=2)
+            ax.plot([inner[0], top[0], cx + 0.3], [inner[1], top[1], 0], color="#374151", lw=2)
+            ax.plot([top[0], top[0]], [top[1], 0.8], color="#374151", lw=2)
             for g, gx in pos.items():
                 ax.add_patch(plt.Polygon([(gx, 0), (gx - 0.11, -0.2), (gx + 0.11, -0.2)], color=GROUP_C[g], lw=0))
-                ax.text(gx, -0.25, str(g + 1), ha="center", va="top", fontsize=9)
-            ax.text(cx, 0.95, f"{r['orders'].get(key, 0):.0%}", ha="center", fontsize=17, weight="bold", color=POST_C)
+                ax.text(gx, -0.24, str(g + 1), ha="center", va="top", fontsize=9)
+            # this order's own pairing: its shared edits sit on the inner branch, written once
+            vis, wr = so(r, "o_" + key), so(r, "w_" + key)
+            seq = ["v"] * vis + ["h"] * max(wr - vis, 0)          # one sequence along the branch: visible first, then hidden
+            shown = seq[:7]
+            for i_, kind in enumerate(shown):
+                f = 0.2 + 0.6 * (i_ + 0.5) / len(shown)
+                ax.plot(top[0] + f * (inner[0] - top[0]), top[1] + f * (inner[1] - top[1]), "o", ms=6, zorder=6,
+                        color="black", mfc="black" if kind == "v" else "white", mew=1.2)
+            if len(seq) > 7:
+                ax.text((top[0] + inner[0]) / 2 + 0.05, (top[1] + inner[1]) / 2, f"+{len(seq) - 7}", fontsize=8)
+            # the other pairings' VISIBLE shared edits must be written twice here, once on each group's own branch
+            for key2, pair2, _ in PAIRS:
+                if key2 == key or so(r, "o_" + key2) == 0:
+                    continue
+                for g in pair2:
+                    parent_pt = inner if g in pair else top
+                    dots(ax, parent_pt, (pos[g], 0), so(r, "o_" + key2), marker="x", ms=7, mew=2, color="#dc2626")
+            ax.text(cx, 0.98, f"{r['orders'].get(key, 0):.0%}", ha="center", fontsize=17, weight="bold", color=POST_C)
             if key == "XY":
-                ax.text(cx, -0.55, "★ true", ha="center", fontsize=9.5, weight="bold")
-        ax.text(1.5, 1.22, f"groups of {r['sizes'][0]}, {r['sizes'][1]} and {r['sizes'][2]} cells; % = share of posterior trees",
-                ha="center", fontsize=9, color="#4b5563")
-        ax = fig.add_subplot(gs[1, col])
-        lab = ["1 + 2\n(true)", "1 + 3", "2 + 3"]
-        w = [so(r, k) for k in ("w_XY", "w_XZ", "w_YZ")]
-        o = [so(r, k) for k in ("o_XY", "o_XZ", "o_YZ")]
+                ax.text(cx, -0.5, "★ true", ha="center", fontsize=9.5, weight="bold")
+        # bars
+        ax = fig.add_subplot(gs[row, 1])
+        w = [so(r, "w_" + k) for k, _, _ in PAIRS]
+        o = [so(r, "o_" + k) for k, _, _ in PAIRS]
         xx = np.arange(3)
-        ax.bar(xx - 0.18, w, width=0.34, color="#cbd5e1", label="written on the tapes (truth, before dropout)")
-        ax.bar(xx + 0.18, o, width=0.34, color=POST_C, label="visible in the reads we have")
+        ax.bar(xx - 0.18, w, width=0.34, color="#cbd5e1", label="written (truth, before dropout)")
+        ax.bar(xx + 0.18, o, width=0.34, color=POST_C, label="visible in the reads")
+        top_ = max(max(w + o) * 1.3, 4)
         for i_ in range(3):
-            ax.text(xx[i_] - 0.18, w[i_] + 0.3, str(w[i_]), ha="center", fontsize=10)
-            ax.text(xx[i_] + 0.18, o[i_] + 0.3, str(o[i_]), ha="center", fontsize=10)
-        ax.set_xticks(xx, lab)
-        ax.set_ylabel("shared edits supporting\nthis pairing")
-        ax.set_ylim(0, max(max(w + o) * 1.25, 4))
+            ax.text(xx[i_] - 0.18, w[i_] + top_ * 0.02, str(w[i_]), ha="center", fontsize=10)
+            ax.text(xx[i_] + 0.18, o[i_] + top_ * 0.02, str(o[i_]), ha="center", fontsize=10)
+        ax.set_xticks(xx, ["1 + 2\n(true)", "1 + 3", "2 + 3"])
+        ax.set_ylabel("shared edits")
+        ax.set_ylim(0, top_)
         ax.spines[["top", "right"]].set_visible(False)
-        if col == 0:
+        if row == 0:
             ax.legend(fontsize=8.5, frameon=False, loc="upper right")
-        ax = fig.add_subplot(gs[2, col])
+        # the tapes
+        ax = fig.add_subplot(gs[row, 2])
         ax.axis("off")
         tapes = r["S"]["o_XY"][1] + r["S"]["o_XZ"][1] + r["S"]["o_YZ"][1]
         lines = []
@@ -477,28 +539,48 @@ def figure_evidence(out, clone=COUNT_CLONE, thin_draws=2000, min_group=5):
                 if i_ in pair:
                     sy = sy[:base] + ["[" + "·".join(sy[base:ext]) + "]"] + sy[ext:]
                 return "·".join(sy)
-            lines.append(f"tape {z + 1:3d}   " + "   ".join(f"{i_ + 1}: {show(i_)}" for i_ in range(3)))
-        hdr = ("The evidence itself" + (f" (5 of {len(tapes)} tapes)" if len(tapes) > 5 else "")
-               + ":\ntapes where two groups share an edit\n[in brackets] that the third lacks")
-        ax.text(0.0, 1.0, hdr, fontsize=10, weight="bold", va="top", transform=ax.transAxes)
-        body = "\n".join(lines) if lines else ("none: no tape we can read records which split came first,\n"
+            lines.append(f"tape {z + 1:3d}  " + "  ".join(f"{i_ + 1}: {show(i_)}" for i_ in range(3)))
+        hdr = ("The tapes" + (f" (5 of {len(tapes)})" if len(tapes) > 5 else "")
+               + ": where two groups share an edit [in brackets] that the third lacks")
+        ax.text(0.0, 0.98, hdr, fontsize=10, weight="bold", va="top", transform=ax.transAxes)
+        body = "\n".join(lines) if lines else ("none: no readable tape records which split came first,\n"
                                                "so every order explains the data equally well")
-        ax.text(0.0, 0.62, body, fontsize=8.5, family="monospace", va="top", transform=ax.transAxes)
-        if lines:
-            ax.text(0.0, 0.0, "group reading = the tape prefix every read cell in the group shares; numbers = inserted symbols",
-                    fontsize=8, color="#4b5563", transform=ax.transAxes)
-    fig.suptitle("A split is resolved when edits were written on the branch that defines it — and we can read them", fontsize=13)
+        ax.text(0.0, 0.8, body, fontsize=8.5, family="monospace", va="top", transform=ax.transAxes)
+        if lines and len(tapes) <= 3:
+            meta_, arr_ = truth(r["clone"])
+            Yc = arr_["Y"]
+            allsym = np.concatenate([arr_["sym"][i_, z_, :arr_["D"][i_, z_]] for i_ in range(meta_["n"]) for z_ in range(Yc.shape[1])
+                                     if Yc[i_, z_]])
+            share = np.bincount(allsym) / allsym.size
+            notes = []
+            for z in tapes:
+                rd = [Ro[g][z] for g in (x, y, zs)]
+                base = len(lcp(*rd))
+                pq = next(pq for pq in ((0, 1), (0, 2), (1, 2)) if len(lcp(rd[pq[0]], rd[pq[1]])) > base)
+                s_ = rd[pq[0]][base]
+                notes.append(f"symbol {s_} is {100 * share[s_]:.1f}% of all edits in this clone: a chance match is about "
+                             f"1 in {1 / share[s_]:.0f}")
+            r["coincidence_notes"] = notes
+            ax.text(0.0, 0.8 - 0.09 * (len(lines) + 1), "\n".join(notes), fontsize=9, color="#b91c1c", va="top",
+                    transform=ax.transAxes)
+    fig.text(0.01, 0.005, "Marks on the trees: ● an edit both groups share, written once on the branch they share  ·  ○ written there "
+             "but unreadable (dropout or silencing)  ·  ✕ a visible shared edit this order can only explain by writing the same symbol "
+             "twice, by coincidence (on average about 1 in 60;\nmore often for a common symbol).  Group reading = the tape prefix every read cell in the group shares; "
+             "numbers are inserted symbols.", fontsize=9, color="#374151")
+    fig.suptitle("A split is resolved when edits were written on the branch that defines it — and we can read them", fontsize=14,
+                 y=0.995)
     fig.savefig(FIG / "fig_show_A3_evidence.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
-    # --- figure 2: every split in the clone
+    # --- figure 2: every split in S0603
     fig, ax = plt.subplots(figsize=(7.2, 4.8))
     xo = np.array([so(r, "o_XY") for r in rows])
     yp = np.array([r["p_clade"] for r in rows])
     jit = np.random.default_rng(0).uniform(-0.25, 0.25, len(xo))
     ax.scatter(np.log1p(xo) + jit * 0.15, yp, s=16, color=POST_C, alpha=0.55, lw=0)
-    for r, lab_ in ((low, "low example"), (high, "high example")):
-        ax.scatter(np.log1p(so(r, "o_XY")), r["p_clade"], s=90, facecolor="none", edgecolor="black", lw=1.6)
-        ax.annotate(lab_, (np.log1p(so(r, "o_XY")), r["p_clade"]), xytext=(8, -14), textcoords="offset points", fontsize=9)
+    for r, lab_ in ((low, "low example"), (mid, "intermediate example"), (high, "high example")):
+        if r is not None and r["clone"] == COUNT_CLONE:
+            ax.scatter(np.log1p(so(r, "o_XY")), r["p_clade"], s=90, facecolor="none", edgecolor="black", lw=1.6)
+            ax.annotate(lab_, (np.log1p(so(r, "o_XY")), r["p_clade"]), xytext=(8, -14), textcoords="offset points", fontsize=9)
     tk = [0, 1, 2, 5, 10, 20, 50, 100]
     ax.set_xticks(np.log1p(tk), [str(t) for t in tk])
     ax.set_xlabel("visible edits that define the split\n(shared by its two sides, absent from its sister group)")
@@ -509,6 +591,7 @@ def figure_evidence(out, clone=COUNT_CLONE, thin_draws=2000, min_group=5):
     fig.tight_layout()
     fig.savefig(FIG / "fig_show_A3_all_splits.png", dpi=200)
     plt.close(fig)
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # B, C: dating
@@ -626,10 +709,13 @@ def main():
     if a.mode == "evidence":
         figure_evidence(out)
         (ROOT / "results" / "showcase.json").write_text(json.dumps(out, indent=1, default=float))
-        print(json.dumps({k: v for k, v in out["A3"].items() if k not in ("low", "high")}, indent=1))
-        for k in ("low", "high"):
+        print(json.dumps({k: v for k, v in out["A3"].items() if k not in ("low", "high", "mid")}, indent=1))
+        for k in ("low", "mid", "high"):
             r = out["A3"][k]
-            print(k, r["node"], r["sizes"], "p", round(r["p_clade"], 3), "orders", {a_: round(b_, 3) for a_, b_ in r["orders"].items()},
+            if r is None:
+                print(k, "none found")
+                continue
+            print(k, r["clone"], r["node"], r["sizes"], "p", round(r["p_clade"], 3), "orders", {a_: round(b_, 3) for a_, b_ in r["orders"].items()},
                   "S", {a_: b_[0] for a_, b_ in r["S"].items()}, "E", round(r["E_fill"], 1), "branch d", round(r["branch_days"], 3))
         return
     figure_A(out)
