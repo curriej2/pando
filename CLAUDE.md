@@ -174,6 +174,55 @@ the **symbol-depletion test** of row A9's untested *trans* limb. |
 
 ## Live threads (priority order)
 
+0-PIPE. **⭐⭐ 2026-11-02 — THE REFEREE-RESPONSE PROGRAMME IS OPEN; THE PARK PIPELINE IS TRACED TO SOURCE. NO COMPUTE.**
+   **Read `notes/foundation_questions.md` FIRST** (Q0–Q5, the claim tiers, the $S_2$/$S_3$ estimator, the assumption
+   table, five recorded corrections, and the ordered to-do). Then **`notes/pipeline_trace.md`** (how the data was made:
+   wet lab → 3 libraries → Cell Ranger → `Step1a` → `Step5` → edit table; **§8 = every decision point, §10 = the disk
+   census, §11 = six figures worth drawing**). Companions: `notes/claim_audit.md` (Q4, ✅ complete), `notes/q0_draft.md`,
+   `notes/reviewer_map.md`. Log: 2026-11-02. Code read at `github.com/choi-junhong/lung-xenograft-lineage`
+   (Zenodo 10.5281/zenodo.21875723 = **code only, no data**).
+   ⭐⭐ **The tapes are never aligned.** One cDNA pool → three libraries split **by amplicon size**; GEX + ClonalBC on
+   NovaSeq (R2 = 90), **TAPE on AVITI24 at R2 = 260**, ~20,000 / 2,000 / **15,000** reads per cell. Cell Ranger v9.0.1
+   adds the constructs as **custom features** (`fx:Z:TAPE_TargetBC`, corrected `CB`/`UB`); `Step1a` ignores alignment and
+   **string-matches** the cassette. ⇒ **TAPE recovery is governed by the TAPE library's depth, and the cell set is a
+   TRANSCRIPTOME filter applied to tape data.**
+   ⭐⭐ **The "None" degeneracy is a FORMAT artefact, not an assay limit.** Raw tables separate captured-unedited
+   (`Site1` empty) / unparsed (`NA`×6, `monomer_num=1`) / not-captured (no row); `Step5` stage 5's `fillna("None")`
+   flattens them. **Park's own `Step7a` already uses the split**, reading `*_TAPE_filtered.csv`. ⇒ the zero-truncation
+   apparatus is unnecessary one file upstream. ⚠⚠ **But unparsed rows are NOT capture failures** (`n_UMI` 19 and 37 in
+   the two inspected, both the SAME TargetBC) — if parse failure is tape-specific it is manufactured near-constant
+   dropout, the shape that would inflate $\rho_{\rm tape}=0.25$ and mimic heritable loss in row A9. **Two rows is not a
+   measurement — quantifying it is a proposal, and it bears on RECORDED numbers.**
+   ⭐⭐ **`f_rescale = 1.0839` IS our censoring arrow $\bar E = E/(1-e^{-\mu})$, fitted as a constant.** It conflates
+   undetected TargetBC (capture, ~constant, most of $f$) with unedited tape ($e^{-\mu(t)}$, **not** constant; ours =
+   1.0615/1.0101/1.0045 at d10/24/45). Their own `f_check` drifts **0.74%** (d24 1.0871 → d45 1.0791) against the
+   **0.56%** truncation alone predicts ⇒ their constancy evidence is weak. **Constructive fix: split $f$ into
+   capture × truncation from our $\hat\mu$.** ⭐ Their published fit is in the repo (`demo/tree_input/clock/clock_params.json`:
+   $A$ 4.9553, $\tau$ 10.7089, CIs, fit points, held-out in-vivo) — **do not re-derive it.**
+   **⚠⚠ FOUR CORRECTIONS (mine; no recorded number moves, two claims die):** (i) the bulk series is **days 17–45** — it
+   does **NOT** supply the day-0–10 denominator, and **nothing measures anything before day 10**, so the steepest quarter
+   of Park's clock is extrapolation (a Q1 result needing no data); (ii) `monomer_num` 7–12 is probably a **parser
+   artefact** (sliding window keeps every overlapping ≤2-mismatch hit) — I had called it the biggest gain from the raw
+   layer; it survives only as a defect check, and over-splitting emits empty sites that read as unedited ⇒ $\hat\mu$
+   biased **down**; (iii) "arms differ 2–6× in depth" used the **GEX** block — tape recovery is the **`Custom:` block
+   (cols 21–34)** of `metrics_summary.csv`, **never read**, on disk for all 16 captures; (iv) depth-0 censoring is a
+   format feature, not an assay feature.
+   ⚑ **New untested mechanism:** size-based library separation + PCR favouring short products ⇒ $\hat\mu$ biased down,
+   more at d45 than d10. With Poisson, $N{=}6$ and the alphabet threshold that is **four independent mechanisms all
+   pushing the same way ⇒ $S_3 = 0.25$ is more likely a LOWER bound on the rate than an upper one.**
+   **⚠⚠ Disk census:** BAMs, `TAPE_raw` CSVs, `metrics_summary.csv`, `molecule_info.h5` and the Seurat `.rds` are all
+   present. **`*_TAPE_filtered.csv` (full `/data1/choij10` scan: zero hits) and `0_BulkAmplicon/*` are absent.** The lab
+   copy **does not match the published 16 captures** — Mouse3 has 2 of 3 members, Initial only A1 at the final version,
+   Mouse2 carries a **fourth capture (R1-4) not in the published group**, and **Mouse4 is fully processed and excluded.**
+   ⭐⭐ **`TAPE_filtered` is RECONSTRUCTABLE without asking anyone** — Step5's only missing input is the Seurat cell list,
+   and **the EditTable's row index IS that cell set**; the round-trip (pivot and compare cell-for-cell) is a free,
+   decisive pass/fail that also settles which processing version fed the published tables. Clean for Mouse1/Mouse2/Subclone.
+   **⇒ NEXT, each its own proposal: (1) read the `Custom:` columns; (2) the `TAPE_filtered` reconstruction + round-trip;
+   (3) quantify the high-UMI unparsed rows; (4) Q0 Step 0 with the rung-2 amendment; (5) Legs 1–2.**
+   **Requests sent 2026-11-02:** permission for the `iris` directory + the BAMs. **Still genuinely absent: `0_BulkAmplicon/*`.**
+   **⏸ Justin's next session is a TEACHING pass** — visualise the wet-lab library generation and the script chain to the
+   edit table, with figures (`pipeline_trace.md` §11). **No compute until that is done.**
+
 0-BENCH. **⭐⭐ 2026-10-26 — BENCHMARK CHAINS FINISHED; FIRST READ + PRESENTATION SHOWCASE (README "Ours … FIRST READ", "Showcase").** ⚠⚠ ρ×10 / ×0.1 shift liver-ancestor dates by 1.5–3.2 d, beyond their stated half-widths (1.0–1.7 d), excluding the truth in 4/4 ⇒ Park dating needs ρ sampled or bracketed. *(Earlier, 2026-10-23/24 — MIGRATION BENCHMARK RUNNING.)* `analyses/2026-10_migration-benchmark` (CLAUDE.md = run record, README = findings); design engine CLAUDE.md §12–§13. Park: 96.0% correct counts on 1,200 clones; dating over-confident on early seedings (coverage 30–90%). Ours: 96 counting + 48 dating chains (oracle tree prior + $\rho$×10 / ×0.1 bracket), k = 166, 11.8 s/iteration, end ≈ 22:50 Sun 2026-10-25. **⇒ NEXT: counting / near-optimal report script; posterior-over-trees figures (proposal); then results.** T2 (sampled r, c) to be designed separately.
 0. **⭐ Figure programme for PI presentations** (`analyses/2026-08_park-compatibility`, **figs 1–3
    done**; fig 3 is five standalone panels a–e, deliberately *not* composed into a grid).

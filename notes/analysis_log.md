@@ -2305,3 +2305,93 @@ Dating views (D1–D4, clock shape known): D2 calibration — painted clones 50/
 (3,407 nodes): honest; grafted 40/65/83% (over-confident); wrong ρ ×10 / ×0.1: 17/35/54% and 11/25/44%, biased late / early.
 ⚠⚠ Interval honesty depends on the tree prior; ρ must be sampled or bracketed for real data. ⚠⚠ D1/D3/D4 failed their rules:
 date width does NOT track total edits on adjacent branches (Spearman +0.15) — hypothesis wrong, figures withdrawn, re-proposal owed.
+
+## 2026-11-02 — the capture and analysis pipeline traced to source. NO COMPUTE
+
+Justin's ask: understand what the raw reads would add before requesting them. Answer required
+reading the pipeline, so the session became a full trace. **New notes: `notes/pipeline_trace.md`
+(the trace, 11 sections, with the decision-point table §8 and the figure list §11) and
+`notes/foundation_questions.md` (Q0–Q5 in one place — they had existed only in conversation).**
+Sources: `github.com/choi-junhong/lung-xenograft-lineage` (Zenodo 10.5281/zenodo.21875723 — **code
+only**, no data), Jihye's `/data1/choij10/jihye/Cancer_Lineage/`, the paper Methods.
+
+⭐⭐ **The tapes are never aligned.** One cDNA pool → three libraries **split by amplicon size** →
+GEX + ClonalBC on NovaSeq (R2 = 90), **TAPE on AVITI24 at R2 = 260**, median ~20,000 / 2,000 /
+**15,000** reads per cell. Cell Ranger v9.0.1 adds the constructs as **custom features**, so recorder
+reads carry `fx:Z:TAPE_TargetBC` with corrected `CB`/`UB`; `Step1a` then ignores alignment entirely
+and parses `read.query_sequence` by **string matching** (flanks, `CATGCCCAAA`+10 nt TargetBC,
+≤2-mismatch copies of the 14-nt monomer, inserts = what lies between). **The BAM is a tagged read
+container; the biology comes out of a regex.**
+
+⭐⭐ **The "None" degeneracy is a format artefact, not an assay limit.** The raw tables separate
+three cases — row present with `Site1` empty (**captured, unedited**), row present with six `NA`
+and `monomer_num=1` (**TargetBC seen, array unparsed**), and **no row** (not captured) — and
+`Step5` stage 5's `fillna("None")` flattens all three. **Park's own `Step7a` already uses the split**
+(docstring: `""` = detected but unedited, `NaN` = not detected), reading `*_TAPE_filtered.csv`, not
+the edit table. ⇒ our zero-truncation apparatus is unnecessary one file upstream.
+⚠⚠ **But the unparsed rows are NOT capture failures** — the two inspected carry `n_UMI` 19 and 37,
+far above the floor, and both carried the **same** TargetBC. If parse failure is tape-specific it is
+a manufactured near-constant dropout column — the exact shape that would inflate $\rho_{\rm tape}=0.25$
+and could masquerade as heritable loss in row A9. **Two rows is not a measurement; quantifying it is
+a proposal and it bears on recorded numbers.**
+
+⭐ **The filter stack, fully reconstructed** (`pipeline_trace.md` §5, §8): stage 0 cell set =
+**transcriptome** QC + Scrublet applied to tape data; stage 1 = 166 curated TargetBCs (hard-coded);
+stage 2 = **winner-take-all on `n_UMI`** (where `n_UMI` and allele structure die); stage 3 **inert**
+(both thresholds 0); stage 4 `TBC_COUNT_THRESHOLD = 100`; stage 5 pivot + `fillna`.
+⚠⚠ Stage 4 is hard-coded **100 for every group** but the paper says **≥100 Initial/Subclone, ≥20
+mice** — the deposited code does not reproduce the published mouse tables as written.
+
+⭐⭐ **`f_rescale = 1.0839` is our censoring arrow $\bar E = E/(1-e^{-\mu})$, fitted as a constant.**
+Park state the cold-tape fraction is "time-invariant over this window". It conflates **undetected
+TargetBC** (capture, ~constant, and must be most of $f$ since $1.084\gg1.01$) with **unedited tape**
+($e^{-\mu(t)}$, *not* constant). [DERIVED, from our $\hat\mu$] $1/(1-e^{-\mu})$ = 1.0615 / 1.0101 /
+1.0045 at days 10/24/45. Their own `f_check`: day-24 1.0871 vs day-45 1.0791, a **0.74%** drift
+against the **0.56%** the truncation term alone predicts — same order, same direction ⇒ "close
+agreement is the evidence for constancy" is weaker than it reads. **Constructive fix available:
+split $f$ into capture × truncation using our per-tape $\hat\mu$.**
+⭐ Free cross-validation: their convention ("mean depth over tapes with ≥1 edit, censored at 6") is
+**identical to our zero-truncated rung 3**, so their $E(10)=3.028$ and our $\hat\mu=2.848$ are
+directly comparable. Their full published fit is in the repo at `demo/tree_input/clock/clock_params.json`
+($A$ 4.9553, $\tau$ 10.7089, CIs, fit points, held-out in-vivo) — **we need not re-derive it.**
+
+**FOUR CORRECTIONS, all mine, none moving a recorded number but two killing a claim I had made:**
+(i) ⚠⚠ the bulk amplicon series is **days 17/24/31/38/45** — it does **not** supply the day-0–10
+denominator, as I had said; **there is no measurement of any kind before day 10**, so the steepest
+quarter of Park's clock is extrapolation from the functional form (a Q1 result needing no data).
+(ii) ⚠⚠ `monomer_num` 7–12 is probably a **parser artefact** — `find_mutated_monomer` slides over
+*every* offset and keeps *every* ≤2-mismatch hit, so overlapping hits both count. I had called it the
+biggest gain from the raw layer; the prior has flipped. It survives as a defect check, and a sharper
+one: `re.split` on overlapping matches emits empty sites that read as **unedited**, biasing $\hat\mu$
+**down**. (iii) ⚠ "arms differ 2–6× in sequencing depth" used the **GEX** block of
+`metrics_summary.csv`; tape recovery is governed by the **`Custom:` block (cols 21–34)**, never read,
+on disk for all 16 captures. (iv) ⚠ depth-0 censoring is a **format** feature, not an assay feature.
+
+⚑ **New untested mechanism:** libraries are separated **by amplicon size** and PCR favours short
+products, so shallow tapes may amplify better ⇒ $\hat\mu$ biased **down**, more at day 45 than day 10
+⇒ **overstates the decline**. With Poisson, $N{=}6$ and the alphabet threshold, that is **four
+independent mechanisms all pushing the same way**: $S_3 = 0.25$ is more likely a lower bound on the
+rate than an upper one.
+
+**Disk census** (`pipeline_trace.md` §10). Present: BAMs + `.bai` every capture, `TAPE_raw` CSVs,
+`metrics_summary.csv`, `molecule_info.h5`, the integrated Seurat `.rds`. **Absent everywhere under
+`/data1/choij10`: `*_TAPE_filtered.csv` (full scan, zero hits) and `0_BulkAmplicon/*`** (also not in
+the Zenodo deposit). ⚠⚠ **The lab copy does not match the published 16 captures** — Mouse3 has 2 of
+3 members, Initial has 3 channels with only A1 at the final processing version, Mouse2 carries a
+**fourth capture (R1-4) absent from the published group**, and **Mouse4 is fully processed and
+excluded**.
+⭐⭐ **`TAPE_filtered` is reconstructable without asking anyone**: Step5's only missing input is the
+Seurat cell list, and **the EditTable's row index *is* that cell set** (stage 0 ∩ stage 4). Take
+`TAPE_raw`, build `CellID`, intersect, restrict to the 166, take max-`n_UMI` per (cell, tape).
+**Pass/fail is free and decisive — pivot and compare cell-for-cell against the EditTable we hold; an
+exact match also confirms which processing version fed the published tables.** Clean for Mouse1,
+Mouse2, Subclone; uncertain for Mouse3 and Initial. *(Proposal owed.)*
+
+**⇒ NEXT, each its own proposal:** (1) read the `Custom:` columns; (2) the `TAPE_filtered`
+reconstruction with the round-trip check; (3) quantify the high-UMI unparsed rows; (4) Q0 Step 0
+re-posted with the rung-2 amendment; (5) Legs 1–2 once the UMI layer is in hand.
+**Requests sent 2026-11-02:** permission for the `iris` directory + the BAMs. **Still genuinely
+absent: `0_BulkAmplicon/*`.**
+**⭐ Justin's next session is a TEACHING pass** — visualise the wet-lab library generation and the
+script chain to the edit table, with figures; `pipeline_trace.md` §11 lists the six figures worth
+drawing. No compute until that is done.
