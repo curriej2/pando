@@ -1,0 +1,150 @@
+{
+ "group": "Subclone",
+ "T": 100,
+ "members": [
+  "Subclone_1",
+  "Subclone_2"
+ ],
+ "raw_files": {
+  "Subclone_1": "20250701_output_CL250515A1_Subclone1_TAPE-from-BAM_6th-ins_trimmed_fx-filter_UMI2_PJH.csv",
+  "Subclone_2": "20250701_output_CL250515A2_Subclone2_TAPE-from-BAM_6th-ins_trimmed_fx-filter_UMI2_PJH.csv"
+ },
+ "cellranger_called_cells": {
+  "Subclone_1": 23857,
+  "Subclone_2": 23303
+ },
+ "funnel": {
+  "R_raw": {
+   "rows": 15925138,
+   "cells": 145858,
+   "entries": 8554581
+  },
+  "C_called": {
+   "rows": 15717542,
+   "cells": 46629,
+   "entries": 8367311
+  },
+  "S1_166_tapes": {
+   "rows": 8848236,
+   "cells": 46620,
+   "entries": 5520995
+  },
+  "S2_winner": {
+   "rows": 5520995,
+   "cells": 46620,
+   "entries": 5520995
+  },
+  "S4_tape_floor": {
+   "cells": 39579,
+   "entries": 5171669,
+   "T": 100
+  },
+  "F_ours": {
+   "cells": 39606
+  }
+ },
+ "checks": {
+  "F_not_in_C": 0,
+  "F_not_in_S4": 32,
+  "min_nz_over_F": 1,
+  "F_with_nz_below_100": 32,
+  "stage0_removed_within_C_S4": 5,
+  "subset_holds": false,
+  "F_not_in_S4_cBC_key": 0
+ },
+ "gate": {
+  "cBC": {
+   "rows_missing_from_rebuild": 0,
+   "extra_rows_in_rebuild": 0,
+   "columns_identical": true,
+   "mismatched_entries": 0,
+   "total_site_entries": 39447576,
+   "PASS": true
+  },
+  "CellID": {
+   "rows_missing_from_rebuild": 0,
+   "extra_rows_in_rebuild": 0,
+   "columns_identical": true,
+   "mismatched_entries": 55722,
+   "total_site_entries": 39447576,
+   "PASS": false
+  }
+ },
+ "gate_pass": true,
+ "decomposition": {
+  "CellID": {
+   "entries": 6574596,
+   "N_not_captured": 1401867,
+   "U_unedited": 37768,
+   "P_unparsed": 300,
+   "Pstar_call_erased": 79,
+   "E_edited": 5134661,
+   "all_none": 1439935,
+   "pi_N": 0.9735626955383403,
+   "pi_U": 0.026228961723966708,
+   "pi_P": 0.00020834273769302088,
+   "pi_Pstar": 5.486358759249549e-05,
+   "pi_U_plus_P": 0.026437304461659726,
+   "unedited_share_of_captured": 0.0073017918660652475,
+   "n_UMI_P_winners": {
+    "q25": 2.0,
+    "median": 9.0,
+    "q75": 17.0,
+    "n": 300
+   },
+   "n_UMI_E_winners": {
+    "q25": 5.0,
+    "median": 8.0,
+    "q75": 12.0,
+    "n": 5134661
+   },
+   "n_UMI_U_winners": {
+    "q25": 4.0,
+    "median": 7.0,
+    "q75": 12.0,
+    "n": 37768
+   }
+  },
+  "cBC": {
+   "entries": 6574596,
+   "N_not_captured": 1414464,
+   "U_unedited": 37685,
+   "P_unparsed": 299,
+   "Pstar_call_erased": 79,
+   "E_edited": 5122148,
+   "all_none": 1452448,
+   "pi_N": 0.9738482892330741,
+   "pi_U": 0.025945851417744387,
+   "pi_P": 0.00020585934918151974,
+   "pi_Pstar": 5.4390931723545355e-05,
+   "pi_U_plus_P": 0.026151710766925906,
+   "unedited_share_of_captured": 0.007303530947610127,
+   "n_UMI_P_winners": {
+    "q25": 2.0,
+    "median": 9.0,
+    "q75": 17.0,
+    "n": 299
+   },
+   "n_UMI_E_winners": {
+    "q25": 5.0,
+    "median": 8.0,
+    "q75": 12.0,
+    "n": 5122148
+   },
+   "n_UMI_U_winners": {
+    "q25": 4.0,
+    "median": 7.0,
+    "q75": 12.0,
+    "n": 37685
+   }
+  },
+  "edit_table_all_none_entries": 1452448,
+  "exp_minus_mu_hat": 0.010041788933131934,
+  "mu_hat_used": 4.601
+ },
+ "F_cells_sharing_cBC_across_captures": 264,
+ "n_tapes": 166,
+ "runtime_s": 245.1,
+ "maxrss_GB": 19.51,
+ "pandas": "2.3.3"
+}

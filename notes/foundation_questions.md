@@ -179,6 +179,13 @@ is more likely a lower bound on the rate than an upper one. Worth knowing before
    $\hat\mu$ **down**.
 4. ⚠ **"Arms differ 2–6× in sequencing depth" used the wrong library.** That is the GEX block of
    `metrics_summary.csv`. Tape recovery is governed by the `Custom:` block (cols 21–34), never read.
+3b. ⚠⚠ **Correction to 3, same day (teaching fig 2):** Park's parser, run unmodified on synthetic
+   reads, **never over-counts on a clean 6-site array** (exhaustive over 256 symbols × 6 positions).
+   ⇒ `monomer_num` on a clean read is the array's site count, and values ≠ 6 point to **real array
+   variants** after all. ⚠⚠ This opens a **competing explanation for $A = 4.96 < N = 6$**: short
+   arrays saturate below 6, just as heterogeneous rates do. "A < N ⇒ rate heterogeneity" (R1.1b,
+   §H.9) is **not safe to quote** until per-tape array length is tabulated. Details:
+   `pipeline_trace.md` §3 box. Assumption 2 (§4) gains a measurable component.
 5. ⚠ **Depth-0 censoring is not a hard feature of the assay** — it is a feature of the *EditTable
    format*, reversible one file upstream (`notes/pipeline_trace.md` §4).
 
@@ -188,10 +195,10 @@ is more likely a lower bound on the rate than an upper one. Worth knowing before
 
 1. **Read the `Custom:` columns** of the 16 `metrics_summary.csv` files. Cheapest item in the
    programme; corrects a premise. *(Own proposal.)*
-2. **Reconstruct `{group}_TAPE_filtered.csv`** from `TAPE_raw` ∩ the EditTable's cell index, with
+2. ✅ *(done 2026-11-03 inside fig 4: gate PASS for Mouse1/2/3 + Subclone, Initial fails)* **Reconstruct `{group}_TAPE_filtered.csv`** from `TAPE_raw` ∩ the EditTable's cell index, with
    the EditTable round-trip as the pre-specified pass/fail. Removes the depth-0 censoring problem
    outright and answers the processing-version provenance question. *(Own proposal; `pipeline_trace.md` §10.)*
-3. **Quantify the high-UMI unparsed rows** — share of missing entries, concentration by TargetBC.
+3. ✅ *(closed by magnitude 2026-11-03: unparsed ≤ 0.12% of all-None entries, ordinary UMI depth)* **Quantify the high-UMI unparsed rows** — share of missing entries, concentration by TargetBC.
    Ranks high because it bears on **recorded** numbers (the tape axis, row A9). *(Own proposal.)*
 4. **Step 0 of Q0**, re-posted with the rung-2 amendment. Free; runs on the edit tables alone.
 5. Q0 Legs 1–2, once the UMI layer is in hand.
@@ -201,3 +208,11 @@ BAMs. **Still needed and genuinely absent: `0_BulkAmplicon/TAPE_Amplicon_{Global
 Standing questions for Jihye Park: what Mouse 4 is and why excluded; the fourth Mouse2 capture
 (R1-4) absent from the published group; the per-group `TBC_COUNT_THRESHOLD` actually used (code says
 100 for all, paper says 20 for mice); mouse $\rho$.
+
+> ⚠ **Update 2026-11-03 (pipeline-trace figs 4–5): the standing questions above are partly answered.**
+> Read permission granted 2026-11-02 (READ-ONLY). *Answered by data:* the threshold actually used is
+> **20 for the mice, 100 for Initial/Subclone** (the rebuild reproduces our tables exactly at those values);
+> "Mouse 4" is the **published Mouse3**, so ask instead why **lab-Mouse3 (A7-8) and Initial channel C1** were
+> excluded. The R1-4 captures (Mouse2 A11, 3 barcodes; lab-Mouse4 A15, 13 barcodes) are near-empty, so their
+> exclusion needs no explanation. *Still open:* the excluded mouse and C1; mouse ρ; the bulk amplicon files
+> (⇒ ask for the **GEO GSE339406 reviewer token**, which covers them and `5_TAPE/`).

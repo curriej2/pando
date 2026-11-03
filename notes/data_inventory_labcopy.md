@@ -1,7 +1,7 @@
 # Inventory: `/data1/choij10/jihye/Cancer_Lineage/` (read-only survey, 2026-10-31)
 
 Surveyed for the editing-rate / recording-capacity question. **Nothing was moved, copied or modified.**
-⚠ This is Jihye Park's working directory. Read access is not permission to use — clear it with her and
+✅ **2026-11-02: read permission granted (READ-ONLY; never write/delete/edit there).** ⚠ This is Jihye Park's working directory. Read access is not permission to use — clear it with her and
 Junhong before anything here enters an analysis.
 
 Companion: `notes/reviewer_map.md` (which referee comment each item serves).
@@ -23,7 +23,7 @@ Companion: `notes/reviewer_map.md` (which referee comment each item serves).
 
 ⭐ **Mouse 4 is complete**: 4 libraries, including a liver sample (A16, 760 cells), with TAPE-from-BAM,
 ClonalBC, distance matrices and edit tables all present. Referees 2 and 3 both object to the study
-resting on three mice and effectively two clones. **Why Mouse 4 was excluded is the first thing to ask.**
+resting on three mice and effectively two clones. **Why Mouse 4 was excluded is the first thing to ask.** ⚠⚠ *Corrected 2026-11-02: lab "Mouse4" is the PUBLISHED Mouse3 (barcode match); the excluded mouse is lab "Mouse3" (A7-8). See `pipeline_trace.md` §10.*
 
 ---
 
@@ -211,7 +211,7 @@ error direction.
 
 **To ask Jihye Park:**
 - Permission to use this tree at all, and which copy is canonical (this vs. the Dropbox).
-- ⭐ What Mouse 4 is and why it is not in the paper.
+- ⭐ What Mouse 4 is and why it is not in the paper. ⚠ *Corrected: ask why lab-Mouse3 (A7-8) and Initial C1 were excluded.*
 - The per-arm edit-table filter settings actually used for the published analysis.
 - Whether `TAPE_Amplicon_Detailed_Counts.csv` (the bulk per-tape clock series) can be released — still
   the one thing that would constrain the clock *shape*, and still absent here.

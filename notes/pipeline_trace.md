@@ -6,13 +6,44 @@ claim is tagged with which:
 - **[CODE]** `github.com/choi-junhong/lung-xenograft-lineage` (Zenodo DOI 10.5281/zenodo.21875723;
   the deposit is **code only** — one 1.2 MB zip, no data).
 - **[DISK]** `/data1/choij10/jihye/Cancer_Lineage/` — Jihye Park's working directory.
-  ⚠ Read access is not permission to use. Request sent 2026-11-02.
+  ✅ Permission to read granted 2026-11-02. READ-ONLY: never write, delete or edit there.
 - **[MS]** `refs/metastasis_lineage_recording.pdf`, Methods.
 - **[DERIVED]** our own arithmetic, marked where it has not been verified against their numbers.
 
 Purpose: a reader should be able to follow one read from the flow cell to a cell in the edit table,
 and see every point where a threshold or a definition was chosen. §8 lists the decision points in
 one table; §9 lists what each stage destroys.
+
+> ### ⚠ CORRECTIONS 2026-11-02 (later the same day), from Park's `steps.tsv`, `config.yaml` and the `Step7a` header
+>
+> Read from the local clone `/data1/choij10/justin/tools/lung-xenograft-lineage` (@01b7629). No
+> recorded number moves. One planned proposal is reframed; one blocker is partly settled.
+>
+> 1. **§5 stage 4 / §8 D12 is not "unreconciled".** Park's own `Step7a` header says the deposited
+>    `Step5` wrote every EditTable at `tbc_count ≥ 100`. The published analysis used **20 for the
+>    mice** (`config.yaml` `tbc_count_threshold_by_group`: Initial/Subclone 100, else 20), and
+>    `Step7a` **rebuilds** the edit table from `*_TAPE_raw.csv` at that threshold instead of reading
+>    the EditTable. Their stated reason: at ≥100 the three dated clones keep 89/153/136 cells instead
+>    of the published 154/210/177. ⇒ The published trees do not come from the deposited EditTables.
+> 2. **§5 stage 3 / §8 D11 "inert" holds for the deposited code only.** `config.yaml`: entropy
+>    threshold 0 "*published run used 2*", cell-count threshold 0 "*published run used 10*",
+>    matching the lab filenames `Ent2-CBC10-TBC20`. Whether it removes anything in practice is
+>    unmeasured (our tables keep all 166 tapes).
+> 3. **Our held EditTables are probably not the deposited ones.** Check probe on
+>    `data/cancer_metastasis/Mouse3_EditTable_filtered.csv` (2,904 cells): the fewest tapes with an
+>    edited Site1 in any cell is **1** and the 5th percentile is **25**. That counts *edited* tapes, a
+>    lower bound on recovered ones because "None" also covers captured-unedited tapes. But at
+>    ~5.4 edits/tape a captured tape is almost never unedited, so such cells could not have passed
+>    a ≥100-recovered filter. The §10 round-trip is still decisive, because it keys on our row
+>    index rather than on any threshold. "Which version?" now has several candidate answers.
+> 4. **§6/§10 "absent" ⇒ "deposited, not yet public".** The repo README lists `0_BulkAmplicon/` and
+>    `5_TAPE/` (incl. per-group long `TAPE_filtered` tables) under **GEO GSE339406**, which is
+>    private under review (engine CLAUDE.md, line ~1024). ⇒ **Ask for the GEO reviewer token**: one
+>    request instead of several file requests, and it unblocks Q0 Leg 3.
+> 5. **Dated-clone cell counts** (blocker in CLAUDE.md 0-SAMPLING): `config.yaml` `dated_clones`
+>    gives Mouse2 GCATTAGCGA 154 (153 after the collision screen), Mouse3 GCATTAGCGA 210 (208),
+>    Mouse3 TTTGGAAACC 177 (176). This matches two of Justin's 153/208/229; the third does not match.
+>    Unreconciled against the paper.
 
 ---
 
@@ -59,6 +90,26 @@ same GEM, reverse-transcribed into the same cDNA, and then **split out by size**
 ⭐ **R2 = 260 bp on the TAPE library** is the design constraint that matters: the read must span the
 whole array (TargetBC + six monomers + whatever was inserted between them) in one piece. That is why
 the tape goes on a different instrument from everything else.
+
+**The constructs, as captured** [MS, "Plasmid design and cloning"; added 2026-11-02]:
+
+| transcript | promoter | barcode flanks | captured? |
+|---|---|---|---|
+| endogenous mRNA | — | — | poly(A) |
+| `PB-U6-pegRNA-NNNNGGA-EF1a-mRFP-TAPE-TargetBC` → **mRFP–TAPE** | EF1a (Pol II) | array + 10-nt TargetBC between **Read2N** and **CS1** | yes (CS1 and/or poly(A) — route not stated†) |
+| same plasmid → **pegRNA** | **U6 (Pol III)** | none described | **inferred no**† (no poly(A), no capture sequence) ⇒ consistent with the TargetBC→symbol map being unknown (thread 0b) |
+| `pLenti-EF1a-Puro-P2A-Luciferase-ClonalBC-WPRE` → **Puro–Luc–ClonalBC** | EF1a | 10-nt ClonalBC between **Read2N** and **CS1** | yes |
+
+In R2's reading direction the TAPE read is: `CGGCCGCGGA`+first monomer (flank) → array (sites
+between monomer copies) → `TGATGGTGACTACATCTA` (array end) → `CATGCCCAAA` → **TargetBC** →
+`GCTTTAAGGC` [CODE `Step1a`]. Both flanks must be in one read, so the amplicon cannot have been
+fragmented. That is the reason for R2 = 260.
+
+⚑ The Methods' "separate three libraries by amplicon size" is stronger than the standard 10x step
+2.3, which is a two-way split (long cDNA vs short feature products)†. How TAPE and ClonalBC part is
+not stated: by size, or only by their different construction PCRs.
+
+**Teaching figure 1 built:** `analyses/2026-11_pipeline-trace/figures/p1_library_generation.png`.
 
 **⇒ Three consequences we had not been carrying.**
 
@@ -108,7 +159,60 @@ count distinct UMIs per (cBC, TargetBC, site tuple, monomer_num); emit if n_UMI 
 Output `{sample}_TAPE_raw.csv`:
 `cBC, TargetBC, Site1..Site6, n_reads, n_UMI, monomer_num, note`
 
-⚠⚠ **`monomer_num` is an upper bound, not an array length.** `find_mutated_monomer` slides a 14-nt
+> ### ⚠⚠ CORRECTION 2026-11-02 (teaching fig 2) — the paragraph below is WRONG in its mechanism
+>
+> Checked by importing Park's `Step1a.process_chunk` unmodified and running it on synthetic reads
+> built from its own constants (`analyses/2026-11_pipeline-trace/src/02_fig_one_read.py`). On a
+> **clean 6-site array** the sliding window **never** over-counts. Unedited → six `""`,
+> `monomer_num` = 6. All 256 symbols × 6 site positions → `monomer_num` = 6 and the site returned
+> intact. A 14-nt window can touch at most one 7-nt insert, so this is exhaustive for clean reads:
+> the monomer has no ≤2-mismatch self-overlap and no insert creates one. ⇒ **`monomer_num` on a
+> clean read IS the array's site count.** Values ≠ 6 need an array that is not the 6-site design
+> (contracted / extended integrations, a monomer carrying ≥3 errors) or a damaged read. The
+> "over-split → empty site → $\hat\mu$ biased down" mechanism **does not fire** on designed reads.
+> This reverses correction (iii) of `foundation_questions.md` §5 (item 3) back toward "real array
+> variants".
+>
+> Two consequences, neither measured:
+> - ⚠⚠ **A competing explanation for $A = 4.96 < N = 6$.** We have argued (§H.9, `reviewer_map.md`
+>   R1.1b) that the deficit *must* be per-tape rate heterogeneity. **Short arrays do the same
+>   thing**: a 4-site tape saturates at 4, and the edit table shows its Sites 5–6 as `None`
+>   forever. Evidence that short arrays exist: the raw row in §4 with all sites empty and
+>   `monomer_num` = 4, and one demo tape (`CGTGTTCGGG`) whose parse ends after 3 inserts in
+>   read-through. **The claim "A < N ⇒ rate heterogeneity" is not safe to quote until per-tape
+>   array length is tabulated** (modal `monomer_num` per TargetBC on clean reads: a proposal).
+>   Direction for our $\hat\mu$: a short array read as $N = 6$ biases that tape's $\hat\mu$ **down**.
+> - ⚑ **Read-through.** If the array-end anchor `TGATGGTGACTACATCTA` is not found exactly (e.g. a
+>   1-nt deletion, seen in the public demo on `GGGTAGCCAC` and `TATCTTCGGT` in 113–119 of 154
+>   cells, i.e. a property of the integration), the cassette is not trimmed. The **last site**
+>   then carries ~51 nt of constant sequence (array end + spacer `AAGAGCTCGCTGTA` + anchor +
+>   TargetBC), even when the sites before it are empty. Our alphabet is frequency-only (script
+>   `04`, "junk values ARE heritable characters"), so such strings count as symbols once frequent.
+>   A prefix reader stops at the first empty site, so a hole-then-junk Site 6 is ignored. But on a
+>   short array the junk fills the slot after the last real insert ⇒ **+1 filled slot**, biasing
+>   $\hat\mu$ **up**. Unquantified.
+>
+> **Why `monomer_num` < 6: two signatures, three origins** (same probe, Park's parser, synthetic
+> reads). A copy goes uncounted either because it is **absent** (whole 14-nt units deleted ⇒ all
+> sites stay clean, e.g. unedited ⇒ six `""` and `monomer_num` 4), or because it is **present but
+> unrecognisable** (≥3 substitutions, or *any* 1-nt indel, since matching is Hamming-only ⇒
+> `monomer_num` 5 and a 13–21-nt junk string in one site). Origins and what each predicts across
+> cells: **(1) construct contraction** (repeat recombination in cloning / *E. coli*; the TargetBC
+> was cloned onto a backbone already carrying the array) ⇒ constant per TargetBC, clean sites, true
+> $N_z < 6$; **(2) editing side product** (an aberrant edit cuts into the next monomer, killing the
+> key/PAM) ⇒ heritable, lineage-clustered, junk site, an absorbing "blocked" state; **(3) technical**
+> (PCR stutter on repeats mimics 1; polymerase/sequencing errors mimic 2) ⇒ per molecule, largely
+> removed by `n_UMI ≥ 2` and Step5's winner-take-all, survives only if systematic. The §4 row
+> (all `""`, `monomer_num` 4, `n_UMI` 2) has the **absent-copy** signature ⇒ origin 1 or PCR stutter;
+> one row cannot tell them apart.
+>
+> Also: R2 = 260 is **not** tight. A fully edited 6-site read reaches the right flank at nt
+> **199** (unedited: 157), leaving 61 nt. Cell Ranger's custom feature only checks that R2 *starts*
+> with `GCGGCCGCGGATGA`+`TGGTGA` (key + the head of monomer 1). So `fx:Z:TAPE_TargetBC` is one
+> feature shared by all 166 tapes, and Cell Ranger's per-cell `TAPE_TargetBC` count is **total
+> tape molecules per cell**: Q0 Leg 2's second matching variable, already in the filtered matrix.
+
+⚠⚠ *(superseded by the box above)* **`monomer_num` is an upper bound, not an array length.** `find_mutated_monomer` slides a 14-nt
 window over *every* offset and keeps *every* ≤2-mismatch hit, so overlapping offsets both count.
 Observed range on disk is **1–12** against a 6-slot array. ⇒ values > 6 are more likely parser
 artefacts than long arrays. ⚑ And `re.split` on overlapping matches emits **empty strings**, which
@@ -128,6 +232,27 @@ All three exist in the raw tables and are distinguishable there:
 | `...,TGGGGGGTCT,,,,,,,2,2,4,` — row present, `Site1` empty | **captured, genuinely unedited** (depth 0) | 2 | `None` |
 | `...,TCGGGGGTAT,NA,NA,NA,NA,NA,NA,100,37,1,` — row present, six `NA`, `monomer_num=1` | TargetBC seen, **array did not parse** | 19, 37 | `None` |
 | no row for that (cell, tape) | **not captured** | — | `None` |
+
+> ### ⚠ CORRECTION 2026-11-02 (teaching fig 3) — the collapse happens in TWO places, not one
+>
+> Verified with pandas 2.3.3 (Park's `park-cass` env) on a toy table
+> (`analyses/2026-11_pipeline-trace/src/03_fig_none_collapse.py`):
+> 1. **On load.** `Step5` reads each raw table with a bare `pd.read_csv(tape_path)`. Pandas'
+>    default missing-value list contains both `""` and `"NA"`, so **captured-unedited and unparsed
+>    become the same NaN before any stage runs**. Written back out as `{group}_TAPE_filtered.csv`, an
+>    unparsed row has six empty sites, exactly like an unedited one. **The two are separable there only
+>    by `monomer_num` = 1** (and `note`). ⇒ The claims below and in §5/§9 that `TAPE_filtered` "keeps"
+>    the three-way split are only partly true. It keeps captured vs not-captured; it keeps
+>    unedited vs unparsed only implicitly.
+> 2. **Stage 2 can erase a real call.** Winner-take-all on `n_UMI` lets an unparsed row beat a
+>    parsed one in the same cell × tape (toy: parsed 4 UMIs loses to `NA`×6 with 9). The
+>    information is gone even for `Step7a`, which replays stage 2.
+> 3. **On pivot** (stage 5): absent (cell, tape) and every NaN → `"None"`, as recorded.
+>
+> `Step7a` is unaffected by 1: it reads raw with `keep_default_na=False` and maps all-`NA` → dropout.
+> ⇒ **Our planned `TAPE_filtered` rebuild (§10) must read `TAPE_raw` with `keep_default_na=False`**,
+> or use `monomer_num` = 1 on the deposited file. The round-trip against the EditTable is unaffected,
+> since both routes end in `"None"`.
 
 ⭐ Park's own `Step7a_subset_clone.py` already reasons on this split:
 
@@ -301,7 +426,33 @@ integrated Seurat `.rds`; the `Step1a` script itself in several versions.
 **Absent everywhere under `/data1/choij10`:** `*_TAPE_filtered.csv`; `0_BulkAmplicon/*`
 (⚠ also **not** in the Zenodo deposit, which is code only).
 
-⚠⚠ **The lab copy does not match the published 16 captures.**
+> ### ⚠⚠ CORRECTION 2026-11-02 (after read permission) — the table below is WRONG; every published capture is on disk
+>
+> Check: 200 random cell barcodes per published sample label (from our EditTables) were looked up in
+> every lab `TAPE-from-BAM` file. Every label matched one file at 200/200 (or n/n where fewer than
+> 200 cells), and every other file at 0–2/200, the expected background of barcodes reused across
+> captures.
+>
+> | published group / label | lab file | note |
+> |---|---|---|
+> | Mouse1 M1_LL / LLL / R / LN / TH / IP | `Mouse1` A1 (LLU) / A2 / A3 (R1-4) / A4 / A5 / A6 | all `fx-filter` |
+> | Mouse2 M2_LL1 / LL2 / LV | `Mouse2` A9 / A10 / A12 | A11 (R1-4, 3 barcodes) unused |
+> | ⚠⚠ **Mouse3** M3_LL1 / LL2 / LV | **lab `Mouse4`** A13 / A14 / A16 | A15 (R1-4, 13 barcodes) unused |
+> | Subclone_1 / _2 | `Subclones` A1 / A2 | non-`interrupted`, non-`high-mem` copies used for the check |
+> | Initial_1 / _2 | `initial` A1 / **B1** | B1 exists only at `6th-ins_trimmed` (one step before `fx-filter`) |
+>
+> ⇒ **The mouse NOT in the paper is the lab's `Mouse3`** (CL250506A7-8: LL with 64 barcodes, LV
+> with **9,347 barcodes** in its raw table; barcodes ≠ called cells). The lab's `Mouse4` *is*
+> published Mouse3. Also unused: **Initial channel C1** (73,386 barcodes raw). The standing question
+> to Jihye becomes "why were lab-Mouse3 and Initial C1 excluded?", not "why Mouse4?".
+>
+> ⚠ **Found reading the code (unmeasured): Step5 stage 2 and stage 4, and Step7a's replay (line 227),
+> group on `cBC`, not `CellID`, after pooling captures.** Two different cells from two captures of the
+> same group that share a barcode are merged: winner-take-all runs across them, and the tape count is
+> pooled. Step5's own comment acknowledges it. The background above (≈1% of sampled barcodes in another
+> capture) suggests order 1% of cells per multi-capture group are affected.
+
+⚠⚠ *(superseded by the box above)* **The lab copy does not match the published 16 captures.**
 
 | group | Step5 expects | on disk | reconstructable? |
 |---|---|---|---|
@@ -311,7 +462,7 @@ integrated Seurat `.rds`; the `Step1a` script itself in several versions.
 | Mouse3 | LL1, LL2, LV | only **LL** and **LV** | ⚠ one member short |
 | Initial | Initial_1, Initial_2 | A1, B1, C1 — only **A1** at `fx-filter` | ⚠ version + member mismatch |
 
-Mouse4 is fully processed on disk (4 captures) and excluded from the paper — **standing question**.
+*(superseded — see box above)* Mouse4 is fully processed on disk (4 captures) and excluded from the paper — **standing question**.
 
 ⭐⭐ **`TAPE_filtered` is reconstructable without asking anyone.** Step5's only input we lack is the
 Seurat cell list — and we do not need it, because **the EditTable's row index *is* the stage-0 ∩

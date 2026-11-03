@@ -2395,3 +2395,22 @@ absent: `0_BulkAmplicon/*`.**
 **⭐ Justin's next session is a TEACHING pass** — visualise the wet-lab library generation and the
 script chain to the edit table, with figures; `pipeline_trace.md` §11 lists the six figures worth
 drawing. No compute until that is done.
+
+## 2026-11-03 — pipeline trace: teaching figs 1–4; the Step5 rebuild passes; "None" decomposed
+
+`analyses/2026-11_pipeline-trace` (README per figure). Read permission for Jihye Park's directory granted
+2026-11-02 (READ-ONLY). Teaching figs 1–3 (library generation; one read through `Step1a`; the "None"
+collapse) built from design facts and Park's own code run on synthetic input.
+⚠⚠ **Corrections recorded in `pipeline_trace.md`:** (i) `monomer_num` over-splitting does not occur on
+clean arrays (exhaustive) ⇒ `monomer_num` = array site count ⇒ short arrays are a competing explanation for
+$A = 4.96 < 6$; (ii) the "None" collapse happens twice (bare `pd.read_csv` merges `""`/`"NA"` on load);
+(iii) **published Mouse3 = lab `Mouse4`**; the excluded mouse is lab `Mouse3`, plus Initial C1;
+(iv) Step5/Step7a merge cross-capture barcodes.
+✅ **Fig 4 (approved, run 2026-11-03):** rebuild = our EditTable exactly for Mouse1/2/3 + Subclone; Initial
+fails (436 / 37.7M) and is excluded. Captured-but-"None" share 0.32–0.71% (mice), 2.64% (Subclone,
+marginal). Unparsed ≤ 0.12% ⇒ to-do item 3 closed. In vivo, 14–38% of called cells reach the edit table.
+⚠⚠ "Their cell filter is not applied in the delivered tables" (CLAUDE.md, Park data) was WRONG — an
+artefact of the "None" degeneracy.
+**Fig 5 (2026-11-03, approved):** Park's published clock plotted with its data. Resolution budget
+reproduced exactly. ⚠ Mouse2/Mouse3 day-45 means exceed the asymptote $A$ (no defined date); the
+tape-weighted pooled validation point dates to 50.0 d; late fit points invert 35.6 / 56.9 d for true 38 / 45.

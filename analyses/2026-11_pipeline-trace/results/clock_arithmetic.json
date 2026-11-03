@@ -1,0 +1,123 @@
+{
+ "A": 4.9553,
+ "tau": 10.7089,
+ "f_rescale": 1.0839,
+ "E45": 4.881149209594757,
+ "rate_sites_per_tape_per_day": {
+  "0": 0.4627272642381571,
+  "10": 0.18187781101593153,
+  "24": 0.04920578898105274,
+  "45": 0.006924221012918514
+ },
+ "window_shares": [
+  {
+   "window_days": [
+    0,
+    3
+   ],
+   "record_share": 0.24803424710776725,
+   "time_share": 0.06666666666666667
+  },
+  {
+   "window_days": [
+    3,
+    10
+   ],
+   "record_share": 0.3681298119010306,
+   "time_share": 0.15555555555555556
+  },
+  {
+   "window_days": [
+    10,
+    21
+   ],
+   "record_share": 0.2561698473810342,
+   "time_share": 0.24444444444444444
+  },
+  {
+   "window_days": [
+    21,
+    34
+   ],
+   "record_share": 0.10042533987093703,
+   "time_share": 0.28888888888888886
+  },
+  {
+   "window_days": [
+    34,
+    45
+   ],
+   "record_share": 0.02724075373923093,
+   "time_share": 0.24444444444444444
+  }
+ ],
+ "inverse_clock_of_published_points": {
+  "single_cell_in_vitro:Initial:day10": {
+   "value_sites_per_tape": 3.028,
+   "true_day": 10.0,
+   "clock_day": 10.112817472190887,
+   "above_A": false
+  },
+  "single_cell_in_vitro:Subclone:day24": {
+   "value_sites_per_tape": 4.416,
+   "true_day": 24.0,
+   "clock_day": 23.751708240956035,
+   "above_A": false
+  },
+  "bulk_in_vitro_rescaled:bulk:day17": {
+   "value_sites_per_tape": 3.947074364613634,
+   "true_day": 17.0,
+   "clock_day": 17.051414386302277,
+   "above_A": false
+  },
+  "bulk_in_vitro_rescaled:bulk:day24": {
+   "value_sites_per_tape": 4.403180754906324,
+   "true_day": 24.0,
+   "clock_day": 23.500134287488557,
+   "above_A": false
+  },
+  "bulk_in_vitro_rescaled:bulk:day31": {
+   "value_sites_per_tape": 4.686755157050263,
+   "true_day": 31.0,
+   "clock_day": 31.21853255990805,
+   "above_A": false
+  },
+  "bulk_in_vitro_rescaled:bulk:day38": {
+   "value_sites_per_tape": 4.7765115510959815,
+   "true_day": 38.0,
+   "clock_day": 35.575070025740224,
+   "above_A": false
+  },
+  "bulk_in_vitro_rescaled:bulk:day45": {
+   "value_sites_per_tape": 4.930910802996084,
+   "true_day": 45.0,
+   "clock_day": 56.90787315114703,
+   "above_A": false
+  },
+  "in_vivo_validation:Mouse1:day45": {
+   "value_sites_per_tape": 4.829560281265872,
+   "true_day": 45.0,
+   "clock_day": 39.34448728891349,
+   "above_A": false
+  },
+  "in_vivo_validation:Mouse2:day45": {
+   "value_sites_per_tape": 4.9992747692014845,
+   "true_day": 45.0,
+   "clock_day": null,
+   "above_A": true
+  },
+  "in_vivo_validation:Mouse3:day45": {
+   "value_sites_per_tape": 5.038245402313928,
+   "true_day": 45.0,
+   "clock_day": null,
+   "above_A": true
+  },
+  "in_vivo_validation_pooled:pooled:day45": {
+   "value_sites_per_tape": 4.908682868993856,
+   "true_day": 45.0,
+   "clock_day": 49.9703499892766,
+   "above_A": false
+  }
+ },
+ "source": "Park repo demo/tree_input/clock (published fit; nothing refitted)"
+}
