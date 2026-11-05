@@ -1,0 +1,33 @@
+{
+ "group": "Mouse2",
+ "clones_ge20": 22,
+ "pairs": 206,
+ "tierA_pairs": 53,
+ "tierA_ratio_ge2_frac": 0.7924528301886793,
+ "tierA_ratio_undefined": 0,
+ "tierA_median_cp_obs": 0.3249370277078086,
+ "tierA_median_cp_null": 0.1125,
+ "tierA_median_delta0_share": 1.0,
+ "tierA_median_delta_conc_obs": 1.0,
+ "tierA_median_delta_conc_null": 0.9803771469065136,
+ "tierA_median_carrier_share": 0.7142857142857143,
+ "tapes_tierA_in_ge3_clones": 3,
+ "tapes_tierA_in_ge50pct_of_tested_clones_(>=3 tested)": 5,
+ "tierB_pairs_n_ge80": 130,
+ "tierB_eligible": 98,
+ "tierB_bonferroni_p": 0.0005102040816326531,
+ "abandon_lt10_eligible": false,
+ "tierB_significant_frac": 0.07142857142857142,
+ "tierB_significant_n": 7,
+ "tierB_sig_median_clade_frac": 0.5631720430107527,
+ "tierB_sig_median_pi_in_out": [
+  0.7469879518072289,
+  0.01431297709923664
+ ],
+ "tierB_sig_cp_ratio_ge2_frac": 0.8571428571428571,
+ "doublet_candidates": 428,
+ "doublets_called": 0,
+ "cells": 6899,
+ "doublet_rate": 0.0,
+ "seconds": 293.75908064842224
+}

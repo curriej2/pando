@@ -2440,3 +2440,19 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   ⚠ Excluded entries are 7–13%, not ~2–3%.
 - **Next (Justin, on hold):** quantify multi-molecule entries; within-clone heritability of length, timed against
   edits (disjoint-tape relatedness); then Step 1c.
+
+## 2026-11-05 — Q0: second molecules per cell × tape (Steps 1D → 1C′)
+
+`analyses/2026-11_q0-rate` (README "Step 1D" to "Step 1C′"); full proposals, abandons and numbers in `notes/q0_draft.md`.
+- **Step 1D (approved): ABANDONED by rule** — "other clone" ≠ contamination (ClonalBC multi-integrants, separately
+  labelled relatives). Kept: Δ_S < 0.6 pts in every arm ⇒ winner-take-all does not drive the short share.
+- **Step 1D′ (approved): ABANDONED on Mouse3** — κ (first-two-insert identity on the other tapes) is cleanly bimodal, but a
+  random-pair threshold fails in clone-dominated captures.
+- **Step 1D″ (approved): ABANDONED by the gap rule** (Subclone_2 6.4% > 5%). ⚠ My p₂ estimator kept self-pairs (biased up).
+  Recorded, not interpreted: unrelated ≤ 11% (upper bound); κ-free partner-clone excess +44 to +64 pts in Initial/Subclone/Mouse1.
+- **Step 1C (approved, B = 20,000 disclosed): ABANDONED on Mouse3** (R_z > 0 in 72% < 80%).
+- ⭐⭐ **Step 1C′ (approved, Tier A rule amended before the run), mice only:** clone-wide second copies are **inherited from the
+  clone founder** — copy-prefix ratio ≥ 2 in 98 / 89 / 79% of 60 / 146 / 53 Tier A pairs (Mouse3/1/2), δ = 0 ⇒ the copy predates the
+  tape's first edit; ≈ 1.5% of clone × tape combinations (≥ 20-cell clones; lower bound). Subclade gains: present-not-dominant in
+  Mouse3 (9/26), not shown in Mouse2 (7/98) or Mouse1 (14/790, B-resolution-limited). Doublets called 0.3 / 2.1 / 0%.
+- **Next (Justin):** two-array likelihood for multi-copy tapes; first a defensible per-cell tape-copy caller (proposal).

@@ -95,3 +95,25 @@ lab-internal, NOT committed). Park's parser reproduces the winner row in 500 / 5
 - **L-b2** adds marginals: 6-site arrays are 61% / 60% / 41–57% of kept entries; 5-site 26% / 28% / 30–36%;
   4-site 9% / 9% / 10–19%.
 - ⚠ Excluded (read-through + junk) is 7–13% of entries, not the ~2–3% stated in the proposal; it rises with time.
+
+## Step 1D — more than one molecule per cell × tape (2026-11-05, approved, ABANDONED by rule)
+
+`src/11_multimolecule.py` + `src/12_multi_merge.py`. The abandon rule tripped: other-clone foreign match was
+50–57% in Subclone / Mouse1 / Mouse2. The "other clone" label cannot separate contamination from shared ancestry
+under different ClonalBCs. Recorded, not interpreted:
+- prevalence 2.4–10.3% of evaluable entries;
+- day-10 flags spread evenly over tapes, mouse flags concentrated by (clone, tape);
+- Δ_S < 0.6 pts in every arm.
+
+Re-proposal pending (relatedness from the other tapes).
+
+## Steps 1D′ / 1D″ / 1C (2026-11-05, approved; each ABANDONED by rule) and Step 1C′ (RUN, mice)
+
+- **1D′:** κ threshold from random pairs failed, because captures are dominated by a few clones.
+- **1D″:** gap rule tripped on Subclone; my p₂ estimator kept self-pairs. Unrelated-match share ≤ 11% everywhere
+  (an upper bound) ⇒ contamination is not the main source.
+- **1C:** small clones don't resolve below clone level.
+- ⭐⭐ **1C′ (`src/17`, `src/18`, `figures/q0_step1C_clades.png`):** in all three mice, clone-wide second copies
+  are inherited from the clone founder (copy-prefix ratio ≥ 2 in 79–98% of Tier A pairs; the copies predate the
+  tape's first edit; mostly clone-specific; ≈ 1.5% of clone × tape combinations). Subclade gains: present but not
+  dominant in Mouse3, not shown in Mouse1 / Mouse2. Details and caveats in `notes/q0_draft.md`.

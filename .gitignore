@@ -80,3 +80,6 @@ analyses/2026-10_migration-benchmark/results/park_dating/
 # Q0 read-level teaching figures + atlas: real reads with cell/tape barcodes (Justin 2026-11-04: lab-internal only)
 analyses/2026-11_q0-rate/figures/reads/
 analyses/2026-11_q0-rate/results/read_atlas/
+# barcode-carrying sidecars of q0-rate (worked-example trees, tape lists)
+analyses/2026-11_q0-rate/results/*example*.json
+analyses/2026-11_q0-rate/results/multi_parental_tapes.json

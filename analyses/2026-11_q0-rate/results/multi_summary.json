@@ -1,0 +1,181 @@
+{
+ "abandon": true,
+ "M1": [
+  {
+   "arm": "Initial",
+   "day": 10,
+   "evaluable": 4686590,
+   "flagged_pct": 10.334251556035412,
+   "grid_min_pct": 6.226766156203125,
+   "grid_max_pct": 12.610597470655637,
+   "verdict": "must model",
+   "foreign_other_clone_pct": 30.019160727116557,
+   "foreign_same_clone_only_pct": 5.517174453465036,
+   "foreign_none_pct": 64.46366481941841,
+   "length_distinct_only_pct": 0.15870814387433083,
+   "delta_S_pts": 0.5872813243625041,
+   "flagged_one_short_one_6site_pct": 42.77138663816725
+  },
+  {
+   "arm": "Subclone",
+   "day": 24,
+   "evaluable": 4680632,
+   "flagged_pct": 7.79345609738172,
+   "grid_min_pct": 4.423975223858658,
+   "grid_max_pct": 10.224559418471694,
+   "verdict": "marginal",
+   "foreign_other_clone_pct": 50.44067294802663,
+   "foreign_same_clone_only_pct": 16.780661379505077,
+   "foreign_none_pct": 32.778665672468286,
+   "length_distinct_only_pct": 0.02409930966587418,
+   "delta_S_pts": 0.1986785221933851,
+   "flagged_one_short_one_6site_pct": 37.76425252998163
+  },
+  {
+   "arm": "Mouse1",
+   "day": 45,
+   "evaluable": 1098691,
+   "flagged_pct": 3.360908572109902,
+   "grid_min_pct": 1.8074235613106868,
+   "grid_max_pct": 4.880262057302736,
+   "verdict": "marginal",
+   "foreign_other_clone_pct": 53.13058549531495,
+   "foreign_same_clone_only_pct": 7.907707306504902,
+   "foreign_none_pct": 38.96170719818014,
+   "length_distinct_only_pct": 0.0030035742533615,
+   "delta_S_pts": 0.2736775059480112,
+   "flagged_one_short_one_6site_pct": 40.32781475166382
+  },
+  {
+   "arm": "Mouse2",
+   "day": 45,
+   "evaluable": 599456,
+   "flagged_pct": 2.5988562963753803,
+   "grid_min_pct": 1.5992833502375485,
+   "grid_max_pct": 3.6691600384348475,
+   "verdict": "marginal",
+   "foreign_other_clone_pct": 56.755889338211695,
+   "foreign_same_clone_only_pct": 11.297259130881315,
+   "foreign_none_pct": 31.94685153090699,
+   "length_distinct_only_pct": 0.0020018149789142155,
+   "delta_S_pts": 0.31487905617202383,
+   "flagged_one_short_one_6site_pct": 28.114086146682187
+  },
+  {
+   "arm": "Mouse3",
+   "day": 45,
+   "evaluable": 240219,
+   "flagged_pct": 2.420291484020831,
+   "grid_min_pct": 1.499048784650673,
+   "grid_max_pct": 3.6150346142478322,
+   "verdict": "marginal",
+   "foreign_other_clone_pct": 36.67010663914689,
+   "foreign_same_clone_only_pct": 8.03233574131407,
+   "foreign_none_pct": 55.29755761953904,
+   "length_distinct_only_pct": 0.0024977208297428596,
+   "delta_S_pts": 0.050732534603392665,
+   "flagged_one_short_one_6site_pct": 33.80902043692741
+  }
+ ],
+ "M2": [
+  {
+   "arm": "Initial",
+   "cells": 37810,
+   "D_obs_pct": 11.28008463369479,
+   "D_null_pct": 0.9996032795556732,
+   "D_excess_pts": 10.280481354139116,
+   "spearman_g_capture": 0.16843475249329778,
+   "D_verdict": "doublets",
+   "clones_ge20": 580,
+   "K_obs_pct": 14.178999867199835,
+   "K_null_pct": 0.37811944366914046,
+   "K_ratio": 37.4987324894264,
+   "K_verdict": "inherited copies"
+  },
+  {
+   "arm": "Subclone",
+   "cells": 39598,
+   "D_obs_pct": 11.195009848982272,
+   "D_null_pct": 0.9975251275316935,
+   "D_excess_pts": 10.197484721450579,
+   "spearman_g_capture": 0.22413295723432305,
+   "D_verdict": "doublets",
+   "clones_ge20": 12,
+   "K_obs_pct": 5.514759613396021,
+   "K_null_pct": 2.2155230775970547,
+   "K_ratio": 2.4891456420202593,
+   "K_verdict": "inherited copies"
+  },
+  {
+   "arm": "Mouse1",
+   "cells": 12230,
+   "D_obs_pct": 3.12346688470973,
+   "D_null_pct": 0.9734260016353229,
+   "D_excess_pts": 2.150040883074407,
+   "spearman_g_capture": 0.3634056892356597,
+   "D_verdict": "doublets",
+   "clones_ge20": 64,
+   "K_obs_pct": 39.35076312998571,
+   "K_null_pct": 0.058300934914395364,
+   "K_ratio": 674.9593842322658,
+   "K_verdict": "inherited copies"
+  },
+  {
+   "arm": "Mouse2",
+   "cells": 6899,
+   "D_obs_pct": 1.2465574720974055,
+   "D_null_pct": 0.8740397159008552,
+   "D_excess_pts": 0.3725177561965503,
+   "spearman_g_capture": 0.4970857948193301,
+   "D_verdict": "no",
+   "clones_ge20": 22,
+   "K_obs_pct": 57.37285969844109,
+   "K_null_pct": 0.0,
+   "K_ratio": null,
+   "K_verdict": "inherited copies"
+  },
+  {
+   "arm": "Mouse3",
+   "cells": 2904,
+   "D_obs_pct": 1.1019283746556474,
+   "D_null_pct": 0.9969008264462811,
+   "D_excess_pts": 0.10502754820936634,
+   "spearman_g_capture": 0.5883928877085962,
+   "D_verdict": "no",
+   "clones_ge20": 23,
+   "K_obs_pct": 70.38598767434317,
+   "K_null_pct": 0.0,
+   "K_ratio": null,
+   "K_verdict": "inherited copies"
+  }
+ ],
+ "parental_duplicate_tapes_n": 1,
+ "per_tape_rate_quantiles_pct": {
+  "Initial": {
+   "0.5": 9.536220062824473,
+   "0.9": 10.738670842037154,
+   "0.99": 36.58383080041817
+  },
+  "Subclone": {
+   "0.5": 7.483334177585552,
+   "0.9": 8.863480911167049,
+   "0.99": 28.33469586682314
+  },
+  "Mouse1": {
+   "0.5": 1.7987834041097037,
+   "0.9": 3.036657380973472,
+   "0.99": 29.421593933911826
+  },
+  "Mouse2": {
+   "0.5": 0.6898494945002853,
+   "0.9": 1.9676921695027667,
+   "0.99": 39.51060000503125
+  },
+  "Mouse3": {
+   "0.5": 0.6711941942802848,
+   "0.9": 4.04613499324616,
+   "0.99": 26.182519516865227
+  }
+ },
+ "tapes_ge10pct_any_arm": 61
+}

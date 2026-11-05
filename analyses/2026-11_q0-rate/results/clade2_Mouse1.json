@@ -1,0 +1,33 @@
+{
+ "group": "Mouse1",
+ "clones_ge20": 64,
+ "pairs": 1403,
+ "tierA_pairs": 146,
+ "tierA_ratio_ge2_frac": 0.8904109589041096,
+ "tierA_ratio_undefined": 0,
+ "tierA_median_cp_obs": 0.30999474881848416,
+ "tierA_median_cp_null": 0.0825,
+ "tierA_median_delta0_share": 1.0,
+ "tierA_median_delta_conc_obs": 1.0,
+ "tierA_median_delta_conc_null": 0.9731061327479327,
+ "tierA_median_carrier_share": 0.7241379310344828,
+ "tapes_tierA_in_ge3_clones": 3,
+ "tapes_tierA_in_ge50pct_of_tested_clones_(>=3 tested)": 2,
+ "tierB_pairs_n_ge80": 811,
+ "tierB_eligible": 790,
+ "tierB_bonferroni_p": 6.329113924050633e-05,
+ "abandon_lt10_eligible": false,
+ "tierB_significant_frac": 0.017721518987341773,
+ "tierB_significant_n": 14,
+ "tierB_sig_median_clade_frac": 0.44024558060760033,
+ "tierB_sig_median_pi_in_out": [
+  0.6338742393509128,
+  0.038532448377581116
+ ],
+ "tierB_sig_cp_ratio_ge2_frac": 0.8571428571428571,
+ "doublet_candidates": 913,
+ "doublets_called": 254,
+ "cells": 12232,
+ "doublet_rate": 0.02076520601700458,
+ "seconds": 322.74532437324524
+}

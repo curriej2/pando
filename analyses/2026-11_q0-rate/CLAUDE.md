@@ -37,3 +37,17 @@ Opened 2026-11-03.
   Open tapes 67% → 37% → 7–21%; closed short 14% → 27% → 32–48%; writable sites left 2.71 → 1.10 → 0.21–0.61 vs a 6-site model's
   3.22 → 1.62 → 0.98–1.16 (1.9–4.9× over-count at day 45). ⚠ Excluded (RT + junk) is 7–13%, not the ~2–3% I wrote in the
   proposal; it rises with time ⇒ Step 1c should keep junk entries.
+- ⚠ **Step 1D (approved and run 2026-11-05): ABANDONED by rule** (other-clone foreign match 50–57% in Subclone / Mouse1 / Mouse2).
+  Design flaw: 'other clone' ≠ contamination (ClonalBC multi-integrants / separately labelled relatives). Numbers recorded, not
+  interpreted (`notes/q0_draft.md`). Δ_S < 0.6 pts in every arm (independent of source). Re-proposal: relatedness from other tapes.
+- ⚠ **Step 1D′ (approved 2026-11-05): ABANDONED on the Mouse3 test** (clone-mate sensitivity 2–37% < 50%). κ is cleanly bimodal; the
+  threshold rule (99th pct of random pairs) fails because >1% of random pairs are relatives in clone-dominated captures.
+  Re-proposal: an analytic Binomial stranger threshold.
+- ⚠ **Step 1D″ (approved 2026-11-05): ABANDONED by the gap rule** (Subclone_2 gap 6.4% > 5%). Also my p₂ estimator kept self-pairs ⇒
+  biased up where clones are few (Subclone, Mouse1) ⇒ conservative thresholds. Recorded, not interpreted: unrelated ≤ 11% everywhere
+  (an upper bound); the κ-free partner-clone test gives +44 to +64 pts in Initial / Subclone / Mouse1. Re-proposal owed.
+- ⚠ **Step 1C (approved 2026-11-05; B = 20,000 disclosed): ABANDONED on the Mouse3 test** (R_z > 0 in 72% < 80%; small clones don't
+  resolve below clone level). Recorded: 66% of testable pairs have ≥ 50% of the clone carrying a second molecule. Re-proposal owed.
+- ⭐⭐ **Step 1C′ (approved 2026-11-05), mice:** Tier A clone-wide second copies are INHERITED FROM THE CLONE FOUNDER (copy-prefix ratio ≥ 2 in
+  79–98% of 53–146 pairs per mouse; δ = 0 ⇒ copy predates the tape's first edit; mostly clone-specific; ≈ 1.5% of clone × tape combos).
+  Tier B subclade gains present-not-dominant in Mouse3 (35%), not shown in Mouse1/2 (Mouse1 B-resolution-limited). `src/17`, `src/18`.

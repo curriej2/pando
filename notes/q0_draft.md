@@ -574,3 +574,225 @@ Footnotes:
   plausibly more edited than kept ones, and dropping them biases the shown composition towards less-edited states.
   This is unquantified. **Bears on Step 1c:** the refit should keep junk entries at their depth, not drop them.
   The read-through rate itself was correctly recorded (≈ 0.7–1.5%); the error was in the sum.
+
+### PROPOSAL (2026-11-05, approved as written): Step 1D — more than one molecule per cell × tape: copies, doublets or contamination?
+
+**Question.** Does a cell × tape entry carry two distinct molecules, and why? This decides whether Step 1c and the
+engine can keep the winner row, whether cells need a doublet filter, and whether the model needs copy number (which
+would violate irreversibility). It also re-checks the ~40% Step 1M short share against winner-take-all.
+
+**Math.**
+- Data: all raw-table rows, our EditTable cells, the 166 tapes, keyed by CellID; clones from ClonalBC.
+- Entry $e = (c, z)$: the top row $T_e$ (the Step5 winner, $u_T$ UMIs) must be clean (non-RT, no junk). $A_e$ = the
+  highest-UMI clean row that is **edit-distinct** from $T_e$ ($u_A$ UMIs): at some site both carry 7-nt inserts in
+  the arm's 99.95% frequency alphabet that differ at ≥ 2 nt. Single-nt errors and PCR stutter cannot produce this.
+- **Length-distinct** = same inserts, different $m$; tallied separately and not flagged.
+- $\varphi_e = u_A/(u_T + u_A) \in [0, 0.5]$. Flag $\delta_e = 1$ iff $u_A \ge 3$ and $\varphi_e \ge 0.2$. Grid:
+  $u_A \in \{2, 3, 5\} \times \varphi \in \{0.1, 0.2, 0.33\}$.
+- **Foreign match:** is $A_e$'s exact structure the top structure of another cell in the same capture (other
+  clone / same clone only / none)?
+- **Test D (doublets):** $g_c$ = flagged share of cell $c$'s evaluable entries. Null = shuffle flags across cells
+  within (clone, tape). Statistic: share of cells above the null's 99th percentile (obs − null), plus
+  Spearman($g_c$, total tape UMIs).
+- **Test K (copies):** in clones of ≥ 20 cells, $h_{C,z}$ = flagged share of the clone's cells on tape $z$. Null =
+  shuffle flags across tapes within each cell. Statistic: share of flags in pairs with $h \ge 0.5$, obs ÷ null.
+  **Parental duplicates** = tapes flagged in ≥ 30% of entries in every arm.
+- **Test S:** $\Delta_S = s(\text{all}) - s(\text{entries without an edit- or length-distinct alternative})$, in
+  pts, with $s = (P + C)/(O + F + C + P)$.
+
+**Not defeated:**
+- identical copies are invisible (a lower bound);
+- detection rises with capture (compare within arm; report by capture quintile);
+- UMI double-counting across rows;
+- clone-mate doublets look like copies within a clone (Test D separates them).
+
+**Abandon if** ≥ 50% of flagged entries have an other-clone foreign match.
+
+**Reading rules:**
+- prevalence < 2% ⇒ negligible (winner rows OK); 2–10% marginal; > 10% ⇒ must be modelled;
+- doublets ⇔ high-$g$ excess ≥ 2 pts and Spearman > 0;
+- inherited copies ⇔ concentration ratio ≥ 2;
+- $|\Delta_S| < 2$ pts ⇒ Step 1M stands.
+
+**Outputs:** Table M1 (prevalence, grid, foreign match, length-distinct, $\Delta_S$); Table M2 (Tests D, K,
+parental duplicates); Fig D a–c.
+
+**RESULT (2026-11-05): Step 1D ABANDONED by its pre-set criterion.** `src/11_multimolecule.py` (≤ 4 min/group) +
+`src/12_multi_merge.py`; `results/multi_summary.json`; `figures/q0_step1D_multimolecule.png` (descriptive only).
+- **What tripped.** Other-clone foreign match was **50.4%** (Subclone), **53.1%** (Mouse1) and **56.8%** (Mouse2)
+  against the ≥ 50% rule; Initial was 30.0% and Mouse3 36.7%.
+- **What broke in the design (my error).** "Other clone" was meant to read as contamination, but it cannot separate
+  contamination from **shared ancestry under different ClonalBCs**:
+  - multi-integrant cells (MOI 0.3 ⇒ ~14% multi-integrants, with puromycin selecting for them; §H.9) put one
+    lineage under 2+ barcodes;
+  - relatives labelled separately before expansion.
+
+  A deep ($d \ge 3$) structure matching another cell's top is almost never homoplasy, so an other-clone match
+  means **contamination OR relatedness**, and the test cannot tell which.
+- **Numbers recorded, NOT interpreted:**
+  - flagged prevalence (u_A ≥ 3, φ ≥ 0.2): 10.3 / 7.8 / 3.4 / 2.6 / 2.4% (Initial → Mouse3), grid 1.5–12.6%;
+  - length-distinct-only ≤ 0.16%;
+  - Test D excess 10.3 / 10.2 / 2.2 / 0.4 / 0.1 pts;
+  - Test K concentration obs/null 37 / 2.5 / 675 / (null 0) / (null 0);
+  - one tape is flagged in ≥ 30% of entries in every arm; two tapes sit at 65–77% at days 10 and 45;
+  - per-tape flag rates are uniform at day 10 (median 9.5%, 90th pct 10.7%) and low but tape-concentrated in
+    the mice;
+  - the flag rate rises with capture in every arm.
+- **Test S does not depend on attributing the source:** $\Delta_S$ = +0.59 / +0.20 / +0.27 / +0.31 / +0.05 pts
+  (all < 2). Removing every entry with a distinct second molecule leaves the short share unchanged. Recorded;
+  whether it may be quoted is Justin's call, since the step as a whole was abandoned.
+- **Re-proposal (owed):** replace the clone label with relatedness read from the OTHER 165 tapes (the disjoint
+  tape split) between the cell and its matched cell, against random same-capture cells. Add a doublet-partner test:
+  does a high-$g$ cell's set of second molecules match one specific other cell across many tapes?
+
+### PROPOSAL (2026-11-05, approved as written): Step 1D′ — second molecules: own lineage or contamination?
+
+**Flags** are unchanged from 1D. The analysis uses **deep** flagged entries ($A_e$ with ≥ 3 inserts; a chance match
+between unrelated lineages ≈ $q^3 \approx 5\times10^{-6}$).
+- **Match set** $M_e$: other cells of the same capture whose top structure on tape $z$ equals $A_e$ exactly.
+- **Kinship** $\kappa_{cc'}$: over tapes ≠ $z$ where both cells carry a clean molecule with ≥ 2 inserts (≥ 10 such
+  tapes required), the share with identical first two inserts. Strangers ≈ $q^2 \approx 3\times10^{-4}$ per tape.
+- $\kappa^*$ = 99th percentile over random same-capture pairs. **Sensitivity** = share of clone-mate pairs with
+  $\kappa \ge \kappa^*$.
+- Classes:
+  - **related match**: some $c' \in M_e$ has $\kappa \ge \kappa^*$;
+  - **unrelated match**: $M_e$ non-empty, none reaches $\kappa^*$;
+  - **private**: $M_e$ empty.
+- **Null related share:** per entry, $|M_e|$ random same-capture cells; **lineage excess** = obs − null (pts).
+- **Partner-clone test** (high-$g$ cells: $g_c$ > the 1D null 99th percentile, ≥ 5 deep flags):
+  $\omega_c$ = the largest share of the cell's deep flags whose $M_e$ includes one clone $K$. Null: shuffle match
+  sets within (capture, tape).
+
+**Not defeated:**
+- copies vs relative-doublets;
+- ambient from clone-mates in captures dominated by one clone (the null is uniform, not abundance-weighted);
+- the κ coverage requirement.
+
+**Abandon if** sensitivity < 50% or null related share ≥ 50% in any arm.
+
+**Reading rules:**
+- unrelated ≥ 50% ⇒ contamination;
+- related + private ≥ 50% and lineage excess ≥ 10 pts ⇒ lineage-borne;
+- doublet excess ≥ 2 pts ⇒ doublets.
+
+Justin, at approval: (i) why not the manuscript's distance? (κ ≈ its per-tape prefix divergence, binarised at 2
+inserts, for a crisp stranger floor; the $1-\mathrm{shared}/\sqrt{L_iL_j}$ validation distance carries capture);
+the tree distance is offered as a later sensitivity check. (ii) Inherited copies would need clade-level unanimity
+(the A9-style test), proposed separately if 1D′ points to lineage.
+
+**RESULT (2026-11-05): Step 1D′ ABANDONED by its pre-set criterion, on the Mouse3 test run; the other arms were not
+run.** `src/13_lineage_attrib.py` (12 s on Mouse3); `results/lineage_Mouse3.json`.
+- **What tripped.** Clone-mate sensitivity at $\kappa^*$ was **32% / 37% / 1.8%** (LL1 / LL2 / LV) < 50%.
+- **What broke (my error).** $\kappa^*$ = the 99th percentile of *random* same-capture pairs. Park captures are
+  dominated by a few clones, so > 1% of random pairs are relatives (2.1% of pairs have $\kappa \ge 0.5$ in LL1/LL2,
+  41.8% in LV). The 99th percentile therefore sits inside the relatives' mode ($\kappa^*$ = 0.89–0.99).
+- **The measure itself is sound.** $\kappa$ is cleanly bimodal: random pairs are 97% below 0.05 (LL1/LL2), and
+  clone-mates are 97–98% at or above 0.05 (median bin ≈ 0.83).
+- **Diagnostic, not a result:** 91% of matched pairs ($c$, $c' \in M_e$) have $\kappa \ge 0.5$, and 0.9% have
+  $\kappa < 0.05$. The class shares printed by the run used the broken $\kappa^*$ and are **not interpretable**.
+- **Re-proposal:** an analytic stranger threshold. For a pair with $n$ co-observed tapes, $\kappa$ for unrelated
+  lineages ~ Binomial($n$, $p_2$)/$n$, with $p_2$ the per-tape chance that two unrelated cells share a 2-insert
+  prefix (the sum of squared 2-prefix frequencies, averaged over tapes). Per-pair threshold = the Binomial upper
+  tail at $10^{-3}$. Everything else unchanged.
+
+**RESULT (2026-11-05): Step 1D″ ABANDONED by its pre-set criterion (gap rule).** `src/14_lineage_attrib2.py`
+(≤ 2 min/group) + `src/15_lineage_merge.py`; `results/lineage2_*.json`; `figures/q0_step1D2_lineage.png`.
+- **What tripped:** Subclone_2 gap share (random pairs with 0.05 ≤ κ < 0.5) = **6.4%** > 5%; Subclone_1 was 4.0%.
+  Every other capture: gap ≤ 1.7%, clone-mate sensitivity 65–100%.
+- **What broke — two things.**
+  - **(1) My estimator error.** $p_2$ was the plug-in homozygosity $\sum w^2$, which includes each lineage paired
+    with itself. With few independent clones it is biased up (≥ 1/(number of clones) even if all differ). Clone-
+    weighted $p_2$: Initial 0.0014, Mouse3 0.027, Mouse2 0.048, Subclone 0.18, Mouse1 0.26. In Subclone and Mouse1
+    the Binomial "stranger" curve peaks at κ ≈ 0.2–0.25 while the random pairs' lower mode sits at 0 (Fig D″ a).
+    So the thresholds there (κ ≈ 0.32–0.41 at 100 tapes) were too high, i.e. conservative. Fix: the self-pair-free
+    estimator $\sum_{i \ne j} w_i w_j 1[\text{same}] / \sum_{i \ne j} w_i w_j$.
+  - **(2) Subclone is genuinely graded.** Its random pairs fill 0.05–0.5 at a roughly flat ~3×10⁻³ per bin. This is
+    independent of $p_2$, which the gap rule does not use. Plausibly, subclones were picked from an already-edited
+    pool, so different subclones are distant relatives. The binary related/unrelated question does not fit
+    Subclone.
+- **Recorded, not interpreted** (deep flagged entries; related / unrelated / private; null related):
+  - Initial 291k; 16 / 0.4 / 83%; null 0.05%;
+  - Subclone 323k; 55 / 10 / 35%; null 47%;
+  - Mouse1 35k; 50 / 11 / 39%; null 34%;
+  - Mouse2 15k; 68 / 0.3 / 31%; null 57%;
+  - Mouse3 5.7k; 44 / 0.8 / 55%; null 18%.
+  - Related matches with a different ClonalBC: 60–85%.
+  - **Direction is known:** inflated thresholds move entries from related to unrelated, so the unrelated shares
+    (≤ 11%) are **upper bounds**. No arm comes near the 50% contamination line.
+- **Partner-clone test (uses no κ, only clone labels and a shuffle null):** excess of high-$g$ cells whose second
+  molecules point to one lineage:
+  - Initial **+63.7 pts** (4,265 high-$g$ cells; top partner = own clone in 35%);
+  - Subclone **+56.2** (4,433);
+  - Mouse1 **+44.0** (382);
+  - Mouse3 +5.3 (32);
+  - Mouse2 0 (86).
+
+  Recorded; whether it may be quoted is Justin's call (as with $\Delta_S$ in 1D).
+- **Re-proposal (owed):** the unbiased $p_2$; Subclone handled separately (graded relatedness, not binary) or dropped
+  from the binary question.
+
+### PROPOSAL (2026-11-05, approved as written; one parameter changed at build, disclosed): Step 1C — are second molecules carried by whole clades?
+Trees per (clone, tape z) from the other tapes ($1 - \kappa_{\rm full}$, UPGMA). Clade statistic $\Lambda_{\max}$ (Bernoulli
+in vs out) against carrier shuffles within (clone, capture quintile); Bonferroni over tested pairs. Divergence-point
+test ($\delta$ = shared leading inserts of the dominant and second molecules). Doublet call as a by-product.
+Held-out-tape tree check $R_z$.
+- **Abandon if** $R_z > 0$ in < 80% of tested pairs in any mouse.
+- **Justin's corrections at approval:** doublets are identified by the test, not removed first (agreed). Scrublet:
+  the manuscript runs it per library (`expected_doublet_rate = 0.01`) plus a 15,000-gene cap. It is largely blind to
+  same-type doublets in a single cell line, and its per-cell score files are **not on disk**.
+- **Disclosed change at build:** $B$ = 20,000 shuffles, not 1,000. With Bonferroni over ~100 pairs, 1,000 shuffles
+  cannot reach the corrected threshold.
+
+**RESULT (2026-11-05): Step 1C ABANDONED by its pre-set criterion on the Mouse3 test; the other mice were not run.**
+`src/16_clade_test.py`; `results/clade_Mouse3.json`, `clade_pairs_Mouse3.tsv.gz` (gitignored).
+- **What tripped:** $R_z > 0$ in **72.2%** of 90 testable pairs (< 80%); none undefined.
+- **What broke:** tree resolution in **small clones**. Clones with ≥ 91 evaluable cells pass in 88–100% of their
+  pairs (5 clones, 36 pairs). Clones of 15–68 cells pass in 0–100% (median clone ≈ 50–67%): tape $z$'s early prefix
+  is shared clone-wide, so sisters ≈ random clone-mates.
+- **Recorded, not interpreted:**
+  - 12 / 90 pairs significant;
+  - **65.6% of testable pairs have ≥ 50% of the clone's cells carrying a second molecule on that tape** (a raw
+    carrier share, independent of any tree);
+  - among significant pairs, the median $\delta$ modal share is 1.00 vs 0.71 null, and copy-prefix sharing 45% vs
+    15% null;
+  - 21 doublets called (0.7% of cells).
+- **Re-proposal (owed):** eligibility per pair (clone ≥ ~80 cells on $z$ and $R_z > 0$) instead of a global abandon,
+  plus a tree-free whole-clone class tested by divergence-point consistency.
+
+### Step 1C′ (re-proposal approved 2026-11-05; Tier A rule amended before the run and approved) — RESULT, three mice
+`src/17_clade_test2.py` (≤ 5.5 min, ≤ 3.6 GB per mouse) + `src/18_clade_merge.py`; `results/clade2_*.json`;
+`figures/q0_step1C_clades.png`. No abandon: 26 / 790 / 98 eligible Tier B pairs (Mouse3 / Mouse1 / Mouse2).
+- ⭐⭐ **Tier A (clone-wide carriers, ≥ 50% of a clone's cells carry a second molecule on that tape): INHERITED
+  FROM THE CLONE FOUNDER in all three mice.**
+  - Copy-prefix ratio ≥ 2 in **98% (60 pairs, Mouse3), 89% (146, Mouse1), 79% (53, Mouse2)** of Tier A pairs
+    (rule ≥ 50%).
+  - Median copy-prefix sharing 31–33% within the clone vs 3–11% for the same tape in other clones.
+  - Median carrier share 67–72% of the clone's cells; detection is incomplete, so the true share is higher.
+  - **δ = 0 for essentially every carrier** (median share 1.0): the two molecules differ from the first insert on,
+    so the second copy existed before that tape's first edit in the lineage.
+  - **Mostly clone-specific:** only 2–3 tapes per mouse are Tier A in ≥ 3 clones (2–5 in ≥ 50% of the clones
+    tested on them).
+  - Scale: Tier A pairs are ≈ 1.4–1.6% of all (clone × tape) combinations in clones of ≥ 20 cells (denominator =
+    clones × 166 tapes; a lower bound, since identical or undiverged copies are invisible).
+- **Tier B (subclade carriers, tree from the other tapes): significant in 34.6% (9 / 26, Mouse3; rule ⇒ present,
+  not dominant), 7.1% (7 / 98, Mouse2; not shown), 1.8% (14 / 790, Mouse1; not shown).** Significant clades:
+  - π_in 0.63–0.75 vs π_out 0–0.04;
+  - median clade = 41–56% of the clone;
+  - copy-prefix ratio ≥ 2 in 67–86%;
+  - Fig C a (Mouse1, a 282-cell clone): carriers form one contiguous subclade.
+  - ⚠ **Mouse1's Tier B is resolution-limited:** Bonferroni over 790 pairs needs $p \le 6.3\times10^{-5}$, while
+    $B$ = 20,000 gives a minimum $p = 5.0\times10^{-5}$. A pair passes only with zero exceedances, so 1.8% is a
+    lower bound.
+- **Doublets called:** 0.3% (Mouse3), 2.1% (Mouse1), 0% (Mouse2) of cells.
+- **What it changes:**
+  - ⭐ copy number is a real, inherited, mostly **clone-level** character, fixed in the founder before editing on
+    that tape;
+  - it affects a small share of (clone, tape) combinations (~1.5%, lower bound);
+  - where present, winner-take-all can switch between copies across clone-mates, so sisters look unrelated on that
+    tape (a tree-inference hazard; irreversibility violated at the level of the winner row);
+  - the Step 1M short share is unaffected (Δ_S < 0.6 pts, 1D);
+  - **modelling options:** (i) mask the flagged (clone, tape) combinations, or (ii) a two-array likelihood for them.
+- **Not yet run:** Initial and Subclone (Subclone needs sizing; its clones reach 27,000 cells).
+- **Candidate explanation, untested:** H1299 is aneuploid. Clone founders differing in chromosome copy number would
+  give clone-specific sets of co-gained tapes. Testable by whether Tier A tapes co-occur across clones (tapes on
+  one gained chromosome travel together).
