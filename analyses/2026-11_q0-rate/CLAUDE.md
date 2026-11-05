@@ -51,3 +51,6 @@ Opened 2026-11-03.
 - ⭐⭐ **Step 1C′ (approved 2026-11-05), mice:** Tier A clone-wide second copies are INHERITED FROM THE CLONE FOUNDER (copy-prefix ratio ≥ 2 in
   79–98% of 53–146 pairs per mouse; δ = 0 ⇒ copy predates the tape's first edit; mostly clone-specific; ≈ 1.5% of clone × tape combos).
   Tier B subclade gains present-not-dominant in Mouse3 (35%), not shown in Mouse1/2 (Mouse1 B-resolution-limited). `src/17`, `src/18`.
+- ⚠ **1C′ caveat (2026-11-05): cross-tape PCR chimeras never tested** — every match test so far was within one TargetBC; a template
+  switch in the constant END→B4 region writes tape B's (inherited) history on tape A's barcode and reproduces every Tier A signature.
+  ⏳ **Step 1K proposed** (K1 chimera match, K2 UMI ownership from a BAM pass) — `notes/q0_draft.md`. Awaiting approval.

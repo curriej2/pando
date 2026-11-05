@@ -796,3 +796,53 @@ Held-out-tape tree check $R_z$.
 - **Candidate explanation, untested:** H1299 is aneuploid. Clone founders differing in chromosome copy number would
   give clone-specific sets of co-gained tapes. Testable by whether Tier A tapes co-occur across clones (tapes on
   one gained chromosome travel together).
+
+---
+
+### ⚠ CAVEAT on Step 1C′ (2026-11-05, found while designing the copy caller) — cross-tape chimeras were never tested
+
+Park's `Step1a` keys UMIs by **(cell, TargetBC, parsed structure)** (`insertion_info = (TargetBC, ins_site_tuple,
+monomer_num)`; `umi_counter[umi] += 1`): no per-UMI consensus, a UMI counts under every structure that one of its reads
+parsed to, a single read suffices, and the only filter is n_UMI ≥ 2 per structure. Every foreign-match / kinship test so far
+(1D, 1D″, 1C′) compared structures **within one TargetBC**. A PCR template switch in the ~42 nt constant to all 166 tapes
+between the inserts and the TargetBC (END → spacer → B4) writes tape B's insert history onto tape A's barcode. That
+artefact is (i) shared by clone-mates (B's history is inherited), (ii) different from A's history from insert 1 (δ = 0),
+(iii) clone-specific — **every Tier A signature**, provided one partner tape B dominates. Arguments against: Tier A needs
+φ ≥ 0.2 in ~70% of carriers, high for a chimera rate. Untested ⇒ **"inherited from the clone founder" stands only as
+"something inherited is read on that barcode" until K1 runs.** No number moves yet.
+
+### PROPOSAL (2026-11-05): Step 1K — what qualifies as a true second tape copy? (K1 chimeras, K2 UMI ownership)
+
+**Question.** Is a secondary molecule a separate template (copy / doublet / ambient) or a PCR product of a molecule already in
+the cell? If Tier A secondaries are chimeras or derivatives, the 1C′ headline and any two-array likelihood fall; if they own
+their UMIs and match no other tape, the qualifying rule becomes mechanistic rather than a UMI-count threshold.
+
+**K1 (raw CSVs, minutes).** Entry e = (cell c, tape A); S = a clean non-top structure with depth d_S ≥ 3 (chance identity of
+two independent histories ~ q^3 ≈ 5e-6 per tape pair, q = 0.0170). M_cell(S) = 1 if S (sites + m) equals any structure of
+another tape B ≠ A in the same cell; M_mate, M_cap the same against one random clone-mate / one random same-capture cell.
+Baseline = the same indicators for the TOP structure T (a real molecule). Excess = P(M_cell | S) − P(M_cell | T), in points.
+Also the top partner tape's share of matches.
+
+**K2 (BAM '*' pass, Park's parser unmodified, per capture).** For structure s in entry e: U_s = UMIs with ≥ 1 read on s;
+owned O_s = UMIs where s holds the read majority within (c, A). Ownership ω_s = |O_s|/|U_s| (0–1; no-effect baseline =
+the dominant's ω ≈ 1). r_s = median reads per owned UMI (vs the dominant's). PCR derivative of A's own molecules ⇒ ω ≈ 0,
+low r; separate RNA molecule ⇒ ω ≈ 1.
+
+**What could make it wrong.** Defeats: chimeras (K1), PCR errors/derivatives (K2), without UMI thresholds. Does NOT defeat:
+an early-cycle chimera can own a UMI (K1 still catches it if its partner is in the cell or capture); ambient / doublet
+molecules own UMIs (handled in K3 by lineage). Abandon K2 if the dominant's median ω < 0.8 (UMI tags unusable on these
+reads) or a Mouse3 capture needs > 8 h.
+
+**Output.**
+```
+K1  arm      class            n_S   M_cell %  baseline(T) %  excess pts  M_mate %  M_cap %  top partner share %
+    Mouse3   Tier A secondary  ...    xx.x        0.x          +xx         ...       ...       xx
+    Mouse3   other flagged     ...
+    (5 arms × {Tier A [mice], other flagged, unflagged minor})
+K2  arm      class            n_UMI  ω median  share ω<0.5 %  r_s median (reads/UMI)  dominant r
+    (same rows + "dominant")
+```
+**Reading rule.** K1 excess ≥ 50 pts on Tier A ⇒ Tier A is chimera-borne, 1C′ headline withdrawn; ≤ 5 pts ⇒ chimeras
+immaterial; between ⇒ mixture, matched S excluded from K3. K2 Tier A ω median ≥ 0.8 ⇒ separate molecules; ≤ 0.2 ⇒ PCR
+derivatives; between ⇒ mixture. **K3 (separate proposal) = the caller: copy number K_Cz as a clone-level latent from
+qualifying secondaries, per-cell UMIs entering only as detection, then copy-count distributions and duplication events per arm.**
