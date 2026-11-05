@@ -1,0 +1,55 @@
+{
+ "group": "Mouse3",
+ "entries_parsed": 270596,
+ "entries_unparsed_dropped": 265,
+ "edited": 269358,
+ "edited_nonrt": 265328,
+ "rt": 4030,
+ "jf": 240219,
+ "m_counts_jf": {
+  "1": 0,
+  "2": 749,
+  "3": 3498,
+  "4": 28206,
+  "5": 82647,
+  "6": 119661,
+  "7": 4774,
+  "8": 628,
+  "9": 40,
+  "10": 16,
+  "11": 0,
+  "12": 0
+ },
+ "m_counts_all": {
+  "1": 0,
+  "2": 870,
+  "3": 3953,
+  "4": 30388,
+  "5": 91621,
+  "6": 135969,
+  "7": 6838,
+  "8": 888,
+  "9": 52,
+  "10": 17,
+  "11": 0,
+  "12": 0
+ },
+ "term_junk": 11835,
+ "contig_edited_nonrt": 265274,
+ "after_hole_junk": 5,
+ "int_sites": 1067258,
+ "int_junk": 15441,
+ "junk_length_classes": {
+  "terminal": {
+   "pm1": 7947,
+   "other": 2593,
+   "broken_monomer": 1295
+  },
+  "interior": {
+   "pm1": 13958,
+   "broken_monomer": 667,
+   "other": 816
+  }
+ },
+ "seconds": 8.006327390670776
+}

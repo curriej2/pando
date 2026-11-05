@@ -1,0 +1,39 @@
+# Analysis: Q0 — how much of the editing-rate fall is saturation, artefact, and real?
+
+**The question and its legs:** `notes/q0_draft.md` (draft + proposals) and `notes/foundation_questions.md` (Q0–Q5).
+Opened 2026-11-03.
+
+**State (2026-11-03).**
+- ✅ `src/01_fig_two_saturation_models.py` → `figures/q0_t1_two_saturation_models.png` — teaching figure
+  (Justin's request): our hard-wall model vs Park's room-left model, per tape and on average. Model
+  arithmetic + simulated tapes from Park's published A, τ; no data. Deliberately does NOT compute Step 0's
+  implied rate.
+- ✅ `src/03_fig_slowdown_family.py` → `figures/q0_t2_slowdown_family.png`: teaching figure, the meaning of S₂/S₃ on Park's axes.
+- ✅ Step 0 (approved, run 2026-11-03): `src/02_step0.py`. Implied S₂/S₃ = 0.48/0.27 vs ours 0.45/0.25 ⇒ same slowdown; dispute = saturation shape. README.
+- ✅ Figures T1/T2/Step 0 cleaned (labels, legend, S arithmetic box; numbers unchanged, `step0.json` byte-identical).
+- ✅ **Write-up `writeup/q0_rate.tex`** (pdflatex, 12 pp): data, hard-wall model ($E_N$, $\bar E$), per-tape clock (37), Park's
+  clock, Step 0, T2, heterogeneity (⚠ withdraws the "0.27 vs 0.25 ⇒ no heterogeneity" argument), next steps.
+- ⚠ **Step 1N (approved and run 2026-11-04): ABANDONED by its pre-set criterion.** `src/04_array_length.py` <group>
+  (park-cass env, `-p cpu`, ≤ 7.3 GB) → `src/05_array_merge.py` → `results/array_summary.json`,
+  `figures/q0_step1N_array_length.png`. No tape has π ≥ 0.9 (median 0.60). Diagnosis: on edited real reads
+  `monomer_num` tracks called depth (m = d in 85% on Mouse3), so it measures array length only on unedited
+  entries ⇒ ⚠ correction to `pipeline_trace.md` §3. Dead-end numbers recorded, verdict withheld
+  (`notes/q0_draft.md`). (Depth-6 ceiling re-proposal superseded by Step 1M.)
+- ⭐ **Read-level look (2026-11-04):** m = d entries are physically `I1 M … I_d END` — the unused units are absent, so a
+  tape at depth d < 6 can be CLOSED (looks full) while the edit table records it as open ⇒ μ̂ biased down. Short
+  array vs write-coupled truncation not yet separated; next = joint m × d at day 10 vs 45 (proposal). `notes/q0_draft.md`.
+- ⭐⭐ **Step 1M (approved and run 2026-11-04):** `src/06_closed_tapes.py` <group> → `src/07_closed_merge.py` →
+  `results/closed_summary.json`, `figures/q0_step1M_closed_tapes.png`. p₁₀ = 0.60 (rule: "(1)"), falls to ≤ 0.11 by day 45
+  (short arrays fill); Δ_z median +6.6 pts (intermediate). ⚠⚠ Unedited short 7.5% vs edited 40.1% at day 10, on every
+  tape ⇒ neither framed hypothesis; leading = editing-tied unit loss that leaves the tape open. Closed-short tapes are
+  37–57% of edited entries at day 45 and are read as open by `37` ⇒ **S₃ = 0.25 / S₂ = 0.45 biased down; refit
+  (Step 1c) with C as observed closure is next (proposal).**
+- ✅ **Read-level teaching set (2026-11-04):** `src/08_read_atlas.py` <group> (BAM '*' region; 43–81 min) → `src/09_read_figs.py`;
+  figs A/B/C + atlas in GITIGNORED `figures/reads/`, `results/read_atlas/` (real barcodes, lab-internal). Park's parser
+  reproduces 500/500 winners. ⚠⚠ Atlas shows >1 molecule per cell × TargetBC in 5–23 of ~165 picks per arm (e.g. a closed
+  4-site + a full 6-site sharing insert 1) ⇒ copy number or doublets; winner-take-all may drive part of the 'short' share.
+  Quantification = proposal.
+- ✅ **Fig L (approved and built 2026-11-05):** `src/10_fig_length_states.py` → `figures/q0_L_{a..e}_*.png` (aggregates, committable).
+  Open tapes 67% → 37% → 7–21%; closed short 14% → 27% → 32–48%; writable sites left 2.71 → 1.10 → 0.21–0.61 vs a 6-site model's
+  3.22 → 1.62 → 0.98–1.16 (1.9–4.9× over-count at day 45). ⚠ Excluded (RT + junk) is 7–13%, not the ~2–3% I wrote in the
+  proposal; it rises with time ⇒ Step 1c should keep junk entries.

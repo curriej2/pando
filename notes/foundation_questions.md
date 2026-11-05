@@ -46,7 +46,7 @@ rather than defensively.
 ## 2. The questions
 
 ### Q0 — How much of the rate fall is saturation, artefact, and real?
-**Status: drafted (`notes/q0_draft.md`), Step 0 proposed and NOT approved.**
+**Status: Step 0 ✅ RUN 2026-11-03 (`analyses/2026-11_q0-rate/README.md`): Park's curve read through our model implies S₂ = 0.48, S₃ = 0.27 vs ours 0.45 / 0.25 ⇒ same slowdown; the dispute is the saturation SHAPE (hard wall vs room-left). First read on part (iii): no host-specific slowdown beyond the in-vitro curve. ⚠ Not independent of our captures ⇒ Legs 1–2 still needed. Next: Step 1 (Initial re-admission, per-tape array length, re-estimate from the raw split).**
 
 > Of the fall in editing rate from the pre-transplant window (days 0–10) to the in-vivo window
 > (days 10–45), how much is (i) saturation of the array, (ii) measurement artefact from unmatched

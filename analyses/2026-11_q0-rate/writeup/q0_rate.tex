@@ -1,0 +1,554 @@
+% !TEX program = pdflatex
+% ---------------------------------------------------------------------------
+% q0_rate.tex -- Q0: how much of the editing-rate fall is saturation, artefact, and real?
+% Results so far (2026-11-03), every equation used, explained.
+%
+% Build: pdflatex q0_rate.tex (twice, for cross-references), from this directory.
+% Figures are read from ../figures/ and from the pipeline-trace and likelihood-engine
+% analyses; every number quoted is in one of
+%   ../results/step0.json
+%   ../../2026-10_likelihood-engine/results/tape_clock_summary.json
+%   ../../2026-11_pipeline-trace/results/clock_arithmetic.json
+% Notation follows the house register (sciphy_notes.md, H.6.0): lambda is the EDITING rate,
+% N the sites per tape, f reserved for functions.  mu_z(t) here is Lambda_z(t) of notes S4.
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}{../../2026-11_pipeline-trace/figures/}{../../2026-10_likelihood-engine/figures/}}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=3em
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\DeclareMathOperator{\Poisson}{Poisson}
+\DeclareMathOperator*{\median}{median}
+\newcommand{\EN}{E_N}                 % mean filled sites per tape, all tapes
+\newcommand{\Ebar}{\bar E}            % mean filled sites per EDITED tape
+\newcommand{\EP}{E_{\mathrm P}}       % Park's clock
+\newcommand{\muP}{\mu_{\mathrm P}}    % Park's curve translated into write attempts
+\newcommand{\lamP}{\lambda_{\mathrm P}}
+\newcommand{\SP}{S^{\mathrm P}}
+\newcommand{\mhat}{\hat\mu}
+\newcommand{\warn}[1]{\par\smallskip\noindent\fbox{\parbox{0.97\linewidth}{\small #1}}\par\smallskip}
+
+\title{Q0: is the editing rate really falling?\\[2pt]
+\large Results so far, with every equation explained}
+\author{Justin}  % edit
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\noindent This document goes with \texttt{analyses/\allowbreak 2026-11\_q0-rate/}. The question (Q0 in
+\texttt{notes/\allowbreak foundation\_questions.md}) is:
+\begin{quote}
+\emph{The tapes fill more slowly at the end of the experiment than at the start. How much of that is
+saturation (the tapes running out of room), how much is a measurement artefact, and how much is a
+real fall in the editing rate? And is any of it specific to growth in the mouse?}
+\end{quote}
+It matters because every date we or Park put on a tree is read off a clock, and a clock is only as
+good as our account of how fast it ran. It also bears on referee question R1.2 (``is the rate the
+same in the host?'').
+
+\medskip
+\noindent\textbf{What exists so far.}
+\begin{itemize}\itemsep2pt
+\item Our per-tape clock (\S\ref{sec:ours}): a fitted write rate for each of the 166 tapes at days 10,
+  24 and 45. Its slowdown factor is $S_3 = 0.25$: the write speed over days 10--45 is a quarter
+  of the speed over days 0--10.
+\item Park's clock (\S\ref{sec:park}): $\EP(t)=A(1-e^{-t/\tau})$, fitted to in-vitro points only.
+\item Step 0 (\S\ref{sec:step0}): Park's curve translated into our model's units. It implies
+  $\SP_3=0.27$. \textbf{The two analyses describe the same slowdown}; they disagree about whether
+  to call it saturation or a falling rate.
+\item The heterogeneity caveat (\S\ref{sec:hetero}). Park's 0.27 treats every tape as having one
+  shared rate. Tapes that differ in speed can make an \emph{average} curve flatten with no tape
+  slowing. What is and is not guarded against is set out there, with a correction to an argument
+  recorded earlier.
+\end{itemize}
+
+\tableofcontents
+
+% ===========================================================================
+\section{The data, and what one number in it means}\label{sec:data}
+
+\paragraph{The arms.} Three kinds of sample, each harvested at one time since recording started
+(day 0):
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+arm & day & grown & cells kept (our filter)\\
+\midrule
+Initial (Pre-TX) & 10 & in vitro & 36{,}048\\
+Subclone (colonies) & 24 & in vitro & 39{,}304\\
+Mouse1 / 2 / 3 (pooled ``Mice'') & 45 & in vivo (lung xenograft) & 12{,}218 / 6{,}889 / 2{,}897\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every arm descends from the same pool, so the 166 tapes (identified by their 10-nt TargetBC) are
+the same 166 constructs in every arm. That is what lets us follow one tape across the three days.
+
+\paragraph{What a tape reading is.} Each tape has $N=6$ editable sites. The DNA Typewriter writes
+them strictly in order: an insertion goes into the one site that carries the key, and it carries the
+key forward to the next site (\S0 of the notes). A cell's reading of tape $z$ is therefore a
+\emph{depth} $D_{cz}\in\{0,1,\dots,6\}$: how many sites are filled. Above that, it is a list of which
+symbols went into them, which Q0 does not use.
+
+\paragraph{Provenance (pipeline-trace figure 4).} Our edit tables are exactly the output of Park's
+\texttt{Step5}. Rebuilt from the raw TAPE files, they match cell for cell for Mouse1/2/3 and
+Subclone, with zero mismatches over 61 million site entries. Initial fails the check on 436 of 37.7
+million entries. Two properties of that output matter here:
+\begin{itemize}\itemsep2pt
+\item \textbf{An unedited tape reads as ``None'', the same as a tape that was never captured.} So
+  depth 0 cannot be observed. Everything below is therefore conditioned on $D\ge1$; this is called
+  zero truncation (\S\ref{sec:trunc}).
+\item \textbf{Nothing is measured before day 10.} The bulk amplicon series covers days 17--45, so the
+  steepest part of any clock is extrapolation.
+\end{itemize}
+
+% ===========================================================================
+\section{Our model of one tape: the hard wall}\label{sec:model}
+
+\subsection{Write attempts are Poisson}
+Let $\lambda(t)$ be the \textbf{editing rate}: the expected number of write attempts per tape per day,
+for a tape that still has room. Let
+\begin{equation}
+\mu(t)=\int_0^t\lambda(s)\,ds \qquad[\text{write attempts per tape}]
+\label{eq:mu}
+\end{equation}
+be the expected number of attempts up to time $t$. (In the notes' \S S4 this is $\Lambda(t)$, the
+recorder's own clock.) The model is
+\begin{equation}
+X\sim\Poisson\big(\mu(t)\big),\qquad D=\min(X,N).
+\label{eq:model}
+\end{equation}
+
+\noindent\emph{Why Poisson.} Over any short interval $dt$ an attempt happens with probability
+$\lambda\,dt$, independently of what happened before. Counting rare, independent events gives a
+Poisson count whose mean is the accumulated rate $\mu$. That holds whether $\lambda$ is constant or
+changes with time; only the integral $\mu(t)$ matters.
+
+\noindent\emph{Why $\min(X,N)$: the hard wall.} The Typewriter has \textbf{one editable site at a
+time}. A tape with three sites filled offers the editor exactly one target, just as an empty tape
+does. So the speed of the next write does not depend on how full the tape is, until all six are
+full, after which further attempts do nothing. $X$ counts attempts and $D$ counts what stuck. This is
+the ``hard wall'' (figure~\ref{fig:t1}a, blue).
+
+\subsection{Mean filled sites per tape, \texorpdfstring{$\EN(\mu)$}{E\_N(mu)}}
+Write the depth as a sum of six yes/no questions, one per site:
+\begin{equation}
+D=\min(X,N)=\sum_{j=1}^{N}\mathbf 1[X\ge j].
+\end{equation}
+Site $j$ is filled exactly when there have been at least $j$ attempts. Taking expectations,
+\begin{equation}
+\boxed{\;\EN(\mu)=\E[D]=\sum_{j=1}^{N}\Prob(X\ge j)\;}
+\qquad[\text{filled sites per tape, all tapes}].
+\label{eq:EN}
+\end{equation}
+\emph{Intuition:} add up, over the six sites, the probability that each one is filled. Site 1 is
+filled almost surely once $\mu$ is a few, while site 6 needs six attempts and lags behind. As
+$\mu\to\infty$, every term goes to 1 and $\EN\to6$. Two properties are used below:
+\begin{itemize}\itemsep2pt
+\item $\EN$ \textbf{increases} with $\mu$, because each $\Prob(X\ge j)$ does.
+\item $\EN$ is \textbf{concave}: its slope is
+  $\EN'(\mu)=\sum_{j=1}^N\Prob(X=j-1)=\Prob(X\le N-1)$, the probability that the tape still has
+  room. That slope falls as the tape fills, and this is the only way saturation enters our model.
+\end{itemize}
+
+\subsection{Mean filled sites per \emph{edited} tape, \texorpdfstring{$\Ebar(\mu)$}{Ebar(mu)}}\label{sec:trunc}
+An unedited tape ($X=0$) reads as ``None'' and is indistinguishable from a missing one, so the tapes
+we average over are the ones with $D\ge1$. Because $D=0$ exactly when $X=0$,
+\begin{equation}
+\boxed{\;\Ebar(\mu)=\E[D\mid D\ge1]=\frac{\EN(\mu)}{1-e^{-\mu}}\;}
+\qquad[\text{filled sites per edited tape}].
+\label{eq:Ebar}
+\end{equation}
+The denominator $1-e^{-\mu}=\Prob(X\ge1)$ is the fraction of tapes with at least one edit. This is
+\textbf{Park's convention}: their clock is on this scale. $\Ebar$ starts at 1 when $\mu\to0$ (an edited
+tape has at least one site) and rises to 6. It is strictly increasing, which we checked on a grid
+of 3{,}000 values of $\mu$ in $[0.05,30]$; so it can be inverted, which is what Step 0 does.
+
+\paragraph{Worked example, $\mu=2.88$} (the value that matters at day 10, \S\ref{sec:step0}):
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+attempts $X$ & 0 & 1 & 2 & 3 & 4 & 5 & $\ge6$\\
+$\Prob(X)$ & 0.056 & 0.162 & 0.233 & 0.223 & 0.161 & 0.093 & 0.072\\
+filled sites $D$ & 0 & 1 & 2 & 3 & 4 & 5 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+$\EN=\sum D\,\Prob=2.839$ sites per tape; 5.6\% of tapes are unedited, so
+$\Ebar=2.839/0.944=3.007$ sites per edited tape.
+
+\paragraph{Check.} $\EN$ and $\Ebar$ were compared with $10^6$ simulated Poisson draws at
+$\mu\in\{0.5,1,3,5,8\}$. The pre-set rule was PASS iff all ten $|z|\le4$. Worst $|z|=1.05$:
+\textbf{PASS}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{q0_t1_two_saturation_models}
+\caption{\textbf{Two ways a tape can saturate.}
+\textbf{a}~Speed of the next write against how full the tape is. Ours (blue) is flat until 6, then
+zero. Park's curve read as a mechanism (orange) falls by $1/\tau$ with each filled slot.
+\textbf{b}~Three simulated tapes under each model.
+\textbf{c}~Average curves on the per-edited-tape scale: ours at a \emph{constant} speed against
+Park's $\EP(t)$. Both start at the same speed, $5/\tau\approx0.47$ writes per tape per day. Our
+constant-speed curve overshoots Park's, so to match it our model needs a speed that falls with
+time. Park's model gets the same flattening from the room-left shape at constant speed. Model
+arithmetic only; no data.}
+\label{fig:t1}
+\end{figure}
+
+% ===========================================================================
+\section{Our per-tape clock, and the slowdown factor \texorpdfstring{$S$}{S}}\label{sec:ours}
+\textit{Source: \texttt{analyses/2026-10\_likelihood-engine/src/37\_tape\_clock.py} (approved 2026-10-23).}
+
+\subsection{Fitting one tape's \texorpdfstring{$\mu$}{mu} in one arm}
+For tape $z$ in an arm harvested on day $d$, every cell that recovered the tape gives a reading in
+one of three kinds. Each has a probability under~\eqref{eq:model}, divided by $\Prob(X\ge1)$
+because unedited tapes are invisible:
+\begin{align}
+\text{exact depth } k\in\{1,\dots,5\}\ (\text{read ends cleanly}):&\quad
+  \frac{\Prob(X=k)}{1-e^{-\mu}},\\
+\text{complete } (6\text{ sites}):&\quad \frac{\Prob(X\ge6)}{1-e^{-\mu}},\\
+\text{censored at } k \ (\text{read stops at an unreadable token after } k \text{ symbols}):&\quad
+  \frac{\Prob(X\ge k)}{1-e^{-\mu}}.
+\end{align}
+A censored read tells us only ``at least $k$''. The tape's log-likelihood is the sum over cells, and
+$\mhat_z(d)$ maximises it (grid search on $\log\mu$ from 0.02 to 20, then a parabolic refinement):
+\begin{equation}
+\ell_z(\mu)=\sum_{c}\log\Prob\big(\text{reading}_{cz}\mid\mu\big),\qquad
+\mhat_z(d)=\arg\max_\mu\ell_z(\mu)\qquad[\text{write attempts per tape}].
+\end{equation}
+\emph{Intuition:} $\mhat_z(d)$ is the single Poisson mean that best reproduces the \emph{spread} of
+depths seen for that tape across all cells in the arm. Many cells at depth 6 push it up; many at
+depth 1--2 pull it down. No tape hit the top of the grid (0 right-censored fits in every arm).
+Uncertainty comes from 1{,}000 bootstraps that resample \emph{clones}, not cells, because cells in a
+clone share inherited edits and are not independent.
+
+\subsection{From \texorpdfstring{$\mhat$}{mu-hat} to a slowdown factor}
+For each tape, the mean write speed over each window, in attempts per tape per day, is
+\begin{equation}
+R_1=\frac{\mhat_z(10)}{10},\qquad
+R_2=\frac{\mhat_z(24)-\mhat_z(10)}{14},\qquad
+R_3=\frac{\mhat_z(45)-\mhat_z(10)}{35}.
+\end{equation}
+These are window averages of $\lambda$, by~\eqref{eq:mu}: the attempts added in a window, divided by
+its length. The \textbf{slowdown factor} compares a later window with the first:
+\begin{equation}
+\boxed{\;S_2=\median_z\frac{R_2}{R_1}\ \ (\text{days }10\text{--}24\text{, in vitro}),\qquad
+S_3=\median_z\frac{R_3}{R_1}\ \ (\text{days }10\text{--}45\text{, in vivo})\;}
+\label{eq:S}
+\end{equation}
+\textbf{Reading rule:} $S=1$ means one constant speed throughout. $S=0.5$ means the later window ran at
+half the early speed. $S<1$ is a slowdown \emph{beyond} saturation, because saturation is already in
+$\min(X,N)$.
+
+Note the order of operations: the ratio is formed \textbf{per tape} and only then summarised by the
+median over the 166 tapes. Section~\ref{sec:hetero} explains why that order matters.
+
+\subsection{Results}
+Median $\mhat$ over tapes is 2.848, 4.601 and 5.407 attempts per tape at days 10, 24 and 45. The
+day-10 spread is narrow: 5th--95th percentile over tapes is 2.35--3.41.
+
+\begin{itemize}\itemsep2pt
+\item $S_2=\mathbf{0.45}$ (95\% clone bootstrap 0.38--0.51): from day 10 to 24 in vitro, tapes wrote at
+  45\% of their day 0--10 speed.
+\item $S_3=\mathbf{0.25}$ (0.24--0.26), mice pooled: from day 10 to 45 in vivo, a quarter of the early
+  speed. Per mouse: 0.24, 0.24, 0.28.
+\end{itemize}
+These are far from the no-slowdown value of 1. Two diagnostics ran with the clock:
+\begin{itemize}\itemsep2pt
+\item \emph{Dispersion} (observed variance of recovered depth over the model's variance; 1 = the
+  model's spread). Median over tapes is 0.91 (Initial), 0.81 (Subclone) and 0.44--0.76 (mice). The
+  depths are \emph{less} spread than one Poisson predicts, not more.
+\item \emph{Does the ratio depend on how fast the tape was early?} Spearman correlation of the
+  per-tape ratio with day-10 depth: $+0.08$ for the pooled mice ($p=0.30$); $-0.35$ for Subclone.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_tape_clock}
+\caption{\textbf{Our per-tape clock} (from \texttt{37\_tape\_clock.py}; ``day since Cre'' = day since
+recording started). \textbf{Left}~Fitted write attempts $\mhat_z$ (log scale) at days 10, 24 and 45, one line
+per tape; black = median tape; dashed = a constant rate through the median day-10 tape. The later points
+sit far below the constant-rate line. \textbf{Middle}~Histogram over tapes of the per-tape ratio
+$R_2/R_1$ (green, in vitro) and $R_3/R_1$ (blue, in vivo); the dashed line at 1 is no slowdown. Their
+medians are $S_2$ and $S_3$. \textbf{Right}~The ratio against the tape's day-10 $\mhat$: a check for
+whether fast tapes slow more.}
+\label{fig:tapeclock}
+\end{figure}
+
+% ===========================================================================
+\section{Park's clock}\label{sec:park}
+
+\subsection{The curve and where its form comes from}
+Park model the mean number of filled sites per edited tape as
+\begin{equation}
+\boxed{\;\EP(t)=A\big(1-e^{-t/\tau}\big),\qquad A=4.9553\text{ sites},\ \ \tau=10.7089\text{ days}\;}
+\label{eq:park}
+\end{equation}
+Differentiating gives
+\begin{equation}
+\frac{d\EP}{dt}=\frac{A-\EP}{\tau}.
+\label{eq:roomleft}
+\end{equation}
+\emph{Reading:} the tape fills at a speed proportional to the room left, $A-\EP$, with $1/\tau$ as the
+proportionality constant. Starting speed is $A/\tau=0.463$ sites per tape per day; by day 45 it is
+0.007.
+
+\emph{As a mechanism} (figure~\ref{fig:t1}, orange), \eqref{eq:roomleft} is what you get from $A$
+\textbf{independent slots, each filling on its own at rate $1/\tau$}. Slot $i$ is filled by time $t$
+with probability $1-e^{-t/\tau}$, and summing over $A$ slots gives~\eqref{eq:park}. Equivalently, a
+tape with $k$ slots filled writes its next one at rate $(A-k)/\tau$, slower with every write. Our hard
+wall is the opposite: one door at a time, the same speed until the last.
+
+Two features of the fitted curve follow directly:
+\begin{itemize}\itemsep2pt
+\item \textbf{It falls below 1 site before day $-\tau\ln(1-1/A)=2.41$.} An \emph{edited} tape cannot have
+  fewer than one site, so before day 2.41 the curve cannot be on its own stated scale. This is a
+  symptom of the early window having no data.
+\item \textbf{$A=4.96<N=6$.} A curve that asymptotes below the slot count needs an explanation. Per-tape
+  rate heterogeneity is one; short arrays (tapes with fewer than 6 sites) are another
+  (\texttt{pipeline\_trace.md} \S3 box). \S\ref{sec:hetero} returns to this.
+\end{itemize}
+
+\subsection{How the constants were obtained}
+Park's \texttt{Step8a} fits $A,\tau$ by least squares to seven \textbf{in-vitro} points:
+\begin{itemize}\itemsep2pt
+\item two single-cell anchors, Initial at day 10 (3.028) and Subclone at day 24 (4.416);
+\item five bulk amplicon days (17, 24, 31, 38, 45), multiplied by a constant
+  $f_{\rm rescale}=1.0839$ that puts the bulk mean on the single-cell scale.
+\end{itemize}
+The bulk series counts unedited tapes that single-cell data cannot see, so $f$ plays the role of our
+$1/(1-e^{-\mu})$ in~\eqref{eq:Ebar}. Our reading is that it is that factor fitted as a constant
+(\texttt{pipeline\_trace.md}). The three mice were \textbf{held out}: observed 4.830, 4.999 and 5.038
+against a predicted 4.881. Two of the three lie above $A$, so the inverse clock cannot date them at
+all (pipeline-trace figure 5). The published parameters are in the repository
+(\texttt{demo/tree\_input/clock/clock\_params.json}); we use them as given.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{p5_clock}
+\caption{\textbf{Park's clock with its fit points and held-out mice} (pipeline-trace figure 5).}
+\label{fig:p5}
+\end{figure}
+
+% ===========================================================================
+\section{Step 0: Park's curve read through our model}\label{sec:step0}
+\textit{Source: \texttt{src/02\_step0.py}, \texttt{results/step0.json}. Approved and run 2026-11-03.}
+
+\subsection{Why a translation is needed}
+Our $S_3=0.25$ and Park's curve are in different units. Park's curve measures filled sites, with
+saturation built in. Our $S$ measures write attempts, with saturation removed by the wall. On Park's
+own scale the ratios of window means are $0.34$ (days 10--24) and $0.18$ (days 10--45). Those are
+smaller than ours, but only because they include saturation. Comparing them with 0.45 and 0.25 would
+compare unlike things.
+
+\subsection{The translation}
+Ask: what $\mu$ would one hard-wall tape need so that its expected filled sites per edited tape equal
+Park's curve? Because $\Ebar$ is strictly increasing, there is exactly one answer:
+\begin{equation}
+\boxed{\;\muP(t)=\Ebar^{-1}\big(\EP(t)\big)\;}\qquad[\text{write attempts per tape}],
+\label{eq:translate}
+\end{equation}
+defined wherever $1<\EP(t)<6$, i.e.\ after day 2.41. It is solved numerically (Brent's method,
+tolerance $10^{-12}$). Then $S$ is formed exactly as in~\eqref{eq:S}:
+\begin{equation}
+\SP_2=\frac{[\muP(24)-\muP(10)]/14}{\muP(10)/10},\qquad
+\SP_3=\frac{[\muP(45)-\muP(10)]/35}{\muP(10)/10}.
+\end{equation}
+
+\subsection{Result}
+\textbf{Reading rule (set before the run):} if $|\SP_3-0.25|<0.05$, the two analyses describe the same
+slowdown and the dispute is only the saturation shape; a gap $\ge0.8$ would be a decisive
+discrepancy. In the table below, $S=1$ means no slowdown; the $\Ebar$ row has saturation included, the
+$\mu$ rows have it removed.
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+ & day 10 & day 24 & day 45 & $S_2$ (10--24 d) & $S_3$ (10--45 d)\\
+\midrule
+Park, own scale $\EP$ (sites per edited tape) & 3.008 & 4.428 & 4.881 & 0.34 & 0.18\\
+Park translated, $\muP$ (attempts per tape) & 2.880 & 4.819 & 5.637 & \textbf{0.48} & \textbf{0.27}\\
+Ours, median $\mhat$ (attempts per tape) & 2.848 & 4.601 & 5.407 & 0.45 & 0.25\\
+\bottomrule
+\end{tabular}
+\end{center}
+Spelled out: $\muP(10)/10=0.288$ attempts per tape per day over days 0--10. Over days 10--45,
+$(5.637-2.880)/35=0.0788$, so $\SP_3=0.0788/0.288=0.27$. Over days 10--24,
+$(4.819-2.880)/14=0.1385$, so $\SP_2=0.48$.
+
+\textbf{$\SP_3-S_3=0.273-0.25=+0.023$, inside the $\pm0.05$ band.} Read through our model, Park's curve
+needs the write speed to fall to 27\% of its early value. We estimated 25\%. The two analyses agree
+about what happened to the tapes and disagree only about its name: saturation of the room-left
+kind (Park) or a falling write speed against a hard wall (ours).
+
+\subsection{The implied speed curve \texorpdfstring{$\lamP(t)$}{lambda\_P(t)}}
+Differentiating~\eqref{eq:translate} with the chain rule gives the speed our model would need at
+each moment to trace Park's curve exactly:
+\begin{equation}
+\lamP(t)=\frac{d\muP}{dt}=\frac{\EP'(t)}{\Ebar'\big(\muP(t)\big)},\qquad
+\EP'(t)=\frac{A}{\tau}e^{-t/\tau}.
+\end{equation}
+\emph{Reading:} the numerator is how fast Park's curve rises; the denominator is how many extra
+filled sites one more attempt buys at the current depth. Near the wall each attempt buys little, so
+a given rise needs many attempts. Values: 0.62 (day 3), 0.23 (day 10), 0.08 (day 24), 0.014
+(day 45) attempts per tape per day. \textbf{Only the window means are tied to data}; the shape in between
+is Park's exponential form, and the steep rise before day 5 reflects the curve approaching 1 at
+day 2.41.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{q0_step0_implied_rate}
+\caption{\textbf{Step 0.} Orange curve: $\lamP(t)$, the speed our hard-wall model needs to reproduce
+Park's curve. Horizontal bars: window means for Park (thin orange) and for us (blue; dashed =
+the in-vivo window 10--45). The box spells out $S$ for Park's numbers. Our recorded $S$ are medians of
+per-tape ratios, so they are not exactly the ratio of the blue bars (which use median $\mhat$).}
+\label{fig:step0}
+\end{figure}
+
+\subsection{What \texorpdfstring{$S_2=0.48$ and $S_3=0.27$}{S2 = 0.48 and S3 = 0.27} look like on Park's axes}
+Figure~\ref{fig:t2} turns the translation back into the units of Park's plot. Take a one-step speed
+schedule:
+\begin{equation}
+\mu(t)=\begin{cases} r_0\,t, & t\le10,\\ r_0\cdot10+S\,r_0\,(t-10), & t>10,\end{cases}
+\qquad r_0=\frac{\muP(10)}{10}=0.288,
+\end{equation}
+and draw $\Ebar(\mu(t))$ for several $S$.
+\begin{itemize}\itemsep2pt
+\item \textbf{The early speed $r_0$.} It is set so every curve passes through Park's \emph{curve} at day 10
+  (3.008), not the Initial measurement (3.028). Spreading $\mu(10)$ evenly over days 0--10 is a drawing
+  choice; $S$ depends only on $\mu(10)$, not on how it was reached.
+\item \textbf{What each curve shows.} $S=1$ (no slowdown) heads for 6 by day 30 and overshoots Park
+  everywhere. $S=0.48$ lands on Park's curve at day 24 and $S=0.27$ at day 45; that is what those
+  two numbers mean.
+\item \textbf{Why $S_2>S_3$.} With one step, no single $S$ follows Park's curve between the anchors. A
+  speed that keeps falling would: its average over days 10--24 is higher than its average over
+  days 10--45.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{q0_t2_slowdown_family}
+\caption{\textbf{What $S_2=0.48$ and $S_3=0.27$ mean.} \textbf{a}~Speed schedules: one speed until day 10,
+then $S$ times it. \textbf{b}~The curves they produce, as average filled sites per edited tape,
+against Park's fitted curve (orange, dashed). This is the single-rate reading only; no per-tape
+estimates are drawn.}
+\label{fig:t2}
+\end{figure}
+
+% ===========================================================================
+\section{Heterogeneity: one rate, or many?}\label{sec:hetero}
+
+\subsection{The worry}
+Suppose no tape ever slows down, but tapes differ in speed. The fast ones reach the wall early and
+stop contributing; the slow ones are still filling. The \emph{average} curve then flattens even though
+every individual tape writes at a constant speed. A model that assumes one rate for all tapes would
+read that flattening as a slowdown.
+
+\subsection{Which numbers assume one rate}
+\begin{itemize}\itemsep3pt
+\item \textbf{Park's $\SP_3=0.27$ assumes one rate.} $\EP(t)$ is a single curve averaged over all tapes
+  (and over cells), and~\eqref{eq:translate} inverts it as if it came from one tape with one $\mu$.
+  It is fully exposed to the worry.
+\item \textbf{Our $S_3=0.25$ does not assume one rate across tapes.} Each tape gets its own
+  $\mhat_z(d)$ at each day, and its own ratio, before the median is taken~\eqref{eq:S}. A fast tape is
+  compared with \emph{itself}: if it ran at a constant speed, its ratio is 1, however early it filled. So
+  the between-tape version of the worry cannot produce our 0.25 \emph{as long as every tape really has
+  six sites} and each tape's $\mhat$ is a fair summary of its cells.
+\end{itemize}
+
+\noindent\textbf{Direction of the bias in the one-rate reading.} If tapes have different $\mu_z$, the
+average filled sites per edited tape over tapes is
+\begin{equation}
+\Ebar_{\rm pool}=\frac{\sum_z\EN(\mu_z)}{\sum_z\big(1-e^{-\mu_z}\big)}.
+\end{equation}
+Late in the experiment almost every tape is edited, so the denominator is close to the number of
+tapes and $\Ebar_{\rm pool}$ is close to the mean of $\EN(\mu_z)$. Because $\EN$ is concave
+(\S\ref{sec:model}), the mean of $\EN(\mu_z)$ is at most $\EN$ of the mean $\mu$ (Jensen's inequality).
+So the one-rate inversion gives a $\muP(45)$ \emph{below} the tapes' mean $\mu$. Spread between tapes
+therefore pushes a one-rate $S$ \emph{down}, making the slowdown look stronger than it is. At day 10 both
+numerator and denominator are concave and the direction is not guaranteed, but the day-10 spread is
+narrow (5th--95th percentile 2.35--3.41), so the effect there is small.
+
+\warn{\textbf{\(\triangle\) Correction to an argument recorded earlier} (\texttt{notes/q0\_draft.md},
+heterogeneity paragraph, 2026-11-03). I wrote that ``pooled 0.27 vs per-tape 0.25 $\Rightarrow$ between-tape
+spread is not producing the slowdown''. That is weaker than stated. Park's 0.27 is not \emph{our} tapes
+pooled. It comes from different points (the bulk series), a different fitted form, and a different
+denominator. The gap 0.27 $-$ 0.25 therefore mixes heterogeneity with everything else that differs
+between the two analyses, and cannot be attributed to any one of them. No recorded number moves;
+the claim is withdrawn and replaced by the test in \S\ref{sec:next}.}
+
+\subsection{A back-of-envelope bound (illustration, not a result)}
+Speed differences of the size seen at day 10 are too small to explain the day-45 average on their
+own. Take the 5th-percentile tape at day 10, $\mu=2.35$. At a constant speed it would reach
+$2.35\times4.5\approx10.6$ attempts by day 45. There a six-site tape has about 5.9 of its 6 sites
+filled. The median mouse tape is fitted at 5.4 attempts, not $\sim$13. So if every tape kept its day-10
+speed and had six sites, nearly all tapes would be close to full by day 45, and they are not. The proper
+calculation is the first test proposed in \S\ref{sec:next}.
+
+\subsection{The forms that remain open}
+\begin{enumerate}\itemsep3pt
+\item \textbf{Short arrays (untested; the strongest).} A tape with only $N_z<6$ sites, fitted as if
+  $N=6$, plateaus at $N_z$ and looks exactly like a tape that slowed. This survives the per-tape
+  analysis, because the fit itself is wrong for that tape. Short arrays exist: one raw row at
+  \texttt{monomer\_num} 4, and a demo tape ending after 3 inserts (\texttt{pipeline\_trace.md} \S3 box).
+  How many there are is unmeasured. This is also a candidate explanation for $A=4.96<6$.
+\item \textbf{Speed differences between cells, within one tape (untested).} $\mhat_z$ fits one Poisson
+  across all cells. If some cells edit faster, the same flattening appears within a tape. The observed
+  under-dispersion (0.44--0.91 of the Poisson spread) argues against a wide mixture, since a mixture
+  would \emph{over}-disperse. But the wall itself under-disperses, so this is not decisive.
+\item \textbf{Different populations at different days.} Each tape's three $\mhat$ come from different
+  cells (Initial, Subclone, mice). The ratio follows the same construct across populations, not the
+  same cells through time.
+\end{enumerate}
+
+% ===========================================================================
+\section{What is settled, what is not, and next steps}\label{sec:next}
+
+\paragraph{Settled.}
+\begin{itemize}\itemsep2pt
+\item \textbf{There is no 4$\times$ unexplained discrepancy between us and Park.} Our $S_3$ is Park's own
+  curve re-expressed, to 0.02.
+\item \textbf{First read on host versus time:} every point Park fitted is in vitro, and read through our
+  model their curve already implies $S_3=0.27$. Our in-vivo estimate is 0.25. There is no sign of a
+  host-specific slowdown beyond what the in-vitro curve contains.
+\end{itemize}
+
+\paragraph{Not settled.}
+\begin{itemize}\itemsep2pt
+\item \textbf{Whether the shared slowdown is real.} Park's day-10 and day-24 anchors come from the same
+  single-cell captures as our $\mhat$, so their agreement is partly built in. A depth or filter
+  artefact would bias both analyses alike, so Legs 1--2 (within-library comparison, downsampling) are
+  still needed.
+\item \textbf{The size of the 0.02.} Every caveat above (heterogeneity on Park's side, the median tape on
+  ours, short arrays) is of the order of the gap.
+\item \textbf{Which saturation shape is right.} The two models predict different spreads of depth across
+  tapes at a given time, and the one-editable-site mechanism favours the hard wall.
+\end{itemize}
+
+\paragraph{Next, each its own proposal under the approval gate.}
+\begin{enumerate}\itemsep3pt
+\item \textbf{Step 1b: each tape's real number of sites $N_z$}, as the modal \texttt{monomer\_num} per
+  TargetBC on clean raw reads (read-only from the lab copy).
+\item \textbf{The same test, tape by tape, with no slowdown} (Justin, 2026-11-03). Give each tape its
+  measured day-10 speed and its $N_z$, hold every speed constant, average the tapes the way Park does
+  ($\Ebar_{\rm pool}$ above), and read the result through~\eqref{eq:translate}. If the apparent $S_3$ is near
+  0.27, tape-to-tape differences alone reproduce Park's flattening and the averaged curve cannot tell
+  them from a slowdown. If it is near 1, they explain little.
+\item \textbf{Step 1c: the per-tape $S$ refitted with $N_z$} in place of 6, reporting the whole
+  distribution over tapes, not only the median. This shows how much of $S_3=0.25$ survives once real
+  array lengths are in.
+\item Then Step 2 (the \texttt{Custom:} recovery columns of \texttt{metrics\_summary.csv}), Legs 1--2, and
+  the saturation-shape test.
+\end{enumerate}
+
+\end{document}

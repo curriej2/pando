@@ -2414,3 +2414,29 @@ artefact of the "None" degeneracy.
 **Fig 5 (2026-11-03, approved):** Park's published clock plotted with its data. Resolution budget
 reproduced exactly. ⚠ Mouse2/Mouse3 day-45 means exceed the asymptote $A$ (no defined date); the
 tape-weighted pooled validation point dates to 50.0 d; late fit points invert 35.6 / 56.9 d for true 38 / 45.
+**Q0 Step 0 (2026-11-03, approved):** new `analyses/2026-11_q0-rate`. Teaching fig T1 (hard wall vs room-left
+saturation). Park's curve read through our model implies S₂ = 0.48, S₃ = 0.27 vs ours 0.45 / 0.25 ⇒ same
+slowdown, dispute is the saturation shape; Park's fitted points are all in vitro ⇒ first read: no host-specific
+slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
+
+## 2026-11-04/05 — Q0: tapes lose sites; closed-short tapes are read as open
+
+`analyses/2026-11_q0-rate` (README sections "Step 1N" to "Fig L"); `notes/q0_draft.md` holds the full record.
+- **Earlier the same day (2026-11-04):** T2 relabelled ("manuscript's"; per-tape diamonds removed). Write-up
+  `writeup/q0_rate.tex`. ⚠ The argument "Park's 0.27 vs our 0.25 ⇒ no heterogeneity" is withdrawn (0.27 is a
+  one-rate reading).
+- **Step 1N (approved):** abandoned by its pre-set rule. ⚠⚠ `monomer_num` tracks depth on edited reads ⇒
+  correction to `pipeline_trace.md` §3.
+- **Read-level look:** m = d tapes have physically lost their unused units (`I1 M … I_d END`).
+- **Step 1M (approved):**
+  - short arrays fill over time (p = 0.60 → ≤ 0.11);
+  - short on ~40% of edited entries on every tape vs 7.5% of unedited ⇒ editing-tied unit loss, mostly leaving
+    the tape open (my two-hypothesis framing was not exhaustive).
+  - ⚠⚠ **Moves S₃ = 0.25 / S₂ = 0.45 (overstated slowdown); magnitude via the Step 1c refit.**
+- **Teaching reads** (gitignored): Park's parser reproduces 500 / 500 picks. ⚠⚠ More than one molecule per
+  cell × tape barcode in 5–23 of ~165 picks per arm (copies or doublets) ⇒ winner-take-all may drive part of the
+  short share.
+- **Fig L (2026-11-05):** writable sites left at day 45 are over-counted 1.9–4.9× by a 6-site model.
+  ⚠ Excluded entries are 7–13%, not ~2–3%.
+- **Next (Justin, on hold):** quantify multi-molecule entries; within-clone heritability of length, timed against
+  edits (disjoint-tape relatedness); then Step 1c.

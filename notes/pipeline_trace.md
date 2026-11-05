@@ -159,6 +159,14 @@ count distinct UMIs per (cBC, TargetBC, site tuple, monomer_num); emit if n_UMI 
 Output `{sample}_TAPE_raw.csv`:
 `cBC, TargetBC, Site1..Site6, n_reads, n_UMI, monomer_num, note`
 
+> ### ⚠⚠ CORRECTION 2026-11-04 (Q0 Step 1N) — the box below holds only for UNEDITED real reads
+>
+> On real Mouse3 reads, `monomer_num` equals called depth in 85.3% of junk-free entries. On edited entries
+> at depth 1–5 it equals the depth in 78.9% and 6 in only 17.0%; on unedited entries it is 6 in 94.1%. So
+> after the last insert, Step1a usually finds no downstream monomer copies. The synthetic reads below
+> assumed intact downstream copies. ⇒ `monomer_num` is an array length only on unedited entries. No
+> depth number moves. See `q0_draft.md` Step 1N RESULT.
+
 > ### ⚠⚠ CORRECTION 2026-11-02 (teaching fig 2) — the paragraph below is WRONG in its mechanism
 >
 > Checked by importing Park's `Step1a.process_chunk` unmodified and running it on synthetic reads

@@ -1,0 +1,97 @@
+# Q0 — findings
+
+## Teaching figure T1 — two ways a tape can saturate (2026-11-03)
+`figures/q0_t1_two_saturation_models.png` (`src/01`). Our hard wall (one editable site, speed independent of
+depth until 6) vs Park's curve read as a mechanism (speed ∝ room left). Model arithmetic only.
+
+## Step 0 — Park's clock read through our model (2026-11-03, approved, RUN)
+`src/02_step0.py` → `results/step0.json`, `figures/q0_step0_implied_rate.png`. Inputs: Park's published
+$A$ = 4.9553, $\tau$ = 10.7089 d; our recorded median per-tape $\hat\mu$ (2.848 / 4.601 / 5.407 edits/tape at day
+10 / 24 / 45). Pre-set Monte Carlo check of $E_N$, $\bar E$ (10⁶ draws, 5 values of μ): **PASS, worst |z| = 1.05**.
+
+Reading rule (set before the run): $|S_3^P-0.25|<0.05$ ⇒ same slowdown, the dispute is the saturation shape;
+$\ge0.8$ ⇒ decisive discrepancy. S = (mean write speed in the later window) ÷ (mean speed over days 0–10);
+1 = no slowdown.
+
+| row | day 10 | day 24 | day 45 | S₂ (10–24 d) | S₃ (10–45 d) |
+|---|---|---|---|---|---|
+| Park, own scale (filled sites per edited tape; saturation included) | 3.008 | 4.428 | 4.881 | 0.337 | 0.178 |
+| **Park's curve read through our model** (write attempts per tape, $\mu_P$) | 2.880 | 4.819 | 5.637 | **0.48** | **0.27** |
+| ours (median per-tape $\hat\mu$, edits/tape) | 2.848 | 4.601 | 5.407 | 0.44 (recorded 0.45) | 0.26 (recorded 0.25) |
+
+**⇒ $S_3^P - S_3$ = 0.273 − 0.25 = +0.023: inside the ±0.05 band. Same slowdown.** Park's curve, read through our
+hard-wall model, needs the write speed to fall to 27% (days 10–45 vs 0–10). We estimated 25%. The two analyses do
+not conflict about what happened to the tapes; they disagree only about whether to call it saturation (Park's
+room-left shape) or a falling write speed (our hard wall).
+
+**What this settles and what it does not.**
+- ✅ **The "4× unexplained discrepancy" scenario is dead.** Our S₃ is Park's own curve re-expressed, to 0.02.
+- ⭐ **Host vs time (Q0 part iii), first read.** Every point Park fitted is **in vitro** (two single-cell anchors
+  plus five bulk days, 17–45; the mice were held out). Read through our model, the *in-vitro* curve already implies
+  a 10–45 d speed of 27% of the 0–10 d speed; our *in-vivo* estimate is 25%. ⇒ No sign of a host-specific
+  slowdown beyond what the in-vitro curve already contains (gap 0.02). Bears directly on R1.2 ("same rate in the
+  host"). ⚠ Not yet quotable: see caveats.
+- ⚠ **Not independent confirmation that the slowdown is real.** Park's day-10/24 anchors come from the same
+  single-cell captures as our $\hat\mu$, so agreement there is partly built in. The bulk series (days 17–45) is an
+  independent assay, but in vitro. A depth or filter artefact (Q0 part ii) would bias both analyses alike ⇒
+  **Legs 1–2 are still needed**, now to test whether the shared slowdown is real, not to reconcile two numbers.
+- ⚠ Caveats on the 0.02: Park's curve is a pooled mean over tapes and $E_N$ is concave, so $\mu_P$ is biased low
+  (direction known, size not); ours is a median tape; short arrays are untreated. All are of the order of the gap.
+- ⚠ **The continuous curve $\lambda_P(t)$ is Park's exponential form, not data.** Only the window means are
+  constrained by measurements; the spike near day 2.6 is an artefact of $E_P<1$ before day 2.41.
+  (λ_P: 0.62 at day 3 → 0.23 at day 10 → 0.08 at day 24 → 0.014 at day 45 attempts per tape per day.)
+
+**⇒ Q0 reframed.** (a) *Which saturation shape is right?* Testable: the two models predict different spreads of
+depth across tapes at a given time, and the one-editable-site mechanism (§0.2) favours the hard wall. (b) *Is the
+shared slowdown real?* Legs 1–2. (c) *Host-specific?* First read says no; re-check after (a), (b), Step 1.
+
+## Teaching figure T2 — what S₂ = 0.48 and S₃ = 0.27 mean (2026-11-03)
+`figures/q0_t2_slowdown_family.png` (`src/03`; Justin's request). Our hard-wall model at one speed to day 10,
+then S × that speed, drawn on Park's axes (days × filled sites per edited tape). S = 1 overshoots Park's curve;
+**S₃ = 0.27 is the factor that lands on Park's curve at day 45, S₂ = 0.48 the one that lands at day 24.** Our
+median estimates sit close to those curves. One-step schedules are a simplification: a steadily falling speed
+explains why S₂ (to day 24) exceeds S₃ (to day 45), and why neither one-step curve follows Park's between anchors.
+
+## Write-up (2026-11-03)
+`writeup/q0_rate.tex` → `q0_rate.pdf`: every equation used so far, explained. ⚠ Withdraws the "pooled 0.27 vs per-tape 0.25 ⇒ heterogeneity is not the cause" argument (notes/q0_draft.md, correction at the end): Park's 0.27 is a one-rate reading of a curve built from different points, so the 0.02 gap cannot be attributed.
+
+## Step 1N — array length from `monomer_num` (2026-11-04, approved, ABANDONED by rule)
+
+`src/04_array_length.py` + `src/05_array_merge.py`. No tape reaches $\pi_z \ge 0.9$ (median 0.60) ⇒ abandoned.
+Diagnosis: on edited real reads `monomer_num` tracks called depth (m = d in 85% of junk-free Mouse3 entries); on
+unedited reads it is the site count (94% read 6). ⚠ Corrects `notes/pipeline_trace.md` §3. Dead-end junk numbers
+were recorded, but no verdict was drawn (`notes/q0_draft.md`).
+
+## Read-level look and Step 1M — closed short tapes (2026-11-04, approved)
+
+- **Reads:** an m = d entry is physically `I1 M … I_d END`. The unused units are gone, so the tape is as closed as a
+  full one, yet the edit table shows it open.
+- **Step 1M** (`src/06`, `src/07`; `figures/q0_step1M_closed_tapes.png`):
+  - p = P/(P+C) = 0.60 at day 10, falling to ≤ 0.11 at day 45 (short arrays fill up);
+  - matched-tape Δ_z median +6.6 pts (intermediate);
+  - ⚠⚠ short on 40.1% of edited entries vs 7.5% of unedited, on every tape ⇒ neither framed hypothesis holds; the
+    leading one is an editing-tied unit loss that usually leaves the tape open.
+- **Consequence:** closed-short tapes are read as open by `37` ⇒ **S₃ = 0.25 / S₂ = 0.45 overstate the slowdown**;
+  the magnitude awaits the Step 1c refit.
+
+## Read-level teaching set (2026-11-04, approved; gitignored)
+
+`src/08_read_atlas.py` + `src/09_read_figs.py` → `figures/reads/` and `results/read_atlas/` (real reads and barcodes;
+lab-internal, NOT committed). Park's parser reproduces the winner row in 500 / 500 picks.
+- Fig A: an open and a closed-short read at the same depth; both look identical in the edit table.
+- Fig B: one tape through days 10 / 24 / 45.
+- Fig C: edge cases. An "unparsed" row is a tape closed at depth 1.
+- ⚠⚠ The atlas shows more than one molecule per cell × tape barcode in 5–23 of ~165 picks per arm ⇒ extra copies
+  or doublets; quantifying this is the next proposal.
+
+## Fig L — tape length and state across the experiment (2026-11-05, approved)
+
+`src/10_fig_length_states.py` → `figures/q0_L_{a,b,b2,c,d,e}_*.png`, `results/length_states_summary.json`.
+- **States:** open tapes fall 67% → 37% → 7–21%; closed short rises 14% → 27% → 32–48%.
+- **Capacity:** writable sites left are 2.71 → 1.10 → 0.21–0.61 per tape, against a 6-site model's 3.22 → 1.62 →
+  0.98–1.16 (a 1.9–4.9× over-count at day 45).
+- **Per tape:** short shares are tight at day 10 (34–44%) and spread at days 24 / 45.
+- **Capture:** the closed share is flat across capture quintiles.
+- **L-b2** adds marginals: 6-site arrays are 61% / 60% / 41–57% of kept entries; 5-site 26% / 28% / 30–36%;
+  4-site 9% / 9% / 10–19%.
+- ⚠ Excluded (read-through + junk) is 7–13% of entries, not the ~2–3% stated in the proposal; it rises with time.

@@ -1,0 +1,210 @@
+{
+ "abandon_check": {
+  "share_tapes_pi_ge_0.9": 0.0,
+  "threshold": 0.8,
+  "abandon": true
+ },
+ "arm_consistency": {
+  "Initial": {
+   "tapes_with_ge50": 166,
+   "tapes_disagreeing": 166
+  },
+  "Subclone": {
+   "tapes_with_ge50": 166,
+   "tapes_disagreeing": 162
+  },
+  "Mouse1": {
+   "tapes_with_ge50": 165,
+   "tapes_disagreeing": 160
+  },
+  "Mouse2": {
+   "tapes_with_ge50": 164,
+   "tapes_disagreeing": 164
+  },
+  "Mouse3": {
+   "tapes_with_ge50": 162,
+   "tapes_disagreeing": 162
+  }
+ },
+ "tableA": [
+  {
+   "class": "<=4",
+   "tapes": 0,
+   "pct_day45_edited_entries": 0.0,
+   "median_mu_mice_day45": null
+  },
+  {
+   "class": "5",
+   "tapes": 0,
+   "pct_day45_edited_entries": 0.0,
+   "median_mu_mice_day45": null
+  },
+  {
+   "class": "6",
+   "tapes": 0,
+   "pct_day45_edited_entries": 0.0,
+   "median_mu_mice_day45": null
+  },
+  {
+   "class": ">=7",
+   "tapes": 0,
+   "pct_day45_edited_entries": 0.0,
+   "median_mu_mice_day45": null
+  },
+  {
+   "class": "mixed",
+   "tapes": 166,
+   "pct_day45_edited_entries": 100.0,
+   "median_mu_mice_day45": 5.4069
+  }
+ ],
+ "entry_weighted_mean_Nhat_fixed_tapes": NaN,
+ "entry_weighted_mean_Nhat_all_tapes": 5.975672350856284,
+ "pct_day45_edited_on_Nhat_lt6_all": 2.4327649143715737,
+ "pct_day45_edited_on_Nhat_lt6_fixed": 0.0,
+ "short_array_verdict": "no effect",
+ "Nhat_counts": {
+  "5": 4,
+  "6": 162
+ },
+ "pi_quantiles": {
+  "0.05": 0.4515921242091678,
+  "0.25": 0.5376024644270186,
+  "0.5": 0.6023016569525669
+ },
+ "tableB": [
+  {
+   "arm": "Initial",
+   "day": 10,
+   "entries_parsed": 5032370,
+   "edited_entries": 4714915,
+   "b_T_pct": 3.9305262711797293,
+   "b_I_per_site_pct": 1.4003372376890129,
+   "b_T_minus_b_I_pts": 2.5301890334907164,
+   "b_T_median_over_tapes_pct": 3.934947332852837,
+   "read_through_pct_of_entries": 0.6942653262776783,
+   "junk_after_hole_pct_of_edited_nonrt": 0.04745695060566907,
+   "junk_length_classes": {
+    "terminal": {
+     "pm1": 112370,
+     "other": 45646,
+     "broken_monomer": 25622
+    },
+    "interior": {
+     "pm1": 121139,
+     "broken_monomer": 3562,
+     "other": 7494
+    }
+   },
+   "unparsed_dropped": 2303
+  },
+  {
+   "arm": "Subclone",
+   "day": 24,
+   "entries_parsed": 5172429,
+   "edited_entries": 5134661,
+   "b_T_pct": 3.984901284209073,
+   "b_I_per_site_pct": 1.446613291123135,
+   "b_T_minus_b_I_pts": 2.538287993085938,
+   "b_T_median_over_tapes_pct": 1.9593880136896016,
+   "read_through_pct_of_entries": 0.9181953005058165,
+   "junk_after_hole_pct_of_edited_nonrt": 0.015784801457469886,
+   "junk_length_classes": {
+    "terminal": {
+     "pm1": 125718,
+     "broken_monomer": 31001,
+     "other": 45879
+    },
+    "interior": {
+     "pm1": 234600,
+     "other": 13170,
+     "broken_monomer": 2934
+    }
+   },
+   "unparsed_dropped": 300
+  },
+  {
+   "arm": "Mouse1",
+   "day": 45,
+   "entries_parsed": 1235828,
+   "edited_entries": 1230891,
+   "b_T_pct": 5.383151604325328,
+   "b_I_per_site_pct": 1.2888102890303859,
+   "b_T_minus_b_I_pts": 4.094341315294942,
+   "b_T_median_over_tapes_pct": 2.864998259090511,
+   "read_through_pct_of_entries": 1.1332483161087141,
+   "junk_after_hole_pct_of_edited_nonrt": 0.002054424161342969,
+   "junk_length_classes": {
+    "terminal": {
+     "other": 19311,
+     "broken_monomer": 9951,
+     "pm1": 36227
+    },
+    "interior": {
+     "pm1": 56128,
+     "other": 2709,
+     "broken_monomer": 1242
+    }
+   },
+   "unparsed_dropped": 179
+  },
+  {
+   "arm": "Mouse2",
+   "day": 45,
+   "entries_parsed": 689302,
+   "edited_entries": 688043,
+   "b_T_pct": 3.4755365085549172,
+   "b_I_per_site_pct": 2.240737960106306,
+   "b_T_minus_b_I_pts": 1.234798548448611,
+   "b_T_median_over_tapes_pct": 2.502254057303146,
+   "read_through_pct_of_entries": 1.4942652132156877,
+   "junk_after_hole_pct_of_edited_nonrt": 0.0035411653089740505,
+   "junk_length_classes": {
+    "terminal": {
+     "pm1": 12361,
+     "other": 9207,
+     "broken_monomer": 1983
+    },
+    "interior": {
+     "pm1": 58114,
+     "broken_monomer": 849,
+     "other": 1624
+    }
+   },
+   "unparsed_dropped": 225
+  },
+  {
+   "arm": "Mouse3",
+   "day": 45,
+   "entries_parsed": 270596,
+   "edited_entries": 269358,
+   "b_T_pct": 4.461424790970845,
+   "b_I_per_site_pct": 1.446791684859706,
+   "b_T_minus_b_I_pts": 3.0146331061111393,
+   "b_T_median_over_tapes_pct": 3.37869544814641,
+   "read_through_pct_of_entries": 1.4893050895061273,
+   "junk_after_hole_pct_of_edited_nonrt": 0.0018844599891455105,
+   "junk_length_classes": {
+    "terminal": {
+     "pm1": 7947,
+     "other": 2593,
+     "broken_monomer": 1295
+    },
+    "interior": {
+     "pm1": 13958,
+     "broken_monomer": 667,
+     "other": 816
+    }
+   },
+   "unparsed_dropped": 265
+  }
+ ],
+ "b_T_mean_by_day": {
+  "10": 3.9305262711797293,
+  "24": 3.984901284209073,
+  "45": 4.44003763461703
+ },
+ "b_T_rising_with_day": true,
+ "day45_mean_gap_pts": 2.7812576566182305,
+ "deadend_verdict": "marginal"
+}

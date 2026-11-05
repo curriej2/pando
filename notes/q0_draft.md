@@ -180,3 +180,397 @@ Nothing else. Both 1a and 1b are regressions on this one table.
   its apparent ~4× deceleration can be read as anything.
 - ⚑ Not in Q0: R1.17/§H.9.11 (capture inside the tree distance) and R1.10 (depth vs cell state).
   Both are recovery confounds, neither is helped by a better rate estimate.
+
+---
+
+## PROPOSAL (2026-11-03, reworded after discussion): Q0 Step 0 — two saturation models, one curve — ✅ APPROVED + RUN 2026-11-03
+
+*Reworded at Justin's request; the computation is unchanged from the first version. ⚠ Correction to my
+first wording: S₂/S₃ are not "measured" rate falls. Both our likelihood and Park's curve include saturation;
+S₂/S₃ are the slowdown left over **after our model's** saturation is accounted for, so they are model-dependent.
+Teaching figure: `analyses/2026-11_q0-rate/figures/q0_t1_two_saturation_models.png`.*
+
+**The two models.** *Ours (hard wall):* one editable site at a time (§0.2), so the next write arrives at the
+same speed whatever the depth, until all $N=6$ sites are full. *Park's curve read as a mechanism (room left):*
+$dE/dt=(A-E)/\tau$, i.e. speed proportional to slots remaining, slowing from day 0. Fed the same flattening
+curve, Park attribute all of the flattening to saturation; our model attributes only the end of it to the wall,
+and the rest to a falling write speed $\lambda$.
+
+**Question.** If Park's fitted curve is taken as exactly right, how much must the write speed fall under *our*
+model to reproduce it? Implied $S_3^P\approx$ our 0.25 ⇒ both readings describe the same data and the dispute is
+only which saturation shape is right. $\approx1$ ⇒ our 0.25 cannot come from the curve's shape and must be
+artefact or a real host effect. In between ⇒ the gap is Q0's target.
+
+**Math.** Per tape $X(t)\sim\mathrm{Pois}(\mu(t))$ write attempts, $\mu(t)=\int_0^t\lambda$ (edits/tape), filled
+sites $D=\min(X,N)$. Mean filled sites per tape $E_N(\mu)=\sum_{j=1}^N\Pr(X\ge j)$; per *edited* tape (Park's
+convention) $\bar E(\mu)=E_N(\mu)/(1-e^{-\mu})\ge1$. Park $E_P(t)=A(1-e^{-t/\tau})$, $A$ = 4.9553 sites/tape,
+$\tau$ = 10.7089 d (least squares on 7 points, `Step8a`). Translation $\mu_P(t)=\bar E^{-1}(E_P(t))$, defined for
+$t>2.41$ d. $S_3^P=\frac{[\mu_P(45)-\mu_P(10)]/35}{\mu_P(10)/10}$, $S_2^P$ over 10–24 d; 1 = no slowdown. Implied
+speed $\lambda_P(t)=d\mu_P/dt$. Check $E_N$, $\bar E$ against 10⁶ Poisson draws at 5 values of μ.
+
+**What could make it wrong.** *Defeated:* comparing quantities on different scales (F6). *Not defeated:*
+(i) Park's curve averages tapes of different speeds; inverting an average biases $\mu_P$ low (direction known);
+(ii) short arrays (Step 1b); (iii) Park's form is impossible below 1 site per edited tape (before 2.4 d).
+Abandon if the Monte Carlo check fails or the inverse is undefined at an anchor.
+
+**Output.** Table, 3 rows (Park on its own scale · Park read through our model · ours) × day 10 / 24 / 45, $S_2$,
+$S_3$; one panel of $\lambda_P(t)$ (edits·tape⁻¹·day⁻¹) vs day with our three window means as steps.
+**Reading rule:** $|S_3^P-0.25|<0.05$ ⇒ same slowdown, the dispute is the saturation shape (next: which shape fits
+the depth distributions); $S_3^P\ge0.8$ ⇒ decisive discrepancy (Legs 1–2 first); between ⇒ report $S_3^P-0.25$.
+**What it changes downstream:** whether our engine's time-varying $\lambda(t)$ is required by Park's own data;
+how Park's depth-to-day conversion errs (worst late); the R1.2 answer; how much weight Legs 1–2 carry.
+Cost: seconds; Park's published A, τ and our recorded medians only.
+
+**RESULT (2026-11-03).** Monte Carlo check PASS (worst |z| 1.05). Park's curve read through our model implies
+**S₂ = 0.48, S₃ = 0.27** (ours 0.45, 0.25) ⇒ $S_3^P-S_3$ = +0.023, **inside the ±0.05 band: same slowdown; the
+dispute is the saturation shape.** ⭐ Park's fitted points are all in vitro, so the first read on Q0 part (iii) is
+*no host-specific slowdown beyond the in-vitro curve*. ⚠ Not independent: the single-cell anchors share our
+captures, so a shared artefact is not excluded (Legs 1–2 still needed). Full write-up:
+`analyses/2026-11_q0-rate/README.md`.
+
+⚑ **Heterogeneity as an alternative to a per-tape slowdown (Justin, 2026-11-03; = Q3).** Constant-speed tapes
+with *different* speeds make an *average* curve flatten (fast tapes hit the wall first) with no tape slowing.
+Three forms: **(a) between tapes:** largely guarded already, since S₂/S₃ are per-tape ratios (one $\hat\mu_z$ per tape
+per arm, then the median); Step 0's translation, by contrast, uses Park's *pooled* curve and is exposed. Pooled
+0.27 vs per-tape 0.25 ⇒ between-tape spread is not producing the slowdown (it would push the pooled value well
+below the per-tape one). **(b) short arrays:** a tape with $N_z<6$ read as $N=6$ looks like a slowing tape ⇒ the
+strongest remaining form, untested ⇒ **Step 1b moved ahead of 1a** (proposed). **(c) between cells within a tape:**
+untested; observed under-dispersion (0.44–0.91 of Poisson) argues against a wide mixture, but the cap also
+under-disperses, so not decisive. ⚠ Correction to my wording in chat: our curves pass through Park's *curve* at
+day 10 (3.008), not the Initial measurement (3.028).
+
+⚠ **Correction to the paragraph above (2026-11-03, later; Justin's question "isn't 0.27 based on one rate?").** Yes:
+Park's $S_3^P = 0.27$ inverts ONE pooled curve as if it came from one tape with one $\mu$ — fully exposed to between-tape
+heterogeneity (which, at late days where nearly all tapes are edited, pushes a one-rate $S$ DOWN, by concavity of $E_N$).
+Our 0.25 is per-tape and is not. My line "pooled 0.27 vs per-tape 0.25 ⇒ between-tape spread is not producing the
+slowdown" is **withdrawn**: Park's 0.27 is not *our* tapes pooled (different points incl. the bulk series, a fitted
+exponential form, a different denominator), so the 0.02 gap cannot be attributed to heterogeneity or anything else alone.
+No recorded number moves. Replacement: the heterogeneity-only forward test (each tape its day-10 speed and $N_z$, no
+slowdown, pooled the Park way, read through Step 0's inverse) — to be proposed after Step 1b. Back-of-envelope only: the
+5th-percentile day-10 tape ($\hat\mu$ 2.35) at constant speed reaches ≈10.6 attempts by day 45 (≈5.9 of 6 sites), so
+day-10-sized speed differences with 6-site tapes cannot hold the day-45 mean near 5; short arrays and between-cell
+spread remain open. Write-up: `analyses/2026-11_q0-rate/writeup/q0_rate.tex`.
+
+---
+
+### PROPOSAL (2026-11-04): Step 1N — array length per tape, and tapes that stop accepting edits
+
+*Label:* the 2026-11-03 text above calls this "Step 1b"; that label already belongs to Leg 1's M1 test
+(cell-level recovery). Renamed **1N** here; "Step 1b (short arrays)" above means this step. Covers Justin's
+mechanisms (1) short arrays and (3) dead-end edits (2026-11-04 list); not yet run.
+
+**Question.** Does every one of the 166 tapes have 6 sites, and does a measurable fraction of tapes stop
+accepting edits early? Both make the depth curve flatten with no slowdown in write rate. If either is
+material, our $S_3 = 0.25$ is biased **down** and must be refitted with $N_z$ and $\varepsilon$ (Step 1c), and
+the claim "$A = 4.96 < 6$ ⇒ rate heterogeneity" (§H.9, R1.1b) must be retracted. If neither is material,
+both mechanisms drop out of Q0 and $S_3$ stands against them.
+
+**Math.** Unit of data: an *entry* $(c,z)$ = the Step5 winner row (max $n_{\rm UMI}$) for cell $c$ and tape
+$z$, read from `TAPE_raw` with `keep_default_na=False`, for cells in our EditTables and the 166 tapes.
+Rows with `monomer_num` = 1 (unparsed) are excluded. For each entry:
+- $m_{cz}$ = `monomer_num` (sites in the read; on a clean read this equals the array's site count,
+  verified exhaustively on synthetic reads, `pipeline_trace.md` §3 box);
+- $d_{cz}$ = called depth, the number of leading non-empty sites;
+- the **junk** flag: a site string that is neither a designed-length insert nor read-through. Read-through
+  is the ~51 nt of constant sequence left in the last site when the array-end anchor is missing; it is
+  identified by the spacer `AAGAGCTCGCTGTA` and classed separately.
+
+**(1) Array length.** $\hat N_z$ = the mode of $m_{cz}$ over junk-free entries; $\pi_z$ = the share of those
+entries at the mode (consistency, 0–1). A **fixed short array** has $\hat N_z < 6$ with $\pi_z \ge 0.9$ in every
+arm. **Mixed** means $\pi_z < 0.9$ (a candidate second copy under one TargetBC).
+
+**(3) Dead ends.** A dead end leaves junk in the *last* filled site. A random read or sequencing error
+leaves junk at any site. So:
+- $b_T$ = the share of edited entries whose junk is terminal (%);
+- $b_I$ = the share whose junk is interior, per interior site (%);
+- both tabulated per arm.
+
+Under dead ends, $b_T$ rises with editing (day 10 → 24 → 45) and exceeds $b_I$. Under technical error,
+both are flat in time and roughly equal. For scale, a per-write kill probability $\varepsilon$ makes the
+6-site asymptote $\sum_{j=1}^{6}(1-\varepsilon)^{j-1}$, so **$\varepsilon \approx 0.077$ alone would pull it from 6 to
+4.96**, and $\varepsilon = 0.05$ to 5.30.
+
+**What could make it wrong.**
+- *Defeated:*
+  - mistaking a short array for slow editing ($m$ is read from the read's structure, not from its edits);
+  - a fixed contraction vs an acquired block (consistent across cells and arms vs rising with day);
+  - read-through (classed separately).
+- *Not defeated:*
+  - **Silent dead ends** (a valid-looking insert that kills the PAM) leave no junk, so $b_T$ is a **lower
+    bound** on $\varepsilon$. A null here does not exclude (3); the depth-shape test in Step 1c does.
+  - Longer arrays give longer reads and more chances for error, so $b_I$ is compared **per site**, not
+    per entry.
+  - Capture selection (mechanism 4b) could under-represent short tapes. The mode $\hat N_z$ is robust to
+    that, but entry shares are not.
+- *Abandon if* fewer than 80% of tapes reach $\pi_z \ge 0.9$. In that case `monomer_num` is not a stable
+  array property; stop and re-propose at the read level.
+
+**Output.**
+- Table A, 5 rows indexed by $\hat N_z \in$ {≤4, 5, 6, ≥7, mixed}. Columns: tapes (of 166) · share of
+  edited entries at day 45 (%) · median day-45 $\hat\mu_z$ (edits/tape, from `37`).
+- Table B, 5 rows (Initial d10, Subclone d24, Mouse1/2/3 d45). Columns: edited entries · $b_T$ (%) ·
+  $b_I$ per site (%) · read-through (% of entries).
+- Figure, two panels: (a) histogram of $\hat N_z$ across the 166 tapes, marker size = $\pi_z$; (b) per-tape
+  $b_T$ (%) against day-matched mean depth $\bar d_z$ (sites), coloured by day.
+
+**Reading rule.**
+- *Short arrays:* the no-effect value is all 166 tapes at $\hat N_z = 6$.
+  - **Decisive:** tapes with $\hat N_z < 6$ carry ≥ 5% of day-45 edited entries ⇒ Step 1c is required, and
+    $S_3$ moves up.
+  - Marginal: 1–5%.
+  - Also report the entry-weighted mean $\hat N_z$ against both 6 and 4.96, i.e. how much of $A < 6$
+    short arrays explain on their own.
+- *Dead ends:* the no-effect value is $b_T \approx b_I$, flat from day 10 to day 45.
+  - **Decisive:** day-45 $b_T - b_I \ge 5$ points and rising with day (implies $\varepsilon \gtrsim 0.05$, an
+    asymptote ≤ 5.3).
+  - Marginal: 1–5 points.
+
+**What it changes downstream.** Whether Step 1c fits $N_z$, $\varepsilon$, both or neither. Whether the
+heterogeneity-only forward test uses $\hat N_z$. Whether the "$A < N$" argument survives. Whether the
+likelihood engine needs a per-tape $N_z$ and/or a "blocked" absorbing state (the same Dollo machinery as
+silencing).
+
+**Cost.** Five Slurm jobs (one per group), `-p cpu`, 16 G, under 1 h, reusing `04_funnel.py`'s loader.
+Reads `/data1/choij10/jihye/Cancer_Lineage/` **read-only**. Writes the per-tape TSV to `results/`
+(gitignored) and aggregate JSON plus the figure to `analyses/2026-11_q0-rate/`. ⚠ Initial failed the
+fig 4 gate on 436 of 37.7M entries; it is kept, since the d10 comparison needs it, with that recorded.
+
+**RESULT (2026-11-04): Step 1N ABANDONED by its pre-set criterion. The array-length leg is void as designed;
+the dead-end leg's verdict is withheld.** `src/04_array_length.py` (5 jobs, ≤ 7.3 GB, ≤ 53 s) + `src/05_array_merge.py`;
+`results/array_summary.json`; `figures/q0_step1N_array_length.png`.
+- **Abandon check.** The criterion was "fewer than 80% of tapes reach $\pi_z \ge 0.9$"; **no tape reaches it.**
+  Median $\pi_z$ = 0.60 and the 5th percentile 0.45: on the median tape only 60% of junk-free entries share
+  one `monomer_num`.
+- **What broke (diagnostic on Mouse3, 240,219 junk-free entries, not a result).** On real reads `monomer_num`
+  tracks **called depth**, not array length:
+  - $m = d$ in **85.3%** of junk-free entries;
+  - among edited entries at depth 1–5, $m = d$ in 78.9% and $m = 6$ in only 17.0%;
+  - on **unedited** entries ($d = 0$), $m = 6$ in **94.1%** (1,165 of 1,238).
+
+  So on most edited reads, Step1a finds **no unedited monomer copies after the last insert**, and the last
+  filled site runs straight into the array end.
+- ⚠⚠ **Correction to `pipeline_trace.md` §3 box ("`monomer_num` on a clean read IS the array's site count").**
+  That claim was verified on **synthetic** reads built from Step1a's constants, which assumed intact
+  downstream monomers. It holds for **unedited** real reads and **fails for edited ones**. Consequences:
+  - No recorded depth or rate number moves, because sites after the last insert read `""` either way.
+  - The premise of Step 1N's array-length leg dies.
+  - The molecular reason (array architecture, or the "6th-ins_trimmed" processing) is **unknown**.
+- **Dead-end leg, numbers recorded and NOT interpreted.** $b_T$ = terminal junk, % of edited entries; $b_I$ =
+  interior junk, % per site; no-effect value $b_T \approx b_I$.
+
+  | arm (day) | $b_T$ | $b_I$ | $b_T - b_I$ (pts) |
+  |---|---|---|---|
+  | Initial (10) | 3.93 | 1.40 | 2.53 |
+  | Subclone (24) | 3.99 | 1.45 | 2.54 |
+  | Mouse1 (45) | 5.38 | 1.29 | 4.09 |
+  | Mouse2 (45) | 3.48 | 2.24 | 1.24 |
+  | Mouse3 (45) | 4.46 | 1.45 | 3.02 |
+
+  The mechanical rule says "marginal" (day-45 mean gap 2.78 pts). The verdict is withheld for three reasons:
+  - **(a)** The finding above means terminal and interior sites are not bounded by the same sequence: the
+    last site ends at the exact-match array end, an interior site at a ≤2-mismatch monomer. So $b_T$ vs
+    $b_I$ is not the like-for-like contrast the design assumed.
+  - **(b)** The excess is flat from day 10 to day 24 (2.53 vs 2.54).
+  - **(c)** Junk is **concentrated by tape**: pooled $b_T$ exceeds the median over tapes (Subclone 3.99 vs
+    1.96%), and a handful of tapes sit at 30–100%. That is a construct signature, not a per-write one.
+
+  ±1-nt strings are 67% of terminal and 90% of interior junk on Mouse3.
+- **Re-proposal** (in chat 2026-11-04): array length from two readouts that do not rely on `monomer_num` on
+  edited reads — the depth-6 ceiling ratio per tape, and `monomer_num` on unedited entries only. The
+  dead-end leg waits for a read-level look at why $m$ falls to $d$.
+
+**READ-LEVEL LOOK (2026-11-04, approved inspection; no statistic).** Published Mouse3 LV BAM, read-only (`samtools 1.20`).
+Scripts are in `/data1/choij10/justin/scratch/readlook.{py,sh}`, outside the repo; output has cell barcodes masked.
+Twelve cell × tape examples, 3 per class, each with 8–126 UMIs. All reads are 259 nt and reach the right
+flank, so read length is ruled out.
+- **Design, as read.** The left flank ends in key `GGA` + monomer 1. Each downstream unit is a *truncated*
+  monomer `TGATGGTGAGCACG` with no key. Each insert is 7 nt = 4-nt symbol + `GGA`, i.e. it supplies the key
+  that activates the next unit. The array closes with `END` = `TGATGGTGACTACATCTA`, which shares the prefix
+  `TGATGGTGA` with the monomer.
+  - Unedited: `M M M M M END` (6 empty sites).
+  - Full: `I1 M I2 M I3 M I4 M I5 M I6 END`.
+  - Open at depth 3 (m = 6): `I1 M I2 M I3 M M M END`.
+- **m = d entries are a third state: `I1 M … M I_d END`.** The d-th insert sits directly against the array
+  end, and the 6 − d unused units are physically absent. This is consistent across all of a cell × tape's
+  UMIs (110–126 UMIs for the dominant structure), so it is the cell's molecule, not a per-molecule PCR or RT
+  artefact. Minority contracted structures (2 UMIs each) do occur and look like PCR/RT stutter.
+- **Consequence.** An m = d tape looks exactly like a FULL tape and is plausibly closed to further writing.
+  It is not known whether `GGA`+`END` is a target, but the edit table records it as open: depth d, sites
+  d+1..6 `None`, identical to a still-writable tape. Two side-effects:
+  - our per-tape μ̂ treats closed tapes as slow ⇒ biased **down**, worst at late days;
+  - a tape closed at d = 1 parses as `I1` alone ⇒ no monomer ⇒ `NA`×6 ⇒ "unparsed".
+- **Two hypotheses, not yet separated.**
+  - **(1) Pre-existing short arrays that have filled.**
+  - **(3) Truncation coupled to a write**, e.g. a deletion from the active site to `END` via the shared
+    `TGATGGTGA`, i.e. a dead end.
+
+  Diagnostic counts (Mouse3, NOT a result) lean to (3). A 5-unit array at μ = 5.4 should be partly filled in
+  ~37% of entries, but m = 5 entries are partly filled in only 5.5%. Against (3): unparsed rows are rare
+  (≤ 0.12%) and closures rise steeply with d (d = 2: 744 → d = 5: 78,062), which a constant per-write hazard
+  does not predict. ⇒ The decisive test is the joint m × d table at **day 10** (Initial), where tapes are
+  mid-writing, against day 45. Proposal owed.
+
+### PROPOSAL (2026-11-04, approved as written same day): Step 1M — closed tapes at day 10 vs day 45, matched by tape
+
+**Question.** Are short tapes short from the start (mechanism 1: contraction at or soon after integration) or
+made short during editing (mechanism 3: a write truncates the array)?
+- Either way, Step 1c must treat closed tapes as closed.
+- If (1), each tape gets a fixed site count $N_z$.
+- If (3), each write gets a closure probability, and the engine needs an absorbing "closed" state.
+
+**Math.**
+- **Entries.** An entry is one cell × tape, the winner row, non-RT and junk-free, with `monomer_num` $m$ and
+  called depth $d \le m$.
+- **States.** U: $d = 0$. O: $m = 6$, $d < 6$. F: $m = 6 = d$. **C**: $m = d < 6$ (closed short). **P**:
+  $d < m < 6$ (short, still open). X: $m \ge 7$.
+- **$p = P/(P + C)$**, the share of short arrays still open.
+  - Under (1), at day 10 ($\mu \approx 2.85$) a 5-site array has $p \approx 0.83$ and a 4-site array 0.66; a
+    5-site array has $p \approx 0.37$ at day 45.
+  - Under (3), $p \approx 0$ at every day.
+- **Matched tapes.** $s_{z,{\rm day}} = (P + C)/(O + F + C + P)$ and $\Delta_z = s_{z,45} - s_{z,10}$, in
+  percentage points, with the mice pooled. Under (1), $\Delta_z \approx 0$; under (3), $\Delta_z > 0$.
+- **Also:** the modal closure depth per tape at day 10 vs day 45, and the share of unedited entries with
+  $m < 6$ per arm.
+
+**What could make it wrong.**
+- *Defeated:*
+  - the $m = d$ ambiguity ($m$ and $d$ are classified jointly);
+  - tape-specific effects (each tape is compared with itself).
+- *Not defeated:*
+  - **capture bias towards shorter molecules** (closed arrays are up to 70 nt shorter) mimics (3) in $s$.
+    Guard: within each arm, the closed share by quintile of cell total tape UMIs; it should not fall as
+    capture rises. $p$ is immune;
+  - lineage selection between days;
+  - a mixture of (1) and (3), which gives an intermediate $p$;
+  - (1) at integration vs early inherited contraction (within-clone unanimity; a later step).
+- *Abandon if* the five states cover less than 95% of non-RT, junk-free entries, or day 10 has fewer than
+  2,000 P + C entries.
+
+**Output.**
+- Table A per arm: sub-full edited entries · C, P, O (% of sub-full) · $p$ · unedited with $m < 6$ (%).
+- Figure: (a) $s_{z,10}$ vs $s_{z,45}$ with the identity line; (b) modal closure depth, day 10 vs day 45.
+
+**Reading rule.**
+- $p_{10} < 0.1$ ⇒ (3) decisive; $p_{10} > 0.5$ ⇒ (1) decisive; between ⇒ a mixture.
+- Median $\Delta_z \ge 10$ pts with ≥ 80% of tapes above the line ⇒ (3) decisive; the no-effect value is
+  $\Delta_z = 0$.
+- The capture check passes if the closed share does not fall with capture.
+
+**RESULT (2026-11-04): Step 1M.** `src/06_closed_tapes.py` (5 jobs, ≤ 3.5 min) + `src/07_closed_merge.py`;
+`results/closed_summary.json`; `figures/q0_step1M_closed_tapes.png`. No abandon: the five states cover
+97.7–98.7% of kept entries; day 10 has 1.72M P + C entries.
+- **Rule 1, $p = P/(P + C)$:** $p_{10}$ = **0.60** ⇒ by the pre-set rule, **"(1) decisive"**. $p$ then falls:
+  0.23 (d24), 0.11 / 0.03 / 0.04 (mice). **Short arrays are mostly open at day 10 and fill up over time.**
+  ⇒ A closing write (mechanism 3 as framed) is **rejected** as the main route.
+- **Rule 2, matched tapes:** median $\Delta_z$ = **+6.6 pts** (IQR −6.1 to +17.5), 66% of 165 tapes above
+  the line ⇒ **intermediate** (neither decisive nor no-effect). Day-10 $s_z$ is tight, 21–50% (median
+  40%); day 45 spreads 3–92%. Spearman between days = 0.39.
+- **Closure depth:** 5 on 162 of 163 tapes at day 10. At day 45 it is unchanged on 131, **shallower** (4) on
+  31, deeper on 1 — the opposite of (3)'s prediction.
+- **Capture guard** (closed share, lowest → highest capture quintile):
+  - Initial 17.9 → 16.1%, Mouse1 64.9 → 59.2%, Mouse2 87.6 → 86.0% ⇒ **falls; fails the guard, at most
+    a few points**;
+  - Subclone rises (41.1 → 44.2%); Mouse3 is flat (82.4 → 81.8%).
+  - So capture bias is too small to make the 16 → 47% rise in closed short tapes (% of edited entries), but
+    it is not zero.
+- ⚠⚠ **The verdict's label does not hold as worded: "(1) = short from integration" is contradicted by two
+  results of this run.** My two-hypothesis framing was **not exhaustive**.
+  - **(i) Unedited vs edited.** At day 10 only **7.5%** of *unedited* entries are short ($m < 6$), against
+    **40.1%** of *edited* ones. A length fixed at integration would give equal shares.
+  - **(ii) Every tape is affected.** Day-10 $s_z$ is ~40% on **every** tape (21–50%), not 0 or 100% as a
+    length fixed in one parental line would give.
+  - Population short share is flat over time: 40.1 / 39.5 / 41.8% (d10 / d24 / Mouse1), with Mouse2/3
+    at 58 / 49% plausibly from lineage composition.
+  - ⇒ **Leading hypothesis, untested: a unit is lost in a process tied to (early) editing, in roughly
+    a third of tapes. It usually leaves the tape open, and the tape then fills to $m < 6$ sites.** Mostly
+    one unit (closure at 5); a second loss accumulates by day 45 (closure at 4 on 31 tapes).
+- ⚠⚠ **Effect on recorded numbers — MOVES $S_3$ (direction known, magnitude not).**
+  - Our hard-wall model treats only $d = 6$ as closed. Closed-short tapes (C), read as open-but-not-writing,
+    are **16.2% of edited entries at day 10, 30.4% at day 24, and 37.3 / 56.6 / 47.1% in the mice**.
+  - Truly open tapes (O + P) fall from **79.2% (d10) to 42.2% (d24) to 24.5 / 8.0 / 12.3% (mice)**.
+  - ⇒ the per-tape $\hat\mu$ (37) is biased **down**, most at day 45 ⇒ **$S_3 = 0.25$ and $S_2 = 0.45$
+    overstate the slowdown.** Whether any slowdown survives is **open** until Step 1c refits with C as
+    observed closure.
+  - Also strengthens the alternative to "$A = 4.96 < 6$ ⇒ rate heterogeneity" (§H.9, R1.1b): closed short
+    arrays cap depth at 4–5 sites.
+  - Bears on the simulator's editing layer and the engine, both of which assume every tape has 6 open slots.
+
+**READ-LEVEL TEACHING SET (2026-11-04, approved; illustration, no new statistic).** `src/08_read_atlas.py` <group>
+pulls reads for seeded random picks (not top-UMI) from all captures of Initial / Subclone / Mouse3. All TAPE reads
+are unmapped, so it uses the BAM's `'*'` region. Run time 43–81 min per group. `src/09_read_figs.py` renders.
+Outputs are gitignored (real reads + barcodes; lab-internal, Justin 2026-11-04): `figures/reads/fig_A_parse_walkthrough.png`,
+`fig_B_tape_over_time_{GTTGCGTGTT,TTTGGTTCAC}.png`, `fig_C_edge_cases.png`, `results/read_atlas/atlas_<group>.txt`.
+- ✅ **Check:** Park's own `process_chunk`, re-run on the pulled reads, reproduces the raw-table winner row in
+  **500 / 500** picks.
+- **Fig A:** same tape, day 10, depth 4. The open read is 184 nt flank-to-flank and the closed-short read 156 nt
+  (two 14-nt units absent). Both become `…|None|None` in the edit table.
+- **Fig C:**
+  - an "unparsed" row that is a tape **closed at depth 1** (`GGA M I1 END` → no monomer → `NA`×6 → all
+    `None`);
+  - a read-through whose anchor lost 6 nt, putting a 46-nt constant string into Site 4 as a "symbol";
+  - a 6-nt (1-nt-deleted) insert followed by further normal writes, i.e. that junk did not close the tape.
+- ⚠⚠ **NEW CAVEAT, seen in the atlas, not measured: more than one molecule per cell × TargetBC.**
+  Example: one Mouse3 cell × tape has 30 UMIs of a closed 4-site array and 21 UMIs of a full 6-site array. They
+  share insert 1 and diverge from insert 2.
+  - In this hand sample, a second distinct structure with ≥ 30% of the top structure's UMIs (and ≥ 5 UMIs)
+    appears in **23 / 167** Initial picks, **11 / 167** Subclone and **5 / 164** Mouse3. Many of these differ in
+    `monomer_num` (5 vs 6).
+  - Candidates:
+    - **(a)** two copies of the tape locus (H1299 is aneuploid; a duplication after the first edit gives the
+      shared prefix);
+    - **(b)** doublets of clone-mates, who share early edits;
+    - **(c)** contamination, unlikely at ≥ 5 UMIs.
+  - Discriminators: (b) is cell-wide, i.e. many tapes at once in one cell; (a) is tape-specific and heritable
+    across clone-mates.
+  - **Bears on recorded numbers:** Step 1M's states come from Step5's winner-take-all (one structure per
+    cell × tape). If a short and a 6-site copy coexist, "short" partly reflects which copy wins. That can move the
+    40% short share and $p$. It also re-raises the "no copy-number step" construct issue (§H.9), now with direct
+    evidence. Quantifying it is a proposal.
+
+### PROPOSAL (2026-11-05, approved as written): Fig L — tape length and editing state across the experiment (plots only)
+
+Source: Step 1M aggregates (`results/closed_<arm>.json`, `closed_pertape_<arm>.tsv.gz`). States are U / O / F / C / P /
+X as in Step 1M, plus **excluded** (read-through + junk). One new piece of arithmetic, **sites left**:
+- $r = m - d$ for U, O and P, and $r = 0$ for F and C; compared against our model's $r_6 = 6 - d$ (0 for F);
+- $m \ge 7$ is excluded from both;
+- the gap $\bar r_6 - \bar r$ (sites/tape) is the capacity the 6-site model wrongly believes is left.
+
+Panels:
+- **L-a:** stacked composition per arm (6 bars, mice separate, categorical x-axis).
+- **L-b:** $m \times d$ heatmaps per arm, with the diagonal = closed.
+- **L-c:** $\bar r$ vs $\bar r_6$ per arm.
+- **L-d:** per-tape slope chart of $s_z$, day 10 → 24 → 45 (typical and outlier tapes labelled, not barcoded).
+- **L-e:** supplementary capture check.
+
+Footnotes:
+- winner rows only (the multi-molecule caveat);
+- closures at $d = 1$ are invisible (parse as `NA`);
+- only captured tapes appear;
+- the arms are different populations.
+
+**RESULT (2026-11-05): Fig L built** (`src/10_fig_length_states.py`; `figures/q0_L_{a..e}_*.png`;
+`results/length_states_summary.json`). Plots only; every number is from Step 1M aggregates.
+- **L-a (% of parsed entries):**
+  - **open** (O + P) falls from 67% (d10) to 37% (d24) to 21 / 7 / 11% (mice);
+  - **closed short** rises from 14% to 27% to 32 / 48 / 41%;
+  - **full** rises from 4% to 24% to 30–35%;
+  - **short** (P + C) is 34% / 35% / 36, 49, 43%. A 6-site model expects 0; the unedited baseline is 7.5%.
+- **L-b ($m \times d$):**
+  - at day 10 the 5-site row is spread over $d$ = 1–5 (short arrays at every depth, including after a single
+    edit), and by day 45 it has collapsed onto the diagonal;
+  - the 4-site diagonal grows to 9–19% at day 45;
+  - almost all short arrays are missing one or two units.
+- **L-c (writable sites left per tape):**
+  - actual: 2.71 (d10), 1.10 (d24), 0.61 / 0.21 / 0.33 (mice);
+  - what a 6-site model assumes: 3.22, 1.62, 1.16 / 1.01 / 0.98;
+  - the gap is 0.51–0.80 sites/tape. At day 45 the model counts **1.9–4.9× more remaining capacity than exists**.
+- **L-d (per-tape short share):** day 10 is tight (10th–90th percentile 34–44%); day 24 (16–66%) and day 45
+  (26–67%) are wide; the median is flat (40 → 38 → 46%). The spread appearing after day 10 fits lineage structure
+  (few large clones carry particular tape states) better than a fixed per-tape propensity. **Interpretation, not
+  tested.**
+- **L-e:** within each arm, the closed share is flat across capture quintiles (≤ 6 pts) ⇒ not a capture artefact.
+- ⚠ **Correction to the proposal:** I wrote that excluded entries (read-through + junk) were "~2–3%". They are
+  **6.9% (d10), 9.5% (d24), 11.1–13.0% (mice)**, rising with time. Junk needs a written site, so excluded entries are
+  plausibly more edited than kept ones, and dropping them biases the shown composition towards less-edited states.
+  This is unquantified. **Bears on Step 1c:** the refit should keep junk entries at their depth, not drop them.
+  The read-through rate itself was correctly recorded (≈ 0.7–1.5%); the error was in the sum.
