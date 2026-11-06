@@ -1,0 +1,92 @@
+{
+ "group": "Mouse2",
+ "entries": 599456,
+ "flagged": 15579,
+ "minor_n": 133366,
+ "minor_found": 133366,
+ "minor_by_relation": {
+  "edit-distinct": {
+   "n": 5770,
+   "lt05_pct": 1.8197573656845754,
+   "mid_pct": 6.811091854419411,
+   "ge95_pct": 91.36915077989602,
+   "n_ge95": 5272,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 4.3264400221945625
+  },
+  "out-of-alphabet": {
+   "n": 33,
+   "lt05_pct": 27.27272727272727,
+   "mid_pct": 9.090909090909092,
+   "ge95_pct": 63.63636363636363,
+   "n_ge95": 21,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 0.024743937735254865
+  },
+  "1-nt variant": {
+   "n": 124936,
+   "lt05_pct": 98.64730742139976,
+   "mid_pct": 0.9244733303451367,
+   "ge95_pct": 0.4282192482551066,
+   "n_ge95": 535,
+   "omega_median": 0.0,
+   "share_of_minors_pct": 93.67904863308489
+  },
+  "prefix": {
+   "n": 2526,
+   "lt05_pct": 0.0791765637371338,
+   "mid_pct": 2.1773555027711797,
+   "ge95_pct": 97.74346793349169,
+   "n_ge95": 2469,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 1.8940359611895088
+  },
+  "same inserts, other m": {
+   "n": 99,
+   "lt05_pct": 23.232323232323232,
+   "mid_pct": 22.22222222222222,
+   "ge95_pct": 54.54545454545454,
+   "n_ge95": 54,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 0.0742318132057646
+  },
+  "identical?": {
+   "n": 2,
+   "lt05_pct": 0.0,
+   "mid_pct": 0.0,
+   "ge95_pct": 100.0,
+   "n_ge95": 2,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 0.001499632590015446
+  }
+ },
+ "editdistinct_alt": {
+  "entries_with_A": 23485,
+  "found": 23485,
+  "flagged": {
+   "n": 15579,
+   "lt05_pct": 0.06418897233455292,
+   "mid_pct": 7.721933371846716,
+   "ge95_pct": 92.21387765581873,
+   "n_ge95": 14366,
+   "omega_median": 1.0
+  },
+  "unflagged": {
+   "n": 7906,
+   "lt05_pct": 7.880091070073362,
+   "mid_pct": 9.701492537313433,
+   "ge95_pct": 82.41841639261321,
+   "n_ge95": 6516,
+   "omega_median": 1.0
+  },
+  "unflagged_reason_uA_lt3_pct": 91.33569440930938
+ },
+ "own_umi_different_histories": {
+  "total": 20882,
+  "flagged": 14366,
+  "missed_by_flag": 6516,
+  "missed_pct": 31.20390767167896,
+  "per_entry_pct": 3.4834916991405542
+ },
+ "runtime_s": 19.8749942779541
+}

@@ -4,7 +4,8 @@
     (omega = 0) -- yet it passes Park's n_UMI >= 2 filter.
 (b) the measured omega distribution on Mouse3 (top, Tier A second, unflagged minor), 20 bins, log y: bimodal.
 (c) all arms: share of structures at omega < 0.05 / 0.05-0.95 / >= 0.95, per class.
-(d) of second molecules that own their UMIs (omega >= 0.95), the share the old UMI flag (src/11: >= 3 UMIs, >= 20%) missed.
+(d) entries whose strongest DIFFERENT-history alternative owns its UMIs (src/25), flagged vs missed by the old flag
+    (src/11: >= 3 UMIs, >= 20%).  (Corrected 2026-11-06; the first version counted any own-UMI minor row.)
 Reads results/k2_<arm>.json only (aggregates; no barcodes).  Writes figures/q0_step1K2_ownership.png.
 """
 import json
@@ -23,7 +24,7 @@ INK, MUTED, FAINT, SURF = "#2b2b29", "#6f6e68", "#c9c8c1", "#fcfcfb"
 TOPC, SEPC, DERC, MIDC = "#104281", "#2a78d6", "#d9822b", "#bdbcb4"
 ARMS = [("Initial", 10), ("Subclone", 24), ("Mouse1", 45), ("Mouse2", 45), ("Mouse3", 45)]
 CLS = [("top", "top molecule (baseline)"), ("tierA", "Tier A second copy"), ("flagged", "other flagged second"),
-       ("minor", "unflagged minor")]
+       ("minor", "unflagged minor (any kind)")]
 
 
 def bins3(h):
@@ -104,7 +105,7 @@ def panel_b(fig, js):
     d = js["Mouse3"]["classes"]
     edges = np.linspace(0, 1, 21)
     show = [("top", "top molecule (baseline)", TOPC), ("tierA", "Tier A second copy", SEPC),
-            ("minor", "unflagged minor", DERC)]
+            ("minor", "unflagged minor (any kind)", DERC)]
     fig.text(0.03, 0.585, "b   Mouse3: ω is bimodal, so no threshold has to be tuned", fontsize=11.5, weight="bold",
              color=INK)
     fig.text(0.03, 0.563, "Structures per 0.05-wide ω bin, % of the class (log scale). Mass at 0 = derivative, at 1 = "
@@ -170,23 +171,24 @@ def panel_c(fig, js):
 
 
 def panel_d(fig, js):
-    fig.text(0.715, 0.268, "d   What the old UMI flag missed", fontsize=11.5, weight="bold", color=INK)
-    fig.text(0.715, 0.228, "Second molecules that own their UMIs (ω ≥ 0.95),\nsplit by whether Steps 1D–1C′'s flag "
-             "(≥ 3 UMIs and\n≥ 20% of the entry's UMIs) kept them. One per cell × tape:\nthe strongest non-top "
-             "structure.", fontsize=8, color=MUTED, va="center")
+    """Corrected 2026-11-06 (src/25): counts only alternatives with a DIFFERENT history (edit-distinct from the top);
+    the first version counted any own-UMI minor row, most of which share the top's inserts (prefix rows)."""
+    fig.text(0.715, 0.268, "d   Different histories winner-take-all discards", fontsize=11.5, weight="bold", color=INK)
+    fig.text(0.715, 0.228, "Cell × tape entries whose strongest alternative has a\nDIFFERENT history (≥ 2 nt at a site) and owns "
+             "its UMIs\n(ω ≥ 0.95), as % of all entries; hatched = the old flag\n(≥ 3 UMIs, ≥ 20%) missed it.",
+             fontsize=8, color=MUTED, va="center")
     ax = fig.add_axes([0.765, 0.035, 0.10, 0.10])
     for i, (a, day) in enumerate(ARMS[::-1]):
-        d = js[a]["classes"]
-        kept = sum(sum(d[c]["omega_hist"][19:]) for c in ("tierA", "flagged") if d.get(c, {}).get("omega_hist"))
-        missed = sum(d["minor"]["omega_hist"][19:])
-        p = 100 * missed / (kept + missed)
-        ax.barh(i, 100 - p, color=SEPC, height=0.66, edgecolor=SURF, lw=1)
-        ax.barh(i, p, left=100 - p, color=SURF, height=0.66, edgecolor=SEPC, lw=1, hatch="////")
-        ax.text(-2, i, f"{a}", ha="right", va="center", fontsize=8, color=INK)
-        ax.text(102, i, f"{p:.0f}% missed\n{missed / 1e3:,.1f} k of {(kept + missed) / 1e3:,.1f} k", ha="left",
-                va="center", fontsize=7.2, color=INK)
-    ax.set_xlim(0, 100); ax.set_ylim(-0.6, len(ARMS) - 0.4); ax.set_yticks([])
-    ax.set_xlabel("% of own-UMI second molecules", fontsize=8)
+        d = json.load(open(os.path.join(RES, f"k2_minor_{a}.json")))
+        o, n = d["own_umi_different_histories"], d["entries"]
+        kept, missed = 100 * o["flagged"] / n, 100 * o["missed_by_flag"] / n
+        ax.barh(i, kept, color=SEPC, height=0.66, edgecolor=SURF, lw=1)
+        ax.barh(i, missed, left=kept, color=SURF, height=0.66, edgecolor=SEPC, lw=1, hatch="////")
+        ax.text(-0.3, i, f"{a}", ha="right", va="center", fontsize=8, color=INK)
+        ax.text(kept + missed + 0.3, i, f"{kept + missed:.1f}% of entries\n{o['missed_pct']:.0f}% of them missed",
+                ha="left", va="center", fontsize=7.2, color=INK)
+    ax.set_xlim(0, 13); ax.set_ylim(-0.6, len(ARMS) - 0.4); ax.set_yticks([])
+    ax.set_xlabel("% of cell × tape entries", fontsize=8)
     ax.tick_params(labelsize=7.5, colors=MUTED)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)

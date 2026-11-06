@@ -1,0 +1,92 @@
+{
+ "group": "Mouse3",
+ "entries": 240219,
+ "flagged": 5814,
+ "minor_n": 114072,
+ "minor_found": 114072,
+ "minor_by_relation": {
+  "edit-distinct": {
+   "n": 1849,
+   "lt05_pct": 6.814494321254733,
+   "mid_pct": 7.787993510005409,
+   "ge95_pct": 85.39751216873987,
+   "n_ge95": 1579,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 1.6209060943965217
+  },
+  "out-of-alphabet": {
+   "n": 471,
+   "lt05_pct": 99.36305732484077,
+   "mid_pct": 0.6369426751592357,
+   "ge95_pct": 0.0,
+   "n_ge95": 0,
+   "omega_median": 0.0,
+   "share_of_minors_pct": 0.4128971176099306
+  },
+  "1-nt variant": {
+   "n": 110221,
+   "lt05_pct": 99.23789477504286,
+   "mid_pct": 0.4391177724752996,
+   "ge95_pct": 0.32298745248183197,
+   "n_ge95": 356,
+   "omega_median": 0.0,
+   "share_of_minors_pct": 96.6240619959324
+  },
+  "prefix": {
+   "n": 1494,
+   "lt05_pct": 0.06693440428380187,
+   "mid_pct": 1.5394912985274432,
+   "ge95_pct": 98.39357429718876,
+   "n_ge95": 1470,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 1.3096991373869136
+  },
+  "same inserts, other m": {
+   "n": 36,
+   "lt05_pct": 30.555555555555557,
+   "mid_pct": 19.444444444444446,
+   "ge95_pct": 50.0,
+   "n_ge95": 18,
+   "omega_median": 0.75,
+   "share_of_minors_pct": 0.031559015358720806
+  },
+  "identical?": {
+   "n": 1,
+   "lt05_pct": 0.0,
+   "mid_pct": 0.0,
+   "ge95_pct": 100.0,
+   "n_ge95": 1,
+   "omega_median": 1.0,
+   "share_of_minors_pct": 0.0008766393155200225
+  }
+ },
+ "editdistinct_alt": {
+  "entries_with_A": 9533,
+  "found": 9533,
+  "flagged": {
+   "n": 5814,
+   "lt05_pct": 0.24079807361541108,
+   "mid_pct": 1.9091847265221877,
+   "ge95_pct": 97.8500171998624,
+   "n_ge95": 5689,
+   "omega_median": 1.0
+  },
+  "unflagged": {
+   "n": 3719,
+   "lt05_pct": 27.991395536434528,
+   "mid_pct": 12.100026888948642,
+   "ge95_pct": 59.90857757461683,
+   "n_ge95": 2228,
+   "omega_median": 1.0
+  },
+  "unflagged_reason_uA_lt3_pct": 94.32643183651518
+ },
+ "own_umi_different_histories": {
+  "total": 7917,
+  "flagged": 5689,
+  "missed_by_flag": 2228,
+  "missed_pct": 28.141972969559177,
+  "per_entry_pct": 3.2957426348457033
+ },
+ "runtime_s": 29.499902963638306
+}

@@ -60,4 +60,9 @@ Opened 2026-11-03.
   separate molecules (Initial 890 k unflagged vs 484 k flagged) ⇒ 1D–1C′ prevalences are lower bounds; origin (copy vs ambient /
   doublet) needs lineage ⇒ K3 (own proposal). `k2_struct_*.tsv.gz` gitignored. Teaching fig `src/24_fig_k2.py` →
   `figures/q0_step1K2_ownership.png` (schematic of ω + Mouse3 histograms + all arms + what the flag missed; aggregates).
+- ✅ **K2 follow-up (`src/25`, approved 2026-11-06):** mouse minors at ω ≈ 0 are 1-nt variants (94–97% of minors). Own-UMI DIFFERENT
+  histories discarded by winner-take-all = 11.5 / 9.6 / 4.6 / 3.5 / 3.3% of entries (Initial / Subclone / M1 / M2 / M3); the old flag missed
+  19–31% of them. ⚠⚠ Corrects K2's "890 k vs 484 k" and fig panel d's 67–38% (those were mostly PREFIX molecules; fig regenerated).
+  ⚠⚠ NEW: prefix molecules (T's inserts, other depth) OWN their UMIs (92–98%): 75% of Initial minors, falling to ~2% in mice ⇒ RNA
+  lag / stalled copy / unit loss; may bias day-10 depth down ⇒ direction check owed (own go).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

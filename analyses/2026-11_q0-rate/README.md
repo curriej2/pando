@@ -135,3 +135,10 @@ Re-proposal pending (relatedness from the other tapes).
 - Teaching figure (Justin's request): `src/24_fig_k2.py` → `figures/q0_step1K2_ownership.png`.
   (a) how ω is computed; (b) its bimodal distribution on Mouse3; (c) every arm; (d) the share of own-UMI second molecules
   the old flag missed: Initial 67%, Subclone 53%, mice 37–39%.
+- **Follow-up (`src/25`):** what the unflagged minors are.
+  - In the mice the ω ≈ 0 minors are 1-nt variants: sequencing/PCR errors.
+  - Different histories that own their UMIs, the ones winner-take-all throws away: 11.5% of cell × tape entries in Initial,
+    9.6% in Subclone, 3.3–4.6% in the mice. The old flag missed 19–31% of them.
+  - ⚠ This corrects the earlier "67–38% missed" (panel d is regenerated).
+  - ⚠⚠ New: molecules sharing T's inserts but at a different depth ("prefix") own their UMIs. They are 75% of Initial's minors
+    and ~2% in the mice; the interpretation is open. `notes/q0_draft.md`.

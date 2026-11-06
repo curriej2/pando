@@ -909,6 +909,58 @@ Initial   flagged second      484,324    1.0        0.0     10.2      89.8      
 - ⇒ **K3 (own proposal):** qualifying secondary = ω ≥ 0.95 (molecule) AND carried in a lineage-consistent pattern
   (copy, clone-level latent); then copy-count distributions and duplication events per arm.
 
+#### ⚠ Clarification of Step 1K's classes (2026-11-06, raised by Justin's question; no number moves, one claim narrowed)
+- **Top T** = Step5's winner for each (cell, tape): the raw-table row with the most UMIs. Ties go to the first row in file
+  order and are not broken by reads.
+- **Flagged second A** = the highest-UMI clean row that is EDIT-DISTINCT from T: at some site, both inserts are in the alphabet
+  and differ at ≥ 2 nt. It is flagged if it has ≥ 3 UMIs and ≥ 20% of the pair's UMIs.
+- **Unflagged minor N** = the highest-UMI clean non-top row of ANY kind. It is not required to be edit-distinct, so it includes
+  1-nt variants of T and T's own history at a different `monomer_num`.
+- ⚠ So the 92–96% of mouse minors at ω ≈ 0 are partly rows that nobody would call a candidate copy. The claim stands only as
+  narrowed:
+  - **What holds:** Park's ≥ 2-UMI rows include many derivatives. Winner-take-all hides them, because derivatives rarely win,
+    so they are harmless in his pipeline. They matter once winner-take-all is replaced by "keep every row".
+  - **What does not follow:** that the ≥ 2-UMI floor should go.
+- ⚠ Likewise, panel d's "missed" own-UMI minors are not all distinct histories. An own-UMI minor with T's inserts at a different
+  m is a separate molecule but not a different record. The split by relation to T is an open check, not run.
+
+#### Step 1K follow-up — RESULT (approved by Justin 2026-11-06): what the unflagged minors are (`src/25`, `results/k2_minor_<arm>.json`)
+Descriptive check; no decision rule. N = the highest-UMI clean non-top row of each unflagged entry, classified by how it
+relates to T over the sites both fill, then crossed with ω.
+Each cell: share of minors / % of that relation at ω ≥ 0.95.
+```
+relation to T                         Initial d10    Subclone d24   Mouse1        Mouse2        Mouse3
+1-nt variant                          12.6% / 9.0    66.8% / 0.9    95.4% / 0.4   93.7% / 0.4   96.6% / 0.3
+prefix (same inserts, other depth)    75.0% / 92.4   24.2% / 95.7    2.2% / 98.1   1.9% / 97.7   1.3% / 98.4
+edit-distinct (different history)      8.5% / 85.2    8.6% / 84.8    2.3% / 91.6   4.3% / 91.4   1.6% / 85.4
+same inserts, other m                  3.9% / 20.7    0.2% / 85.5    0.0           0.1           0.0
+out-of-alphabet difference             0.0            0.1            0.0           0.0           0.4 / 0.0
+```
+- **The ω ≈ 0 mass in the mice is 1-nt variants.** They are 94–97% of minors, and 98.6–99.2% of them sit at ω < 0.05:
+  sequencing/PCR derivatives that recur in ≥ 2 UMIs. Harmless under winner-take-all; they need ownership only once it goes.
+- ⚠⚠ **NEW, uninterpreted: "prefix" molecules own their UMIs.**
+  - A prefix molecule carries the same inserts as T up to its own depth, but a different depth. 92–98% of them own their
+    UMIs, so they are separate RNA molecules, not PCR truncations, which would share T's UMIs.
+  - They are 75% of Initial's minors (786 k own-UMI), 24% of Subclone's (287 k), and 1.3–2.2% in the mice. The share falls with
+    harvest day, as the editing rate does.
+  - Candidate readings, not distinguished: (i) transcripts made BEFORE the tape's latest edit, still present (RNA lag);
+    (ii) a second tape copy that stopped editing (closed / silenced) after duplicating; (iii) unit loss (Step 1M) on one copy.
+  - Why it bears on Q0: if winner-take-all sometimes picks the shallower, older molecule, depth is biased DOWN, most at day 10,
+    and S₂/S₃ move. Direction and magnitude unknown. ⇒ cheap direction check (is N shallower or deeper than T; which one
+    wins), own go.
+- **Corrected count of what winner-take-all discards: a DIFFERENT history that owns its UMIs** (the strongest edit-distinct
+  alternative A has ω ≥ 0.95). As % of evaluable cell × tape entries:
+  - Initial 11.5%, Subclone 9.6%, Mouse1 4.6%, Mouse2 3.5%, Mouse3 3.3%.
+  - The old flag missed 19 / 24 / 29 / 31 / 28% of these, mostly because A had < 3 UMIs (75–94% of the unflagged).
+  - ⚠ Not every one is a genomic copy (ambient / doublet ⇒ K3).
+- ⚠⚠ **CORRECTION to the K2 RESULT above and to fig panel d (first version).**
+  - "Unflagged minors with ω ≥ 0.95 vs flagged: Initial 890 k vs 484 k …" and panel d's "flag missed 67 / 53 / 39 / 37 / 38%"
+    counted ANY own-UMI minor row, mostly prefix molecules (Initial 786 k of 890 k). The rows were counted correctly, but read
+    as "separate molecules the flag missed", which overstated the different histories it missed by about 2–3.5×.
+  - The figure's panel d is regenerated with the corrected count. "1D–1C′ prevalences are lower bounds" still holds,
+    at 19–31% missed.
+  - The open "why is Initial different" question is answered: its minors are mostly prefix molecules.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

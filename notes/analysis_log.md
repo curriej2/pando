@@ -2468,3 +2468,8 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
 - ⚠ The UMI flag (`src/11`: ≥ 3 UMIs, ≥ 20%) misses separate molecules (Initial 890 k vs 484 k flagged), so the 1D–1C′
   prevalences are lower bounds. The Tier A conclusions do not move. Origin is not decided by ω ⇒ K3.
 - Proposed (not run): Step 1c(a), the observed-capacity refit of `37` (does truncation account for S₂/S₃?).
+- **K2 follow-up (`src/25`, Justin's go):** mouse minors at ω ≈ 0 are 1-nt variants (94–97%).
+  - Own-UMI different histories discarded by winner-take-all: 3.3–11.5% of entries; the old flag missed 19–31% of them.
+  - ⚠⚠ Corrects "890 k vs 484 k" / panel d's 67–38%, which were mostly prefix molecules.
+  - ⚠⚠ New: prefix molecules own their UMIs (Initial 75% of minors → mice ~2%) ⇒ RNA lag / stalled copy / unit loss. Possible
+    day-10 depth bias; direction check owed.
