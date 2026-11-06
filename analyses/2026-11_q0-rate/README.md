@@ -132,3 +132,6 @@ Re-proposal pending (relatedness from the other tapes).
 - ⚠ The old UMI flag misses many separate molecules, especially in vitro. That makes earlier second-molecule prevalences
   lower bounds. Whether such a molecule is a genomic copy or an ambient/doublet one is decided by lineage (K3, to be proposed).
   Full table: `notes/q0_draft.md` "Step 1K — RESULT".
+- Teaching figure (Justin's request): `src/24_fig_k2.py` → `figures/q0_step1K2_ownership.png`.
+  (a) how ω is computed; (b) its bimodal distribution on Mouse3; (c) every arm; (d) the share of own-UMI second molecules
+  the old flag missed: Initial 67%, Subclone 53%, mice 37–39%.

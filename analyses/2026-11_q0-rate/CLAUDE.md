@@ -58,5 +58,6 @@ Opened 2026-11-03.
   Initial_2 0.009% off → `src/21` per arm): Tier A median UMI ownership ω = 1.0 in all mice ⇒ SEPARATE MOLECULES; 1C′ survives.
   ω is bimodal (≥ 96% at <0.05 or ≥0.95 in mice) ⇒ the threshold-free molecule criterion. ⚠ The UMI flag (≥3 UMIs, ≥20%) misses
   separate molecules (Initial 890 k unflagged vs 484 k flagged) ⇒ 1D–1C′ prevalences are lower bounds; origin (copy vs ambient /
-  doublet) needs lineage ⇒ K3 (own proposal). `k2_struct_*.tsv.gz` gitignored.
+  doublet) needs lineage ⇒ K3 (own proposal). `k2_struct_*.tsv.gz` gitignored. Teaching fig `src/24_fig_k2.py` →
+  `figures/q0_step1K2_ownership.png` (schematic of ω + Mouse3 histograms + all arms + what the flag missed; aggregates).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
