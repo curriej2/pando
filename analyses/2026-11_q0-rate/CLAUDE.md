@@ -53,4 +53,10 @@ Opened 2026-11-03.
   Tier B subclade gains present-not-dominant in Mouse3 (35%), not shown in Mouse1/2 (Mouse1 B-resolution-limited). `src/17`, `src/18`.
 - ⚠ **1C′ caveat (2026-11-05): cross-tape PCR chimeras never tested** — every match test so far was within one TargetBC; a template
   switch in the constant END→B4 region writes tape B's (inherited) history on tape A's barcode and reproduces every Tier A signature.
-  ⏳ **Step 1K proposed** (K1 chimera match, K2 UMI ownership from a BAM pass) — `notes/q0_draft.md`. Awaiting approval.
+  ✅ **Step 1K (approved + run 2026-11-06), caveat CLOSED:** K1 (`src/19`, fig `q0_step1K1_chimeras.png`) |excess| ≤ 0.11 pts every
+  arm/class ⇒ cross-tape chimeras immaterial. K2 (`src/20` per capture, BAM '*', Park's parser reproduces 15/16 captures exactly,
+  Initial_2 0.009% off → `src/21` per arm): Tier A median UMI ownership ω = 1.0 in all mice ⇒ SEPARATE MOLECULES; 1C′ survives.
+  ω is bimodal (≥ 96% at <0.05 or ≥0.95 in mice) ⇒ the threshold-free molecule criterion. ⚠ The UMI flag (≥3 UMIs, ≥20%) misses
+  separate molecules (Initial 890 k unflagged vs 484 k flagged) ⇒ 1D–1C′ prevalences are lower bounds; origin (copy vs ambient /
+  doublet) needs lineage ⇒ K3 (own proposal). `k2_struct_*.tsv.gz` gitignored.
+- ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

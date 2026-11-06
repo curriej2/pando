@@ -117,3 +117,18 @@ Re-proposal pending (relatedness from the other tapes).
   are inherited from the clone founder (copy-prefix ratio ≥ 2 in 79–98% of Tier A pairs; the copies predate the
   tape's first edit; mostly clone-specific; ≈ 1.5% of clone × tape combinations). Subclade gains: present but not
   dominant in Mouse3, not shown in Mouse1 / Mouse2. Details and caveats in `notes/q0_draft.md`.
+
+## Step 1K — is a second tape molecule real? (2026-11-06, approved, RUN)
+
+- **K1, spliced copies (`src/19`, `src/22`, `figures/q0_step1K1_chimeras.png`).** A second molecule almost never carries
+  another tape's history from the same cell. The excess over the top-molecule baseline is ≤ 0.11 percentage points in every
+  arm and class, against a 5-pt line for "immaterial". So cross-tape PCR chimeras do not explain the Tier A copies.
+- **K2, UMI ownership (`src/20`, `src/21`).** We re-parsed every capture's BAM with Park's own parser; it reproduces his table
+  exactly in 15 of 16 captures. Ownership ω is the share of a structure's UMIs on which it holds the read majority:
+  ≈ 1 means a separate molecule, ≈ 0 means a PCR derivative.
+  - Tier A second copies have median ω = 1.0 in all three mice, so they are separate molecules.
+  - Unflagged minors that pass Park's 2-UMI filter sit at ω ≈ 0 in 92–96% of cases in the mice, so they are derivatives.
+  - ω is bimodal, which makes it a threshold-free rule for whether a structure is a molecule.
+- ⚠ The old UMI flag misses many separate molecules, especially in vitro. That makes earlier second-molecule prevalences
+  lower bounds. Whether such a molecule is a genomic copy or an ambient/doublet one is decided by lineage (K3, to be proposed).
+  Full table: `notes/q0_draft.md` "Step 1K — RESULT".

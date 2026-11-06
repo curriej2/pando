@@ -1,0 +1,14 @@
+{
+ "capture": "Initial_1",
+ "group": "Initial",
+ "reads_streamed": 389000062,
+ "reads_kept": 302244268,
+ "structures_written": 3620591,
+ "raw_rows": 3620591,
+ "rows_in_both": 3620591,
+ "rows_park_only": 0,
+ "rows_ours_only": 0,
+ "n_UMI_equal_share": 1.0,
+ "omega_median_all": 1.0,
+ "runtime_s": 5808.965242862701
+}

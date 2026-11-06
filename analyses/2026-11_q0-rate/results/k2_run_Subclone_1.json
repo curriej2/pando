@@ -1,0 +1,14 @@
+{
+ "capture": "Subclone_1",
+ "group": "Subclone",
+ "reads_streamed": 722911275,
+ "reads_kept": 403687078,
+ "structures_written": 4899680,
+ "raw_rows": 4899680,
+ "rows_in_both": 4899680,
+ "rows_park_only": 0,
+ "rows_ours_only": 0,
+ "n_UMI_equal_share": 1.0,
+ "omega_median_all": 1.0,
+ "runtime_s": 10892.239746570587
+}

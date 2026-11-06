@@ -1,0 +1,14 @@
+{
+ "capture": "M1_TH",
+ "group": "Mouse1",
+ "reads_streamed": 26201583,
+ "reads_kept": 6982168,
+ "structures_written": 82097,
+ "raw_rows": 82097,
+ "rows_in_both": 82097,
+ "rows_park_only": 0,
+ "rows_ours_only": 0,
+ "n_UMI_equal_share": 1.0,
+ "omega_median_all": 1.0,
+ "runtime_s": 125.76671195030212
+}

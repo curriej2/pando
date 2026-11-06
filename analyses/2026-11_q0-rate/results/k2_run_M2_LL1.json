@@ -1,0 +1,14 @@
+{
+ "capture": "M2_LL1",
+ "group": "Mouse2",
+ "reads_streamed": 790009697,
+ "reads_kept": 133614731,
+ "structures_written": 555264,
+ "raw_rows": 555264,
+ "rows_in_both": 555264,
+ "rows_park_only": 0,
+ "rows_ours_only": 0,
+ "n_UMI_equal_share": 1.0,
+ "omega_median_all": 0.0,
+ "runtime_s": 3078.152200460434
+}

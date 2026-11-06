@@ -846,3 +846,105 @@ K2  arm      class            n_UMI  ω median  share ω<0.5 %  r_s median (read
 immaterial; between ⇒ mixture, matched S excluded from K3. K2 Tier A ω median ≥ 0.8 ⇒ separate molecules; ≤ 0.2 ⇒ PCR
 derivatives; between ⇒ mixture. **K3 (separate proposal) = the caller: copy number K_Cz as a clone-level latent from
 qualifying secondaries, per-cell UMIs entering only as detection, then copy-count distributions and duplication events per arm.**
+
+### Step 1K — RESULT (approved 2026-11-06, run as proposed): K1 + K2, all five arms
+
+**K1 (`src/19_chimera_k1.py`, `results/k1_<arm>.json`, `figures/q0_step1K1_chimeras.png`).** Second molecules with ≥ 3
+inserts. Excess = P(S matches another tape's history in the same cell) − the same for the top molecule (baseline), in
+percentage points; rule: ≥ 50 pts ⇒ chimera-borne, ≤ 5 pts ⇒ immaterial.
+- **Every arm and class: |excess| ≤ 0.11 pts** (≈ 45× inside the 5-pt line). Tier A: Mouse1 0 of 8,258 second molecules matched
+  (excess −0.012 pts), Mouse2 3 of 6,669 (+0.015), Mouse3 2 of 2,150 (+0.046).
+- No Tier A (clone, tape) pair has a majority of carriers matching another tape (0/60, 0/146, 0/53).
+- Matches to a random clone-mate or same-capture cell ≤ 0.05%.
+- Positive control (Mouse3): the matching code finds 100% of molecules on their own cell × tape, so these zeros are real.
+- ⇒ **Cross-tape spliced copies are immaterial; the 1C′ caveat is closed for whole-history chimeras.** In-array hybrids are
+  invisible to K1 and are K2's job.
+
+**K2 (`src/20_umi_k2.py` per capture → `src/21_k2_group.py`, `results/k2_run_<capture>.json`, `results/k2_<arm>.json`).**
+- **Reproduction gate.** All 16 captures re-parsed from the BAMs with Park's Step1a, unmodified.
+  - 15 of 16 match the raw table exactly: every row, every n_UMI.
+  - Initial_2: 418 of 4.41 M rows absent from ours (0.009%); n_UMI equal on 99.77% of shared rows. Too small to move anything;
+    not chased.
+- **Ownership ω** = share of a structure's UMIs on which it holds the strict read majority within (cell, tape).
+  - No-effect value: ω ≈ 1 for a separate molecule (the top molecule's value); a PCR derivative of a molecule already in the
+    cell sits at ω ≈ 0.
+  - Rule: Tier A median ω ≥ 0.8 ⇒ separate molecules, ≤ 0.2 ⇒ PCR derivatives. Abandon if the top molecules' median < 0.8.
+
+Shares are % of structures in each class (rows); ω bins: < 0.05 / 0.05–0.95 / ≥ 0.95.
+```
+arm       class            structures  ω median  ω<0.05 %  ω mid %  ω≥0.95 %  reads/owned UMI (top's)
+Mouse3    top                 240,219    1.0        0.1      1.6      98.3       40
+          Tier A second         2,173    1.0        0.0      1.8      98.1       31.75
+          unflagged minor     114,072    0.0       96.4      0.6       3.0       35 (r_all 1)
+Mouse1    Tier A second         8,537    1.0        0.1      4.0      95.9       15.5  (top 16)
+          unflagged minor     497,446    0.0       94.6      0.7       4.7
+Mouse2    Tier A second         6,735    1.0        0.0     10.0      90.0        3    (top 4)
+          unflagged minor     133,366    0.0       92.5      1.2       6.3
+Subclone  flagged second      364,783    1.0        0.0      6.7      93.2        7.5  (top 8)
+          unflagged minor   1,235,548    0.0       65.3      3.4      31.3
+Initial   flagged second      484,324    1.0        0.0     10.2      89.8        6    (top 6)
+          unflagged minor   1,135,085    1.0       13.5      8.1      78.4
+```
+- **Verdict: Tier A second copies are SEPARATE MOLECULES** in all three mice: median ω 1.0, ≥ 90% at ω ≥ 0.95, reads per UMI equal
+  to the top molecule's. Abandon rule not triggered (top median ω = 1.0 in every arm). In-array hybrids would share the top
+  molecule's UMI and sit at ω ≈ 0; at most 0.1% of Tier A does. **With K1, the 1C′ headline (inherited clone-wide copies)
+  survives both artefact tests.**
+- ⭐ **ω is bimodal, which answers the "defensible rule" question.**
+  - In the mice, 96–99% of every class sits at < 0.05 or ≥ 0.95, so "owns its UMIs" needs no tuned threshold.
+  - In the mice the old UMI flag (≥ 3 UMIs and ≥ 20% share, `src/11`) agrees with ω for 92–96% of the structures it rejected.
+  - Unflagged minors that pass Park's own ≥ 2-UMI filter are overwhelmingly PCR/sequencing derivatives: they appear in several
+    UMIs but are always the minority structure inside them (r_all median 1 read).
+  - ⇒ Park's n_UMI ≥ 2 filter does not separate molecules from derivatives; ownership does.
+- ⚠ **Caveat, not yet interpreted: the UMI flag MISSES separate molecules, heavily in vitro.**
+  - Unflagged minors with ω ≥ 0.95 vs flagged seconds:
+    - Initial 890 k vs 484 k;
+    - Subclone 387 k vs 365 k;
+    - mice 23 k / 8.4 k / 3.4 k vs 37 k / 15.6 k / 5.8 k (Mouse1/2/3).
+  - Affected recorded numbers: every second-molecule prevalence from Steps 1D–1C′ used the flag, so they are LOWER bounds on
+    separate molecules (e.g. 1C′'s "≈ 1.5% of clone × tape combos"). The Tier A conclusions do not move: the classes K1/K2
+    tested are unchanged.
+  - ⚠ ω cannot tell a genomic copy from an ambient or doublet molecule; both own their UMIs. Why Initial's minors are mostly
+    separate (78% vs 3–6% in the mice) is open: a lower UMI filter, a shallower library, real multi-copy tapes or ambient RNA
+    are all possible. **Origin is decided by lineage (K3), not by ω.**
+- ⇒ **K3 (own proposal):** qualifying secondary = ω ≥ 0.95 (molecule) AND carried in a lineage-consistent pattern
+  (copy, clone-level latent); then copy-count distributions and duplication events per arm.
+
+### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
+
+**Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
+All gone ⇒ the "slowdown" is a capacity artefact and Park's front-loaded clock shape is unsupported by per-tape data; unchanged ⇒
+truncation is not the explanation and Legs 1–2 / a real fall carry it; partial ⇒ the explained share is the number to quote.
+
+**Math.** Per tape z and arm (day t ∈ {10, 24, 45}), X ~ Pois(μ_z(t)) write attempts (edits/tape, uncapped); entries
+zero-truncated (observed only if d ≥ 1), clone bootstrap ×1,000, S₂ = median_z R₂/R₁, S₃ = median_z R₃/R₁ — all exactly `37`.
+Only the per-entry likelihood term changes, by Step 1M state (m = `monomer_num`, d = called depth):
+| state | F0 = `37` (hard wall, N = 6) | F1 = observed capacity |
+|---|---|---|
+| O (m = 6, d < 6), P (d < m < 6) | P(X = d) | P(X = d) |
+| F (m = d = 6) | P(X ≥ 6) | P(X ≥ 6) |
+| **C (m = d < 6, closed short)** | P(X = d) — "stopped writing" | **P(X ≥ d) — "full at its own length"** |
+| junk / read-through, X (m ≥ 7) | as `37` (censored X ≥ d / N = 6) | identical to F0 |
+each divided by P(X ≥ 1). F0 is run on the NEW entry table and cells, as a reproduction gate. Explained share =
+(S_F1 − S_F0)/(1 − S_F0). Check: per arm, observed closed entries (C + F) ÷ the number F1 predicts (Σ P(X ≥ m | X ≥ 1)).
+
+**What could make it wrong.** Defeated: tape-speed spread (per-tape ratios, as `37`); data-source drift (F0 gate). NOT defeated:
+(i) F1 treats m as fixed in advance — if loss is caused by writes, m depends on μ (option (b) is the check); (ii) closures at d = 1
+parse as NA and are invisible (≤ 0.12% unparsed); (iii) winner-take-all (Δ_S < 0.6 pts); (iv) arms are different populations;
+(v) cell-to-cell rate variation (under-dispersion 0.44–0.91 argues against a wide mixture). Abandon if F0 misses `37`'s S₂ or S₃
+by more than 0.02, or the new entry table holds < 95% of `37`'s cells.
+
+**Output.**
+```
+fit                       S₂ d10–24 ÷ d0–10 [95% CI]   S₃ d10–45 ÷ d0–10 [95% CI]   median μ(10) / μ(24) / μ(45)   tapes censored   closed obs/pred
+F0 hard wall (37 rerun)       0.45 [0.38, 0.51]           0.25 [0.24, 0.26]            2.85 / 4.60 / 5.41               0 / 0 / 0           —
+F1 observed capacity          0.xx [ , ]                  0.xx [ , ]                    x / x / x                        n / n / n         1.0x
+(+ S₃ per mouse under F0 and F1; + explained share for S₂ and S₃)
+```
+Reading rule (1 = constant rate): S_F1 CI reaching ≥ 0.9 ⇒ truncation accounts for essentially all of the slowdown;
+S_F1 − S_F0 < 0.05 ⇒ truncation immaterial; otherwise report the explained share. If > 50% of tapes are censored (μ at the grid
+top) in an arm, S is a lower bound there ⇒ "the data cannot exclude no slowdown" is the reading. closed obs/pred outside 0.9–1.1
+⇒ the capacity model misfits that arm (flag, do not reinterpret). Figure: per-tape μ at days 10/24/45 under F0 vs F1 (two
+panels, `37` style) + histograms of R₃/R₁ for both fits against the null.
+
+**Cost.** Entries from `06_closed_tapes.py`'s builder (≤ 3.5 min/arm, `-p cpu`), fits + bootstrap minutes. `src/23_capacity_refit.py`;
+per-tape table gitignored (TargetBC), summary JSON + figure committed.

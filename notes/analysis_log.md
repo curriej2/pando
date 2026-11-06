@@ -2456,3 +2456,15 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   tape's first edit; ≈ 1.5% of clone × tape combinations (≥ 20-cell clones; lower bound). Subclade gains: present-not-dominant in
   Mouse3 (9/26), not shown in Mouse2 (7/98) or Mouse1 (14/790, B-resolution-limited). Doublets called 0.3 / 2.1 / 0%.
 - **Next (Justin):** two-array likelihood for multi-copy tapes; first a defensible per-cell tape-copy caller (proposal).
+
+## 2026-11-06 — Q0 Step 1K: second molecules are real molecules, not chimeras or PCR derivatives
+
+- **K1:** cross-tape spliced copies are immaterial. |excess| ≤ 0.11 pts in all 5 arms × classes (rule ≤ 5 pts); Tier A 0–3
+  matches per 2–8 k molecules. Fig `q0_step1K1_chimeras.png`.
+- **K2:** BAM re-parse with Park's Step1a reproduces 15/16 captures exactly (Initial_2 off by 0.009%). Tier A UMI ownership
+  ω median 1.0 in all three mice (≥ 90% at ≥ 0.95) ⇒ separate molecules; abandon rule not hit. ⇒ **the 1C′ caveat is closed and
+  its headline survives.**
+- ⭐ ω is bimodal ⇒ the threshold-free molecule criterion Justin asked for. Park's n_UMI ≥ 2 rows are mostly derivatives.
+- ⚠ The UMI flag (`src/11`: ≥ 3 UMIs, ≥ 20%) misses separate molecules (Initial 890 k vs 484 k flagged), so the 1D–1C′
+  prevalences are lower bounds. The Tier A conclusions do not move. Origin is not decided by ω ⇒ K3.
+- Proposed (not run): Step 1c(a), the observed-capacity refit of `37` (does truncation account for S₂/S₃?).
