@@ -961,6 +961,54 @@ out-of-alphabet difference             0.0            0.1            0.0        
     at 19–31% missed.
   - The open "why is Initial different" question is answered: its minors are mostly prefix molecules.
 
+#### Prefix-direction check — spec fixed before the run (Justin's go, 2026-11-06), `src/26_prefix_direction.py`
+- **Rows tested.** Every evaluable entry (clean top T). Over ALL its clean non-top rows, keep the "own-UMI prefix" rows: shared
+  filled sites identical to T, depth ≠ d_T, ω ≥ 0.95.
+- **Per arm:**
+  - % of entries with ≥ 1 such row;
+  - of those, % where a row is DEEPER than T (the winner is the shallower molecule), % SHALLOWER only, % both;
+  - for the deeper case: (d_T, d_deep) counts; share of n_UMI ties with T (the winner was then decided by file order); median
+    n_UMI(deep)/n_UMI(T); share with T closed (m_T = d_T);
+  - **Δ̄** = Σ (d_deepest own-UMI prefix − d_T) over entries with a deeper row ÷ all evaluable entries, in edits per tape;
+    against mean d_T.
+- **Reading rule.**
+  - Mostly deeper ⇒ winner-take-all keeps the OLDER, shallower molecule and biases depth down. Mostly shallower ⇒ it keeps the
+    current state; the prefix rows are older transcripts or stalled copies and do not bias depth.
+  - Materiality, from `37`'s fit (μ(10) = 2.85, μ(45) = 5.41): raising μ(10) by 0.1 edits/tape lowers S₃ by ≈ 0.02.
+    ⇒ Δ̄(day 10) − Δ̄(day 45) ≥ 0.1 is material for Q0, < 0.03 immaterial.
+  - Note the sign: a day-10 downward bias, once corrected, makes the slowdown STRONGER, the opposite direction to truncation.
+
+#### Prefix-direction check — RESULT (`results/k2_prefix_<arm>.json`)
+Own-UMI prefix row = all shared inserts identical to the winner T, a different depth, ω ≥ 0.95.
+```
+arm (day)        entries with one   deeper / shallower / both   gain   loser/winner UMIs   UMI tie   T closed   Δ̄ (edits/tape)   mean d_T
+Initial (10)          19.5%            58 / 41 / 2 %             +1          0.50             6.0%      0.0%        0.143           2.79
+Subclone (24)          7.1%            55 / 44 / 1 %             +1          0.50             8.3%      0.0%        0.047           4.38
+Mouse1 (45)            1.2%            51 / 48 / 0.3 %           +1          0.56            13.1%      0.1%        0.008           4.85
+Mouse2 (45)            0.47%           44 / 56 / 0.5 %           +1          0.50            11.0%      0.3%        0.003           5.01
+Mouse3 (45)            0.74%           47 / 52 / 0.9 %           +1          0.60            13.5%      0.1%        0.004           5.04
+```
+(gain = median depth step of the deepest own-UMI prefix over T; loser/winner = median n_UMI ratio; every prefix row was found
+in the K2 tables.)
+- **Direction is close to 50/50.** Winner-take-all is not biased toward the older molecule per se. Two states are present (d and
+  d + 1, almost always one edit apart), and the winner is the one with more UMIs; the loser has about half as many.
+- **Signature fits RNA lag best:**
+  - the share falls 16–40× from day 10 to day 45, tracking the editing rate;
+  - the step is one edit;
+  - T is open (not closed) in 99.7–100% of the deeper cases, which argues against unit loss on the winner.
+  - Not excluded: a second copy that is one edit behind (lineage test = K3).
+- **Materiality by the pre-set rule: MATERIAL.** Δ̄(day 10) − Δ̄(day 45) = 0.143 − ≤ 0.008 ≈ 0.14 edits/tape (≥ 0.1).
+  - Back-of-envelope on `37`'s medians, mean-depth shift treated as a μ shift (not a fit):
+    S₃ 0.257 → ≈ 0.23; S₂ 0.44 → ≈ 0.39 (the day-24 shift 0.047 included).
+  - ⇒ correcting the lag makes the slowdown STRONGER, opposite to truncation. Do not quote; the refit is the number.
+- **Caveats on Δ̄:**
+  - It is a LOWER bound on lag, since it needs both states captured; a cell holding only the old transcript is invisible.
+  - It is the "deepest molecule" correction. If the deeper molecule belongs to a second copy rather than the current state of
+    the same tape, it is the wrong correction.
+  - UMI ties (6–13.5% of deeper cases) were settled by file order.
+- ⇒ **Proposal amendment for Step 1c(a)** (needs a go): add fit F2 = F1 with each entry's depth taken from its deepest own-UMI
+  prefix molecule. Then F1 − F0 = truncation, F2 − F1 = lag, each reported against the same gate.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

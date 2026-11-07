@@ -1,0 +1,47 @@
+{
+ "group": "Mouse2",
+ "entries": 599456,
+ "mean_dT": 5.008787967757433,
+ "prefix_rows_all": 3222,
+ "prefix_rows_found_in_k2_pct": 100.0,
+ "entries_with_own_prefix_pct": 0.46859152298083595,
+ "of_those_deeper_only_pct": 43.6810252758989,
+ "of_those_shallower_only_pct": 55.78497686009256,
+ "of_those_both_pct": 0.533997864008544,
+ "deeper": {
+  "entries": 1242,
+  "tie_with_T_pct": 11.03059581320451,
+  "uX_over_uT_median": 0.5,
+  "T_closed_pct": 0.322061191626409,
+  "depth_gain_median": 1.0,
+  "transitions_dT_to_dX": {
+   "0->1": 14,
+   "0->2": 11,
+   "0->3": 12,
+   "0->4": 20,
+   "0->5": 24,
+   "0->6": 34,
+   "1->2": 30,
+   "1->3": 7,
+   "1->4": 2,
+   "1->5": 1,
+   "1->6": 1,
+   "2->3": 127,
+   "2->4": 13,
+   "2->5": 6,
+   "2->6": 6,
+   "3->4": 280,
+   "3->5": 52,
+   "3->6": 19,
+   "4->5": 271,
+   "4->6": 33,
+   "5->6": 279
+  }
+ },
+ "shallower": {
+  "entries": 1582,
+  "uX_over_uT_median": 0.5
+ },
+ "delta_bar_edits_per_tape": 0.002981036139433086,
+ "runtime_s": 16.56329894065857
+}

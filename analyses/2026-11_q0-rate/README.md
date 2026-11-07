@@ -142,3 +142,8 @@ Re-proposal pending (relatedness from the other tapes).
   - ⚠ This corrects the earlier "67–38% missed" (panel d is regenerated).
   - ⚠⚠ New: molecules sharing T's inserts but at a different depth ("prefix") own their UMIs. They are 75% of Initial's minors
     and ~2% in the mice; the interpretation is open. `notes/q0_draft.md`.
+- **Prefix-direction check (`src/26`):** cell × tape entries holding two states of one history, d and d + 1, each owning its UMIs:
+  19.5% at day 10, 7.1% at day 24, 0.5–1.2% at day 45. The winner is the deeper state about half the time.
+  - Fits RNA lag: older transcripts still present.
+  - The depth lost, Δ̄, is 0.14 edits/tape at day 10 vs ≤ 0.008 at day 45, which is material by the pre-set rule. Correcting it
+    makes the slowdown stronger; the refit (Step 1c F2) is proposed.

@@ -65,4 +65,7 @@ Opened 2026-11-03.
   19–31% of them. ⚠⚠ Corrects K2's "890 k vs 484 k" and fig panel d's 67–38% (those were mostly PREFIX molecules; fig regenerated).
   ⚠⚠ NEW: prefix molecules (T's inserts, other depth) OWN their UMIs (92–98%): 75% of Initial minors, falling to ~2% in mice ⇒ RNA
   lag / stalled copy / unit loss; may bias day-10 depth down ⇒ direction check owed (own go).
+- ✅ **Prefix-direction check (`src/26`, approved 2026-11-06):** own-UMI prefix molecules in 19.5% (d10) / 7.1% (d24) / 0.5–1.2% (mice) of
+  entries; deeper vs shallower ≈ 50/50, one edit apart, loser has ½ the UMIs, T open ⇒ fits RNA lag. Δ̄ = 0.143 / 0.047 / ≤ 0.008 edits/tape ⇒
+  MATERIAL by the pre-set rule; correcting it makes the slowdown STRONGER (back-of-envelope S₃ ≈ 0.23, not a fit). ⇒ add F2 to Step 1c(a) (needs go).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

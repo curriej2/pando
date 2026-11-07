@@ -2473,3 +2473,7 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - ⚠⚠ Corrects "890 k vs 484 k" / panel d's 67–38%, which were mostly prefix molecules.
   - ⚠⚠ New: prefix molecules own their UMIs (Initial 75% of minors → mice ~2%) ⇒ RNA lag / stalled copy / unit loss. Possible
     day-10 depth bias; direction check owed.
+- **Prefix-direction check (`src/26`, Justin's go):** own-UMI prefix molecules in 19.5% / 7.1% / 0.5–1.2% of entries (d10 / d24 / d45).
+  - Direction ≈ 50/50; one edit apart; fits RNA lag.
+  - Δ̄ = 0.143 / 0.047 / ≤ 0.008 edits/tape ⇒ material; the lag correction strengthens the slowdown (opposite to truncation).
+  - ⇒ F2 proposed as an amendment to Step 1c(a).
