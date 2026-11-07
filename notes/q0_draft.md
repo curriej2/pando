@@ -1148,6 +1148,69 @@ Figure             (a) K=2 tapes per clone, per arm; (b) tape × clone call matr
 clones ≥ 80 cells (1C′ built them in ≤ 5.5 min per mouse; Subclone to be sized on its largest clone first). Deliverables:
 `src/28_k3_caller.py <arm>`, `src/29_k3_merge.py`; per-cell calls gitignored.
 
+### PROPOSAL (2026-11-06, RESTATED — supersedes the K3 text above where they differ): Step K3, the lineage copy caller
+
+**Why ambient RNA can, and mostly cannot, make genuine seconds** (Justin asked).
+- **How it gets in.** Cells lyse during dissociation; their polyadenylated RNA, tape transcripts included, floats in the suspension.
+  Each droplet encloses a cell plus some of that fluid. Ambient molecules are captured on the same bead and get the droplet's cell
+  barcode and their OWN UMI, so they own their UMIs (ω ≈ 1) and carry another cell's whole history. Typical 10x ambient share is a
+  few % of UMIs, higher after tissue dissociation (the mouse arms).
+- ⚠ **Why the 2-UMI floor mostly blocks it.** One ambient molecule = one UMI. To reach n_UMI ≥ 2 the droplet must catch ≥ 2 ambient
+  molecules of the same tape with the SAME history. That is plausible only when the capture's ambient pool is dominated by one
+  history (a large clone dominating the capture) and implausible in a diverse capture (Initial: ~8,000 clones).
+- **Predictions.** Ambient seconds cluster at 2–3 UMIs; the same foreign history recurs in cells of MANY clones of a capture; it
+  matches the top history of the capture's dominant clone; and it should be rarer in Initial.
+- **The data do not look mostly ambient.** Median 4–6 UMIs; the most prevalent arm is Initial, the most diverse. So the earlier
+  "probably foreign" leaned on ambient more than the UMI argument allows. The ≥ 3-molecule entries are better candidates for
+  doublets or ≥ 3 copies; doublets still need an in-vitro check (1C′ ran the doublet call on the mice only).
+- **Cross-cell PCR chimeras** (another cell's history spliced onto this cell's barcode during pooled PCR) inherit this cell's UMI
+  ⇒ ω ≈ 0 ⇒ already removed by ownership, as K1/K2 showed for cross-tape chimeras.
+
+**Data rules applied first** (decided):
+- molecule rule: n_UMI ≥ 2, ω ≥ 0.95, clean;
+- prefix rule (any depth step, and identical inserts at another m) ⇒ keep the deeper.
+Per cell c, tape z:
+- **G_cz** = the genuine molecules left;
+- **Y_cz** = 1 if G_cz holds ≥ 2 molecules with different histories (≥ 2 nt at a shared site, alphabet);
+- **U_cz** = UMIs on G_cz;
+- **δ_cz** = the first site where the two strongest histories differ.
+Clones = ClonalBC, which is independent of the tapes.
+
+**Stage 0 — doublet filter (all five arms).** A heterotypic doublet shows genuine seconds on MANY tapes at once. A cell is called a
+doublet if Y = 1 on ≥ 5 tapes and ≥ 50% of those are not lineage carriers (1C′'s rule), with the expected count under the arm's
+per-tape Y rates as the yardstick. Doublets are removed before Stages 1–3. Reported: the doublet rate per arm, the share of Y = 1
+entries they held, and the share of ≥ 3-molecule entries they held.
+
+**Stage 1 — more carriers than background?** (C, z) with n_C ≥ 20 cells evaluable on z.
+- **Background.** ε_{k,z} (capture k, tape z) = P(Y = 1) under one copy, from ambient RNA, missed doublets or anything else. It is
+  estimated as the median over capture k's clones of the clone carrier rate on z. Capture-specific, because ambient pools are.
+- **Test.** carriers k_Cz vs Poisson-binomial(ε); one-sided p; call if p ≤ 1/N_test (≤ 1 expected false call per arm).
+- **Parental flag.** A tape whose median rate exceeds 3× the capture median over tapes takes ε from the capture median over tapes.
+- **Detection model**, for power and fit only. Under two copies, P(Y = 1) = 1 − (1 − ε)(1 − π(U; φ)), with
+  π(U; φ) = P(X ≥ 2 and U − X ≥ 2), X ~ Bin(U, φ), and φ ≤ 0.5 = the minority copy's UMI share. A pair is powered if a φ = 0.3 copy
+  would be called with probability ≥ 0.8; unpowered pairs are UNDETERMINED.
+
+**Stage 2 — is the second history inherited, not foreign?** On Stage-1 calls; three criteria, all required for K = 2.
+- (i) **δ = 0 in ≥ 80% of carriers.** The copy predates the tape's first edit; clone-mate RNA would share the clonal prefix.
+- (ii) **Copy-prefix ratio ≥ 2**, as in 1C′: carrier pairs whose second molecules share their first δ + 1 inserts, vs the same on z
+  in other clones.
+- (iii) **NEW, the ambient test: foreign-match share < 50%.** Foreign-match = the carrier's second history (depth ≥ 3) EXACTLY equals
+  the top history of a cell of ANOTHER clone in the same capture; chance identity ≈ q³ ≈ 5×10⁻⁶. A copy's history is clone-specific;
+  an ambient one is another clone's top.
+- Calls failing any criterion = "foreign excess", reported with which criterion failed.
+
+**Stage 3 — copies gained during the experiment.** Clones with n_C ≥ 80.
+- Tree from the other 165 tapes (held out).
+- For each clade (m cells of n, with k carriers in the clone), carriers inside j ~ Hypergeometric(n, k, m).
+- Exact tail; Bonferroni over clades × pairs at ≤ 1 expected false per arm; ≥ 3 carriers.
+- δ ≥ 1 is allowed, since a copy made after editing began shares the prefix up to the duplication.
+
+**Selection rule, what-could-go-wrong, abandon rules, outputs, reading rule, cost:** as in the first K3 text, with these
+additions:
+- abandon also if Stage 0 calls > 10% of cells in any arm (the doublet model is wrong);
+- Table 1 gains a "doublets removed" column and a "foreign excess by failed criterion" column;
+- a Stage-0 table: doublet rate, share of Y = 1 entries and of ≥ 3-molecule entries removed.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
