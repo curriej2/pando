@@ -1019,6 +1019,33 @@ the shallower. Reason: the deeper state is the tape's DNA at harvest.
   material, < 0.03 immaterial): just below material. The back-of-envelope S₃ shift shrinks from ≈ −0.03 to ≈ −0.02. Still a
   reason to include it in the Step 1c refit (as F2 = the one-edit rule), not a headline.
 
+#### ⭐ DECISION (Justin, 2026-11-06): the prefix rule (extends the one-edit rule)
+If one structure is a prefix of the other (all shared inserts identical, ANY depth step), keep the deeper; the shallower adds no
+information. I also treat identical inserts at a different `monomer_num` as covered (flagged to Justin).
+
+#### Check — RESULT: genuine second molecules after removing prefixes (`src/30_genuine_seconds.py`, `results/k2_genuine_<arm>.json`)
+Genuine = clean non-top row, n_UMI ≥ 2, ω ≥ 0.95, not prefix-related to the top. Counted over ALL rows of each entry.
+```
+arm (day)        entries with a genuine   of which: different   ≥ 5 UMIs   median UMIs   UMIs ÷ top's   δ = 0   ≥ 2 genuine different
+                 second (% of entries)     history (edit-dist.)   (% entr.)  (strongest)   (median)      (%)     histories (% of those)
+Initial (10)          12.28                    11.97                7.50         6           0.58          86.6        35.0
+Subclone (24)          9.88                     9.71                5.41         5           0.57          71.4        22.1
+Mouse1 (45)            4.81                     4.62                2.03         4           0.62          75.1        21.7
+Mouse2 (45)            3.69                     3.58                1.73         4           0.62          64.2        26.1
+Mouse3 (45)            3.49                     3.32                1.66         5           0.67          66.9        24.1
+```
+(1-nt variants that own their UMIs: ≤ 0.5% of entries. Every row was found in the K2 tables.)
+- **NOT essentially zero.** 3.3–12.0% of cell × tape entries carry a second molecule with a different history that owns its UMIs.
+  - These agree with the strongest-alternative count (3.3–11.5%); counting every row adds ≤ 0.5 pts.
+  - They are not weak: median 4–6 UMIs, about 0.6× the top's; ≥ 5 UMIs in 1.7–7.5% of entries.
+  - Mostly δ = 0 (64–87%), i.e. different from insert 1. That is consistent with a copy, or with RNA from ANOTHER clone; not with
+    clone-mate RNA.
+- ⚠ **22–35% of these entries hold ≥ 2 genuine different histories**, i.e. ≥ 3 distinct molecules on one tape in one cell.
+  - Two copies plus lag cannot make that, so a substantial part of the signal is likely FOREIGN (ambient RNA / doublets) or ≥ 3
+    copies.
+  - ⇒ Prevalence alone does not answer "copy or foreign". The clone-structure test (K3 Stages 1–2) does.
+  - 1C′'s inherited copies were ≈ 1.5% of clone × tape combinations; the cell-level share they explain is not yet computed.
+
 ### PROPOSAL (2026-11-06): Step K3 — which second molecules are a second COPY of the tape? (lineage caller)
 
 **Question.** For each (clone C, tape z): does the clone carry two genomic copies of z (K_Cz = 2), or are its cells' second

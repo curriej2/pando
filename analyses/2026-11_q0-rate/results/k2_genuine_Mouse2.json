@@ -1,0 +1,41 @@
+{
+ "group": "Mouse2",
+ "entries": 599456,
+ "alt_rows": 432902,
+ "alt_found_in_k2_pct": 100.0,
+ "alt_rows_by_class_pct": {
+  "edit-distinct": 9.846108357087747,
+  "1-nt variant": 89.24629592840874,
+  "prefix": 0.7770811869661032,
+  "out-of-alphabet": 0.13051452753741033
+ },
+ "genuine_any_entries_pct": 3.6896786419687184,
+ "genuine_by_class_entries_pct": {
+  "edit-distinct": 3.577577003149522,
+  "1-nt variant": 0.11593845086211499,
+  "out-of-alphabet": 0.005504991192014093
+ },
+ "edit_distinct_strongest": {
+  "entries": 21446,
+  "nUMI_bins_pct": {
+   "2": 28.154434393360066,
+   "3-4": 23.435605707358015,
+   "5-9": 27.80938170288166,
+   ">=10": 20.60057819640026
+  },
+  "nUMI_median": 4.0,
+  "ratio_to_top_median": 0.625,
+  "delta_pct": {
+   "0": 64.23109204513662,
+   "1": 6.099039447915695,
+   "2": 8.850135223351675,
+   "3": 12.804252541266436,
+   "4": 5.348316702415369,
+   "5": 2.667164039914203
+  },
+  "entries_with_ge2_genuine_ed_pct": 26.09344399888091
+ },
+ "genuine_ed_entries_pct_at_nUMI_ge3": 2.5703304329258527,
+ "genuine_ed_entries_pct_at_nUMI_ge5": 1.7319035925906154,
+ "runtime_s": 19.552197217941284
+}

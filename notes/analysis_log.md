@@ -2481,3 +2481,6 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - Fig `q0_prefix_lag.png`: the call changes in 10.15% / 3.52% / 0.17–0.54% of entries (d10 / d24 / d45).
   - ⚠ Under this rule Δ̄(d10) − Δ̄(d45) ≈ 0.096 ⇒ just below material, correcting "material".
 - **Step K3 proposed** (lineage copy caller); Justin wants it settled before Step 1c(a).
+- ⭐ **Decision (Justin): prefix rule** (any prefix ⇒ keep the deeper).
+  - Genuine seconds remain in 3.5–12.3% of entries (median 4–6 UMIs, δ = 0 in 64–87%), so not ~0.
+  - 22–35% of those entries carry ≥ 3 molecules ⇒ foreign share likely substantial ⇒ K3 Stages 1–2 decide.

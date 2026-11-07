@@ -71,6 +71,9 @@ Opened 2026-11-03.
 - ⭐ **DECISION (Justin, 2026-11-06): one-edit rule** — two qualifying molecules one edit apart, shared inserts identical ⇒ keep the deeper.
   Fig `src/27_fig_prefix.py` → `figures/q0_prefix_lag.png`: the call changes in 10.15% (d10) / 3.52% (d24) / 0.17–0.54% (d45) of entries.
   ⚠ Under the one-edit rule Δ̄(d10) − Δ̄(d45) ≈ 0.096 ⇒ BETWEEN the pre-set lines (just below material), correcting "MATERIAL" above.
+- ⭐ **DECISION (Justin): prefix rule** — any prefix pair ⇒ keep the deeper. Check (`src/30`): genuine second molecules (≥ 2 UMIs, ω ≥ 0.95,
+  not prefix) remain in 12.3 / 9.9 / 4.8 / 3.7 / 3.5% of entries (Initial / Subclone / M1 / M2 / M3), median 4–6 UMIs, δ = 0 in 64–87% ⇒ NOT ~0.
+  ⚠ 22–35% of those entries hold ≥ 2 genuine different histories (≥ 3 molecules) ⇒ much may be foreign; origin needs K3 Stages 1–2.
 - ⏳ **Step K3 proposed 2026-11-06** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Awaiting approval. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

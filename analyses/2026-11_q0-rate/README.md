@@ -153,3 +153,7 @@ Re-proposal pending (relatedness from the other tapes).
   - The depth it restores (Δ̄) is 0.101 / 0.035 / ≤ 0.005 edits/tape. ⚠ That is just below the pre-set materiality line, which
     corrects the earlier "material".
 - ⏳ Step K3, the lineage copy caller, is proposed in `notes/q0_draft.md`.
+- ⭐ **Prefix rule (Justin):** any prefix pair ⇒ keep the deeper. Even after it, genuine second molecules remain in 3.5–12.3% of
+  cell × tape entries (`src/30`): mostly different from the first insert, with a median of 4–6 UMIs.
+  - ⚠ 22–35% of those entries hold three or more distinct molecules, so a good part is probably foreign RNA rather than copies.
+    The K3 lineage test separates the two.
