@@ -68,4 +68,9 @@ Opened 2026-11-03.
 - ✅ **Prefix-direction check (`src/26`, approved 2026-11-06):** own-UMI prefix molecules in 19.5% (d10) / 7.1% (d24) / 0.5–1.2% (mice) of
   entries; deeper vs shallower ≈ 50/50, one edit apart, loser has ½ the UMIs, T open ⇒ fits RNA lag. Δ̄ = 0.143 / 0.047 / ≤ 0.008 edits/tape ⇒
   MATERIAL by the pre-set rule; correcting it makes the slowdown STRONGER (back-of-envelope S₃ ≈ 0.23, not a fit). ⇒ add F2 to Step 1c(a) (needs go).
+- ⭐ **DECISION (Justin, 2026-11-06): one-edit rule** — two qualifying molecules one edit apart, shared inserts identical ⇒ keep the deeper.
+  Fig `src/27_fig_prefix.py` → `figures/q0_prefix_lag.png`: the call changes in 10.15% (d10) / 3.52% (d24) / 0.17–0.54% (d45) of entries.
+  ⚠ Under the one-edit rule Δ̄(d10) − Δ̄(d45) ≈ 0.096 ⇒ BETWEEN the pre-set lines (just below material), correcting "MATERIAL" above.
+- ⏳ **Step K3 proposed 2026-11-06** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
+  exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Awaiting approval. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

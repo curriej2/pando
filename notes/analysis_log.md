@@ -2477,3 +2477,7 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - Direction ≈ 50/50; one edit apart; fits RNA lag.
   - Δ̄ = 0.143 / 0.047 / ≤ 0.008 edits/tape ⇒ material; the lag correction strengthens the slowdown (opposite to truncation).
   - ⇒ F2 proposed as an amendment to Step 1c(a).
+- ⭐ **Decision (Justin): one-edit rule** (two qualifying molecules one edit apart ⇒ keep the deeper).
+  - Fig `q0_prefix_lag.png`: the call changes in 10.15% / 3.52% / 0.17–0.54% of entries (d10 / d24 / d45).
+  - ⚠ Under this rule Δ̄(d10) − Δ̄(d45) ≈ 0.096 ⇒ just below material, correcting "material".
+- **Step K3 proposed** (lineage copy caller); Justin wants it settled before Step 1c(a).

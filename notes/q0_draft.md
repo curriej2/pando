@@ -1009,6 +1009,118 @@ in the K2 tables.)
 - ⇒ **Proposal amendment for Step 1c(a)** (needs a go): add fit F2 = F1 with each entry's depth taken from its deepest own-UMI
   prefix molecule. Then F1 − F0 = truncation, F2 − F1 = lag, each reported against the same gate.
 
+#### ⭐ DECISION (Justin, 2026-11-06): the one-edit rule
+Two qualifying molecules (≥ 2 UMIs, ω ≥ 0.95) with all shared inserts identical and depths differing by ONE ⇒ keep the DEEPER, drop
+the shallower. Reason: the deeper state is the tape's DNA at harvest.
+- **Prevalence** (`src/27_fig_prefix.py` → `figures/q0_prefix_lag.png`): the call changes in 10.15% of entries at day 10, 3.52% at
+  day 24, 0.17–0.54% at day 45. Steps of ≥ 2 edits (11–19% of the deeper cases) are outside the rule.
+- ⚠ **CORRECTION to the materiality verdict above.** "MATERIAL" used Δ̄ over any step (0.143). Under the adopted one-edit rule,
+  Δ̄ = 0.101 (d10) / 0.035 (d24) / 0.002–0.005 (d45), so Δ̄(d10) − Δ̄(d45) ≈ 0.096. That falls BETWEEN the pre-set lines (≥ 0.1
+  material, < 0.03 immaterial): just below material. The back-of-envelope S₃ shift shrinks from ≈ −0.03 to ≈ −0.02. Still a
+  reason to include it in the Step 1c refit (as F2 = the one-edit rule), not a headline.
+
+### PROPOSAL (2026-11-06): Step K3 — which second molecules are a second COPY of the tape? (lineage caller)
+
+**Question.** For each (clone C, tape z): does the clone carry two genomic copies of z (K_Cz = 2), or are its cells' second
+molecules foreign (ambient RNA, doublets)?
+- The call decides which molecules enter the tree data: two arrays, one array, or the lineage-consistent one instead of Park's
+  UMI winner.
+- It also gives the copy-number distribution and the duplication events per arm (Justin's question).
+- **If K = 2 is rare** (≤ 2% of powered clone × tape): masking those combinations suffices.
+- **If K = 2 is common** (> 5%): the two-array likelihood is needed.
+
+**Inputs per cell c, tape z** (after K1, K2 and the one-edit rule).
+- *Qualifying molecules*: clean, n_UMI ≥ 2, ω ≥ 0.95; one-edit prefix pairs collapsed to the deeper.
+- **Y_cz** = 1 if ≥ 2 qualifying molecules remain that are EDIT-DISTINCT (≥ 2 nt at a site, both in the 99.95% alphabet).
+- **U_cz** = UMIs on qualifying molecules.
+- **δ_cz** = the first site at which the two histories differ (δ = 0: different from insert 1).
+- Cells failing 1C′'s doublet rule (≥ 5 multi-molecule tapes, mostly not lineage carriers) are removed. Clones = ClonalBC, which
+  is independent of the tapes.
+
+**Stage 1: is the carrier count above the foreign floor?** Pairs (C, z) with n_C ≥ 20 cells evaluable on z.
+- **Foreign rate.** ε_{k,z} = P(Y = 1) for capture k and tape z under one copy (dimensionless, per cell × tape). Estimated as the
+  MEDIAN over clones (≥ 20 cells) of capture k of the clone's carrier rate on z. This is robust while fewer than half the clones
+  carry a copy of z (1C′: ≈ 1.5% of combinations).
+  - Tapes whose median exceeds 3× the capture's median over tapes are marked "parental candidates". For them ε is the capture's
+    median over all tapes.
+- **Test.** k_Cz = Σ_c Y_cz against Poisson-binomial(ε_{k(c),z}); one-sided p.
+- **Call threshold.** p ≤ 1 / N_test, an ABSOLUTE budget of ≤ 1 expected false call per arm (the house criterion, §0a).
+- **Detection model**, for power and fit only, not for the test:
+  - under K = 2, P(Y = 1) = 1 − (1 − ε)(1 − π(U_cz; φ));
+  - π(U; φ) = P(X ≥ 2 and U − X ≥ 2), with X ~ Binomial(U, φ);
+  - φ ∈ (0, 0.5] = the minority copy's expected share of the tape's UMIs. Label-free, and it uses the ≥ 2-UMI floor exactly.
+  - φ̂ by maximum likelihood on called pairs.
+  - **Powered** = P(call | K = 2, φ = 0.3) ≥ 0.8, computed from the clone's own U's. Unpowered pairs are UNDETERMINED, not K = 1.
+
+**Stage 2: is the second history inherited, not foreign?** On Stage-1 calls.
+- **δ = 0 in ≥ 80% of carriers.** A copy that predates the tape's first edit differs from insert 1, whereas foreign RNA from
+  CLONE-MATES shares the clonal prefix (δ ≥ 1).
+- **Copy-prefix ratio ≥ 2**, as in 1C′:
+  - observed = share of random carrier pairs (400) whose second molecules share their first δ + 1 inserts;
+  - null = the same for carriers on z in OTHER clones of the arm;
+  - this is what defeats ambient RNA from other clones.
+- Both ⇒ **K = 2**. Stage 1 called but Stage 2 failed ⇒ "foreign excess", reported separately.
+
+**Stage 3: subclade gains (K varies within a clone).** Pairs with n_C ≥ 80.
+- Tree from the OTHER 165 tapes, which breaks the circularity of reading relatedness from tape z.
+- For each clade of m cells within a clone of n, with k carriers in the clone: the carriers inside the clade, j ~ Hypergeometric
+  (n, k, m) under "no clade structure".
+- Exact tail, so no permutation is needed. This removes 1C′'s resolution floor (Mouse1 needed p ≤ 6.3×10⁻⁵ with B = 20,000).
+- Bonferroni over clades × pairs, at ≤ 1 expected false per arm.
+- δ ≥ 1 is ALLOWED here: a copy made after editing began shares the prefix up to the duplication. Clade concentration in a tree
+  built from other tapes is the origin evidence.
+
+**Selection rule produced** (per cell × tape):
+- **K = 2:** keep both molecules and assign each to copy A or B by its first-insert family (two arrays; a missing copy is
+  dropout).
+- **K = 1 (powered):** keep the molecule consistent with the clone's family on z, even when it is not the UMI winner. The swap
+  rate is reported.
+- **Undetermined:** keep Park's winner (after the one-edit rule), flagged.
+- **Parental tapes** (K = 2 in ≥ 50% of powered clones): two arrays arm-wide.
+
+**What could make it wrong.**
+- **Defeated:** PCR derivatives (ω), cross-tape chimeras (K1), RNA lag (one-edit rule; Y requires edit-distinct), ambient RNA
+  from other clones (ε floor and the other-clone null), cell-level capture depth (detection model), circularity (ClonalBC for
+  Stages 1–2, a held-out tree for Stage 3).
+- **Not defeated:**
+  1. Copies duplicated after editing began but carried clone-wide (δ ≥ 1, whole clone) fail Stage 2's δ rule. Clone-level K = 2
+     counts are therefore LOWER bounds.
+  2. Homotypic doublets and clone-mate ambient RNA can, in a deeply structured clone, concentrate in a clade (Stage 3).
+     Mitigation: the doublet filter, and requiring ≥ 3 carriers.
+  3. ε̂ is biased up on tapes copied in many clones (handled by the parental flag); ×1.5 and ×0.67 sensitivity runs are reported.
+  4. φ is assumed constant within a clone.
+  5. Clones under 20 cells are uncallable; their share of cells is reported.
+- **Abandon / re-propose if:**
+  - the positive control fails: < 80% of 1C′ Tier A pairs with ratio ≥ 2 (231 in the mice) called K = 2;
+  - ε̂ is unstable: median |log₂| ratio between random halves of the clones > 1;
+  - the detection model misfits: median observed / predicted carriers on called pairs outside 0.8–1.25. Calls are then kept, but
+    the K = 1 vs undetermined split is withdrawn.
+
+**Output.**
+```
+Table 1 (per arm)  clones≥20 (cells covered %) | (C,z) tested | powered | K=2 called (Stage 1 / +Stage 2) | foreign excess
+                   | expected false | Tier A recovered x/231 | parental tapes | median φ̂ | obs/pred carriers
+Table 2 (per arm)  clones by number of K=2 tapes among powered tapes: 0 | 1 | 2 | 3 | ≥4   (+ mean tapes per cell, 166 + K=2)
+Table 3 (per arm)  entries: two arrays % | lineage swap (Park's winner inconsistent) % | undetermined %
+Table 4 (per arm)  Stage 3: pairs eligible | subclade gains called | median clade share of clone | δ distribution
+Figure             (a) K=2 tapes per clone, per arm; (b) tape × clone call matrix (parental vs clone-specific);
+                   (c) power: P(call) vs n_C and φ at observed U
+```
+
+**Reading rule.**
+- **Prevalence:** K = 2 ≤ 2% of powered pairs ⇒ mask; > 5% ⇒ two-array likelihood; between ⇒ either, decided on Table 3's swap
+  rate.
+- **Events:**
+  - a parental tape that recurs in all arms ⇒ one duplication in the parental line;
+  - clone-specific calls ⇒ founder-level events (reported per 100 clones tested);
+  - Stage 3 calls ⇒ events during the experiment;
+  - the same tape sets recurring across clones ⇒ aneuploidy candidate (descriptive).
+- **Swap rate ≥ 1% of entries** in K = 1 clone-tapes ⇒ Park's winner rows carry lineage noise worth correcting in the tree data.
+
+**Cost.** Minutes per arm from the existing K2 tables. Subclone/Initial need ≤ 128 GB, by K2's sizing. Stage 3 needs trees for
+clones ≥ 80 cells (1C′ built them in ≤ 5.5 min per mouse; Subclone to be sized on its largest clone first). Deliverables:
+`src/28_k3_caller.py <arm>`, `src/29_k3_merge.py`; per-cell calls gitignored.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

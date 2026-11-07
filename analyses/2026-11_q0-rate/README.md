@@ -147,3 +147,9 @@ Re-proposal pending (relatedness from the other tapes).
   - Fits RNA lag: older transcripts still present.
   - The depth lost, Δ̄, is 0.14 edits/tape at day 10 vs ≤ 0.008 at day 45, which is material by the pre-set rule. Correcting it
     makes the slowdown stronger; the refit (Step 1c F2) is proposed.
+- ⭐ **One-edit rule adopted (Justin):** when two molecules are one edit apart, keep the deeper.
+  - `figures/q0_prefix_lag.png` shows how often it changes Park's call: 10.15% of entries at day 10, 3.52% at day 24, 0.17–0.54%
+    at day 45.
+  - The depth it restores (Δ̄) is 0.101 / 0.035 / ≤ 0.005 edits/tape. ⚠ That is just below the pre-set materiality line, which
+    corrects the earlier "material".
+- ⏳ Step K3, the lineage copy caller, is proposed in `notes/q0_draft.md`.
