@@ -1349,6 +1349,12 @@ Mouse3             6 (0.2)           2.61         1.00             4%           
 - **Bottom line:** doublets are real (≈ 2× tape UMIs), they hold most in-vitro second-history entries, and the cut is robust between
   0.2 and 0.4. They do not create or remove the high-share, clone-specific pairs. Cut choice: Justin's call.
 
+#### ⭐ DECISION (Justin, 2026-11-09): doublet cut f′ ≥ 0.3, for now
+Justin asked whether plain f ≥ 0.3 would be simpler. Cells flagged, f vs f′ at 0.3:
+- Initial 14.4% vs 14.2%; Subclone 11.2% vs 8.5%; Mouse1 2.7% vs 2.4%; Mouse2 0.6% vs 0.4%; Mouse3 0.2% vs 0.2%.
+- The difference is material only in Subclone (~1,070 cells). f would remove cells partly BECAUSE they carry real copies, which
+  biases the copy analysis against exactly the clones that have copies.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
