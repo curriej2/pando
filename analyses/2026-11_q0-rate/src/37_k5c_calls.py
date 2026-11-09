@@ -13,8 +13,9 @@ p = P(T' >= T), T' ~ Poisson-binomial(eps0_c) (exact: convolution of per-(captur
 Call iff p <= 1/N (N = pairs tested in the arm).  Best achievable p = prod eps0_c (as if T = n_L): undetermined iff > 1/N.
 Copy-model fit (descriptive; called pairs, K4 forks, Initial pairs with psi_large in [0.2, 0.5)):
   P(Y_c) = 1 - (1 - eps0_c)(1 - theta * pi_c(phi)), pi_c = P(X >= 2 | U_c - X >= 2), X ~ Bin(U_c, phi); grid MLE; LR vs theta = 0 (nats).
-Controls: K4 high-band forks called (>= 80%); the whole procedure on the shuffled reference (non-top molecules permuted within
-capture x tape; eps re-estimated) <= 3 calls; sensitivity h x 2.
+Controls: K4 high-band forks called (>= 80%); the whole procedure on the shuffled reference <= 3 calls; sensitivity h x 2.
+K5c' (re-proposal approved 2026-11-09): the shuffled reference reassigns each non-top molecule to a cell drawn uniformly from ALL
+cells of its capture evaluable on the tape (K5c permuted among original carriers only -- an invalid null; see notes).
 Writes results/k5c_<group>.json (aggregates) and results/k5c_pairs_<group>.tsv.gz (GITIGNORED).
 """
 import importlib.util
@@ -206,6 +207,18 @@ def run(km, kall, ent, info, N_override=None, hmult=1.0, fit_mask_fn=None):
     return R, N
 
 
+def uniform_recipients(mols, ent, rng):
+    """K5c' / K5a' corrected reference: each molecule is reassigned to a cell drawn uniformly (with replacement) from ALL cells
+    of its capture evaluable on that tape (rows of ent), not only from cells that already held a second molecule."""
+    pool = {k: g["CellID"].to_numpy() for k, g in ent.groupby(["cap", "TargetBC"])}
+    new = mols["CellID"].to_numpy().copy()
+    for (cap, z), idx in mols.groupby(["cap", "TargetBC"]).indices.items():
+        cells = pool.get((cap, z))
+        if cells is not None and len(cells):
+            new[idx] = cells[rng.integers(len(cells), size=len(idx))]
+    return new
+
+
 def main(group):
     t0 = time.time()
     rng = np.random.default_rng(SEED)
@@ -281,10 +294,8 @@ def main(group):
     lost = int((R["called"].to_numpy() & ~R2["called"].to_numpy()).sum()) if len(R2) == len(R) else None
     # shuffled negative control
     sh = kall.copy()
-    nt = sh["rank"] >= 1
-    perm = sh[nt].groupby(["cap", "TargetBC"])["CellID"].transform(
-        lambda s: s.sample(frac=1, random_state=int(rng.integers(2 ** 31))).to_numpy())
-    sh.loc[nt, "CellID"] = perm.to_numpy()
+    nt = (sh["rank"] >= 1).to_numpy()
+    sh.loc[nt, "CellID"] = uniform_recipients(sh[nt], ent, rng)          # K5c': uniform over all cells (re-proposal)
     attr = ent.drop_duplicates(EK).set_index(EK)
     sh = sh.drop(columns=["clone", "cap", "u", "U", "n_C"]).join(attr[["clone", "cap", "u", "U", "n_C"]], on=EK).dropna(subset=["clone"])
     shm = sh[(sh["n_C"] >= MINC) & (sh["clone"] != "__none__")].reset_index(drop=True)

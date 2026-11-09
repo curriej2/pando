@@ -1712,6 +1712,29 @@ Mouse3 (`src/37_k5c_calls.py`, `results/k5c_Mouse3.json`). Recorded, not interpr
 - **Optional, same fix:** re-draw K5a′'s shuffled panel with the corrected reference, so its tail is re-read.
 - Abandon rules unchanged.
 
+#### ⚠ K5c′ ABANDONED by rule (mice; Initial / Subclone jobs cancelled) — the null is asymmetric
+`src/37_k5c_calls.py` with the uniform shuffle (`results/k5c_Mouse{1,2,3}.json`). Recorded, not interpreted:
+- Shuffled calls: Mouse3 4, Mouse1 31, Mouse2 34 (rule ≤ 3).
+- Positive control: Mouse1 47 / 62 = 76% (rule ≥ 80%); Mouse2 19 / 19; Mouse3 15 / 15.
+- Observed calls: 153 / 694 / 203; θ̂ medians 0.86–0.92.
+- **What broke** (my design): the test conditions on cells carrying L and models only contamination BY S.
+  - A cell whose own history is on S, contaminated WITH L, enters C_L and co-occurs with certainty, but the null gives it P = ε_S.
+  - Contamination in the L direction is therefore uncounted, and T is inflated wherever both branches are common in the clone,
+    in shuffled and observed data alike.
+- **Fix, if this route is kept:** a symmetric null over ALL cells of the clone, by own (top) branch:
+  P(both | top on L) = ε_S; P(both | top on S) = ε_L; P(both | top elsewhere) ≈ ε_L ε_S.
+
+#### K5a′ shuffled panel REDRAWN with the corrected (uniform) reference — there IS a clean gap (`figures/q0_k5a_cooccurrence.png`)
+Corrected-null max ψ_large vs the K4 copy forks' min ψ_large (observed pairs unchanged):
+- Initial: null max 0.27 (only 3 null pairs scorable) vs K4 min 0.50.
+- Subclone: 0.43 vs 0.64.
+- Mouse1: 0.38 vs 0.60. Mouse2: 0.46 vs 0.58. Mouse3: 0.33 vs 0.62.
+- **Zero corrected-null pairs reach ψ_large ≥ 0.5 in any arm.**
+- ⇒ Supersedes "no clean gap" (withdrawn above). A cut placed from the null reference — the smallest ψ_large at which the null
+  predicts ≤ 1 false pair per arm, estimated from several shuffles — is calibrated, not chosen by eye.
+- ⚠ Initial's null yields very few scorable pairs (uniform contamination rarely gives ≥ 3 co-occurring cells), so its tail needs
+  many shuffles to estimate.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

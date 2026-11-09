@@ -9,7 +9,8 @@ Sibling pair (g, h) under one parent: m = cells with molecules on both; psi = (w
 Scored iff min(n_g^wc, n_h^wc) >= 5 and m >= 3; pairs with m >= 1 failing that are "too small"; pairs with m = 0 "never".
 Descriptors: Q of the smaller branch (share of OTHER clones' cells in C's captures holding a kept molecule with that prefix);
 median UMI ratio (cell tape UMIs / arm median, all cells as src/31) of the co-occurring cells; K4 high-band fork flag.
-Shuffled reference (B = 1; disclosed): non-top kept molecules permuted among cells within capture x tape, psi recomputed.
+Shuffled reference (B = 1; disclosed): non-top kept molecules reassigned to cells drawn uniformly from ALL cells of the capture x
+tape (corrected 2026-11-09; the first version permuted among original carriers only, an invalid null), psi recomputed.
 K5a' (re-proposal approved 2026-11-09): psi_large = (well-captured cells with both) / max(n_g^wc, n_h^wc) added; the
 copy vs contamination split is read on psi_large (psi above = psi_small).
 Writes results/k5a_<group>.json (aggregates) and results/k5a_pairs_<group>.tsv.gz (GITIGNORED: clone, tape, prefixes).
@@ -77,6 +78,18 @@ def descend(M):
         P["psi_large"] = np.where(P["maxwc"] > 0, P["mwc"] / P["maxwc"].clip(lower=1), np.nan)
         P["scored"] = (P["minwc"] >= MINWC) & (P["m"] >= MINM)
     return P, pd.DataFrame(totals)
+
+
+def uniform_recipients(mols, ent, rng):
+    """K5c' / K5a' corrected reference: each molecule is reassigned to a cell drawn uniformly (with replacement) from ALL cells
+    of its capture evaluable on that tape (rows of ent), not only from cells that already held a second molecule."""
+    pool = {k: g["CellID"].to_numpy() for k, g in ent.groupby(["cap", "TargetBC"])}
+    new = mols["CellID"].to_numpy().copy()
+    for (cap, z), idx in mols.groupby(["cap", "TargetBC"]).indices.items():
+        cells = pool.get((cap, z))
+        if cells is not None and len(cells):
+            new[idx] = cells[rng.integers(len(cells), size=len(idx))]
+    return new
 
 
 def main(group):
@@ -169,15 +182,12 @@ def main(group):
 
     # shuffled reference: permute non-top kept molecules among cells within capture x tape
     sh = km.copy()
-    nt = sh["rank"] >= 1
-    sub = sh[nt]
-    perm = sub.groupby(["cap", "TargetBC"])["CellID"].transform(
-        lambda s: s.sample(frac=1, random_state=int(rng.integers(2 ** 31))).to_numpy())
-    sh.loc[nt, "CellID"] = perm.to_numpy()
-    cmap = elig.drop_duplicates("CellID").set_index("CellID")["clone"]
-    sh["clone"] = sh["CellID"].map(cmap).fillna("__none__")
-    wmap = elig.set_index(EK)["U"]
-    sh["wc"] = sh.set_index(EK).index.map(wmap).fillna(0).to_numpy() >= WC
+    nt = (sh["rank"] >= 1).to_numpy()
+    sh.loc[nt, "CellID"] = uniform_recipients(sh[nt], ent, rng)   # corrected 2026-11-09: uniform over all cells, not carriers
+    attr = elig.drop_duplicates(EK).set_index(EK)
+    sh = sh.drop(columns=["clone", "U"]).join(attr[["clone", "U"]], on=EK)
+    sh = sh[sh["clone"].notna()].reset_index(drop=True)            # recipients outside eligible clones leave the descent
+    sh["wc"] = sh["U"] >= WC
     Ps, _ = descend(sh)
 
     def bands(x):

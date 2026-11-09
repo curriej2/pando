@@ -2510,3 +2510,7 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - Diagnosed: the carrier-restricted shuffle is not a contamination null; copies' molecules return to their own clone.
   - ⚠⚠ The same flaw sits in K3-D's and K5a′'s shuffled references, so the K5a′ "no clean gap" verdict is withdrawn.
   - K5c′ re-proposed with uniform reassignment.
+- **K5c′ abandoned by rule** (shuffled calls 4 / 31 / 34; Mouse1 positive control 76%).
+  - Cause: asymmetric null.
+  - The K5a′ shuffle redrawn with the uniform reference: null max ψ_large 0.27–0.46, none ≥ 0.5, vs K4 copy forks ≥ 0.50 ⇒ a clean
+    gap in all arms.
