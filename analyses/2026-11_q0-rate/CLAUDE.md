@@ -89,7 +89,9 @@ Opened 2026-11-03.
 - ✅ **K4 (approved + run 2026-11-09; `src/33`, `src/34` → `figures/q0_k4_flips.png`):** in high-share copy pairs, median flip rate r =
   0.36–0.45 in every arm; copies co-expressed 1:1 (φ̂ 0.45–0.51); mice r ≈ r̂, D ≈ 1.2–1.6 ⇒ sampling noise, not silencing. Flipped entries are
   0.03–0.30% of arm entries (high band), concentrated on affected clone × tapes. Middle band: Q < 0.05 copy-like, Q ≥ 0.05 leakage (r ≈ 0.03).
-  ⇒ consistent single-copy selection warranted; keep-A adds 6–12% missing on affected pairs. NEXT: whitelist / selection rule (Justin).
+  ⇒ consistent single-copy selection warranted; keep-A adds 6–12% missing on affected pairs.
+- ⏳ **K5 proposed (2026-11-09): the prefix BLACKLIST** (Justin's descent: siblings that co-occur in cells ⇒ keep coverage, blacklist the other;
+  drop molecules not tapes; sporadic collisions ⇒ UMI winner). K5a = describe ψ (co-occurrence share) over all sibling pairs; K5b = apply. Awaiting go.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

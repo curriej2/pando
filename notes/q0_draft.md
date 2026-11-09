@@ -1448,6 +1448,82 @@ Mouse3       15    0.36 [0.30, 0.51]   0.49   0.50   1.35 (0%)             437 (
 - ⇒ **The consistent single-copy selection is warranted.** Its inputs: copies are co-expressed, so "which copy" must be chosen by
   rule, not by UMIs.
 
+### PROPOSAL (2026-11-09): K5 — the prefix BLACKLIST (Justin's algorithm), in two steps: K5a describe, K5b apply
+
+**Question.** Which branches of a tape's history within a clone are a second COPY (systematically co-occur in the same cells), to be
+blacklisted so each cell reports one consistent copy? K5a asks whether co-occurrence separates copies from noise cleanly enough to
+cut. K5b applies the cut and measures what the cleaned tables cost and fix.
+
+**Input per (clone C, tape z).**
+- Cells of C, doublets removed (f′ ≥ 0.3).
+- Molecules after the molecule rule (n_UMI ≥ 2, ω ≥ 0.95, clean, edited), the prefix rule and the 1-nt-variant collapse (`src/28`
+  kept set).
+- U_cz = UMIs on them. Clones ≥ 20 cells.
+
+**The descent (K5a explores every branch; nothing is blacklisted yet).**
+- Level k = 1..6. For each parent prefix p of length k − 1, the CHILDREN are the distinct inserts g at site k among molecules
+  extending p.
+- **Branch coverage** n_g = cells with ≥ 1 molecule on branch p+g.
+- **For each sibling pair (g, h) under one parent:**
+  - m = cells holding molecules on both branches (all cells);
+  - **co-occurrence share ψ = cells with both ÷ min(n_g, n_h), over well-captured cells (U_cz ≥ 10).**
+  - Reading: ψ ≈ 0 = never together (lineage split, or one copy per cell); ψ near the detection ceiling (0.6–0.85, K3-D) =
+    together in most cells (copy).
+  - Scored only if min(n_g, n_h) ≥ 5 well-captured cells and m ≥ 3; otherwise reported as "too small".
+- **Per-pair descriptors:**
+  - level k;
+  - coverages;
+  - Q of the smaller branch (share of OTHER clones' cells, same captures, carrying it);
+  - the median UMI ratio (tape UMIs ÷ arm median) of the co-occurring cells, a homotypic-doublet signature;
+  - whether the pair is a K4 high-band fork (positive control).
+- **Shuffled reference:** non-top molecules permuted among cells within capture × tape (as K3-D), then recompute ψ.
+
+**What could make it wrong.**
+- **Defeated:**
+  - lineage splits (ψ = 0 unless noise);
+  - PCR derivatives (ω);
+  - RNA lag (prefix rule);
+  - heterotypic doublets (removed);
+  - detection (well-captured cells, min-based share).
+- **Not defeated:**
+  1. Homotypic doublets and clone-mate ambient RNA create co-occurrence between REAL lineage branches, most at deep levels (where
+     relatives share a prefix). K5a is designed to show how much.
+  2. A tiny branch inflates ψ by chance; hence the coverage and m floors.
+  3. Deep-level pairs nested inside a copy's subtree are not independent of it.
+- **Abandon / re-propose if** fewer than 80% of the K4 high-band forks appear as scored sibling pairs at their known split with
+  ψ ≥ 0.3. That would mean the descent or ψ is mis-defined.
+
+**K5a output.**
+```
+per arm: sibling pairs total | never co-occur (m = 0) | too small | scored, by ψ band [0,.05) [.05,.2) [.2,.5) [.5,1]
+         same split by level (1, 2, ≥3) and by Q (< / ≥ 0.05); K4 forks recovered x/y and their ψ; shuffled max ψ
+figure:  ψ histogram per arm × level (log count), observed vs shuffled, K4 forks marked; ψ vs min coverage; ψ vs UMI ratio of co-occurring cells
+```
+**K5a reading guide.**
+- A mode near 0 (lineage splits plus noise), a separate mode at 0.5–0.9 holding the K4 forks, and a GAP between ⇒ cut in the gap
+  (K5b).
+- No gap ⇒ the threshold needs a detection-aware model; re-propose.
+- Intermediate ψ concentrated at deep levels, high Q or a UMI ratio ≈ 2 ⇒ contamination or homotypic doublets, not copies.
+
+**K5b (outline; its own go after K5a sets the cut ψ\*).**
+- Descend from the root. At each level, the co-occurrence graph among siblings has edges where ψ ≥ ψ\* (and m ≥ 3). In each
+  connected set, keep the highest-coverage branches that never co-occur; blacklist the rest; descend only into kept branches.
+- Per cell: drop blacklisted molecules (not the tape). The tape is missing only if nothing kept remains.
+- Residual (sporadic, below-cut) collisions: keep the UMI winner in that cell.
+- Stop when no cell holds two non-prefix-related molecules.
+- Clones < 20 cells: Park's winner after the prefix rule, flagged.
+- **Outputs:**
+  - blacklist size (entries per arm, per clone, by level);
+  - entries whose reported history changes vs Park;
+  - added missingness (per arm, per affected pair);
+  - flip rate in the K4 pairs after cleaning (target ≈ 0);
+  - cleaned per-clone tables (gitignored).
+- **Checks:**
+  - positive control: K4 high-band forks blacklisted at their split, ≥ 80%;
+  - false-positive watch: blacklisted branches with ψ near the cut, and whether their blacklisting removes a contiguous subclade.
+
+**Cost.** Minutes per arm. `src/35_blacklist_describe.py`, `src/36_blacklist_fig.py` (K5a); K5b scripts later.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
