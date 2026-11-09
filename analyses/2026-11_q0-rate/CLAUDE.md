@@ -84,6 +84,8 @@ Opened 2026-11-03.
 - ✅ **K3-D doublet follow-up (`src/31`, `src/32` → `figures/q0_k3d_doublets.png`):** f′ excludes the clone's modal fork (copies). Cells
   f′ ≥ 0.3 carry 1.85–2.75× the arm's tape UMIs (rest 0.93–1.00×) ⇒ doublets; 14.2 / 8.5 / 2.4 / 0.4 / 0.2% of cells, despite Park's Scrublet.
   High-share copy pairs are robust to cuts 0.2–0.4. ⚠ Mouse1's middle band was partly doublet-fed (9.8 → 6.9%).
+- ⭐ **DECISIONS (Justin, 2026-11-09):** doublet cut f′ ≥ 0.3 (for now); keep ONE copy per clone × tape, chosen consistently (leaning:
+  cell coverage; a per-tape whitelist of permitted prefixes). ⏳ **K4 proposed** (flip prevalence in Park's winners: r, r̂, φ, D) — awaiting go.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

@@ -1355,6 +1355,66 @@ Justin asked whether plain f ≥ 0.3 would be simpler. Cells flagged, f vs f′ 
 - The difference is material only in Subclone (~1,070 cells). f would remove cells partly BECAUSE they carry real copies, which
   biases the copy analysis against exactly the clones that have copies.
 
+#### Direction (Justin, 2026-11-09): keep ONE copy per clone × tape, chosen consistently; leaning: by cell coverage
+Envisioned as a per-tape WHITELIST of permitted prefixes, built from the prefixes seen on a TargetBC: which co-occur in a cell, and
+which have the highest cell coverage. Next after the flip measurement. Two-column (both copies) deferred.
+
+### PROPOSAL (2026-11-09): K4 — how prevalent is copy flipping in Park's edit tables?
+
+**Question.** In clone × tape pairs where the clone carries two copies, how often do clone-mates report DIFFERENT copies in Park's
+edit table? And is that sampling noise or lineage-structured?
+- Low flip rates on few entries ⇒ winner-take-all is harmless here, and the selection rule is cosmetic.
+- Substantial flip rates ⇒ Park's tables carry false lineage signal on these tapes, and consistent selection is needed.
+
+**Pairs.** Doublets removed (f′ ≥ 0.3). (Clone C, tape z) with ≥ 20 cells and a modal fork F = (prefix p, δ inserts; x vs y at site
+δ + 1); bands of s(10): ≥ 0.5 and 0.1–0.5. Q is reported per pair.
+
+**Definitions.**
+- **Branch of a molecule:** A if its first δ sites equal p and site δ + 1 = x; B if = y; otherwise AMBIGUOUS (too short, or a
+  different insert, e.g. foreign).
+- **Labels:** A = the branch detected in MORE cells (coverage). Labels only; nothing is selected yet.
+- **Park's reported history** = the Step5 winner (most UMIs, ties by file order).
+- **Flip rate** r_Cz = cells whose winner is B ÷ cells whose winner is A or B. 0 = no flips; ≈ 0.5 = coin flip; ≤ 0.5 by the
+  labelling. Plus the share of cells whose winner is ambiguous.
+- **Copy share** φ_c = U_B / (U_A + U_B) in cells holding both branches (molecule rule applied); φ̂ = pooled share for the pair.
+- **Expected flip from sampling alone:**
+  r̂ = mean over cells of P(B wins | U_c, φ̂) = P(X > U_c − X) + ½ P(X = U_c − X), with X ~ Binomial(U_c, φ̂).
+- **Dispersion** D = Σ_c (B_c − U_c φ̂)² / [U_c φ̂(1 − φ̂)] ÷ (n − 1) over both-branch cells. 1 = binomial noise; ≫ 1 = cells differ
+  in copy share beyond noise (subclade silencing, expression).
+- **Scale:** entries flipped (winner = B) as % of all the arm's entries; and the cells that would become missing under keep-A
+  (assignable molecules only on B), as % of the pair's cells.
+
+**What could make it wrong.**
+- **Defeated:**
+  - foreign molecules (ambiguous, so excluded from r);
+  - doublets (removed);
+  - RNA lag (a lagging molecule keeps its branch label).
+- **Not defeated:**
+  1. The fork is chosen from the same data, so weak pairs look more copy-like (report r by band, and by Q < / ≥ 0.05).
+  2. For δ > 0, shallow molecules are ambiguous. If copy B is systematically shallower, r is biased down (the ambiguous share is
+     reported).
+  3. φ̂ is estimated from the same cells as r̂, which flatters r ≈ r̂.
+  4. D cannot tell subclade silencing from cell-to-cell expression noise (a lineage test would; not in this pass).
+- **Abandon** if the median ambiguous-winner share exceeds 30% in the high band of any arm (labelling fails).
+
+**Output.**
+```
+per arm × band   pairs | cells (winner A / B / ambiguous) | r median [IQR] | r̂ median | φ̂ median | D median
+                 | entries flipped (% of arm entries) | keep-A added missing (% of pair cells, median)
+figure  (a) r vs s(10) per pair, Q-coloured; (b) r vs r̂ with the diagonal; (c) φ_c pooled per band; (d) D per pair (log)
+```
+
+**Reading rule.**
+- **Median r in the high band:**
+  - < 0.05 ⇒ flipping negligible;
+  - ≥ 0.1 ⇒ real, and selection needed;
+  - between ⇒ marginal; decide on the "entries flipped" scale.
+- **r ≈ r̂ and D ≈ 1** ⇒ sampling noise (copies expressed at a stable ratio). **r ≫ r̂ or D > 3** ⇒ cells differ in which copy they
+  express, possibly lineage-structured (genuine flips, e.g. silencing of one copy in a subclade).
+- **Entries flipped < 0.1% of an arm's entries** ⇒ negligible for tree reconstruction whatever r is.
+
+**Cost.** Minutes per arm, reusing `src/28.build_entries` and the Step5 winners. `src/33_flip_rate.py`, `src/34_flip_fig.py`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
