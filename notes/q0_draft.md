@@ -1305,6 +1305,22 @@ Mouse3         510      15  (2.9%)           4.1          0.62             0.006
   subclade copies (flat), weak copies (rising) and leakage (high Q). A share cut alone will not sort it; s-vs-u shape + Q do.
 - **Not yet done:** D2 / D3 with the f ≥ 0.3 cells removed. Doublets could shift the in-vitro shares.
 
+#### Were these cells already doublet-filtered? YES, by transcriptome (checked in Park's code, 2026-11-09)
+- `Step3_scrublet_doublet_detection.py` runs Scrublet per 10x library on the gene-expression matrix:
+  `expected_doublet_rate = 0.01`, automatic threshold (fallback `call_doublets()`), min_counts 2, min_cells 3, gene variability
+  85th pct, 30 PCs.
+- `Step4c` drops `predicted_doublet == TRUE` before integration. The exported cell list = post-Scrublet cells, and Step5 stage 0
+  restricts the edit tables to it (`pipeline_trace.md` §5, D8). Our tables are that Step5 output (fig-4 rebuild exact for
+  Mouse1/2/3 and Subclone) ⇒ **every cell in K3-D already passed Scrublet.**
+- **Why a doublet mode survives in vitro** (reasoning, not yet measured):
+  1. Scrublet finds doublets by transcriptome difference from simulated cell pairs. In a monoculture (H1299 in vitro) nearly every
+     doublet is transcriptionally homotypic, the case Scrublet documents it cannot see.
+  2. The expected rate of 0.01 is far below 10x guidance at ~19 k cells per capture (~8–15%).
+  - TAPE sees these doublets anyway: two clones carry different histories (genotype-based detection, like demuxlet / souporcell).
+  - In vivo, human–mouse-stroma doublets carry one tape set, so they are invisible to f but visible to Scrublet; only human–human
+    cross-clone doublets show in f.
+- Scrublet's per-library call CSVs were not found under `20250914_Seurat_R-server` (depth 6); not searched further.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
