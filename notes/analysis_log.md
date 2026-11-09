@@ -2492,3 +2492,8 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
 - D3: the high band levels toward ~0.8 in the mice. The middle band is flat (subclade-like, M2/M3) or rising (weak copy, M1 /
   Subclone); Subclone shows leakage (Q ≈ 0.3).
 - Calling method left to Justin; doublet-removed rerun of D2/D3 offered.
+- **K3-D doublet follow-up (`src/31`, `src/32`):** high-f′ cells (f′ excludes the clone's modal fork) carry 1.85–2.75× tape UMIs
+  ⇒ doublets, 14.2 / 8.5 / 2.4 / 0.4 / 0.2% of cells at f′ ≥ 0.3.
+  - Copy pairs are robust to the cut (0.2–0.4).
+  - ⚠ Mouse1's middle band was partly doublets.
+  - `src/28` refactored with output unchanged.

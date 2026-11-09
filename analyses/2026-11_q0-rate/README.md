@@ -165,3 +165,7 @@ Re-proposal pending (relatedness from the other tapes).
   - **Levelling off:** for those pairs the share rises with UMI depth to about 0.8.
   - **The intermediate band** mixes subclade-like copies (flat), weakly expressed copies (rising) and leakage from dominant clones
     (Subclone). Details are in `notes/q0_draft.md`.
+- **Doublet follow-up (`figures/q0_k3d_doublets.png`):** once real copies are discounted, high-f′ cells carry about 2× the tape
+  UMIs of other cells, so they are doublets.
+  - They are 14% / 8.5% of in-vitro cells, even after Park's Scrublet filter, and few in the mice.
+  - Removing them (cuts 0.2–0.4) leaves the clone-specific high-share pairings essentially unchanged.

@@ -96,9 +96,9 @@ def modal_shares(cells, forks, U, tag):
     return out.reset_index()
 
 
-def main(group):
-    t0 = time.time()
-    rng = np.random.default_rng(SEED)
+def build_entries(group, t0=None):
+    """Molecule rule + prefix rule + variant collapse; per-entry top / second / U / fork (unchanged from the first run)."""
+    t0 = time.time() if t0 is None else t0
     ev, rows = K1.build_all(group)
     ins = pd.concat([ev[s] for s in SITES]); ins = ins[ins.str.len() == 7]
     vc = ins.value_counts(); cum = vc.cumsum() / vc.sum()
@@ -152,12 +152,22 @@ def main(group):
         _, _, dl = relations(Smol[mt], Smol[ms], alphabet)
         ent.loc[isY, "fork"] = fork_key(Smol[mt], Smol[ms], dl)
     ent["Y"] = isY
+    return {"ent": ent, "Smol": Smol, "alphabet": alphabet, "U": U, "kept": kept, "clone": clone,
+            "n_mol": len(mol), "drop1": drop1, "drop2": drop2}
+
+
+def main(group):
+    t0 = time.time()
+    rng = np.random.default_rng(SEED)
+    E = build_entries(group, t0)
+    ent, Smol, alphabet, U, kept, clone = E["ent"], E["Smol"], E["alphabet"], E["U"], E["kept"], E["clone"]
+    mol_n, drop1, drop2 = E["n_mol"], E["drop1"], E["drop2"]
     # per-cell f_c
     pc = ent.groupby("CellID").agg(n=("Y", "size"), y=("Y", "sum"))
     pc["f"] = pc["y"] / pc["n"]
     out = {"group": group, "entries": int(len(ent)), "cells": int(len(pc)),
            "Y_rate_pct": float(100 * ent["Y"].mean()),
-           "rules": {"qualifying_molecules": int(len(mol)), "dropped_prefix": len(drop1), "dropped_variant": len(drop2)},
+           "rules": {"qualifying_molecules": int(mol_n), "dropped_prefix": len(drop1), "dropped_variant": len(drop2)},
            "f_hist": np.histogram(pc["f"], bins=FB)[0].tolist(),
            "f_quantiles": {str(q): float(np.quantile(pc["f"], q)) for q in (0.5, 0.9, 0.99, 0.999)},
            "f_vs_tapes": {"tapes_bins": [0, 40, 80, 120, 167],

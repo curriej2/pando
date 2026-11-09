@@ -1321,6 +1321,34 @@ Mouse3         510      15  (2.9%)           4.1          0.62             0.006
     cross-clone doublets show in f.
 - Scrublet's per-library call CSVs were not found under `20250914_Seurat_R-server` (depth 6); not searched further.
 
+#### K3-D doublet follow-up — RESULT (approved 2026-11-09; `src/31_k3_doublets.py`, `src/32_k3_dbl_figs.py`, `figures/q0_k3d_doublets.png`)
+`src/28` was refactored into `build_entries()` + `main()`; its Mouse3 output is byte-identical (runtime excluded) to the first run.
+f′ = share of a cell's tapes whose second history is NOT its clone's modal fork (≥ 20-cell clones, fork carried by ≥ 3 cells).
+- **Copies discounted** (second histories equal to the clone's modal fork): Initial 16 k of 548 k Y = 1 entries (3%), Subclone 105 k
+  of 434 k (24%), mice 18–27%.
+- **The high-f′ cells are doublets.** UMI ratio = the cell's total tape UMIs ÷ the arm's median (1 = singlet, 2 = two cells).
+```
+arm        cells f′ ≥ 0.3 (%)   their UMI ratio   rest   their share of Y = 1 entries   (cut 0.2 / 0.4: cells %)
+Initial        5,351 (14.2)          1.85         0.93            76%                         15.6 / 12.7
+Subclone       3,380 (8.5)           2.06         0.95            61%                         10.1 / 7.1
+Mouse1           289 (2.4)           2.41         0.98            36%                          3.1 / 1.7
+Mouse2            26 (0.4)           2.75         1.00             7%                          0.9 / 0.2
+Mouse3             6 (0.2)           2.61         1.00             4%                          0.5 / 0.1
+```
+  - Initial's ratio sits near 1 for f′ < 0.45 and crosses 2 at the mode (f′ 0.55–0.65), so the valley cells are mostly singlets.
+  - Subclone's ratio is already 1.5–1.9 at f′ 0.05–0.25, a candidate same-clone (homotypic) doublet population, given its huge
+    clones (not tested).
+- **The clone-level copy picture barely moves.** Cuts 0.2 / 0.3 / 0.4 give near-identical results; cut 0.3 vs none:
+  - s ≥ 0.5 pairs: Initial 93 → 82; Subclone 11 → 12; Mouse1 66 → 62; Mouse2 19 → 19; Mouse3 15 → 15.
+  - Initial's rate rises 0.49 → 0.71% only because 19,106 → 11,552 pairs remain testable once its doublets leave clones.
+  - The high-band s-vs-u curves are unchanged (mice → 0.81–0.85 at u = 30). Subclone's (n = 12) now rises to 0.74 instead of
+    falling.
+  - The middle band shrinks where doublets fed it: Mouse1 9.8 → 6.9% (5.8% at cut 0.2), Subclone 6.4 → 5.9% (3.6% at 0.2).
+    Mouse1's middle-band curve then moves up and flattens (u = 2 → 30: 0.21 → 0.38 at cut 0.3, vs 0.06 → 0.33 uncut). ⇒ Part of
+    Mouse1's "rising, weakly expressed copy" shape was doublet contamination; ⚠ that revises the K3-D reading.
+- **Bottom line:** doublets are real (≈ 2× tape UMIs), they hold most in-vitro second-history entries, and the cut is robust between
+  0.2 and 0.4. They do not create or remove the high-share, clone-specific pairs. Cut choice: Justin's call.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
