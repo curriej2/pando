@@ -10,6 +10,8 @@ Scored iff min(n_g^wc, n_h^wc) >= 5 and m >= 3; pairs with m >= 1 failing that a
 Descriptors: Q of the smaller branch (share of OTHER clones' cells in C's captures holding a kept molecule with that prefix);
 median UMI ratio (cell tape UMIs / arm median, all cells as src/31) of the co-occurring cells; K4 high-band fork flag.
 Shuffled reference (B = 1; disclosed): non-top kept molecules permuted among cells within capture x tape, psi recomputed.
+K5a' (re-proposal approved 2026-11-09): psi_large = (well-captured cells with both) / max(n_g^wc, n_h^wc) added; the
+copy vs contamination split is read on psi_large (psi above = psi_small).
 Writes results/k5a_<group>.json (aggregates) and results/k5a_pairs_<group>.tsv.gz (GITIGNORED: clone, tape, prefixes).
 """
 import importlib.util
@@ -70,7 +72,9 @@ def descend(M):
     P = pd.concat(out, ignore_index=True) if out else pd.DataFrame()
     if len(P):
         P["minwc"] = P[["nwc_x", "nwc_y"]].min(axis=1)
-        P["psi"] = np.where(P["minwc"] > 0, P["mwc"] / P["minwc"].clip(lower=1), np.nan)
+        P["maxwc"] = P[["nwc_x", "nwc_y"]].max(axis=1)
+        P["psi"] = np.where(P["minwc"] > 0, P["mwc"] / P["minwc"].clip(lower=1), np.nan)          # psi_small
+        P["psi_large"] = np.where(P["maxwc"] > 0, P["mwc"] / P["maxwc"].clip(lower=1), np.nan)
         P["scored"] = (P["minwc"] >= MINWC) & (P["m"] >= MINM)
     return P, pd.DataFrame(totals)
 
@@ -180,6 +184,21 @@ def main(group):
         x = x.dropna()
         return {"[0,.05)": int((x < 0.05).sum()), "[.05,.2)": int(((x >= 0.05) & (x < 0.2)).sum()),
                 "[.2,.5)": int(((x >= 0.2) & (x < 0.5)).sum()), "[.5,1]": int((x >= 0.5).sum())}
+    PB2 = np.linspace(0, 1, 21)
+    shs = Ps[Ps["scored"]] if len(Ps) else Ps
+    out_extra = {
+        "scored_bands_large": bands(sc["psi_large"]),
+        "by_level_large": {lab: bands(sc.loc[sel, "psi_large"]) for lab, sel in
+                           (("1", sc["k"] == 1), ("2", sc["k"] == 2), (">=3", sc["k"] >= 3))},
+        "by_Q_large": {lab: bands(sc.loc[sel, "psi_large"]) for lab, sel in
+                       (("Q<0.05", sc["Q"] < 0.05), ("Q>=0.05", sc["Q"] >= 0.05), ("Q n/a", sc["Q"].isna()))},
+        "K4_psi_large": Pk.loc[Pk["isK4"], "psi_large"].round(4).tolist(),
+        "shuffled_bands_large": bands(shs["psi_large"]) if len(shs) else {},
+        "shuffled_max_psi_large": float(shs["psi_large"].max()) if len(shs) else None,
+        "hist2d_obs": np.histogram2d(sc["psi"].fillna(0), sc["psi_large"].fillna(0), bins=[PB2, PB2])[0].tolist(),
+        "hist2d_shuf": np.histogram2d(shs["psi"].fillna(0), shs["psi_large"].fillna(0), bins=[PB2, PB2])[0].tolist()
+        if len(shs) else [],
+        "shuffled_per_pair": shs[["k", "psi", "psi_large"]].round(4).to_dict(orient="list") if len(shs) else {}}
     out = {"group": group, "doublets_removed": len(dbl), "eligible_entries": int(len(elig)),
            "pairs_total": int(tot["pairs_total"].sum()), "pairs_total_by_level": tot.to_dict(orient="list"),
            "co_occurring": int(len(P)), "never": int(tot["pairs_total"].sum() - len(P)),
@@ -200,11 +219,13 @@ def main(group):
                             if len(Ps) else []}
     for lab, sel in (("Q<0.05", sc["Q"] < 0.05), ("Q>=0.05", sc["Q"] >= 0.05), ("Q n/a", sc["Q"].isna())):
         out["by_Q"][lab] = {"scored": int(sel.sum()), **bands(sc.loc[sel, "psi"])}
-    out["per_pair"] = sc[["k", "psi", "minwc", "m", "Q", "umi_ratio_med", "isK4"]].round(4).replace({np.nan: None}).to_dict(orient="list")
+    out.update(out_extra)
+    out["per_pair"] = sc[["k", "psi", "psi_large", "minwc", "maxwc", "m", "Q", "umi_ratio_med", "isK4"]].round(4).replace({np.nan: None}).to_dict(orient="list")
     out["runtime_s"] = time.time() - t0
     sc.drop(columns=["cells"]).to_csv(os.path.join(RES, f"k5a_pairs_{group}.tsv.gz"), sep="\t", index=False)
     json.dump(out, open(os.path.join(RES, f"k5a_{group}.json"), "w"), indent=1)
-    print(json.dumps({k: v for k, v in out.items() if k not in ("per_pair", "hist", "K4_psi", "pairs_total_by_level")}, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ("per_pair", "hist", "K4_psi", "pairs_total_by_level",
+                                                                "hist2d_obs", "hist2d_shuf", "shuffled_per_pair")}, indent=1))
 
 
 if __name__ == "__main__":

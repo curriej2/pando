@@ -175,3 +175,8 @@ Re-proposal pending (relatedness from the other tapes).
   - Flipped entries are 0.03–0.30% of each arm's entries, concentrated in the affected clone × tapes, where sisters then look
     unrelated.
   - A consistent single-copy rule is warranted.
+- **K5a′, co-occurrence of sibling branches (`figures/q0_k5a_cooccurrence.png`):** the share of the larger branch's cells that also
+  carry the smaller one separates contamination (near 0) from copies (0.8–1.0) in the mice and Subclone.
+  - All K4 copy forks sit at 0.5–1.0.
+  - The shuffled reference's thin tail reaches 0.6–0.8, so there is no perfectly clean gap.
+  - Initial shows a continuum that is not yet interpreted.

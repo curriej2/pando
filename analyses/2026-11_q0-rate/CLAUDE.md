@@ -93,7 +93,10 @@ Opened 2026-11-03.
 - ⏳ **K5 proposed (2026-11-09): the prefix BLACKLIST** (Justin's descent: siblings that co-occur in cells ⇒ keep coverage, blacklist the other;
   drop molecules not tapes; sporadic collisions ⇒ UMI winner). K5a = describe ψ over all sibling pairs; K5b = apply.
   ⚠ **K5a STOPPED after the Mouse3 smoke test:** ψ = both ÷ smaller branch is high for contamination too (shuffle reaches 1.0; all 115 observed
-  ≥ 0.65). ⏳ **Re-proposed K5a′:** report ψ_small AND ψ_large (both ÷ larger branch); the copy vs contamination split lives in ψ_large. Awaiting go.
+  ≥ 0.65). ⏳ **Re-proposed K5a′:** report ψ_small AND ψ_large (both ÷ larger branch); the copy vs contamination split lives in ψ_large.
+  ✅ **K5a′ RUN (`src/35`, `src/36` → `figures/q0_k5a_cooccurrence.png`):** K4 forks all scored, ψ_large 0.50–1.0; mice bimodal (contamination
+  < 0.05, copies 0.8–1.0). ⚠ No clean gap by the pre-set guide: shuffled max 0.60–0.79 (thin tail, 0.07–4.4% of shuffled pairs ≥ 0.5). Initial = a
+  continuum (1,410 pairs at 0.2–0.5, site 1), not interpreted. K5b cut = Justin's call.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

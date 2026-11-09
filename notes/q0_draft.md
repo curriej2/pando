@@ -1569,6 +1569,36 @@ Expected positions:
 **Not defeated (new):** ψ_large for a copy depends on coverage balance; a weakly expressed copy (low φ) gives lower ψ_large. K4 says
 φ̂ ≈ 0.5 for the known copies, but weak copies would sit with subclade copies.
 
+#### K5a′ — RESULT (approved 2026-11-09; `src/35_blacklist_describe.py`, `src/36_blacklist_fig.py`, `figures/q0_k5a_cooccurrence.png`)
+ψ_large = cells with both branches ÷ cells with the larger branch (well-captured cells, U ≥ 10); scored pairs: smaller branch ≥ 5 such
+cells and m ≥ 3. Abandon rule not hit: every K4 high-band fork was scored at its split (82/82, 12/12, 62/62, 19/19, 15/15).
+```
+arm        scored   ψ_large: <.05   .05–.2   .2–.5   ≥ .5   | K4 forks ψ_large min / median | shuffled: scored, ≥ .5 (%), 99th pct, max
+Initial     3,059          1        291     1,410   1,357   |       0.50 / 0.80             |   142,  6 (4.2%), 0.59, 0.60
+Subclone    4,271      2,708      1,128      263     172    |       0.64 / 0.85             | 8,642,  6 (0.07%), 0.25, 0.69
+Mouse1        531         86         44       89     312    |       0.60 / 0.90             |   936, 25 (2.7%), 0.56, 0.71
+Mouse2        355        205         16       21     113    |       0.58 / 0.86             |   548, 14 (2.6%), 0.53, 0.68
+Mouse3        115          4          8       15      88    |       0.62 / 0.91             |   180,  8 (4.4%), 0.69, 0.79
+```
+- **ψ_large does what ψ_small could not.**
+  - The mice are bimodal: a contamination mass at ψ_large < 0.05 (Mouse2: 205 pairs, 118 of them at site ≥ 3 — the deep-level
+    clone-mate contamination I warned about) and a copy mode at 0.8–1.0 holding every K4 fork.
+  - Subclone is dominated by ψ_large < 0.05 (2,708 pairs, half with Q ≥ 0.05): leakage, as K3-D found; its K4 forks sit at 0.64–0.93.
+- ⚠ **By the pre-set reading guide, NO clean gap:** the shuffled reference reaches 0.60–0.79, overlapping the bottom of the K4 range
+  (0.50–0.64).
+  - The overlap is a thin tail: shuffled pairs at ψ_large ≥ 0.5 are 0.07–4.4% of shuffled scored pairs.
+  - In counts, 6 / 6 / 25 / 14 / 8 shuffled pairs vs 1,357 / 172 / 312 / 113 / 88 observed at ≥ 0.5.
+  - The shuffle scrambles ALL non-top molecules (copies' included), so it is a pessimistic contamination reference.
+- **Initial is different:** a continuum, with 1,410 pairs at 0.2–0.5, nearly all split at site 1, mostly Q < 0.05. Not interpreted.
+  Possibilities: weakly detected copies; same-clone doublets (invisible to f′) on tapes the founder had not yet edited. Note: at site 1
+  a branch is ONE insert, so Q ≈ that symbol's frequency, and Q is a weak discriminator there.
+- More pairs pass ψ_large ≥ 0.5 than there are K4 forks (e.g. Mouse1 312 vs 62). K5 scores every sibling pair, including copies
+  carried by part of a clone and multiple forks per tape; K4 scored only the modal fork of high-share pairs.
+- **For choosing the K5b cut** (Justin's call):
+  - a false call in the overlap is mostly benign: blacklisting the smaller, contaminating branch is the right action anyway;
+  - it is harmful only if the clone's OWN branch is the less-covered one;
+  - two genuine lineage branches cannot reach ψ_large ≥ 0.5 by doublets (that would need half the larger subclade to be doublets).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

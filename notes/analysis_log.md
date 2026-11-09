@@ -2502,3 +2502,7 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - 0.03–0.30% of entries flipped, concentrated.
   - Middle band: Q separates copies from leakage.
   - ⇒ selection rule next.
+- **K5a stopped and re-proposed; K5a′ run:** ψ_large separates contamination from copies (mice bimodal); K4 forks at 0.50–1.0.
+  - ⚠ Shuffled tail to 0.60–0.79 ⇒ no clean gap by the pre-set guide.
+  - Initial is a continuum (uninterpreted).
+  - K5b cut pending Justin.
