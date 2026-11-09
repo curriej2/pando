@@ -91,7 +91,9 @@ Opened 2026-11-03.
   0.03–0.30% of arm entries (high band), concentrated on affected clone × tapes. Middle band: Q < 0.05 copy-like, Q ≥ 0.05 leakage (r ≈ 0.03).
   ⇒ consistent single-copy selection warranted; keep-A adds 6–12% missing on affected pairs.
 - ⏳ **K5 proposed (2026-11-09): the prefix BLACKLIST** (Justin's descent: siblings that co-occur in cells ⇒ keep coverage, blacklist the other;
-  drop molecules not tapes; sporadic collisions ⇒ UMI winner). K5a = describe ψ (co-occurrence share) over all sibling pairs; K5b = apply. Awaiting go.
+  drop molecules not tapes; sporadic collisions ⇒ UMI winner). K5a = describe ψ over all sibling pairs; K5b = apply.
+  ⚠ **K5a STOPPED after the Mouse3 smoke test:** ψ = both ÷ smaller branch is high for contamination too (shuffle reaches 1.0; all 115 observed
+  ≥ 0.65). ⏳ **Re-proposed K5a′:** report ψ_small AND ψ_large (both ÷ larger branch); the copy vs contamination split lives in ψ_large. Awaiting go.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

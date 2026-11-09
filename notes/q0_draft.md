@@ -1524,6 +1524,51 @@ figure:  ψ histogram per arm × level (log count), observed vs shuffled, K4 for
 
 **Cost.** Minutes per arm. `src/35_blacklist_describe.py`, `src/36_blacklist_fig.py` (K5a); K5b scripts later.
 
+#### ⚠ K5a STOPPED after the Mouse3 smoke test (2026-11-09): ψ, as defined, cannot separate copies from contamination
+Mouse3 only (`src/35_blacklist_describe.py`, `results/k5a_Mouse3.json`). Recorded, not interpreted:
+- 113,381 sibling pairs, 1,073 co-occurring, 958 "too small", 115 scored. The positive control passed: 15 / 15 K4 forks at
+  ψ 0.91–1.0.
+- **All 115 scored pairs have ψ ≥ 0.65 (mostly ≥ 0.95).** The shuffled reference scores MORE pairs (180), spread over ψ 0.05–1.0,
+  median ~0.5, max 1.0.
+- **What broke:** ψ divides by the SMALLER branch.
+  - A foreign or sporadic branch exists only as an extra molecule in cells that also carry the clone's own branch, so
+    P(other branch | this branch) is high for contamination as well as for a copy. The shuffle, built from such add-ons, reaches
+    ψ = 1.0.
+  - The "noise mode near 0" I predicted cannot appear: noise-level pairs fail the m ≥ 3 floor, so the scored set is pre-selected
+    for co-occurrence.
+  - The information that separates the cases is in the OTHER conditional: how often the LARGER branch's cells also carry the
+    smaller one. Copy ≈ the detection ceiling; contamination ≈ background; subclade copy ≈ the subclade's share.
+- Per the approval rule: stopped, not patched; the other four arms were not run. Re-proposal below.
+
+### RE-PROPOSAL (2026-11-09): K5a′ — both conditional shares per sibling pair
+Same input, descent, floors (min well-captured coverage ≥ 5, m ≥ 3), descriptors and shuffled reference as K5a. Only the statistic
+changes. Over well-captured cells (U ≥ 10):
+- **ψ_small** = cells with both ÷ coverage of the smaller branch (K5a's ψ);
+- **ψ_large** = cells with both ÷ coverage of the larger branch.
+Expected positions:
+
+| case | ψ_small | ψ_large |
+|---|---|---|
+| copy (both copies in nearly every cell, ~1:1) | high (~0.9–1) | high (≈ detection, 0.6–0.9) |
+| copy in a subclade only | high | ≈ the subclade's share of the clone |
+| contamination (foreign or clone-mate add-on) | high or middling | ≈ background (≤ 0.05) |
+| lineage split + noise | low | low (mostly filtered as "too small") |
+
+**Output.**
+- Per arm: a 2-D scatter / heat map of ψ_large vs ψ_small, observed vs shuffled, K4 forks marked, coloured by level and by Q.
+- Marginal histograms of ψ_large.
+- Counts per ψ_large band [0, .05), [.05, .2), [.2, .5), [.5, 1].
+- Shuffled max ψ_large.
+
+**Reading guide.**
+- K4 forks and the shuffle occupy different ψ_large ranges with a gap ⇒ ψ_large is the K5b cut (with Q as the second key in the
+  middle).
+- The shuffle reaching the K4 range ⇒ no cut from co-occurrence alone; re-propose (e.g. a detection-aware expected ψ_large per pair).
+- Abandon: < 80% of K4 forks scored at their split.
+
+**Not defeated (new):** ψ_large for a copy depends on coverage balance; a weakly expressed copy (low φ) gives lower ψ_large. K4 says
+φ̂ ≈ 0.5 for the known copies, but weak copies would sit with subclade copies.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
