@@ -74,6 +74,13 @@ Opened 2026-11-03.
 - ⭐ **DECISION (Justin): prefix rule** — any prefix pair ⇒ keep the deeper. Check (`src/30`): genuine second molecules (≥ 2 UMIs, ω ≥ 0.95,
   not prefix) remain in 12.3 / 9.9 / 4.8 / 3.7 / 3.5% of entries (Initial / Subclone / M1 / M2 / M3), median 4–6 UMIs, δ = 0 in 64–87% ⇒ NOT ~0.
   ⚠ 22–35% of those entries hold ≥ 2 genuine different histories (≥ 3 molecules) ⇒ much may be foreign; origin needs K3 Stages 1–2.
-- ⏳ **Step K3 proposed 2026-11-06** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
-  exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Awaiting approval. Justin: settle K3 before Step 1c(a).
+- ✅ **K3-D (approved 2026-11-09, descriptive):** `src/28`, `src/29` → `figures/q0_k3d_describe.png`.
+  - D1: in-vitro DOUBLET mode at f ≈ 0.5–0.6, valley ~0.2–0.3. Cells f ≥ 0.3: 14.4 / 11.2 / 2.7 / 0.6 / 0.2%, holding ~¾ of in-vitro
+    Y = 1 entries. ⚠ Corrects the reading of `src/30`'s in-vitro rates.
+  - D2: s ≥ 0.5 (modal fork, U ≥ 10) in 0.5 / 0.7 / 4.6 / 2.6 / 2.9% of testable pairs, all low-Q (clone-specific).
+  - D3: high band rises to ~0.8 (mice). The middle band is flat (M2/M3, subclade-like) or rising (M1/Subclone, weak copy), and
+    Subclone shows leakage (Q ≈ 0.3).
+  - Calling method = Justin's call.
+- ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
+  exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

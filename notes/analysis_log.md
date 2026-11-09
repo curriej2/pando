@@ -2484,3 +2484,11 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
 - ⭐ **Decision (Justin): prefix rule** (any prefix ⇒ keep the deeper).
   - Genuine seconds remain in 3.5–12.3% of entries (median 4–6 UMIs, δ = 0 in 64–87%), so not ~0.
   - 22–35% of those entries carry ≥ 3 molecules ⇒ foreign share likely substantial ⇒ K3 Stages 1–2 decide.
+
+## 2026-11-09 — Q0 K3-D: descriptive doublet and fork carrier-share distributions
+- D1: in-vitro doublet mode (f ≈ 0.5–0.6; 14.4% / 11.2% of cells at f ≥ 0.3, ~¾ of in-vitro Y = 1 entries); mice few.
+  - ⚠ Re-reads `src/30`'s in-vitro "genuine seconds" as mostly doublets.
+- D2: high-share (s ≥ 0.5), low-Q pairs: 0.5–0.7% of testable pairs in vitro, 2.6–4.6% in mice; shuffled max 0.18–0.62.
+- D3: the high band levels toward ~0.8 in the mice. The middle band is flat (subclade-like, M2/M3) or rising (weak copy, M1 /
+  Subclone); Subclone shows leakage (Q ≈ 0.3).
+- Calling method left to Justin; doublet-removed rerun of D2/D3 offered.

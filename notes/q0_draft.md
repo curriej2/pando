@@ -1254,6 +1254,57 @@ pairing ("fork") actually look like?
 
 **Cost.** Minutes per arm from the K2 tables (Subclone/Initial ≤ 128 GB). `src/28_k3_describe.py <arm>` + `src/29_k3_figs.py`.
 
+#### K3-D — RESULT (approved 2026-11-09, run as proposed; `src/28_k3_describe.py`, `src/29_k3_figs.py`, `figures/q0_k3d_describe.png`)
+Descriptive; no calls. One disclosed presentation change: D3 groups pairs into s(10) BANDS (< 0.1, 0.1–0.5, ≥ 0.5), not thirds,
+because 86–94% of pairs sit below 0.1.
+
+**D1, doublets: a clear second population IN VITRO.**
+- f = the share of a cell's tapes with a genuine second history. Initial and Subclone show a separate mode at f ≈ 0.5–0.6, above a
+  valley at f ≈ 0.2–0.3.
+- Cells at f ≥ 0.3: Initial 14.4%, Subclone 11.2%, Mouse1 2.7% (a flat tail, no clear mode), Mouse2 0.6%, Mouse3 0.2%.
+- Approximate share of all Y = 1 entries held by those cells, from the histogram assuming equal tapes per cell: 73% / 74% / 32% / 7%
+  / 3%.
+- Consistent with 10x multiplets at in-vitro loading (~19 k cells per capture; 10x guidance ≈ 0.4–0.8% per 1,000 cells recovered ⇒
+  ~8–15%). The mode sits below my predicted 0.6–0.8; a crude recovery calculation, r² over the union, gives ≈ 0.6–0.67.
+- ⚠ **CORRECTION to the "genuine seconds" check (`src/30`):** the in-vitro rates 12.3% (Initial) / 9.9% (Subclone) are ~¾
+  doublet-like cells. My "Initial is the most prevalent, so not ambient" argument was right about ambient, but the explanation is
+  doublets, which I had not checked in vitro.
+
+**D2, carrier share of the modal fork** (cells with U ≥ 10; pairs with ≥ 20 such cells):
+```
+arm         pairs   s ≥ 0.5 (pairs, %)   0.1–0.5 (%)   shuffled max s   median Q (s≥0.5 / 0.1–0.5 / <0.1)   δ = 0 in s≥0.5
+Initial     19,106      93  (0.5%)           7.1          0.18             0.015 / 0.0013 / 0.0001              100%
+Subclone     1,666      11  (0.7%)           6.4          0.28             0.0065 / 0.31 / 0.30                 100%
+Mouse1       1,443      66  (4.6%)           9.8          0.45             0.0026 / 0.14 / 0.011                 73%
+Mouse2         728      19  (2.6%)           3.3          0.50             0.011 / 0.012 / 0.0046                89%
+Mouse3         510      15  (2.9%)           4.1          0.62             0.0069 / 0.013 / 0.0051               73%
+```
+- **High-share pairs exist in every arm and are clone-specific** (Q ≤ 0.015 in the ≥ 0.5 band): copy-like, not leakage.
+  - ⚠ The shuffled reference reaches 0.45–0.62 in the mice, because in clone-dominated captures shuffling returns a clone's own
+    seconds. So s alone does not separate copy from leakage there; Q does.
+- **Subclone's low and middle bands have Q ≈ 0.30:** their recurring second branch is common in other clones, which is the leakage
+  signature (few huge clones dominate its captures).
+- **1C′ Tier A pairs** (testable 101 / 35 / 29 in Mouse1/2/3) split between the middle band (46 / 19 / 17) and the high band
+  (55 / 16 / 12). So "Tier A" ≠ "s ≥ 0.5 of the same fork" (different statistic: any flagged second over all evaluable cells).
+
+**D3, does s level off as u rises?** Median s at u = 2 → 10 → 30:
+- High band:
+  - mice 0.57–0.60 → 0.70–0.75 → 0.80–0.83: rises toward ~0.8, not 1;
+  - Initial 0.57 → 0.60 → 0.67 and Subclone 0.54 → 0.65 → 0.59 (n = 11): flatter.
+- Middle band, two shapes:
+  - **flat** in Mouse2 / Mouse3 (≈ 0.31 → 0.37 → 0.36–0.43): a FIXED fraction of cells carries the fork regardless of depth ⇒ looks
+    like a copy carried by part of the clone (subclade);
+  - **steeply rising** in Mouse1 (0.06 → 0.14 → 0.33) and Subclone (0.04 → 0.12 → 0.27): detection-limited ⇒ looks like a
+    clone-wide but weakly expressed second copy (small φ). In Subclone, also leakage (Q 0.31, and its LOW band rises too, to 0.11),
+    since more UMIs catch more foreign molecules.
+- Low band: ≈ 0 throughout (Subclone excepted, as above).
+
+**What it says for choosing a method (Justin's call):**
+- **Doublets:** a cut at f ≈ 0.3 sits in a real valley in vitro; little to remove in the mice.
+- **Copies:** a discrete high-share, low-Q group is present (mice ~3–5% of testable pairs, in vitro ~0.5%). The middle band mixes
+  subclade copies (flat), weak copies (rising) and leakage (high Q). A share cut alone will not sort it; s-vs-u shape + Q do.
+- **Not yet done:** D2 / D3 with the f ≥ 0.3 cells removed. Doublets could shift the in-vitro shares.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

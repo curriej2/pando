@@ -157,3 +157,11 @@ Re-proposal pending (relatedness from the other tapes).
   cell × tape entries (`src/30`): mostly different from the first insert, with a median of 4–6 UMIs.
   - ⚠ 22–35% of those entries hold three or more distinct molecules, so a good part is probably foreign RNA rather than copies.
     The K3 lineage test separates the two.
+- **K3-D (2026-11-09, descriptive):** `figures/q0_k3d_describe.png`.
+  - **Doublets:** a clear doublet population in vitro, 11–14% of cells at f ≈ 0.5–0.6, holding about ¾ of in-vitro second-history
+    entries. Few in the mice.
+  - **Clone-specific recurring pairings:** carried by at least half of a clone's well-captured cells in 3–5% of testable mouse
+    clone × tape pairs and about 0.5% in vitro.
+  - **Levelling off:** for those pairs the share rises with UMI depth to about 0.8.
+  - **The intermediate band** mixes subclade-like copies (flat), weakly expressed copies (rising) and leakage from dominant clones
+    (Subclone). Details are in `notes/q0_draft.md`.
