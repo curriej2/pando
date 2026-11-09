@@ -1599,6 +1599,91 @@ Mouse3        115          4          8       15      88    |       0.62 / 0.91 
   - it is harmful only if the clone's OWN branch is the less-covered one;
   - two genuine lineage branches cannot reach ψ_large ≥ 0.5 by doublets (that would need half the larger subclade to be doublets).
 
+### PROPOSAL (2026-11-09): K5c (D1) — calling a sibling pair a copy against an explicit contamination null (no ψ cut)
+Justin: avoid thresholds without a principled process. This replaces the ψ_large cut.
+
+**Question.** For each sibling pair, is the smaller branch present in the larger branch's cells more often than contamination
+(ambient RNA plus residual doublets), estimated WITHOUT using this clone, can explain?
+- Calls become K5b's blacklist candidates, decided by a pre-set false-call budget rather than a cut chosen by eye.
+- The same output says what Initial's continuum is.
+
+**Setup.** Clone C, tape z, doublets removed (f′ ≥ 0.3); molecules after the molecule and prefix rules (the K5a input). Sibling pair at
+level k: L = the branch carried by more cells, S = the other.
+- C_L = cells of C with ≥ 1 molecule on L; n_L = |C_L|.
+- Y_c = 1 if cell c ∈ C_L also carries a molecule on S.
+- T = Σ_{c∈C_L} Y_c = cells carrying both (counts).
+- U_c = the cell's UMIs on tape z.
+- All cells are used; there is no well-captured restriction.
+
+**Null (contamination) rate per cell**, in probability per cell:
+ε0_c = ε_amb,S(cap_c, u_c) + h_C(cap_c) · s_S
+- **ε_amb,S(cap, u):** the share of cells of OTHER clones in capture cap, in the same U tertile u (arm tertiles), that carry a molecule
+  on S that is not their top molecule's branch. This is the rate at which an unrelated cell picks up that specific branch, so it is
+  branch-specific, captures dominant-clone leakage, and lets contamination grow with U.
+- **h_C(cap):** the expected rate of same-clone (homotypic) doublets for clone C, h_C = d · w_C, where:
+  - w_C = C's share of the capture's cells;
+  - d = total doublet rate = H / (1 − Σ_j w_j²);
+  - H = the share of the capture's cells removed as heterotypic doublets (f′ ≥ 0.3).
+- **s_S** = n_S / n_C, the chance that a same-clone partner carries S.
+
+**Decision.**
+- p = P(T′ ≥ T), with T′ ~ Poisson-binomial(ε0_c over c ∈ C_L), exact.
+- **Call "copy" iff p ≤ 1/N**, N = the pairs tested in the arm (≤ 1 expected false call per arm; the house absolute-budget criterion).
+- Every co-occurring sibling pair (T ≥ 1) is tested; the coverage and m floors are dropped. Each pair also gets its best achievable
+  p (as if T = n_L):
+  - **called:** p ≤ 1/N;
+  - **not a copy (powered):** not called, but best p ≤ 1/N;
+  - **undetermined:** best p > 1/N (too few cells to decide either way).
+
+**Copy-model fit** (descriptive only; not used to call).
+- Model: P(Y_c = 1) = 1 − (1 − ε0_c)(1 − θ π_c(φ)).
+  - π_c(φ) = P(X ≥ 2 | U_c − X ≥ 2), X ~ Binomial(U_c, φ). That is, the copy shows with ≥ 2 UMIs, given L showed.
+  - θ ∈ [0, 1] = the share of L's cells carrying the copy (1 = clone-wide; < 1 = a subclade copy).
+  - φ = the copy's UMI share.
+- Estimated by maximum likelihood on a grid. Also reported: the LR Λ = ℓ(θ̂, φ̂) − ℓ(θ = 0), in nats.
+- Fit check on called pairs: observed vs predicted carriers by U bin. The copy model predicts a rise with U.
+
+**What could make it wrong.**
+- **Defeated:**
+  - branch-specific contamination, including dominant-clone leakage (ε_amb from other clones);
+  - same-clone doublets (h);
+  - contamination rising with UMI depth (U tertiles);
+  - detection (no U cut; π in the fit);
+  - arbitrary floors (replaced by "undetermined");
+  - multiple testing (the budget).
+- **Not defeated:**
+  1. h uses the REMOVED heterotypic share as its yardstick. If heterotypic doublets are under-detected, h is too low, which is
+     anti-conservative. Sensitivity: h × 2, reporting the calls lost.
+  2. At level 1 a branch is one insert, so other clones carry it partly as their own copies' first insert. ε_amb is then
+     overestimated (conservative there).
+  3. Nested pairs are dependent, so Bonferroni is conservative.
+  4. Subclade copies (θ < 1) are called when the excess is strong; whether K5b blacklists them like clone-wide copies is a K5b
+     decision.
+- **Controls:**
+  - positive: ≥ 80% of the K4 high-band forks called;
+  - negative: the whole procedure rerun on the shuffled reference (second molecules permuted within capture × tape, ε0 re-estimated
+    from the shuffled data), allowing ≤ 3 calls per arm (P(> 3) ≈ 0.02 at a budget of 1).
+- **Abandon** if either control fails.
+
+**Output.**
+```
+per arm  pairs tested (T ≥ 1) | called | not a copy (powered) | undetermined | K4 forks called x/y | shuffled calls | calls lost at h × 2
+called   θ̂ median [IQR] | φ̂ median | share θ̂ ≥ 0.8 | by level | ψ_large of called vs not called
+Initial  the 0.2–0.5 ψ_large pairs split into called / not a copy / undetermined, with their θ̂
+figure   (a) −log10 p vs ψ_large per pair, the 1/N line, K4 forks ringed; (b) θ̂ of called pairs;
+         (c) observed vs predicted carriers by U bin (fit check); (d) −log10 p for the shuffled reference
+```
+**Reading rule.**
+- Calls = K5b's blacklist candidates; no further threshold.
+- θ̂ ≈ 1 ⇒ clone-wide copy; intermediate θ̂ ⇒ partial (subclade) copy.
+- **Initial:**
+  - continuum pairs mostly called with θ̂ near 1 and a good fit ⇒ weakly detected copies;
+  - mostly not a copy / undetermined ⇒ noise.
+- Fit check outside 0.8–1.25 ⇒ the detection model misfits; θ̂ and φ̂ are not interpretable. Calls stand, since they rest only on the
+  null.
+
+**Cost.** Minutes per arm, extending `src/35` (shared descent) as `src/37_k5c_calls.py` plus `src/38_k5c_fig.py`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
