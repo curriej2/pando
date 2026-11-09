@@ -1211,6 +1211,49 @@ additions:
 - Table 1 gains a "doublets removed" column and a "foreign excess by failed criterion" column;
 - a Stage-0 table: doublet rate, share of Y = 1 entries and of ≥ 3-molecule entries removed.
 
+### PROPOSAL (2026-11-09): K3-D — DESCRIPTIVE look at doublets and fork carrier shares (no calls, no thresholds)
+Supersedes both K3 texts above as the next step (Justin: simple pairing test; look at the data before choosing a calling method).
+
+**Question.** What do (i) the per-cell share of tapes with a genuine second history and (ii) the clone-level recurrence of a
+pairing ("fork") actually look like?
+- Bimodal shapes ⇒ simple cut-offs are defensible.
+- Continuous shapes ⇒ the calling method must model detection or subclades.
+
+**Definitions** (after the molecule rule n_UMI ≥ 2, ω ≥ 0.95, and the prefix rule; per cell c, tape z):
+- **U_cz** = UMIs on the qualifying molecules (count).
+- **Y_cz** = 1 if ≥ 2 remain with different histories.
+- **Fork** of the two strongest structures = their shared prefix up to the first differing site δ, plus the unordered pair of inserts at
+  that site. Later edits are ignored, so prefix-extended descendants carry the same fork.
+- **f_c** = Σ_z Y_cz ÷ (tapes recovered in c), a proportion.
+- For a clone C (≥ 20 cells) and tape z, the **modal fork** F = the fork carried by the most cells of C.
+- **Carrier share** s(C, z; u) = (cells of C with U_cz ≥ u carrying F) ÷ (cells of C with U_cz ≥ u). Reported at u = 2, 6, 10, 20
+  (u = 2: every evaluable cell).
+- **Q** (diagnostic only) = the share of OTHER clones' cells, same captures, holding any molecule on F's branch (prefix-compatible
+  with the carriers' consensus second structure).
+- **Shuffled reference** = second molecules permuted among carriers WITHIN capture × tape. This keeps each capture's pool and carrier
+  rate but breaks the clone association; recompute s.
+
+**Output.**
+- Fig D1: histogram of f_c per arm (log count), marking the expected singlet (3–12%) and heterotypic-doublet (~60–80%) positions; f_c vs
+  tapes recovered.
+- Fig D2: histogram of s at u = 10 over (C, z) with ≥ 20 such cells, observed vs shuffled, per arm; 1C′ Tier A pairs marked.
+- Fig D3: s vs u for pairs grouped by s(u = 10) in thirds, to show whether detection rises with U as the binomial predicts.
+- Table: pairs per arm, the share of pairs with s(10) in [0, 0.1), [0.1, 0.5), [0.5, 1]; median Q per band; shuffled max s.
+
+**Reading guide** (descriptive; no calls made):
+- D1: a second mode well above the singlet mass ⇒ a doublet cut at the valley. No mode ⇒ doublets are not separable by this
+  statistic.
+- D2: observed mass at high s, absent from the shuffled reference ⇒ clone-level copies are discrete, and a share cut is defensible.
+  A smear ⇒ partial/subclade copies or expression variation, which need a model.
+- D3: for a real copy, s rises with u toward a plateau. Flat ⇒ the detection argument is wrong.
+
+**What could make it wrong.**
+- The modal fork is chosen from the data, which inflates s in small clones; the shuffled reference shows by how much.
+- Doublets are not removed in this pass. They cannot produce s ≥ 0.5 unless they are half of a clone's cells.
+- Subclade gains appear as intermediate s; this pass cannot tell them from low-expression copies.
+
+**Cost.** Minutes per arm from the K2 tables (Subclone/Initial ≤ 128 GB). `src/28_k3_describe.py <arm>` + `src/29_k3_figs.py`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
