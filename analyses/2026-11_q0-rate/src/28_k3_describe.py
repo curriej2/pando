@@ -153,7 +153,7 @@ def build_entries(group, t0=None):
         ent.loc[isY, "fork"] = fork_key(Smol[mt], Smol[ms], dl)
     ent["Y"] = isY
     return {"ent": ent, "Smol": Smol, "alphabet": alphabet, "U": U, "kept": kept, "clone": clone,
-            "n_mol": len(mol), "drop1": drop1, "drop2": drop2}
+            "n_mol": len(mol), "drop1": drop1, "drop2": drop2, "mol": mol, "ev": ev}
 
 
 def main(group):

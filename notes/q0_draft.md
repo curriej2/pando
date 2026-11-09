@@ -1415,6 +1415,39 @@ figure  (a) r vs s(10) per pair, Q-coloured; (b) r vs r̂ with the diagonal; (c)
 
 **Cost.** Minutes per arm, reusing `src/28.build_entries` and the Step5 winners. `src/33_flip_rate.py`, `src/34_flip_fig.py`.
 
+#### K4 — RESULT (approved 2026-11-09, run as proposed; `src/33_flip_rate.py`, `src/34_flip_fig.py`, `figures/q0_k4_flips.png`)
+`src/28.build_entries` now also returns `mol` and `ev` (no change to its outputs). Abandon rule not hit: the median ambiguous-winner
+share in the high band is 4–16% (≤ 30%).
+
+**High band** (s(10) ≥ 0.5; doublets removed). r = share of the clone's cells whose Park winner is copy B (0 none, 0.5 coin flip);
+r̂ = sampling-only expectation; φ̂ = copy B's UMI share; D = dispersion (1 = binomial noise).
+```
+arm        pairs   r median [IQR]       r̂     φ̂     D median (D>3)   flipped entries (% of arm)   keep-A adds missing (median % of pair cells)
+Initial      82    0.45 [0.36, 0.56]   0.56   0.51   2.29 (27%)          1,081 (0.03%)                  5.8
+Subclone     12    0.37 [0.31, 0.42]   0.33   0.45   1.75 (0%)           5,743 (0.15%)                 11.9
+Mouse1       62    0.43 [0.36, 0.51]   0.45   0.48   1.21 (0%)           2,021 (0.20%)                  8.2
+Mouse2       19    0.41 [0.36, 0.52]   0.46   0.49   1.62 (5%)           1,644 (0.30%)                  6.9
+Mouse3       15    0.36 [0.30, 0.51]   0.49   0.50   1.35 (0%)             437 (0.19%)                  7.9
+```
+- **Flipping is REAL and large wherever a copy exists:** median r 0.36–0.45 in every arm, far above the 0.1 line. In these
+  clone × tape pairs, roughly 4 in 10 clone-mates report the other copy.
+- **It is sampling noise, not biology:**
+  - the two copies are expressed ~1:1 (φ̂ 0.45–0.51);
+  - in the mice r ≈ r̂ (median r − r̂ −0.02 to −0.09) and D ≈ 1.2–1.6.
+  - So the reported copy is close to a coin flip per cell. There is no sign of one copy being silenced in subclades; Initial's
+    higher D (27% > 3) is unexplained (residual doublets?).
+- **Scale:** high-band flipped entries are 0.15–0.30% of each arm's entries (above the 0.1% "negligible" line) except Initial
+  (0.03%). With the middle band, 0.16–0.62%.
+  - Small in aggregate but CONCENTRATED: on an affected tape of an affected clone, sisters disagree from the first insert on
+    (δ = 0 in 71–100%), i.e. they look maximally unrelated on that tape.
+- **Middle band:** copy-like where Q < 0.05 (r 0.33–0.45). Leakage where Q ≥ 0.05: Subclone r 0.04 over 76 of 93 pairs, and Mouse1
+  r 0.03 over 33 pairs; there the foreign branch almost never wins (r ≪ r̂). ⇒ **Q < 0.05 is what separates copies from leakage in
+  the middle band**, consistent with K3-D.
+- Initial's middle band: 854 pairs, 61% of winners ambiguous (mostly small clones); not interpreted.
+- **Keep-A cost:** 6–12% of the affected pair's cells become missing (median), only on those tapes in those clones.
+- ⇒ **The consistent single-copy selection is warranted.** Its inputs: copies are co-expressed, so "which copy" must be chosen by
+  rule, not by UMIs.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

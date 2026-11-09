@@ -85,7 +85,11 @@ Opened 2026-11-03.
   f′ ≥ 0.3 carry 1.85–2.75× the arm's tape UMIs (rest 0.93–1.00×) ⇒ doublets; 14.2 / 8.5 / 2.4 / 0.4 / 0.2% of cells, despite Park's Scrublet.
   High-share copy pairs are robust to cuts 0.2–0.4. ⚠ Mouse1's middle band was partly doublet-fed (9.8 → 6.9%).
 - ⭐ **DECISIONS (Justin, 2026-11-09):** doublet cut f′ ≥ 0.3 (for now); keep ONE copy per clone × tape, chosen consistently (leaning:
-  cell coverage; a per-tape whitelist of permitted prefixes). ⏳ **K4 proposed** (flip prevalence in Park's winners: r, r̂, φ, D) — awaiting go.
+  cell coverage; a per-tape whitelist of permitted prefixes).
+- ✅ **K4 (approved + run 2026-11-09; `src/33`, `src/34` → `figures/q0_k4_flips.png`):** in high-share copy pairs, median flip rate r =
+  0.36–0.45 in every arm; copies co-expressed 1:1 (φ̂ 0.45–0.51); mice r ≈ r̂, D ≈ 1.2–1.6 ⇒ sampling noise, not silencing. Flipped entries are
+  0.03–0.30% of arm entries (high band), concentrated on affected clone × tapes. Middle band: Q < 0.05 copy-like, Q ≥ 0.05 leakage (r ≈ 0.03).
+  ⇒ consistent single-copy selection warranted; keep-A adds 6–12% missing on affected pairs. NEXT: whitelist / selection rule (Justin).
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

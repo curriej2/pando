@@ -169,3 +169,9 @@ Re-proposal pending (relatedness from the other tapes).
   UMIs of other cells, so they are doublets.
   - They are 14% / 8.5% of in-vitro cells, even after Park's Scrublet filter, and few in the mice.
   - Removing them (cuts 0.2–0.4) leaves the clone-specific high-share pairings essentially unchanged.
+- **K4, copy flipping (`figures/q0_k4_flips.png`):** where a clone carries two copies of a tape, about 4 in 10 clone-mates report
+  the other copy in Park's table (median flip rate 0.36–0.45 in every arm).
+  - The copies are equally expressed, so this is sampling noise, not biology.
+  - Flipped entries are 0.03–0.30% of each arm's entries, concentrated in the affected clone × tapes, where sisters then look
+    unrelated.
+  - A consistent single-copy rule is warranted.

@@ -2497,3 +2497,8 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - Copy pairs are robust to the cut (0.2–0.4).
   - ⚠ Mouse1's middle band was partly doublets.
   - `src/28` refactored with output unchanged.
+- **K4 (`src/33`, `src/34`):** high-share copy pairs flip in 36–45% of clone-mates (median, all arms).
+  - Copies are co-expressed 1:1; in the mice r ≈ r̂ and D ≈ 1–1.6 ⇒ sampling noise.
+  - 0.03–0.30% of entries flipped, concentrated.
+  - Middle band: Q separates copies from leakage.
+  - ⇒ selection rule next.
