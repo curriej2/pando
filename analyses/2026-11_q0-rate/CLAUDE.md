@@ -98,7 +98,11 @@ Opened 2026-11-03.
   < 0.05, copies 0.8–1.0). ⚠ No clean gap by the pre-set guide: shuffled max 0.60–0.79 (thin tail, 0.07–4.4% of shuffled pairs ≥ 0.5). Initial = a
   continuum (1,410 pairs at 0.2–0.5, site 1), not interpreted.
 - ⏳ **K5c (D1) proposed 2026-11-09:** call copies per sibling pair by an exact test against an explicit contamination null
-  (branch-specific ambient from other clones + homotypic-doublet term), budget ≤ 1 false call per arm; θ̂/φ̂ copy-model fit descriptive. Awaiting go.
+  (branch-specific ambient from other clones + homotypic-doublet term), budget ≤ 1 false call per arm; θ̂/φ̂ copy-model fit descriptive.
+  ⚠ **K5c STOPPED (Mouse3 smoke test): negative control 41 calls > 3.** Diagnosis: the shuffle reassigns second molecules only among cells that
+  already had one ⇒ copies' B molecules return to their own clone ⇒ an invalid null. ⚠⚠ The same shuffle was used in K3-D and K5a′; their shuffled
+  tails were inflated, and K5a′'s "no clean gap" is withdrawn as stated. Positive control 15/15, fit check 0.89–1.03, 153 calls (θ̂ 0.9).
+  ⏳ **K5c′ re-proposed:** uniform reassignment to all cells of the capture × tape. Awaiting go.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

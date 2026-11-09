@@ -2506,3 +2506,7 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - ⚠ Shuffled tail to 0.60–0.79 ⇒ no clean gap by the pre-set guide.
   - Initial is a continuum (uninterpreted).
   - K5b cut pending Justin.
+- **K5c stopped (Mouse3):** negative control 41 calls (> 3).
+  - Diagnosed: the carrier-restricted shuffle is not a contamination null; copies' molecules return to their own clone.
+  - ⚠⚠ The same flaw sits in K3-D's and K5a′'s shuffled references, so the K5a′ "no clean gap" verdict is withdrawn.
+  - K5c′ re-proposed with uniform reassignment.

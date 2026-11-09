@@ -1684,6 +1684,34 @@ figure   (a) −log10 p vs ψ_large per pair, the 1/N line, K4 forks ringed; (b)
 
 **Cost.** Minutes per arm, extending `src/35` (shared descent) as `src/37_k5c_calls.py` plus `src/38_k5c_fig.py`.
 
+#### ⚠ K5c STOPPED after the Mouse3 smoke test (2026-11-09): the negative control failed, and the CONTROL is what is broken
+Mouse3 (`src/37_k5c_calls.py`, `results/k5c_Mouse3.json`). Recorded, not interpreted:
+- 1,073 pairs tested: 153 called, 675 not a copy, 245 undetermined.
+- Positive control 15 / 15. h × 2 loses 0 calls.
+- Fit check observed / predicted by U bin 0.89 / 0.99 / 1.03 / 0.99.
+- Called pairs: θ̂ median 0.90 [0.66, 1.0], φ̂ median 0.30.
+- **Negative control: 41 shuffled calls (rule ≤ 3) ⇒ abandon by the pre-set rule.**
+
+**Diagnosis** (probe on the same run; `scratch/k5c_diag.py`):
+- The 41 shuffled calls have a "foreign" branch carried by a median 28 cells of a ~120-cell clone, with T ≈ 18× the null expectation.
+- Cause: the shuffle permutes non-top molecules among the cells that ALREADY had one, so recipients are the original carriers.
+  - A clone with a real copy holds most of a capture's carriers, so its copy-B molecules land back in its own cells.
+  - Other clones, with few carriers, rarely receive them. Pick-up is clone-structured in the control, which violates exactly the
+    null the test assumes (uniform pick-up within capture × U tertile).
+  - Nothing physical works that way: ambient molecules do not prefer cells that already hold a second molecule.
+- ⚠⚠ **The SAME carrier-restricted shuffle was used in K3-D (D2) and K5a/K5a′.** Their "contamination-like" shuffled tails (K3-D mice
+  s up to 0.45–0.62; K5a′ ψ_large up to 0.60–0.79) were inflated by reassigning copies' second molecules into their own clones.
+  K5a′'s "no clean gap" verdict rested on that tail, so it is withdrawn as stated, pending a valid reference. No observed number
+  moves.
+
+### RE-PROPOSAL (2026-11-09): K5c′ — same test, valid negative control
+- Identical test, null, budget, fit and positive control as K5c.
+- **Only the negative control changes:** each non-top molecule is reassigned to a cell drawn uniformly from ALL cells of its capture
+  evaluable on that tape (not only original carriers). This is a world with pure uniform contamination. ε0 is re-estimated from it,
+  and the full procedure rerun, with ≤ 3 calls per arm.
+- **Optional, same fix:** re-draw K5a′'s shuffled panel with the corrected reference, so its tail is re-read.
+- Abandon rules unchanged.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
