@@ -1847,6 +1847,22 @@ uniform draw per arm.
   unassigned included). Recipients are all evaluable cells, as before. Only molecules landing in analysed clone × tapes enter the descent, and
   analysed cells' top molecules stay. Everything else is as approved. The pool then holds every observed second molecule, copies included ⇒ at
   least the real contamination.
+- ⚠ **Correction to the K5d′ line above (2026-11-10, found while rebuilding the schematic for Justin): the full-capture pool is NOT
+  "at least the real contamination" for every branch.** *Absorption:* a contaminant identical (or prefix-compatible) to a molecule the
+  recipient already owns merges into it (molecules are structures; the prefix rule drops the shallower), so it never appears as a second
+  molecule and never enters the pool. For a contaminating branch S, pool ≈ (1 − s_S) × the S molecules in flight, where s_S = share of the
+  capture's cells on that tape that already carry S. Two biases now run in opposite directions: copies' second molecules in the pool
+  (over-supply ⇒ conservative) and absorption (under-supply by s_S, for the contamination pairs the null exists to model).
+  - Checked by toy Monte Carlo (R = 2,000 cells, 400 S contaminants, uniform landing; scratch, not committed): null ÷ real pick-up rate
+    0.98 / 0.91 / 0.72 / 0.52 at s = 0.02 / 0.10 / 0.30 / 0.50, i.e. ≈ 1 − s.
+  - Size: s_S ≤ the source lineage's share of the capture ⇒ a few % in the mice (negligible), possibly material in Subclone (clone-dominated
+    captures) and wherever one lineage dominates a capture. Not measured.
+  - Repair (same toy): drop each pooled molecule only on cells that could have SHOWN it (recipient's own molecule not prefix-compatible;
+    rejection sampling). Null ÷ real = 1.00 at every s. ⇒ **K5d′ must be amended before it runs (its own proposal).**
+- Schematic `src/40` rebuilt: panel e draws the label-free capture null on a 60-cell toy capture (clone C + an unanalysed clone D + 36 other
+  cells), with the design rationale and the absorption caveat; new panel f is a 5,000-draw toy Monte Carlo of what the null does to each pair
+  kind (copy 0.79 → median 0.30 when scored ≈ ψ·w_C with w_C = 1/3; contamination pairs ~0.29–0.31 → median 0.38 when scored; the split, never
+  together, picks up the same rate). Toy numbers only.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 

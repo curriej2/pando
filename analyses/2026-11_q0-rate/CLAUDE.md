@@ -111,6 +111,8 @@ Opened 2026-11-03.
   c*_U − c* = 0.10 sits on the marginal line in Mouse2/3.
   ⚠⚠ **K5d STOPPED:** the null moved only analysed cells' second molecules (strength 0.43 / 0.52 / 0.54 / 0.83 / 0.99 of a full-capture pool, Initial/M1/M3/M2/Subclone)
   ⇒ the mouse cuts, Initial's run, and K5a′'s "clean gap" are suspended. ⏳ K5d′ (full-capture pool) proposed. Teaching schematic `src/40` → `figures/q0_k5_method_schematic.png`.
+  ⚠ **K5d′ needs amending (2026-11-10): ABSORPTION** — contaminants landing on a cell that already carries that structure merge and never reach the pool
+  ⇒ pool ≈ (1 − s_S) × contamination (toy MC confirms); repair = recipient only among cells that could show the molecule. Schematic panels e/f rebuilt (label-free null, toy MC).
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

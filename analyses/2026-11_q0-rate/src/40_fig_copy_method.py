@@ -1,7 +1,10 @@
-"""Q0 teaching schematic (Justin's request, 2026-11-10): how a sibling pair becomes a copy call (src/28 -> src/35 -> src/38).
-Panels a-d and e are a TOY (one clone of 20 cells, letters for 7-nt inserts); every toy count is computed below, not typed.
-Panel f is real data (results/k5d_Mouse3.json, aggregates).  Writes figures/q0_k5_method_schematic.png.
+"""Q0 teaching schematic (Justin's request, 2026-11-10; panel e/f rebuilt the same day for the label-free capture null, K5d'):
+how a sibling pair becomes a copy call (src/28 -> src/35 -> src/38).
+Panels a-f are a TOY: one analysed clone C of 20 cells (panels c, d) inside a 60-cell capture (panel e); letters stand for 7-nt
+inserts.  Every toy count is computed below, not typed; panel f is a Monte Carlo of the null on the toy capture (NTOY draws).
+Panel g is real data (results/k5d_Mouse3.json, the FIRST, diluted run).  Writes figures/q0_k5_method_schematic.png.
 """
+import itertools
 import json
 import os
 
@@ -43,12 +46,12 @@ for c, hs in HIST.items():                       # top molecule: copies alternat
     TOP[c] = own[c % len(own)] if own else hs[0]
 
 
-def carriers(prefix):
-    return {c for c, hs in HIST.items() if any(h == prefix or h.startswith(prefix + ".") for h in hs)}
+def carriers(prefix, H=None):
+    return {c for c, hs in (HIST if H is None else H).items() if any(h == prefix or h.startswith(prefix + ".") for h in hs)}
 
 
-def pair_stats(g, h):
-    G, H = carriers(g), carriers(h)
+def pair_stats(g, h, Hd=None):
+    G, H = carriers(g, Hd), carriers(h, Hd)
     wc = set(range(1, 21)) - LOWU
     m = len(G & H); mwc = len(G & H & wc); ng, nh = len(G & wc), len(H & wc)
     scored = min(ng, nh) >= 5 and m >= 3
@@ -97,24 +100,33 @@ def chip(ax, x, y, s, top, size=120, fs=6.3):
 
 
 # ---------------------------------------------------------------- figure
-fig = plt.figure(figsize=(18, 21.5), dpi=170)
+H = 29.6
+fig = plt.figure(figsize=(18, H), dpi=170)
+
+
+def R(x, top, w, h):
+    """axes rect from inches measured down from the top of the figure"""
+    return [x, 1 - (top + h) / H, w, h / H]
+
+
 fig.patch.set_facecolor(SURF)
-fig.text(0.03, 0.987, "How a pair of branches becomes a copy call (K5a′ descent → K5d null cut)", fontsize=15, weight="bold",
+fig.text(0.03, 1 - 0.28 / H, "How a pair of branches becomes a copy call (K5a′ descent → K5d null cut)", fontsize=15, weight="bold",
          color=INK, va="top")
-fig.text(0.03, 0.969, "Panels a–e are a TOY: one clone of 20 cells on one tape; letters stand for 7-nt inserts. Every toy count is "
-         "computed by the script. Panel f is real data (Mouse3).", fontsize=9.5, color=MUTED, va="top")
+fig.text(0.03, 1 - 0.68 / H, "Panels a–f are a TOY: one analysed clone C (20 cells) inside a 60-cell capture, one tape; letters stand for "
+         "7-nt inserts. Every toy count is computed by the script. Panel g is real data (Mouse3).", fontsize=9.5, color=MUTED, va="top")
 steps = ["reads → molecules\n(a)", "cells & clones\n(b)", "prefix tree → sibling pairs\n(c)", "pairs → ψ_large\n(d)",
-         "contamination null\n(e)", "set the cut\n(f)", "use the calls\n(g)"]
-fx = np.linspace(0.05, 0.93, len(steps))
+         "contamination null\n(e)", "what it does\nto each pair (f)", "set the cut\n(g)", "use the calls\n(h)"]
+fx = np.linspace(0.05, 0.94, len(steps))
+YS = 1 - 1.2 / H
 for i, s in enumerate(steps):
-    fig.text(fx[i], 0.948, s, ha="center", va="center", fontsize=9.2, color=INK,
+    fig.text(fx[i], YS, s, ha="center", va="center", fontsize=9.2, color=INK,
              bbox=dict(boxstyle="round,pad=0.45", fc="white", ec=FAINT))
     if i < len(steps) - 1:
-        fig.patches.append(FancyArrowPatch((fx[i] + 0.052, 0.948), (fx[i + 1] - 0.052, 0.948), transform=fig.transFigure,
+        fig.patches.append(FancyArrowPatch((fx[i] + 0.047, YS), (fx[i + 1] - 0.047, YS), transform=fig.transFigure,
                                            arrowstyle="-|>", mutation_scale=12, color=MUTED, lw=1.1))
 
 # ---------------- a: molecules in one cell x tape
-ax = panel(fig, [0.03, 0.655, 0.56, 0.270], "a", "One cell × one tape: which molecules count",
+ax = panel(fig, R(0.03, 1.75, 0.56, 5.8), "a", "One cell × one tape: which molecules count",
            "A molecule = one tape cDNA structure (its inserts at sites 1–6) with its UMIs. Park keeps only the strongest; we keep every "
            "molecule that passes the rules.\nω = UMI ownership: of the UMIs the structure appears in, the share in which it is the "
            "majority structure (≈ 1 for a real molecule, ≈ 0 for a PCR/sequencing derivative).")
@@ -140,7 +152,7 @@ ax.text(4, 8, "Also required: parse-clean (no NA row, every insert 7 nt, no read
         "rank ≥ 1 = 'second' molecules.", fontsize=8, color=INK, va="center", linespacing=1.45)
 
 # ---------------- b: cells and clones
-ax = panel(fig, [0.61, 0.655, 0.36, 0.270], "b", "Which cells and clones enter",
+ax = panel(fig, R(0.61, 1.75, 0.36, 5.8), "b", "Which cells and clones enter",
            "Three filters, applied before any pair is formed.")
 ax.text(3, 82, "1. Remove doublets (f′ ≥ 0.3)", fontsize=9.5, weight="bold", color=INK)
 ax.text(3, 77.5, "Fork = where a cell's two strongest molecules on a tape first differ. Per clone × tape the MODAL fork\n"
@@ -163,14 +175,14 @@ ax.add_patch(FancyBboxPatch((56, 47.3), 1.8, 2.6, fc=RED, ec="none")); ax.text(5
                                                                                  fontsize=7.5, color=MUTED)
 ax.text(3, 39, "2. Clone × tape needs ≥ 20 evaluable cells (n_C ≥ 20)", fontsize=9.5, weight="bold", color=INK)
 ax.text(3, 34.5, "Clones = ClonalBC. Smaller clones are not analysed, but their cells stay in the capture\n"
-        "(they can RECEIVE molecules in the null, panel e).", fontsize=7.8, color=MUTED, va="top", linespacing=1.35)
+        "(they DONATE and RECEIVE molecules in the null, panel e).", fontsize=7.8, color=MUTED, va="top", linespacing=1.35)
 ax.text(3, 21, "3. Well-captured cells: U_cz ≥ 10 UMIs on the tape", fontsize=9.5, weight="bold", color=INK)
 ax.text(3, 16.5, "Only these enter the coverages n^wc and the share ψ (a poorly captured cell would miss a\n"
         "copy by chance). All cells, any U, count toward m, the 'at least 3 cells with both' rule.",
         fontsize=7.8, color=MUTED, va="top", linespacing=1.35)
 
 # ---------------- c: the prefix tree
-ax = panel(fig, [0.03, 0.345, 0.33, 0.290], "c", "One clone × one tape: the prefix tree",
+ax = panel(fig, R(0.03, 7.9, 0.33, 6.25), "c", "One clone × one tape: the prefix tree",
            "Every kept molecule of every cell is a path from the root.\nA node = a shared prefix (sites 1..k−1); its children = the "
            "inserts seen at site k.\nTwo children of one node = a SIBLING PAIR at level k.")
 node = {"root": (50, 68), "A": (20, 47), "B": (50, 47), "X": (80, 47), "A.C": (10, 24), "A.G": (30, 24), "B.D": (50, 24),
@@ -197,7 +209,7 @@ ax.text(3, 5.5, "Pairs here: (A,B), (A,X), (B,X) at level 1; (A·C, A·G) at lev
 ax.text(3, 87.5 - 9.2, "", fontsize=1)
 
 # ---------------- d: cells x branches and the pair table
-ax = panel(fig, [0.38, 0.345, 0.59, 0.290], "d", "From the cells to ψ_large: which branches each cell carries",
+ax = panel(fig, R(0.38, 7.9, 0.59, 6.25), "d", "From the cells to ψ_large: which branches each cell carries",
            "Toy story: the clone inherited TWO copies of this tape (A… and B…); copy A later split into two subclades (A·C, A·G); "
            "X· is another clone's history\npicked up as contamination. ● = the cell's top molecule, ○ = a second molecule. "
            "Grey rows = U_cz < 10 (count toward m only).")
@@ -251,65 +263,198 @@ ax.text(tx, 15, "m = cells with molecules on both branches; m^wc, n^wc = the sam
         "contamination → low (≈ its pick-up rate), a lineage split → never together.",
         fontsize=7.8, color=INK, va="center", linespacing=1.45)
 
-# ---------------- e: the null
-ax = panel(fig, [0.03, 0.035, 0.45, 0.290], "e", "The contamination null: move every second molecule to a random cell",
-           "One capture, two clones (C: own history A, with an inherited second copy B; D: own history X). Each cell keeps its TOP\n"
-           "molecule (its own history). Every second molecule — contaminants AND genuine second copies — is lifted out and dropped\n"
-           "into a cell drawn from ALL cells of the same capture holding that tape (uniformly; sensitivity: ∝ the cell's tape UMIs).\n"
-           "Then the whole descent (c, d) is rerun on the shuffled data. 20 draws × 2 recipient rules.")
-rng = np.random.default_rng(11)
-clones = ["C"] * 7 + ["D"] * 7
-cellpos = [(7 + (i % 7) * 5.6, 58 - (i // 7) * 14) for i in range(len(clones))]
-tops = {i: ("A" if cl == "C" else "X") for i, cl in enumerate(clones)}
-obs_sec = {i: "B" for i, cl in enumerate(clones) if cl == "C" and i not in (2, 5)}   # copy B; cells 2, 5 lost it (dropout)
-obs_sec[2] = "X"                                  # one clone-C cell picked up X (contamination from clone D)
-obs_sec[9] = "A"                                  # one clone-D cell picked up A (contamination from clone C)
-ccol = {"C": BLUE, "D": PURPLE}
+# ---------------------------------------------------------------- toy capture: clone C (panels c, d) + small clone D + other cells E
+FAM.update({"Z": "#8c8b84", "V": "#8c8b84", "Q": "#8c8b84"})
+CELLS = [("C", c) for c in range(1, 21)] + [("D", i) for i in range(1, 5)] + [("E", i) for i in range(1, 37)]
+OWN, SEC = {}, {}
+for g_, i in CELLS:
+    if g_ == "C":
+        OWN[(g_, i)] = TOP[i]; SEC[(g_, i)] = [h for h in HIST[i] if h != TOP[i]]
+    else:
+        OWN[(g_, i)] = "X.Y" if g_ == "D" else ("Z.W" if i <= 12 else "V.U" if i <= 24 else "Q.R"); SEC[(g_, i)] = []
+SEC[("D", 3)] = ["A.C"]                                       # clone-C molecule picked up by a clone-D cell
+for i in (2, 5, 9, 14, 17, 21, 26, 30, 33, 35):              # X contamination reaches the other cells at ~the rate it reaches C
+    SEC[("E", i)].append("X.Y")
+for i, h in ((7, "A.C"), (28, "A.C"), (11, "B.D"), (24, "B.D"), (19, "A.G")):
+    SEC[("E", i)].append(h)
+ABSORBED = {("D", 2): "X.Y"}                                 # landed on a cell whose own molecule IS X.Y: merged, never seen
+POOL = sorted([h for k in CELLS for h in SEC[k]], key=lambda h: ("ABXZVQ".index(h[0]), h))
+RCAP = len(CELLS)
+NTOY = 5000
 
 
-def capture(ax, ox, title, sec):
-    ax.add_patch(FancyBboxPatch((ox, 23), 43, 50, boxstyle="round,pad=0,rounding_size=1.5", fc="white", ec=FAINT, lw=1))
-    ax.text(ox + 1.5, 70.5, title, fontsize=8.5, weight="bold", color=INK, va="top")
-    for i, cl in enumerate(clones):
-        x, y = cellpos[i]
-        x += ox
-        ax.scatter([x], [y], s=900, facecolor="white", edgecolor=ccol[cl], linewidths=1.4,
-                   linestyle="-" if cl == "C" else "--", zorder=3)
-        chip(ax, x - 1.15, y, tops[i], True, size=105, fs=5.6)
-        if i in sec:
-            chip(ax, x + 1.15, y, sec[i], False, size=105, fs=5.6)
-    ax.text(ox + 1.5, 26.5, "solid blue ring = clone C cell; dashed purple = clone D cell\nfilled = top molecule; ring = second molecule",
-            fontsize=6.8, color=MUTED, linespacing=1.3)
+def null_hist(rng):
+    """one null draw: tops stay; every pooled molecule goes to a cell drawn uniformly from all RCAP cells; returns clone C only"""
+    rec = rng.integers(RCAP, size=len(POOL))
+    Hn = {c: [TOP[c]] for c in range(1, 21)}
+    full = {k: [OWN[k]] for k in CELLS}
+    for h, r in zip(POOL, rec):
+        full[CELLS[r]].append(h)
+        if CELLS[r][0] == "C":
+            Hn[CELLS[r][1]].append(h)
+    return Hn, full
 
 
-capture(ax, 3, "observed", obs_sec)
-moved = list(obs_sec.values())
-recips = rng.choice(len(clones), size=len(moved), replace=True)
-null_sec = {}
-for mol, r in zip(moved, recips):
-    while r in null_sec:
-        r = (r + 1) % len(clones)
-    null_sec[int(r)] = mol
-capture(ax, 54, "one null draw", null_sec)
-arrow(ax, 47, 48, 53, 48, col=INK, lw=1.6)
-nD_A_obs = sum(1 for i, s in obs_sec.items() if clones[i] == "D" and s == "A")
-nD_B_null = sum(1 for i, s in null_sec.items() if clones[i] == "D" and s == "B")
-nC_obs = sum(1 for i, s in obs_sec.items() if clones[i] == "C" and s == "B")
-nC_null = sum(1 for i, s in null_sec.items() if clones[i] == "C" and s == "B")
-ax.text(3, 13, f"Clone C cells carrying both A and B: observed {nC_obs} of 7 → this null draw {nC_null} of 7 (clone D cells holding a B: "
-        f"0 → {nD_B_null}).\nThe copy's B molecules are scattered over all clones, so a copy cannot survive the shuffle; "
-        "what remains is the co-occurrence\nthat contamination alone produces.\n"
-        "The pool is EVERY second molecule in the capture (every cell, analysed clone or not), copies included ⇒ the null is at least as\n"
-        "contaminated as reality ⇒ the cut errs high.  ⚠ The 2026-11-10 run moved only analysed cells' molecules (null at 43–99% strength); rerun pending.",
-        fontsize=7.8, color=INK, va="center", linespacing=1.45)
+def all_pairs(Hd):
+    hs = {h for v in Hd.values() for h in v}
+    l1 = sorted({h.split(".")[0] for h in hs})
+    out = list(itertools.combinations(l1, 2))
+    for p_ in l1:
+        out += list(itertools.combinations(sorted({h for h in hs if h.startswith(p_ + ".")}), 2))
+    return out
 
-# ---------------- f: setting the cut (real Mouse3)
+
+rngT = np.random.default_rng(20261110)
+TOYPSI = {(g_, h_): [] for g_, h_, _ in PAIRS}
+F_toy = 0.0
+for b_ in range(NTOY):
+    Hn, _ = null_hist(rngT)
+    for a_, c_ in all_pairs(Hn):
+        st = pair_stats(a_, c_, Hn)
+        if st["scored"]:
+            F_toy += st["pl"] >= CUT_TOY - 1e-12
+            if (a_, c_) in TOYPSI:
+                TOYPSI[(a_, c_)].append(st["pl"])
+F_toy /= NTOY
+obs_pairs = [(a_, c_) for a_, c_ in all_pairs(HIST) if pair_stats(a_, c_)["scored"]]
+obs_above = sum(pair_stats(a_, c_)["pl"] >= CUT_TOY for a_, c_ in obs_pairs)
+
+
+def lam(branch):
+    n = sum(1 for h in POOL if h == branch or h.startswith(branch + "."))
+    return n, 1 - (1 - 1 / RCAP) ** n
+
+
+# ---------------- e: the null, drawn on the toy capture
+ax = panel(fig, R(0.03, 14.5, 0.94, 8.35), "e",
+           "The contamination null (K5d′): every cell keeps its TOP molecule; EVERY second molecule is moved to a random cell of the capture")
+GST = {"C": (BLUE, "-"), "D": (PURPLE, "--"), "E": (GREY, ":")}
+
+
+def cellxy(j, ybase):
+    return 5.0 + (j % 15) * 4.25, ybase - (j // 15) * 7.0
+
+
+def draw_capture(ax, ybox, title, secs, absorbed=None):
+    ax.add_patch(FancyBboxPatch((1.5, ybox), 65, 33, boxstyle="round,pad=0,rounding_size=1.0", fc="white", ec=FAINT, lw=1))
+    ax.text(2.3, ybox + 31.6, title, fontsize=8.6, weight="bold", color=INK, va="top")
+    for j, k in enumerate(CELLS):
+        x, y = cellxy(j, ybox + 24.5)
+        col, ls = GST[k[0]]
+        ax.scatter([x], [y], s=1250, facecolor="white", edgecolor=col, linewidths=1.3, linestyle=ls, zorder=3)
+        mols = [(OWN[k], True)] + [(h, False) for h in secs.get(k, [])]
+        n = len(mols)
+        for q, (h, top) in enumerate(mols):
+            chip(ax, x + (q - (n - 1) / 2) * 0.95, y, h, top, size=80, fs=4.6)
+        if absorbed and k in absorbed:
+            ax.scatter([x + 0.95], [y], s=80, facecolor=FAM["X"], edgecolor="none", alpha=0.25, zorder=4)
+            ax.text(x, y + 2.75, "X merged → unseen", fontsize=5.2, color=RED, ha="center", va="bottom")
+        if k[0] == "C":
+            ax.text(x, y + 2.75, str(k[1]), fontsize=5.0, color=MUTED, ha="center", va="bottom")
+
+
+draw_capture(ax, 54.5, "OBSERVED capture (60 cells, one tape): clone C = cells 1–20 of panel d; clone D = 4 cells (too small to analyse); "
+             "E = 36 cells of other small clones or no ClonalBC", SEC, ABSORBED)
+# the pool
+ax.text(2.3, 51.6, f"POOL = every second molecule in the capture, any clone label, analysed or not: {len(POOL)} molecules",
+        fontsize=8.2, color=INK, weight="bold", va="center")
+for q, h in enumerate(POOL):
+    chip(ax, 4.0 + q * 1.75, 47.6, h, False, size=80, fs=4.6)
+arrow(ax, 64, 54.3, 64, 49.5, col=INK, lw=1.3)
+ax.text(63.3, 52.0, "lift out", fontsize=7, color=INK, va="center", ha="right")
+arrow(ax, 64, 46.0, 64, 41.8, col=INK, lw=1.3)
+ax.text(63.3, 44.0, "drop each into a cell drawn from all 60, any clone (uniform; sensitivity: ∝ tape UMIs)", fontsize=6.6,
+        color=INK, va="center", ha="right")
+# one null draw, chosen to be representative for the copy pair
+for seed in range(1000):                                          # first seed whose copy-pair psi_large is near the null median
+    Hdraw, full = null_hist(np.random.default_rng(seed))
+    st_ = pair_stats("A", "B", Hdraw)
+    if st_["scored"] and abs(st_["pl"] - np.median(TOYPSI[("A", "B")])) < 0.05:
+        break
+null_secs = {k: v[1:] for k, v in full.items()}
+draw_capture(ax, 8.5, "ONE NULL DRAW: same cells, same top molecules; only the open-ring molecules have moved", null_secs)
+ab_obs = pair_stats("A", "B"); ab_null = pair_stats("A", "B", Hdraw)
+ax.text(2.3, 4.4,
+        f"Copy pair (A, B) in clone C, well-captured cells with both: observed {ab_obs['mwc']} of {max(ab_obs['ng'], ab_obs['nh'])} "
+        f"(ψ_large {ab_obs['pl']:.2f}) → this draw {ab_null['mwc']} (ψ_large {ab_null['pl']:.2f}). The B molecules that sat in C's A-cells are "
+        f"now spread over all 60 cells; C gets back about its share (20/60).\nX molecules were spread over the capture already, "
+        f"so moving them changes little: contamination survives the shuffle, a copy does not. Panel f repeats this {NTOY:,} times.",
+        fontsize=7.6, color=INK, va="center", linespacing=1.4)
+# why it is built this way
+why = [("1  Keep every cell's TOP molecule.",
+        "The top is the cell's own history, so the clone's lineage\nskeleton — which branches exist, how many cells sit on\n"
+        "each, which cells are well captured — is identical in both\nworlds. Only the EXTRA molecules are randomised."),
+       ("2  Move EVERY second molecule, copies included.",
+        "We cannot sort copy from contaminant before the test —\nthat is the question. Moving all of them builds a world\n"
+        "where no copy can exist, while keeping the full supply\nof extra molecules, branch by branch."),
+       ("3  Recipient = any cell of the SAME capture & tape.",
+        "Contamination (ambient RNA, missed doublets, barcode\nswaps) happens in the droplet run, blind to lineage —\n"
+        "so the clone label is never used. A tape-z molecule can\nonly ever be read as tape z."),
+       ("4  Rerun the identical descent and scoring.",
+        "The null then pays the same multiple testing (every node\nof every clone × tape) and the same small-count\n"
+        "steps (ψ moves in units of 1/n^wc) as the real data."),
+       ("5  ⚠ Absorption (found 2026-11-10).",
+        "A contaminant identical to the recipient's own molecule\nmerges into it (D cell above) and never reaches the pool:\n"
+        "pool ≈ (1 − s) × contamination in flight, s = share of the\ncapture's cells already carrying it. Small in the mice;\n"
+        "fix proposed: drop molecules only on cells that could show them.")]
+yy = 88
+ax.text(69, 91, "Why the null is built this way", fontsize=9.5, weight="bold", color=INK, va="center")
+for head, body in why:
+    ax.text(69, yy, head, fontsize=8.3, weight="bold", color=(RED if head.startswith("5") else INK), va="top")
+    ax.text(70.5, yy - 3.0, body, fontsize=7.4, color=INK, va="top", linespacing=1.32)
+    yy -= 3.0 + 3.05 * (body.count("\n") + 1) + 2.6
+ax.text(69, 2.0, "solid blue = clone C · dashed purple = clone D · dotted grey = other cells E\n"
+        "filled = top molecule · open ring = second molecule · letter = site-1 insert", fontsize=6.6, color=MUTED, linespacing=1.3)
+
+# ---------------- f: what the shuffle does to each kind of pair (toy Monte Carlo)
+T4 = 23.25
+axp = panel(fig, R(0.03, T4, 0.42, 6.05), "f", f"What the null does to each kind of pair (toy, {NTOY:,} draws)",
+            "Each row: ψ_large of that pair in clone C across null draws in which it is SCORED (bars), against the observed value (◆).\n"
+            "λ_S = 1 − (1 − 1/R)^{N_S} = chance a cell picks up ≥ 1 of the pool's N_S molecules on the smaller branch S (R = 60 cells).")
+axr = fig.add_axes(R(0.155, T4 + 1.25, 0.28, 4.05))
+axp.set_zorder(0); axr.set_zorder(1); axr.patch.set_alpha(0)
+edges = np.round(np.arange(0, 1.0001, 0.05), 2)
+rows = list(PS.keys())
+labs = []
+for i, (g_, h_) in enumerate(rows):
+    base = len(rows) - 1 - i
+    st = PS[(g_, h_)]
+    v = np.array(TOYPSI[(g_, h_)])
+    cnt, _ = np.histogram(v, bins=edges)
+    if cnt.max() > 0:
+        axr.bar(edges[:-1] + 0.025, 0.8 * cnt / cnt.max(), width=0.045, bottom=base, color=GREY, alpha=0.7, lw=0)
+    Sb = h_ if st["nh"] <= st["ng"] else g_
+    nS, lS = lam(Sb)
+    axr.plot([lS, lS], [base, base + 0.88], color=INK, lw=1.0, ls=(0, (2, 1.5)))
+    if st["m"] > 0:
+        axr.scatter([st["pl"]], [base + 0.42], marker="D", s=40, color=INK, zorder=5)
+    else:
+        axr.text(0.01, base + 0.86, "observed: never together", fontsize=6.4, color=INK, va="center")
+    frac = len(v) / NTOY
+    med = f", median {np.median(v):.2f}" if len(v) else ""
+    axr.text(1.0, base + 0.86, f"scored in {100 * frac:.0f}% of draws{med} · S = {Sb.replace('.', '·')}, N_S = {nS}, λ_S = {lS:.2f}",
+             fontsize=6.2, color=MUTED, ha="right", va="center")
+    labs.append(f"({g_.replace('.', '·')}, {h_.replace('.', '·')})\n{story[(g_, h_)]}")
+axr.axvline(CUT_TOY, color=INK, lw=0.9, ls=":")
+axr.text(CUT_TOY + 0.01, -0.25, f"toy cut {CUT_TOY}", fontsize=6.6, color=INK)
+axr.set_yticks([len(rows) - 1 - i + 0.4 for i in range(len(rows))]); axr.set_yticklabels(labs, fontsize=7.0, color=INK)
+axr.set_xlim(0, 1); axr.set_ylim(-0.35, len(rows))
+for sp in ("top", "right", "left"):
+    axr.spines[sp].set_visible(False)
+axr.tick_params(axis="y", length=0); axr.tick_params(axis="x", labelsize=7, colors=MUTED)
+axr.set_xlabel("ψ_large", fontsize=7.8, color=INK)
+axp.text(1.5, 3.3, f"Reading: the copy falls from {PS[('A', 'B')]['pl']:.2f} to about λ_B (it keeps only C's share of its own B molecules); "
+         "contamination pairs stay near λ_X;\nthe lineage split, never together in reality, picks up λ as well. "
+         f"Toy F({CUT_TOY}) = {F_toy:.3f} scored null pairs per draw in clone C above the cut, vs {obs_above} observed (the copy).",
+         fontsize=6.9, color=INK, va="center", linespacing=1.4)
+
+# ---------------- g: setting the cut (real Mouse3, first run)
 d = json.load(open(os.path.join(RES, "k5d_Mouse3.json")))
-axf = fig.add_axes([0.53, 0.075, 0.24, 0.205])
-axp = panel(fig, [0.505, 0.035, 0.285, 0.290], "f", "Set the cut (real data: Mouse3, first run)",
+axp = panel(fig, R(0.47, T4, 0.29, 6.05), "g", "Set the cut (real data: Mouse3, FIRST run)",
             "Count pairs with ψ_large ≥ c, observed vs null. F(c) = null count averaged over the\n"
             "20 draws = expected contamination-only pairs above c. c* = first c with F(c) ≤ 1.\n"
-            "⚠ This run's null was diluted (~54% strength in Mouse3); the curves will move.")
+            "⚠ This run's pool held only analysed cells' molecules (~54% strength in Mouse3).")
+axf = fig.add_axes(R(0.50, T4 + 1.35, 0.245, 3.95))
 axp.set_zorder(0); axf.set_zorder(1); axf.patch.set_alpha(0)
 g = np.array(d["grid"]); obs = np.array(d["observed_ge"], float); Fu, FU = np.array(d["F_uniform"]), np.array(d["F_U"])
 nz = lambda v: np.where(v > 0, v, np.nan)
@@ -324,27 +469,29 @@ axf.text(0.97, 1.15, "budget: 1 false pair", fontsize=7, color=MUTED, ha="right"
 for t in d["K4_psi_large"]:
     axf.plot([t, t], [0.03, 0.05], color=RED, lw=0.9)
 axf.set_yscale("log"); axf.set_xlim(0, 1); axf.set_ylim(0.03, 400)
-for s in ("top", "right"):
-    axf.spines[s].set_visible(False)
+for sp in ("top", "right"):
+    axf.spines[sp].set_visible(False)
 axf.tick_params(labelsize=7.5, colors=MUTED)
 axf.set_xlabel("ψ_large threshold c", fontsize=8, color=INK); axf.set_ylabel("pairs with ψ_large ≥ c", fontsize=8, color=INK)
 axf.legend(fontsize=6.8, frameon=False, loc="lower left")
-axf.text(0.02, 0.06, "", transform=axf.transAxes)
 
-# ---------------- g: decision
-ax = panel(fig, [0.81, 0.035, 0.16, 0.290], "g", "Use the calls")
+# ---------------- h: decision
+ax = panel(fig, R(0.78, T4, 0.19, 6.05), "h", "Use the calls")
 txt = ("c_apply = max(c*, c*_U)\n(the stricter of the two nulls)\n\n"
        "CALL a scored pair a copy\niff ψ_large ≥ c_apply.\n\n"
-       f"Mouse3: {d['observed_called']} of {d['observed_scored']}\nscored pairs; all {d['K4_forks']} K4\n"
-       "copy forks (red ticks)\nabove the cut.\n\n"
-       "Next (K5b, not yet run):\nin that clone × tape keep the\nbetter-covered branch and\nblacklist the other's molecules\n"
-       "⇒ each cell reports ONE\nconsistent copy.\n\n"
-       f"Toy (panel d): keep A\n({len(carriers('A'))} cells), blacklist B\n({len(carriers('B'))} cells).")
-ax.text(6, 88, txt, fontsize=8.2, color=INK, va="top", linespacing=1.4)
+       f"Mouse3 (first run): {d['observed_called']} of\n{d['observed_scored']} scored pairs; all {d['K4_forks']} K4\n"
+       "copy forks (red ticks) above\nthe cut. Suspended until the\nfull-pool rerun (K5d′).\n\n"
+       "Next (K5b, not yet run): in that\nclone × tape keep the better-\ncovered branch, blacklist the\nother's molecules ⇒ each cell\n"
+       "reports ONE consistent copy.\n\n"
+       f"Toy (panel d): keep A ({len(carriers('A'))} cells),\nblacklist B ({len(carriers('B'))} cells).")
+ax.text(6, 88, txt, fontsize=8.0, color=INK, va="top", linespacing=1.38)
 
 fig.savefig(FIG, dpi=170, facecolor=SURF)
 print("wrote", os.path.abspath(FIG))
-for (g_, h_), s in PS.items():
-    print(g_, h_, s)
-print({k: (len(carriers(k)), len(carriers(k) - LOWU)) for k in ["A", "B", "X", "A.C", "A.G", "B.D", "X.Y"]})
-print("obs C both", nC_obs, "null", nC_null)
+for (g_, h_), st in PS.items():
+    v = TOYPSI[(g_, h_)]
+    print(g_, h_, {k: (round(x, 3) if isinstance(x, float) else x) for k, x in st.items()},
+          "null scored %.3f median %s" % (len(v) / NTOY, np.median(v) if v else None))
+print("pool", len(POOL), {b: lam(b) for b in ["A", "B", "X", "A.C", "A.G"]})
+print("F_toy", F_toy, "obs above", obs_above, "obs pairs", obs_pairs)
+print("draw AB", ab_null)
