@@ -1735,6 +1735,68 @@ Corrected-null max ψ_large vs the K4 copy forks' min ψ_large (observed pairs u
 - ⚠ Initial's null yields very few scorable pairs (uniform contamination rarely gives ≥ 3 co-occurring cells), so its tail needs
   many shuffles to estimate.
 
+### PROPOSAL (2026-11-10): K5d — a ψ_large cut set by the contamination null (Justin chose this over K5c″)
+**Question.** At what ψ_large does K5b start blacklisting a sibling pair as a copy, with the cut read off a null instead of eyeballed?
+- What it changes: the eyeballed 0.5 is confirmed if c* lands near the K4 minimum (0.50–0.64). If c* lands low, Initial's call set
+  grows from 1,357 pairs (ψ_large ≥ 0.5) toward 3,059 (all scored). Initial is the day-10 point of the S₂ / S₃ refit.
+
+**Math.** Every definition below is unchanged from K5a′.
+- **Unit:** sibling branches g, h under one parent prefix at level k, within clone C on tape z.
+- **Well-captured cell:** U_cz ≥ 10 UMIs on the tape's kept molecules.
+- n_g^wc = well-captured cells with ≥ 1 molecule on g; m^wc = well-captured cells with molecules on both.
+- **ψ_large = m^wc / max(n_g^wc, n_h^wc)**, a share in [0, 1]. A value of 1 means every cell on the larger branch also carries the smaller.
+- **Scored** iff min(n^wc) ≥ 5 and m ≥ 3 (m counted over all cells).
+- **Null world b = 1..B, B = 20:** each non-top molecule (rank ≥ 1 in its cell × tape) is moved to a cell drawn uniformly, with
+  replacement, from all evaluable cells of its capture on that tape. Top molecules stay put. Then the descent and ψ_large are rerun.
+- **F(c) = (1/B) Σ_b #{scored null pairs with ψ_large ≥ c}**, in pairs per arm: the expected number of contamination-only pairs
+  above c.
+- **c* = the smallest c on {0.05, 0.10, …, 0.95} with F(c) ≤ 1.** This is an absolute budget of one false pair per arm, as K5c had.
+- **Call** a pair iff it is scored and ψ_large ≥ c_apply = max(c*, c*_U); c*_U is defined below.
+- **Assumption:** a contamination molecule lands in a cell independently of the cell's clone (ambient; heterotypic doublets are
+  already removed by f′).
+- The null's non-top pool also contains copies' second molecules, so it over-states contamination and c* errs HIGH (conservative).
+
+**What could make it wrong.**
+- **Defeated:** uniform ambient contamination at any intensity, including leakage from dominant clones (Subclone's K5a failure).
+- **Sensitivity:** recipients drawn ∝ U_c, since a better-captured cell captures more ambient too. This gives c*_U, and the applied
+  cut is the larger of the two.
+- **NOT defeated:** co-occurrence that is clone-structured but not a copy:
+  - homotypic doublets (two subclades of one clone, invisible to f′);
+  - recurrent within-cell artefact molecules.
+- **Bound for the homotypic doublets:** predicted ψ_hd = h_C · n_S / n_C per called pair.
+  - h_C = d_cap · w_C is the same-clone doublet rate. d_cap = H_cap / (1 − Σ_j w_j²), where H_cap is the share of the capture
+    removed as doublets and w are the clone shares in the capture (as in src/37).
+  - n_S / n_C is the share of the clone carrying the smaller branch.
+  - A call with ψ_large < 3 ψ_hd is flagged.
+- **The artefact molecules are unbounded.**
+- ⚠ **Initial:** the one uniform draw gave 3 scored null pairs (max 0.27) vs 3,059 observed, so c* probably lands ≤ 0.3.
+  - That would show the continuum is not uniform contamination. It would NOT show it is copies; it hands the question to the
+    unbounded confound.
+  - Pre-stated: K5b then runs Initial at both c_apply and 0.5 and reports the difference.
+- **Out of scope:** too-small pairs (m ≥ 1 but unscorable; Initial 37,202) are neither called nor cleared.
+- **Abandon if:**
+  - any arm has < 80% of its K4 high-band forks at ψ_large ≥ c_apply; or
+  - c* from draws 1–10 and c* from draws 11–20 differ by > 0.10 in any arm (the tail is not estimable at B = 20).
+
+**Output.** `results/k5d_<arm>.json` and `figures/q0_k5d_nullcut.png`. Mock (placeholder numbers):
+```
+arm       null scored   c*    F(c*)    c* draws     c*_U   c_apply   observed scored ≥ c_apply   K4 forks ≥ c_apply   flagged ψ_large < 3ψ_hd
+          pairs / draw  (ψ)   (pairs)  1–10/11–20   (ψ)    (ψ)       (pairs / scored, %)         (n / N)              (pairs)
+Initial          3.1    0.15   0.40    0.15/0.15    0.20   0.20      2,600 / 3,059 (85%)         82 / 82              12
+Subclone       5,480    0.45   0.85    0.45/0.45    0.50   0.50        170 / 4,271 (4%)          12 / 12               0
+Mouse1/2/3      ...
+```
+- **Figure:** one panel per arm. x = ψ_large threshold c, 0–1 in steps of 0.05; y = pairs with ψ_large ≥ c on a log scale.
+  - Observed (black); F(c) (grey line, band = min–max over the 20 draws); F_U(c) (dashed).
+  - A vertical line at c_apply; the K4 forks' ψ_large as ticks along the x axis.
+- **Reading rule:** observed(c) = F(c) means nothing beyond contamination above c.
+  - c_apply ≈ 0.5: the eyeballed cut stands.
+  - c_apply ≤ 0.3: the blacklist grows (expected in Initial).
+  - **Decisive:** observed ≥ c_apply is ≥ 20× F(c*), K4 ≥ 80%, and the two halves of the draws give c* within 0.05.
+  - **Marginal:** the halves differ by 0.10, or c*_U − c* > 0.10.
+- **Cost:** new src/38, which imports src/35's descent; 20 null draws per arm; about 10 min (mice) to about 1.5 h (Initial,
+  Subclone); memory as K5a.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

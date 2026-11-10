@@ -104,8 +104,8 @@ Opened 2026-11-03.
   tails were inflated, and K5a′'s "no clean gap" is withdrawn as stated. Positive control 15/15, fit check 0.89–1.03, 153 calls (θ̂ 0.9).
   ⚠ **K5c′ ABANDONED by rule:** shuffled calls 4 / 31 / 34 (mice), Mouse1 positive control 76%. Cause: an ASYMMETRIC null (contamination BY S modelled,
   contamination WITH L ignored). Initial/Subclone jobs cancelled. ✅ **K5a′ redrawn with the corrected uniform reference:** null max ψ_large
-  0.27–0.46, none ≥ 0.5, vs K4 forks ≥ 0.50–0.64 ⇒ a clean gap in every arm (supersedes "no clean gap"). NEXT (Justin): symmetric-null K5c″
-  or a null-calibrated ψ_large cut.
+  0.27–0.46, none ≥ 0.5, vs K4 forks ≥ 0.50–0.64 ⇒ a clean gap in every arm (supersedes "no clean gap"). Justin chose the null-calibrated cut.
+  ⏳ **K5d proposed (2026-11-10):** c* = smallest ψ_large with ≤ 1 expected null pair per arm (B = 20 uniform draws; U-weighted sensitivity). Awaiting go.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
