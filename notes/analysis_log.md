@@ -2515,3 +2515,4 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
   - The K5a′ shuffle redrawn with the uniform reference: null max ψ_large 0.27–0.46, none ≥ 0.5, vs K4 copy forks ≥ 0.50 ⇒ a clean
     gap in all arms.
 - **2026-11-10: K5d proposed.** ψ_large cut set by the uniform contamination null (≤ 1 expected false pair per arm, B = 20). Awaiting go.
+- **K5d mice run (2026-11-10):** cut 0.50 / 0.55 / 0.45; the eyeballed 0.5 survives (calls 0 / −8 / +1); K4 100%; Initial/Subclone running.

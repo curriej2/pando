@@ -105,7 +105,10 @@ Opened 2026-11-03.
   ⚠ **K5c′ ABANDONED by rule:** shuffled calls 4 / 31 / 34 (mice), Mouse1 positive control 76%. Cause: an ASYMMETRIC null (contamination BY S modelled,
   contamination WITH L ignored). Initial/Subclone jobs cancelled. ✅ **K5a′ redrawn with the corrected uniform reference:** null max ψ_large
   0.27–0.46, none ≥ 0.5, vs K4 forks ≥ 0.50–0.64 ⇒ a clean gap in every arm (supersedes "no clean gap"). Justin chose the null-calibrated cut.
-  ⏳ **K5d proposed (2026-11-10):** c* = smallest ψ_large with ≤ 1 expected null pair per arm (B = 20 uniform draws; U-weighted sensitivity). Awaiting go.
+  ⏳ **K5d proposed (2026-11-10):** c* = smallest ψ_large with ≤ 1 expected null pair per arm (B = 20 uniform draws; U-weighted sensitivity).
+  ✅ **K5d mice (approved + run 2026-11-10; `src/38`, `src/39` → `figures/q0_k5d_nullcut.png`):** c_apply 0.50 / 0.55 / 0.45 (Mouse1/2/3), set by the
+  UMI-weighted null each time; called 312 / 105 / 89 (by eye 312 / 113 / 88); K4 100%; split halves identical; 0 doublet flags. Decisive, but
+  c*_U − c* = 0.10 sits on the marginal line in Mouse2/3. ⏳ Initial / Subclone running.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

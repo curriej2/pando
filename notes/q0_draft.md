@@ -1797,6 +1797,27 @@ Mouse1/2/3      ...
 - **Cost:** new src/38, which imports src/35's descent; 20 null draws per arm; about 10 min (mice) to about 1.5 h (Initial,
   Subclone); memory as K5a.
 
+#### K5d — RESULT, mice (approved 2026-11-10; `src/38_k5d_nullcut.py`, `src/39_k5d_fig.py` → `figures/q0_k5d_nullcut.png`)
+No abandon rule hit. K4 forks above the applied cut: 62 / 62, 19 / 19, 15 / 15. c* from draws 1–10 and from 11–20 are identical in all three mice.
+```
+arm      null pairs/draw     c*     c*_U   c_apply   called / scored    by eye (≥ 0.5)   K4 min ψ_large   flagged ψ_hd
+         (uniform / UMI)    (ψ)    (ψ)    (ψ)       (pairs, %)         (pairs)          (ψ)              (pairs)
+Mouse1      321 / 414       0.45   0.50   0.50      312 / 531 (59%)    312              0.60              0
+Mouse2      346 / 424       0.45   0.55   0.55      105 / 355 (30%)    113              0.58              0
+Mouse3       67 /  80       0.35   0.45   0.45       89 / 115 (77%)     88              0.62              0
+```
+- **Decisive by the pre-set rule.** Observed above c* is 503× / 575× / 140× the uniform null's expectation F(c*) (rule ≥ 20×).
+- ⚠ **Marginal criterion at its edge:** c*_U − c* = 0.05 / **0.10 / 0.10**. The rule says marginal if > 0.10, so these are not
+  marginal, but they sit on the line. The UMI-weighted null, not the uniform one, sets the cut in every mouse.
+- **The eyeballed 0.5 survives in the mice.** Calls change by 0 / −8 / +1 pairs.
+  - Mouse2: the UMI-weighted null expects 2.75 contamination-only pairs at ψ_large ≥ 0.5, so 0.5 would have spent ~2.75× the budget
+    there. Hence 0.55, which drops 8 pairs.
+- ⚠ **Thin margin above the positive control in Mouse2:** the lowest K4 fork sits at 0.585, 0.035 above c_apply = 0.55.
+- **Same-clone doublet bound:** largest ψ_hd among called pairs is 0.0014–0.0040, against calls ≥ 0.45 ⇒ doublets cannot produce
+  these calls (0 flagged).
+- Calls are mostly site-1 splits (271 / 94 / 80 of 312 / 105 / 89).
+- Initial and Subclone are still running.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
