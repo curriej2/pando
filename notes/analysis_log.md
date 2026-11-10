@@ -2516,3 +2516,4 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
     gap in all arms.
 - **2026-11-10: K5d proposed.** ψ_large cut set by the uniform contamination null (≤ 1 expected false pair per arm, B = 20). Awaiting go.
 - **K5d mice run (2026-11-10):** cut 0.50 / 0.55 / 0.45; the eyeballed 0.5 survives (calls 0 / −8 / +1); K4 100%; Initial/Subclone running.
+- ⚠⚠ **K5d stopped (2026-11-10):** the null was diluted (only analysed cells' molecules moved; strength 0.43–0.99). Mouse cuts and K5a′ 'clean gap' suspended; K5d′ proposed. Method schematic built (`src/40`).

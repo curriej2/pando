@@ -108,7 +108,9 @@ Opened 2026-11-03.
   ⏳ **K5d proposed (2026-11-10):** c* = smallest ψ_large with ≤ 1 expected null pair per arm (B = 20 uniform draws; U-weighted sensitivity).
   ✅ **K5d mice (approved + run 2026-11-10; `src/38`, `src/39` → `figures/q0_k5d_nullcut.png`):** c_apply 0.50 / 0.55 / 0.45 (Mouse1/2/3), set by the
   UMI-weighted null each time; called 312 / 105 / 89 (by eye 312 / 113 / 88); K4 100%; split halves identical; 0 doublet flags. Decisive, but
-  c*_U − c* = 0.10 sits on the marginal line in Mouse2/3. ⏳ Initial / Subclone running.
+  c*_U − c* = 0.10 sits on the marginal line in Mouse2/3.
+  ⚠⚠ **K5d STOPPED:** the null moved only analysed cells' second molecules (strength 0.43 / 0.52 / 0.54 / 0.83 / 0.99 of a full-capture pool, Initial/M1/M3/M2/Subclone)
+  ⇒ the mouse cuts, Initial's run, and K5a′'s "clean gap" are suspended. ⏳ K5d′ (full-capture pool) proposed. Teaching schematic `src/40` → `figures/q0_k5_method_schematic.png`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

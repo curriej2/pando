@@ -299,15 +299,17 @@ nC_null = sum(1 for i, s in null_sec.items() if clones[i] == "C" and s == "B")
 ax.text(3, 13, f"Clone C cells carrying both A and B: observed {nC_obs} of 7 → this null draw {nC_null} of 7 (clone D cells holding a B: "
         f"0 → {nD_B_null}).\nThe copy's B molecules are scattered over all clones, so a copy cannot survive the shuffle; "
         "what remains is the co-occurrence\nthat contamination alone produces.\n"
-        "Because the moved pool includes the copies' own molecules, the null is MORE contaminated than reality ⇒ the cut errs high.",
+        "The pool is EVERY second molecule in the capture (every cell, analysed clone or not), copies included ⇒ the null is at least as\n"
+        "contaminated as reality ⇒ the cut errs high.  ⚠ The 2026-11-10 run moved only analysed cells' molecules (null at 43–99% strength); rerun pending.",
         fontsize=7.8, color=INK, va="center", linespacing=1.45)
 
 # ---------------- f: setting the cut (real Mouse3)
 d = json.load(open(os.path.join(RES, "k5d_Mouse3.json")))
 axf = fig.add_axes([0.53, 0.075, 0.24, 0.205])
-axp = panel(fig, [0.505, 0.035, 0.285, 0.290], "f", "Set the cut (real data: Mouse3)",
+axp = panel(fig, [0.505, 0.035, 0.285, 0.290], "f", "Set the cut (real data: Mouse3, first run)",
             "Count pairs with ψ_large ≥ c, observed vs null. F(c) = null count averaged over the\n"
-            "20 draws = expected contamination-only pairs above c. c* = first c with F(c) ≤ 1.")
+            "20 draws = expected contamination-only pairs above c. c* = first c with F(c) ≤ 1.\n"
+            "⚠ This run's null was diluted (~54% strength in Mouse3); the curves will move.")
 axp.set_zorder(0); axf.set_zorder(1); axf.patch.set_alpha(0)
 g = np.array(d["grid"]); obs = np.array(d["observed_ge"], float); Fu, FU = np.array(d["F_uniform"]), np.array(d["F_U"])
 nz = lambda v: np.where(v > 0, v, np.nan)

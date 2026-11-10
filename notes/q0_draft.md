@@ -1818,6 +1818,36 @@ Mouse3       67 /  80       0.35   0.45   0.45       89 / 115 (77%)     88      
 - Calls are mostly site-1 splits (271 / 94 / 80 of 312 / 105 / 89).
 - Initial and Subclone are still running.
 
+#### ⚠⚠ K5d STOPPED (2026-11-10): the null I ran is DILUTED and does not match the approved spec
+Found while drawing the method schematic (`src/40` → `figures/q0_k5_method_schematic.png`); checked with `src/38b_k5d_dilution_probe.py`, one
+uniform draw per arm.
+- **The approved spec:** each non-top molecule is moved to a random evaluable cell of its capture × tape.
+- **What `src/38` (inheriting `src/35`) did:** it moved ONLY the second molecules of cells in ANALYSED clone × tapes (n_C ≥ 20). Molecules that landed on
+  cells outside them (small clones, unassigned cells) dropped out of the descent.
+- **Null strength in analysed cells, relative to a full-capture pool** = (moved × retained ÷ analysed share of entries) ÷ all second molecules:
+
+  | arm | analysed share of entries | moved molecules retained in analysed cells | null strength |
+  |---|---|---|---|
+  | Initial | 0.40 | 0.44 | **0.43** |
+  | Mouse1 | 0.46 | 0.46 | **0.52** |
+  | Mouse3 | 0.41 | 0.49 | **0.54** |
+  | Mouse2 | 0.66 | 0.78 | 0.83 |
+  | Subclone | 0.98 | 0.98 | 0.99 |
+
+- ⇒ **Withdrawn:** "the null over-states contamination ⇒ c* errs high" (proposal; schematic panel e). With roughly half the contamination
+  intensity in Initial, Mouse1 and Mouse3, the direction is unknown.
+- **Numbers affected (no observed number moves):**
+  - K5d mouse cuts 0.50 / 0.55 / 0.45 and "the eyeballed 0.5 survives": suspended.
+  - Initial's K5d run (finished; recorded, NOT interpreted): null 5.8 scored pairs per draw, c* 0.30, c*_U 0.35, 2,008 calls vs 1,357 at 0.5,
+    K4 82 / 82.
+  - ⚠ Initial's near-empty null (3–6 scored pairs per draw) may be largely this dilution.
+  - The K5a′ redraw's "clean gap in every arm" (null max 0.27–0.46) used the same code ⇒ suspended.
+  - Subclone was cancelled mid-run (its null was ~full strength, but it gets rerun with the rest).
+- **Fix proposed (K5d′):** the pool = every rank ≥ 1 molecule of every evaluable non-doublet cell in the capture × tape (all clones, small ones and
+  unassigned included). Recipients are all evaluable cells, as before. Only molecules landing in analysed clone × tapes enter the descent, and
+  analysed cells' top molecules stay. Everything else is as approved. The pool then holds every observed second molecule, copies included ⇒ at
+  least the real contamination.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
