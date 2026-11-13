@@ -134,6 +134,8 @@ Opened 2026-11-03.
   ⚠ τ moves Subclone/M2 missingness (1.31 → 0.84%, 0.64 → 0.44%) — corrects "τ inert". ⚠⚠ Subclone 1,270 suspect conflicts, ≤ 0.69% of entries of its
   1.08% missing added (possible false subclade deletion, row A9). ⚠ Blind-spot depth-matched control invalid; upper bound 0.03–0.20% of entries.
   Figs `q0_k6a_score_hist.png`, `q0_k6b_grid.png`.
+  ⏳ **K6-S proposed 2026-11-13:** semi-synthetic truth — transplanted copies (tape z′ relabelled as z, thinned ν) for sensitivity; merged distinct clones
+  (relatedness-guarded, natural between-clone traffic) for false conflicts; picks the setting; tests Subclone's suspects. `notes/q0_draft.md`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

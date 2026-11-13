@@ -2016,6 +2016,52 @@ Figures `figures/q0_k6a_score_hist.png`, `figures/q0_k6b_grid.png` (`src/44`).
   and measure, per (τ, w_min), copies caught vs genuine splits wrongly dropped; this picks the setting. (2) Decompose Subclone's suspect
   conflicts (leakage vs low-co-detection copies) before any Subclone table is written.
 
+### PROPOSAL (2026-11-13): K6-S — a semi-synthetic ground truth to validate K6 and choose (tie, τ, w_min)
+**Question.** On real clones with KNOWN injected copies and KNOWN distinct lineages, which K6 setting catches copies while leaving genuine
+splits intact, and is Subclone's suspect-conflict excess what natural cross-contamination produces? A setting that passes ⇒ it writes the
+edit table; none passes in an arm ⇒ that arm needs an extra rule, not a setting; Subclone's suspects matching the injected false-conflict
+rate ⇒ they are leakage-driven deletions and must be repaired before Subclone is used.
+
+**Design (algorithm unchanged; only its input is altered).**
+- *Test C — transplanted copies (sensitivity).* For a clone C and two of its tapes z ≠ z′, relabel every kept molecule of z′ in C's cells as z
+  (fresh molecule ids), then run K6 on C × z. The transplant is a real separately-integrated, separately-expressed, heritable record ⇒ a
+  realistic second copy: its own Λ_pre prefix, subclade splits, UMI counts and per-cell capture. Thinning ν ∈ {1, 0.5, 0.25} (each cell's
+  transplanted molecules kept with probability ν) spans co-detection down into the known blind range (≲ 2τ). Truth: two sources.
+  **Caught** ⇔ at the node where host and transplant first diverge, the selected set holds branches of ONE source only; report which source won.
+- *Test G — merged distinct lineages (false conflicts).* Pool two clones A, B on one tape z, using only cells in captures they share (so the
+  natural ambient/doublet traffic between them is present, not simulated). Truth: two genuine lineages ⇒ any conflict between an A-branch and
+  a B-branch (each ≥ 90% owned by its clone) at their first divergent node is **false**. Relatedness guard (Step 1D lesson): keep pairs whose
+  site-1 consensus agrees on ≤ 10% of commonly captured tapes (chance ≈ q = 0.017; relatives agree on most).
+- Sampling per arm (seeded): ≤ 2,000 (C, z, z′) triples and ≤ 500 (A, B) pairs × their common tapes, stratified over node size
+  (2–4, 5–9, 10–19, 20–99, ≥ 100 cells) so Subclone-sized nodes are represented. All 24 settings on each.
+
+**Math.** Per setting s and arm: sensitivity Se_s(ν, size) = caught / injected (no-effect 0, ideal 1); false-conflict rate FC_s(size) = merged
+pairs with ≥ 1 cross-lineage conflict / merged pairs (ideal 0); entry costs = share of the synthetic clone's entries made missing that belong to a
+genuine branch (Test G) and share still reporting the losing source (Test C). Realism: achieved co-detection φ = cells with both sources /
+cells with either, and flip rate r (as K4), both at ν = 1.
+
+**What could make it wrong.** Defeated: the missing ground truth (truth is known by construction); unrealistic contamination (Test G keeps the
+real between-clone traffic). NOT defeated: (i) transplanted z′ may be expressed less like a same-TargetBC copy than real copies are ⇒ realism
+check; (ii) between-clone ambient may be weaker than between sibling SUBCLADES of one clone (same organ niche, homotypic doublets) ⇒ FC is a
+lower bound for within-clone splits; (iii) the relatedness guard may leave residual relatives ⇒ FC biased up. **Abandon** (re-propose, do not
+reinterpret) if at ν = 1 achieved r falls outside 0.25–0.55 or median φ outside 0.3–0.7 (K4: r 0.36–0.45, φ̂ 0.45–0.51), or < 50 guarded pairs
+in an arm.
+
+**Output.** `src/45_k6_synth.py <arm>` (reuses `src/43` unchanged; Mouse3 first as smoke test) → `results/k6s_<arm>.json`; `src/46_k6s_figs.py`.
+```
+Realism (per arm):   arm  transplants  median φ (ν=1)  median r (ν=1)   K4 φ̂ / r      guarded pairs
+                     M3      1,200          0.48            0.41        0.47 / 0.40       310
+Per setting (24 rows per arm; placeholder):
+tie  τ     w_min  Se ν=1 / 0.5 / 0.25   FC small (<20) / large (≥20) nodes   genuine entries made missing   losing source still reported
+½    0.10  2      0.99 / 0.93 / 0.71    0.4% / 2.1%                          0.02%                          0.01%
+```
+Figure: per arm, Se (ν = 1) vs FC, one point per setting (colour = tie, marker = w_min, τ labelled); second panel Se vs achieved φ.
+**Reading rule.** Choose, among settings with FC ≤ 1% at every node size in every arm, the one with the highest minimum Se(ν = 1); ties → fewer
+genuine entries made missing. **Decisive:** that setting has Se(ν = 1) ≥ 0.95 in all arms. **Marginal:** 0.80–0.95, or FC ≤ 1% only in some arms
+(report arm-specific). No setting reaches FC ≤ 1% in an arm ⇒ that arm needs a contamination-aware rule (new proposal). Subclone: compare
+FC at its node sizes with its observed suspect-conflict rate — comparable ⇒ suspects are leakage-driven; far lower ⇒ they are something else.
+**Cost:** input as `src/43` (≤ 6.5 min, ≤ 14 GB) plus ~2,500 small re-runs of the per-clone tree per arm (estimated minutes); `-p cpu`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
