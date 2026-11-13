@@ -2071,6 +2071,15 @@ FC at its node sizes with its observed suspect-conflict rate — comparable ⇒ 
 - Test G: stratify by (smaller, larger) branch size within the shared captures. The contamination a cell receives from a lineage scales with
   that lineage's abundance in the capture (ambient and doublet partners are capture-wide), whether it is an unrelated clone or a sibling
   subclade ⇒ caveat (ii) reduces to abundance matching; homotypic-doublet excess within a clone remains the unmatched part.
+- ⚠⚠ **Ownership guard REPLACED (Justin caught it, 2026-11-13).** "Branch ≥ 90% owned by one clone" censors the very scenario Test G tests:
+  contamination erodes branch purity (presence-based: A 10 cells + 10 contaminated B cells ⇒ X-branch 50% A ⇒ excluded). Counting cells by
+  majority molecule fixes that example but still fails when stray X lands in B cells whose own Y was not captured (X is then their majority;
+  2% of 1,000 B cells ⇒ X 33% A-owned ⇒ excluded) — the small-A / large-B case that matters most. **New rule:** each clone's symbol at a node
+  = its DOMINANT symbol (majority molecule in the most of that clone's cells), decided from that clone's cells alone BEFORE pooling; score
+  (A's symbol, B's symbol) after pooling with NO purity requirement; skip a level only on a chance collision (identical dominant insert),
+  scoring the first site where the dominant sequences differ; stratify by true clone sizes in the shared captures, not pooled branch sizes.
+- ⭐ Proposed addition (needs go): Test G measures the blind spot directly — share of B cells whose REPORTED sequence is A's symbol (stray
+  molecule winning where the own one is missing), with known truth and built-in abundance matching; replaces the failed depth-matched control.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
