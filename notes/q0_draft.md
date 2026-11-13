@@ -1864,6 +1864,79 @@ uniform draw per arm.
   kind (copy 0.79 → median 0.30 when scored ≈ ψ·w_C with w_C = 1/3; contamination pairs ~0.29–0.31 → median 0.38 when scored; the split, never
   together, picks up the same rate). Toy numbers only.
 
+### DESIGN (Justin, 2026-11-10 → 11-12): K6 — the mutually-exclusive-set (MES) rule replaces K5d
+Justin judged K5d (ψ_large + capture null, now needing an absorption repair) too complex and not robust enough. His algorithm, refined in
+discussion: genomic copies trade UMI wins inside a cell (K4: flip rate r = 0.36–0.45); contamination almost never out-competes a cell's own
+molecule (K4 leakage r ≈ 0.03). So test, per pair of sibling symbols, how often one is at least as strong as the other, and keep a set of
+symbols that are pairwise mutually exclusive. Decisions:
+- MEP = mutually exclusive pair (Justin's term; "MAP" was a typo). MES = a CLIQUE of the MEP graph (not a cycle: a cycle can contain two
+  copies; counterexample A↔B↔C↔D↔A with copies A, C).
+- Unit = clone × tape × parent node, not tape arm-wide: a site-1 symbol recurs in many clones (1/q ≈ 57), so pooling dilutes copies and drops
+  other clones' genuine writes. ClonalBC only groups cells into trees.
+- U = SUM of UMIs over the cell's kept sequences in the branch. Prefix rule keeps the deeper. A cell holding two sequences of the selected MES
+  reports its UMI majority (exact tie → deeper: proposed, not yet confirmed).
+- Ties searched (">", "½", "≥"); τ start 0.10, grid; w_min start 2, try 3; untested directions = exclusive.
+- Subclade-dominant copy (inherited switch of which copy wins, below shared site-1 history): misleads one tape locally; judged minor
+  (Justin: most such cases are caught as non-MEPs); flagged only.
+- Selection computed on the CONFLICT graph (complement of the MEP graph), each connected piece solved EXACTLY (never by pairwise duels or
+  greedy picks — a star centre beats each leaf but loses to the leaves together). Equivalent to the max-weight clique; Justin asked for a
+  clique-search implementation as a cross-check.
+- ⚠ Correction to my own worked example (Justin caught it): a copy edited before the founder is clone-wide and conflicts with EVERY copy-1
+  symbol (a star), not with one. Separate-pair pieces arise only when both copies were empty at the founder. With Λ_pre ≈ 1.21 edits/tape,
+  stars may be the common site-1 shape; the complement's speed advantage is then small, the equivalence unaffected.
+
+### PROPOSAL (2026-11-12): K6 — run the MES rule over a parameter grid, with a clique-search cross-check
+**Question.** Is there a region of (tie rule, τ, w_min) where the MES rule catches every K4 copy fork and its calls are stable? Yes ⇒ it
+becomes the copy filter for the edit table (K5d retired) and one setting is chosen for writing tables (next step); no ⇒ it needs a
+ground truth (semi-synthetic injected copies) before use.
+
+**Math.** Clone C (ClonalBC), tape z, level k = 1..6, parent P = inserts at sites 1..k−1. Cells = non-doublet (f′ < 0.3) cells of C.
+Kept sequences = molecule rule as `src/28` (parse-clean, edited, n_UMI ≥ 2, UMI ownership ω ≥ 0.95, prefix rule, variant collapse — kept
+unless vetoed).
+- U_{A,c} = Σ UMIs of cell c's kept sequences under P with insert A at site k (UMIs). n_A = cells with U_{A,c} > 0 (cells).
+- w_{B|A} = Σ_{c: U_{A,c}>0} ( [U_{B,c} > U_{A,c}] + h·[U_{B,c} = U_{A,c}] ), h = 0 (">"), ½ ("½"), 1 ("≥"). p_{B|A} = w_{B|A}/n_A ∈ [0, 1]:
+  share of A's cells where B is at least as strong.
+- Direction A→B conflicts iff w_{B|A} ≥ w_min AND p_{B|A} > τ. MEP iff neither direction conflicts. Pair score s = max(p_{B|A}, p_{A|B}).
+- MES = clique of the MEP graph; choose S* = argmax Σ_{i∈S} n_i (cells, additive). Sequences under P with insert ∉ S* are dropped; recurse
+  into every i ∈ S* at level k+1.
+- **Solvers (must agree):** (i) production — connected pieces of the conflict graph, exact branching max-weight independent set;
+  (ii) check — enumerate all maximal cliques of the MEP graph (networkx `find_cliques`, Bron–Kerbosch), take max Σ n_i; also max UNION
+  coverage (both objectives are monotone, so the optimum is a maximal clique); cap 10⁵ cliques per node, else networkx
+  `max_weight_clique`; (iii) brute force on every piece ≤ 15 symbols. ⚠ Needs `pip install networkx` into `envs/pando`.
+- Flags: ψ_{B|A} = m_AB/n_A (m_AB = cells with both). Subclade-dominant flag = an MEP with max ψ ≥ 0.5. Suspect conflict = a conflict
+  between two OWN branches (each the UMI majority in ≥ 50% of its cells) that rarely co-occur (m_AB / min(n_A, n_B) < 0.5).
+- Grid: tie {>, ½, ≥} × τ {0.05, 0.10, 0.15, 0.20} × w_min {2, 3} = 24 settings × 5 arms. All clones with ≥ 2 cells on the tape; reported
+  by clone size (2–19, ≥ 20).
+
+**What could make it wrong.** Defeated: contamination and doublets that lose to the own molecule (any intensity); capture-wide leakage (no
+null needed); arbitrary ClonalBC cut times (labels only group). NOT defeated: copies co-detected in ≤ ~2τ of cells (Initial's continuum
+sits there); subclade-dominant copies (flag only); false conflicts from ties / residual doublets in small nodes — these manufacture
+subclade-structured missingness that mimics row A9, so suspect conflicts are reported; there is no ground truth for lineage splits.
+- **Stop** (no grid numbers reported): solvers disagree on any node's optimum weight ⇒ bug.
+- A setting is **admissible** in an arm iff 100% of reached K4 high-band forks are conflicts (a fork whose parent was dropped earlier is
+  counted separately as "not reached").
+- **No plateau** (Jaccard of conflict-pair sets < 0.8 between every pair of neighbouring τ among admissible settings) ⇒ the setting is not
+  data-determined ⇒ re-propose with a semi-synthetic truth. Do not tune.
+
+**Output.** `src/41_k6_mes.py <arm>` (one job per arm, all 24 settings; Mouse3 first as smoke test — solver check + runtime — then the
+other four), `src/42_k6_figs.py`; `results/k6_<arm>.json` (aggregates), `results/k6_pairs_<arm>.tsv.gz` (GITIGNORED). No edit table yet.
+```
+Solver check (per arm, all settings pooled):
+arm     nodes ≥2 symbols  pieces  max piece  pieces>15  optimum agree   same set (ties)  time compl./clique/brute (s)  union≠sum nodes
+Mouse3        4,210        1,130      6          0      4,210 / 4,210   4,207 (3)        2.1 / 9.8 / 30.5              12
+Grid (per arm, 24 rows; placeholder):
+tie  τ     w_min  K4 caught  conflicts  Jaccard to τ±0.05  entries changed  missing added  suspect conflicts  dominant flags
+½    0.10  2      15 / 15    131        0.93 / 0.95        0.21%            0.05%          4                  1
+```
+- Entries changed / missing added = share of all cell × tape entries whose recorded sequence changes / becomes missing vs the no-filter table
+  (same molecules, cell reports its UMI-majority sequence). Missing added has no-effect value 0.
+- Figures: (a) per arm, histogram of s over all tested pairs, τ grid marked, K4 forks as ticks — expected low mode ≲ 0.05, high ≳ 0.25;
+  (b) per arm, each metric vs τ, one line per tie rule, w_min by line style.
+- **Reading rule.** Solver agreement must be exact. **Decisive:** τ = 0.10 admissible in all five arms at some (tie, w_min) with Jaccard ≥ 0.9
+  to both τ neighbours. **Marginal:** Jaccard 0.8–0.9, or admissible in only some arms. Arm differences are reported, not averaged.
+- **Cost:** input as K5a′ (`src/28` build_entries dominates); 24 descents per arm (estimated minutes–tens of minutes, not measured);
+  memory as K5a′; `-p cpu`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

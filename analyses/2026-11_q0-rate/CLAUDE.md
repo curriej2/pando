@@ -59,7 +59,8 @@ Opened 2026-11-03.
   ω is bimodal (≥ 96% at <0.05 or ≥0.95 in mice) ⇒ the threshold-free molecule criterion. ⚠ The UMI flag (≥3 UMIs, ≥20%) misses
   separate molecules (Initial 890 k unflagged vs 484 k flagged) ⇒ 1D–1C′ prevalences are lower bounds; origin (copy vs ambient /
   doublet) needs lineage ⇒ K3 (own proposal). `k2_struct_*.tsv.gz` gitignored. Teaching fig `src/24_fig_k2.py` →
-  `figures/q0_step1K2_ownership.png` (schematic of ω + Mouse3 histograms + all arms + what the flag missed; aggregates).
+  `figures/q0_step1K2_ownership.png` (schematic of ω + Mouse3 histograms + all arms + what the flag missed; aggregates). Relabelled 2026-11-10: "unflagged minor" → "unflagged: strongest other row" (= highest-UMI clean non-top row of ANY
+  relation to T on an unflagged entry, whereas the flagged classes plot the strongest EDIT-DISTINCT row); definitions printed in panel b; numbers unchanged.
 - ✅ **K2 follow-up (`src/25`, approved 2026-11-06):** mouse minors at ω ≈ 0 are 1-nt variants (94–97% of minors). Own-UMI DIFFERENT
   histories discarded by winner-take-all = 11.5 / 9.6 / 4.6 / 3.5 / 3.3% of entries (Initial / Subclone / M1 / M2 / M3); the old flag missed
   19–31% of them. ⚠⚠ Corrects K2's "890 k vs 484 k" and fig panel d's 67–38% (those were mostly PREFIX molecules; fig regenerated).
@@ -70,6 +71,9 @@ Opened 2026-11-03.
   MATERIAL by the pre-set rule; correcting it makes the slowdown STRONGER (back-of-envelope S₃ ≈ 0.23, not a fit). ⇒ add F2 to Step 1c(a) (needs go).
 - ⭐ **DECISION (Justin, 2026-11-06): one-edit rule** — two qualifying molecules one edit apart, shared inserts identical ⇒ keep the deeper.
   Fig `src/27_fig_prefix.py` → `figures/q0_prefix_lag.png`: the call changes in 10.15% (d10) / 3.52% (d24) / 0.17–0.54% (d45) of entries.
+  Revised 2026-11-10 (Justin, panel b): under each own-UMI prefix bar, a thin bar = % of entries with ≥ 1 own-UMI EDIT-DISTINCT second
+  molecule (src/30 k2_genuine_*.json): 11.97 / 9.71 / 4.62 / 3.58 / 3.32% vs prefix 19.53 / 7.10 / 1.20 / 0.47 / 0.74% (Initial / Subclone /
+  M1 / M2 / M3) ⇒ from day 24 on, most own-UMI second molecules are NOT prefix-explained and go to copy vs ambient handling. Not a partition.
   ⚠ Under the one-edit rule Δ̄(d10) − Δ̄(d45) ≈ 0.096 ⇒ BETWEEN the pre-set lines (just below material), correcting "MATERIAL" above.
 - ⭐ **DECISION (Justin): prefix rule** — any prefix pair ⇒ keep the deeper. Check (`src/30`): genuine second molecules (≥ 2 UMIs, ω ≥ 0.95,
   not prefix) remain in 12.3 / 9.9 / 4.8 / 3.7 / 3.5% of entries (Initial / Subclone / M1 / M2 / M3), median 4–6 UMIs, δ = 0 in 64–87% ⇒ NOT ~0.
@@ -84,6 +88,11 @@ Opened 2026-11-03.
 - ✅ **K3-D doublet follow-up (`src/31`, `src/32` → `figures/q0_k3d_doublets.png`):** f′ excludes the clone's modal fork (copies). Cells
   f′ ≥ 0.3 carry 1.85–2.75× the arm's tape UMIs (rest 0.93–1.00×) ⇒ doublets; 14.2 / 8.5 / 2.4 / 0.4 / 0.2% of cells, despite Park's Scrublet.
   High-share copy pairs are robust to cuts 0.2–0.4. ⚠ Mouse1's middle band was partly doublet-fed (9.8 → 6.9%).
+- ⚠ **2026-11-11: the R reference in `q0_k3d_doublets.png` panel B should be 1 + f′, not 1** (R includes the second molecules) —
+  mice unaffected, Initial weakened (README). Line not yet added (Justin).
+- ✅ **Doublets by f alone (approved + run 2026-11-11; `src/41` → `src/42` → `figures/q0_k3d_f_doublets.png`):** median R of f ≥ 0.3 cells
+  minus (1 + their median f) = +0.27 Initial (marginal), +0.43 / +0.83 / +1.55 / +1.22 Subclone / M1 / M2 / M3 (decisive; M2 40 cells, M3 6).
+  ⚠ In vitro R ≈ 1 (< 1 + f) at f 0.3–0.45 and ≈ 2 only from f ≈ 0.5 ⇒ the 0.3 cut mixes copies/depth with doublets.
 - ⭐ **DECISIONS (Justin, 2026-11-09):** doublet cut f′ ≥ 0.3 (for now); keep ONE copy per clone × tape, chosen consistently (leaning:
   cell coverage; a per-tape whitelist of permitted prefixes).
 - ✅ **K4 (approved + run 2026-11-09; `src/33`, `src/34` → `figures/q0_k4_flips.png`):** in high-share copy pairs, median flip rate r =
@@ -113,6 +122,9 @@ Opened 2026-11-03.
   ⇒ the mouse cuts, Initial's run, and K5a′'s "clean gap" are suspended. ⏳ K5d′ (full-capture pool) proposed. Teaching schematic `src/40` → `figures/q0_k5_method_schematic.png`.
   ⚠ **K5d′ needs amending (2026-11-10): ABSORPTION** — contaminants landing on a cell that already carries that structure merge and never reach the pool
   ⇒ pool ≈ (1 − s_S) × contamination (toy MC confirms); repair = recipient only among cells that could show the molecule. Schematic panels e/f rebuilt (label-free null, toy MC).
+- ⭐ **K6 (Justin's design, 2026-11-10/12): the MES rule REPLACES K5d** — per clone × tape × parent node, a pair is an MEP iff neither symbol is ≥ the other (UMIs) in > τ of its
+  cells (count floor w_min); keep the max-coverage clique of the MEP graph, solved exactly on the conflict graph; recurse by site. ⏳ **PROPOSAL (2026-11-12):** 24-setting grid
+  (ties × τ × w_min) × 5 arms + clique-search cross-check (needs networkx). `notes/q0_draft.md`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
