@@ -125,6 +125,10 @@ Opened 2026-11-03.
 - ⭐ **K6 (Justin's design, 2026-11-10/12): the MES rule REPLACES K5d** — per clone × tape × parent node, a pair is an MEP iff neither symbol is ≥ the other (UMIs) in > τ of its
   cells (count floor w_min); keep the max-coverage clique of the MEP graph, solved exactly on the conflict graph; recurse by site. ⏳ **PROPOSAL (2026-11-12):** 24-setting grid
   (ties × τ × w_min) × 5 arms + clique-search cross-check (needs networkx). `notes/q0_draft.md`.
+  ✅ **Approved 2026-11-12 (with the untested-share column); Mouse3 smoke test RUN** (`src/43_k6_mes.py`, 28 s): solvers agree 352/352 (complement
+  fastest), K4 15/15 in all 24 settings, changed 1.02% / missing added 0.28% of entries at (½, 0.10, 2). ⚠ τ inert (nothing tested in 0.05–0.35) ⇒ w_min is
+  the knob (Jaccard 0.66 between 2 and 3, small nodes); ⚠ blind-spot monitor as built measures genuine terminal writes (34%), withdrawn.
+  ⏳ Re-proposal (blind-spot monitor + w_min stability in the reading rule) before the other four arms. `src/44_k6_figs.py` written, not run.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

@@ -169,6 +169,30 @@ Re-proposal pending (relatedness from the other tapes).
   UMIs of other cells, so they are doublets.
   - They are 14% / 8.5% of in-vitro cells, even after Park's Scrublet filter, and few in the mice.
   - Removing them (cuts 0.2–0.4) leaves the clone-specific high-share pairings essentially unchanged.
+  - ⚠ **Caveat found 2026-11-11 — the panel B reference line is wrong.** R (total tape UMIs ÷ arm median) includes the second
+    molecules themselves, so a non-doublet whose second molecules are co-expressed ~1:1 sits near **R ≈ 1 + f**, not 1. The f′
+    figure draws only R = 1. Against 1 + f the mouse result stands. Initial's 1.85× (f′ mostly 0.5–0.6, so 1 + f′ ≈ 1.5–1.6) is
+    weakened, not overturned. The per-bin comparison by f′ has not been redrawn (Justin: not yet).
+- **Doublets by f alone, copies included (approved + run 2026-11-11; `src/41` → `src/42` → `figures/q0_k3d_f_doublets.png`).**
+  - **Purpose.** Show that doublets persist after Scrublet without relying on f′'s copy handling.
+  - **Definitions.** f = share of a cell's *recorded* tapes (≥ 1 kept edited molecule) that carry ≥ 2 kept molecules.
+    R = the cell's total tape UMIs ÷ the arm's median.
+  - **Pre-set rule.** Decisive if, among f ≥ 0.3 cells, median R > 1 + (their median f) + 0.3.
+  - **Result.** Margins over 1 + f (no-doublet value 0):
+    - Initial **+0.27, marginal** (R 1.84× vs 1.57);
+    - Subclone **+0.43** (2.00 vs 1.57);
+    - Mouse1 **+0.83** (2.34 vs 1.51, 327 cells);
+    - Mouse2 **+1.55** (2.95 vs 1.40, **40 cells**);
+    - Mouse3 **+1.22** (2.61 vs 1.39, **6 cells**).
+    - Every margin except Initial's is decisive; the mouse margins rest on thin counts. The abandon rule was not triggered.
+    - Cells with f < 0.3 sit at R 0.93–1.00×.
+    - f ≥ 0.3 holds 14.4 / 11.2 / 2.7 / 0.6 / 0.2% of cells, the same as K3-D D1; the f histograms are identical to `src/31`'s.
+  - ⚠ **Initial is marginal because 0.3 is the wrong cut in vitro.** At f 0.3–0.45 the in-vitro cells sit at **R ≈ 1, below 1 + f**,
+    which looks like copies or depth rather than doublets. R rises to about 2 only from **f ≈ 0.5**, the doublet mode. The f ≥ 0.3
+    median mixes the two groups.
+  - ⚠ **Not defeated.** High-f cells also recover more tapes (median 110–132 vs 88–109), which fits doublets *and* deeper
+    capture. Clone-mate doublets cannot raise f, so this undercounts. The 1 + f line assumes the second molecule carries as many
+    UMIs as the top.
 - **K4, copy flipping (`figures/q0_k4_flips.png`):** where a clone carries two copies of a tape, about 4 in 10 clone-mates report
   the other copy in Park's table (median flip rate 0.36–0.45 in every arm).
   - The copies are equally expressed, so this is sampling noise, not biology.
@@ -180,3 +204,16 @@ Re-proposal pending (relatedness from the other tapes).
   - All K4 copy forks sit at 0.5–1.0.
   - The shuffled reference's thin tail reaches 0.6–0.8, so there is no perfectly clean gap.
   - Initial shows a continuum that is not yet interpreted.
+
+### K6 — the MES copy filter, Mouse3 smoke test (2026-11-12; `src/43_k6_mes.py`, approved)
+The rule (Justin's design): within each clone × tape × prefix node, two sibling inserts conflict when one is at least as strong (UMIs)
+as the other in more than τ of the other's cells AND in at least w_min cells. Keep the largest-coverage set with no conflicts, then descend.
+- **The three solvers agree exactly:** conflict-graph pieces, clique enumeration on the mutual-exclusion graph, and brute force give the
+  same optimum and the same set on 352/352 node problems. The complement route is fastest; all are negligible on Mouse3.
+- **Every K4 copy fork (15/15) is caught in all 24 settings.**
+- At ties ½, τ 0.10, w_min 2, the filter changes the reported sequence of **1.02%** of entries and makes **0.28%** missing (no-effect value 0).
+- ⚠ **τ does nothing on Mouse3.** No pair that passes the count floor scores between 0.05 and 0.33, so the count floor w_min decides.
+  Raising w_min from 2 to 3 removes a third of the conflicts (overlap 0.66), almost all in nodes under 20 cells. The edit table moves by
+  only 0.08 points.
+- ⚠ The first blind-spot monitor (lone-branch entries, 34%) counted genuine single-cell terminal edits. It is withdrawn and a
+  replacement is proposed. The other four arms wait for that go (`notes/q0_draft.md`).

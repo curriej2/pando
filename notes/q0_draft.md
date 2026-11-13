@@ -1948,6 +1948,36 @@ collapse kept. networkx installed. Proposal itself NOT yet approved.
 - ⏳ Proposed amendment (needs go with the proposal): report per setting the share of pairs (i) untested (m_AB < w_min) and (ii) the share whose
   max direction fails only on the count floor), by node size, so the reach of the default is visible.
 
+### RESULT (2026-11-12): K6 Mouse3 smoke test — solvers agree, K4 15/15 everywhere; STOPPED before the other arms on two findings
+`src/43_k6_mes.py Mouse3` (job 10444624, 28 s, 2.2 GB; renumbered from the proposed 41, which was taken). Inputs: 106 clones, 161,511
+entries in clones ≥ 2 cells, 168,278 molecules; prefix tree 156,346 nodes (29,048 with ≥ 2 children), 2,737 co-occurring sibling pairs.
+- **Solver check PASS.** 352 distinct node problems over the 24 settings: production (conflict-graph pieces, exact branching), clique
+  enumeration of the MEP graph (networkx) and brute force agree on the optimum in 352/352, and on the SET in 352/352 (0 ties). Self-test
+  3,000 random graphs, 0 disagreements. Largest piece 6 symbols; ≤ 10 maximal cliques per node; no cap hit. Total solve time: complement
+  0.006 s, clique 0.019 s, brute 0.034 s ⇒ complement fastest, as Justin expected; all negligible here. Union-coverage objective picks a
+  different set in 17/352 problems, gaining ≤ 3 cells ⇒ sum vs union immaterial on Mouse3.
+- **Admissible in all 24 settings** (K4 high-band forks 15/15 reached and caught in every setting).
+- Default (½, τ 0.10, w_min 2): 426 conflict pairs in 240 nodes, 84% at site 1; median ψ_large 0.71 (copy-like). Entries whose reported
+  sequence changes vs the unfiltered UMI-majority table: **1.02%** (2–19-cell clones 0.67%, ≥ 20 1.26%); entries made missing **0.28%**
+  (no-effect value 0 for both). Suspect conflicts 2. 55 nodes hold a TRIANGLE of mutual conflicts (≥ 3 copies, or 2 copies + an
+  always-losing minor symbol; not separated).
+- ⚠ **Finding 1 — τ is inert on Mouse3; w_min is the operative knob.** Among pairs passing the count floor, only 8 are non-conflicts
+  (s ≤ 0.33) against 426 conflicts (10th percentile s = 0.375) ⇒ nothing lives in τ 0.05–0.20, so neighbouring-τ Jaccard is 0.99 by
+  construction and the proposal's plateau test is uninformative. w_min 2 → 3: conflicts 426 → 281, Jaccard **0.66** (w_min 3 ⊂ w_min 2);
+  the loss is concentrated in nodes < 20 cells (275 → 152; ≥ 20: 151 → 129). Effect on the table is small: changed 1.02 → 0.94%,
+  missing added 0.279 → 0.269%. Reading: small-node calls are under-determined by the data, not tuned by τ.
+- ⚠ **Finding 2 — my blind-spot monitor does not measure the blind spot.** "Reported sequence passes through a branch carried by this
+  cell alone" fires on 34% of entries (49% in 2–19-cell clones), 87% of them at sites 3–6: it is dominated by GENUINE single-cell
+  terminal writes. Withdrawn; do not quote. Re-proposal below.
+- Amendment (proposal) column as defined: among CO-OCCURRING pairs, 72–79% have m < w_min = 2 in every node-size bin; pairs never
+  co-detected outnumber co-detected ones 30–150× in every bin. Untested-MEP "dominant flags" (2,210) are tiny pairs (m = n = 1–2) and
+  carry no information; tested dominant flags = 6.
+- ⏳ **Re-proposal (needs go before the other four arms):** (a) blind-spot monitor = reported entries that depart from their clone at a
+  node of ≥ 10 cells where the cell is alone and the dominant sibling holds ≥ 90% of the node's cells; for those with depth ≥ 2, the share
+  whose full sequence matches a kept molecule of ANOTHER clone in the same capture, against the same share for ordinary reported entries
+  of matched depth (the excess is the contamination signature); (b) reading rule adds w_min stability (Jaccard between w_min 2 and 3 and
+  the change in entries changed / missing added), reported by node size; the τ plateau is reported but no longer decisive alone.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
