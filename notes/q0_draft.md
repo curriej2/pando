@@ -1874,8 +1874,8 @@ symbols that are pairwise mutually exclusive. Decisions:
 - Unit = clone × tape × parent node, not tape arm-wide: a site-1 symbol recurs in many clones (1/q ≈ 57), so pooling dilutes copies and drops
   other clones' genuine writes. ClonalBC only groups cells into trees.
 - U = SUM of UMIs over the cell's kept sequences in the branch. Prefix rule keeps the deeper. A cell holding two sequences of the selected MES
-  reports its UMI majority (exact tie → deeper: proposed, not yet confirmed).
-- Ties searched (">", "½", "≥"); τ start 0.10, grid; w_min start 2, try 3; untested directions = exclusive.
+  reports its UMI majority (exact tie → deeper: CONFIRMED by Justin 2026-11-12).
+- Ties searched (">", "½", "≥"); τ start 0.10, grid; w_min start 2, try 3; untested directions = exclusive (defined in the 2026-11-12 decisions block under the K6 proposal).
 - Subclade-dominant copy (inherited switch of which copy wins, below shared site-1 history): misleads one tape locally; judged minor
   (Justin: most such cases are caught as non-MEPs); flagged only.
 - Selection computed on the CONFLICT graph (complement of the MEP graph), each connected piece solved EXACTLY (never by pairwise duels or
@@ -1891,8 +1891,8 @@ becomes the copy filter for the edit table (K5d retired) and one setting is chos
 ground truth (semi-synthetic injected copies) before use.
 
 **Math.** Clone C (ClonalBC), tape z, level k = 1..6, parent P = inserts at sites 1..k−1. Cells = non-doublet (f′ < 0.3) cells of C.
-Kept sequences = molecule rule as `src/28` (parse-clean, edited, n_UMI ≥ 2, UMI ownership ω ≥ 0.95, prefix rule, variant collapse — kept
-unless vetoed).
+Kept sequences = molecule rule as `src/28` (parse-clean, edited, n_UMI ≥ 2, UMI ownership ω ≥ 0.95, prefix rule, variant collapse — kept,
+confirmed by Justin 2026-11-12).
 - U_{A,c} = Σ UMIs of cell c's kept sequences under P with insert A at site k (UMIs). n_A = cells with U_{A,c} > 0 (cells).
 - w_{B|A} = Σ_{c: U_{A,c}>0} ( [U_{B,c} > U_{A,c}] + h·[U_{B,c} = U_{A,c}] ), h = 0 (">"), ½ ("½"), 1 ("≥"). p_{B|A} = w_{B|A}/n_A ∈ [0, 1]:
   share of A's cells where B is at least as strong.
@@ -1902,7 +1902,7 @@ unless vetoed).
 - **Solvers (must agree):** (i) production — connected pieces of the conflict graph, exact branching max-weight independent set;
   (ii) check — enumerate all maximal cliques of the MEP graph (networkx `find_cliques`, Bron–Kerbosch), take max Σ n_i; also max UNION
   coverage (both objectives are monotone, so the optimum is a maximal clique); cap 10⁵ cliques per node, else networkx
-  `max_weight_clique`; (iii) brute force on every piece ≤ 15 symbols. ⚠ Needs `pip install networkx` into `envs/pando`.
+  `max_weight_clique`; (iii) brute force on every piece ≤ 15 symbols. ✅ networkx 3.7 installed into `envs/pando` (2026-11-12, Justin's go).
 - Flags: ψ_{B|A} = m_AB/n_A (m_AB = cells with both). Subclade-dominant flag = an MEP with max ψ ≥ 0.5. Suspect conflict = a conflict
   between two OWN branches (each the UMI majority in ≥ 50% of its cells) that rarely co-occur (m_AB / min(n_A, n_B) < 0.5).
 - Grid: tie {>, ½, ≥} × τ {0.05, 0.10, 0.15, 0.20} × w_min {2, 3} = 24 settings × 5 arms. All clones with ≥ 2 cells on the tape; reported
@@ -1936,6 +1936,17 @@ tie  τ     w_min  K4 caught  conflicts  Jaccard to τ±0.05  entries changed  m
   to both τ neighbours. **Marginal:** Jaccard 0.8–0.9, or admissible in only some arms. Arm differences are reported, not averaged.
 - **Cost:** input as K5a′ (`src/28` build_entries dominates); 24 descents per arm (estimated minutes–tens of minutes, not measured);
   memory as K5a′; `-p cpu`.
+
+**Decisions + clarification (2026-11-12, Justin).** Exact UMI tie between two MES sequences in one cell ⇒ record the deeper. Variant
+collapse kept. networkx installed. Proposal itself NOT yet approved.
+- *"Untested directions count as exclusive"* means: since w_{B|A} counts only cells carrying BOTH symbols, w_{B|A} ≤ m_AB. A direction whose
+  count floor fails (w_{B|A} < w_min) has too little co-detection to judge and defaults to "no conflict". This is distinct from a TESTED
+  exclusive direction (w ≥ w_min, p ≤ τ). Consequences: a pair co-detected in < w_min cells is always an MEP; a symbol seen in one cell can
+  never conflict, so it is always kept. Default chosen because the opposite (untested ⇒ conflict) would drop small genuine branches and
+  manufacture subclade-structured missingness (row A9 confound). Cost: a real copy rarely co-detected (small node / low capture) passes as an
+  MEP and both copies are kept ⇒ the cells split between copies on that tape.
+- ⏳ Proposed amendment (needs go with the proposal): report per setting the share of pairs (i) untested (m_AB < w_min) and (ii) the share whose
+  max direction fails only on the count floor), by node size, so the reach of the default is visible.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
