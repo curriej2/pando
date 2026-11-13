@@ -2085,6 +2085,31 @@ FC at its node sizes with its observed suspect-conflict rate — comparable ⇒ 
   share of the shared captures' cells (contamination scales with abundance). No-effect value 0. Compare with the earlier upper bound
   (0.03–0.20% of entries) after scaling by abundance. ⏳ The K6-S run as a whole still awaits an explicit go.
 
+### RESULT (2026-11-13): K6-S Mouse3 smoke test — passes both abandon rules; three reading points before the other arms
+Approved 2026-11-13. `src/45_k6_synth.py Mouse3` (job 10721767, 2.3 min, 2.2 GB): 2,000 transplants (25/25 strata filled), 495 guarded pairs
+→ 9,828 merged units (site-1 agreement quartiles 0.009 / 0.018 / 0.027, max 0.10).
+- ⚠ **Correction made before the run:** the proposal compared co-detection with K4's φ̂, but φ̂ is a UMI SHARE (U_B/(U_A+U_B) in cells holding
+  both). The realism check now uses UMI share and K4's flip r, on K4-shaped transplants (host ≥ 20 cells, both recoveries ≥ 0.5).
+- **Realism PASS** (418 K4-shaped): UMI share 0.49 (K4 0.45–0.51), flip r 0.34 (K4 0.36–0.45; band 0.25–0.55). Co-detection quartiles over all
+  transplants 0.24 / 0.48 / 0.67 (no K4 reference).
+- **Test C** at (½, 0.10, 2): Se 0.75 over the stratified sample; K4-shaped 0.99. By host size 0.33 / 0.72 / 0.86 / 0.92 / 0.92 (2–4 … ≥ 100
+  cells); by co-detection 0.22 / 0.58 / 0.64 / 0.81 / 0.89 (< 0.1 … ≥ 0.5); by donor recovery 0.47 → 0.89. Every miss is "no conflict
+  called". Probe (not committed): of 502 misses, the two dominant branches co-occur in 0 cells in 159, 1 cell in 187 (untested at w_min 2),
+  ≥ 2 in 156; in hosts ≥ 20 the donor branch is a median 3 cells and tested misses have ψ_large 0.05–0.10 (caught 0.33–0.75) ⇒ misses are
+  EVIDENCE-LIMITED (weak donors), not harmless subclade mixing (my guess, wrong). Residual cost: 8% of a unit's reported entries still from
+  the minority source, mean.
+- **Test G:** FC 0.12–0.15% in every setting (< 20-cell nodes 0.08–0.14%, ≥ 20 0.17%); finest bins ≤ 0.5% except 10–19|≥ 100 = 1.02%
+  (1 of 98 units). Genuine dominant dropped for any reason 0.9–1.2%; genuine entries lost 0.26–0.39% of unit entries.
+- **Blind spot:** BS = 0.22% of recipient cells report the other clone's symbol after filtering (0.26% before), and it does NOT rise with donor
+  abundance (0.24% at < 1% abundance, 0.14% at 10–25%) ⇒ mostly independent recurrence of a common insert, not contamination; ≤ 0.22% is an
+  upper bound on the contamination part.
+- **Trade-off (Mouse3):** w_min 2 → 3 costs ~15 pts of Se (0.75 → 0.60) for ≤ 0.03 pts of FC; ties "≥" add ~3 pts Se at no FC cost; τ barely
+  matters. The selection rule would pick (≥, 0.05, 2): Se 0.78, K4-shaped 0.99, FC 0.15%.
+- ⏳ **Reading points needing Justin before the other arms:** (1) the decisive line "Se(ν = 1) ≥ 0.95" referred to unthinned transplants;
+  with natural-recovery donors the overall Se is set by the sampling design ⇒ proposal: decisive on K4-shaped Se, with stratum curves and
+  the residual minority-source share reported; (2) the FC criterion applied to the mock's two columns (< 20 / ≥ 20), fine bins descriptive
+  (a 1-in-98 bin otherwise fails it); (3) BS read as an upper bound because recurrence dominates.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

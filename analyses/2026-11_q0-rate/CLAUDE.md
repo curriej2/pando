@@ -136,6 +136,9 @@ Opened 2026-11-03.
   Figs `q0_k6a_score_hist.png`, `q0_k6b_grid.png`.
   ⏳ **K6-S proposed 2026-11-13:** semi-synthetic truth — transplanted copies (tape z′ relabelled as z, thinned ν) for sensitivity; merged distinct clones
   (relatedness-guarded, natural between-clone traffic) for false conflicts; picks the setting; tests Subclone's suspects. `notes/q0_draft.md`.
+  ✅ **K6-S approved 2026-11-13; Mouse3 smoke test RUN** (`src/45`): realism PASS (UMI share 0.49, r 0.34, K4-shaped); Se 0.75 stratified / 0.99 K4-shaped (misses =
+  weak donors, ≤ 1 co-detected cell); FC 0.12–0.15%; BS ≤ 0.22% of recipient cells, flat in abundance (recurrence). Picks (≥, 0.05, 2) on Mouse3. ⏳ Three reading
+  points (decisive Se population, FC columns, BS as bound) before the other arms.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
