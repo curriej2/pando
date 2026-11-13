@@ -2061,6 +2061,16 @@ genuine entries made missing. **Decisive:** that setting has Se(ν = 1) ≥ 0.95
 (report arm-specific). No setting reaches FC ≤ 1% in an arm ⇒ that arm needs a contamination-aware rule (new proposal). Subclone: compare
 FC at its node sizes with its observed suspect-conflict rate — comparable ⇒ suspects are leakage-driven; far lower ⇒ they are something else.
 **Cost:** input as `src/43` (≤ 6.5 min, ≤ 14 GB) plus ~2,500 small re-runs of the per-clone tree per arm (estimated minutes); `-p cpu`.
+**Amendments under discussion (2026-11-13, Justin's questions; pending go).**
+- ⚠ Cell-level thinning withdrawn: it removes whole cells' copy molecules but leaves the survivors at full UMI strength, which models no real
+  process. The real process is a weakly expressed or poorly captured integration (the tape axis, β_z): fewer transcripts ⇒ fewer UMIs per
+  molecule AND fewer detections (through n_UMI ≥ 2). ⇒ Justin's alternative adopted: stratify donor tapes z′ by their NATURAL recovery in C
+  (share of C's cells with a kept edited z′ molecule) and report Se against achieved co-detection φ. Fallback only if the natural range does not
+  reach φ < 0.2: binomial UMI thinning (each UMI kept with probability ν, molecule rule re-applied), which reproduces both effects.
+  ⚠ Natural low-recovery donors are also shallower (dropout–depth corr −0.33 to −0.63) ⇒ report donor depth alongside.
+- Test G: stratify by (smaller, larger) branch size within the shared captures. The contamination a cell receives from a lineage scales with
+  that lineage's abundance in the capture (ambient and doublet partners are capture-wide), whether it is an unrelated clone or a sibling
+  subclade ⇒ caveat (ii) reduces to abundance matching; homotypic-doublet excess within a clone remains the unmatched part.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
