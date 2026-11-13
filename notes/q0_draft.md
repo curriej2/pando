@@ -2080,6 +2080,10 @@ FC at its node sizes with its observed suspect-conflict rate — comparable ⇒ 
   scoring the first site where the dominant sequences differ; stratify by true clone sizes in the shared captures, not pooled branch sizes.
 - ⭐ Proposed addition (needs go): Test G measures the blind spot directly — share of B cells whose REPORTED sequence is A's symbol (stray
   molecule winning where the own one is missing), with known truth and built-in abundance matching; replaces the failed depth-matched control.
+  ✅ **Addition APPROVED (Justin, 2026-11-13).** Definition: BS_{A→B} = B cells (shared captures, evaluable on z) whose REPORTED sequence passes
+  through A's dominant symbol at the scored node ÷ B cells evaluable on z; both directions per pair; per setting; stratified by the donor's
+  share of the shared captures' cells (contamination scales with abundance). No-effect value 0. Compare with the earlier upper bound
+  (0.03–0.20% of entries) after scaling by abundance. ⏳ The K6-S run as a whole still awaits an explicit go.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
