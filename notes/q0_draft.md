@@ -1978,6 +1978,44 @@ entries in clones ≥ 2 cells, 168,278 molecules; prefix tree 156,346 nodes (29,
   of matched depth (the excess is the contamination signature); (b) reading rule adds w_min stability (Jaccard between w_min 2 and 3 and
   the change in entries changed / missing added), reported by node size; the τ plateau is reported but no longer decisive alone.
 
+### RESULT (2026-11-13): K6 on all five arms — the algorithm is fixed, the setting is NOT data-determined in w_min
+Justin's go 2026-11-13 (statistics only: blind-spot monitor + w_min stability; algorithm unchanged). Jobs 10636542–47, 0.5–6.5 min,
+≤ 14 GB. ✅ Mouse3 rerun reproduces the smoke test exactly (all 24 settings, solver check, score histograms).
+Figures `figures/q0_k6a_score_hist.png`, `figures/q0_k6b_grid.png` (`src/44`).
+- **Solvers agree everywhere:** 20,532 distinct node problems (Initial 12,249 / Subclone 6,058 / M1 1,300 / M2 573 / M3 352), same optimum
+  AND same set in all, 0 ties. Brute force covers all but 325 pieces > 15 symbols (Initial 21, Subclone 275, M2 29), which the clique search
+  alone checks; largest piece 68 symbols, up to 12,456 maximal cliques in one node, no cap hit. Production is ~100× faster than the clique
+  search on Subclone (0.27 vs 27 s). Union-coverage would pick a different set in 151–1,233 problems per arm, median gain 1–3 cells.
+- **Admissible in 24/24 settings in every arm:** all 190 K4 high-band forks (82 / 12 / 62 / 19 / 15) reached and caught in every setting.
+- Default (½, 0.10, 2), share of entries whose reported sequence changes / becomes missing (no-effect 0): Initial 0.66 / 0.13% ·
+  Subclone 1.14 / **1.08%** · M1 0.96 / 0.33% · M2 1.01 / 0.50% · M3 1.02 / 0.28%.
+- **τ by the proposal's rule: decisive** (neighbour Jaccard ≥ 0.93 in every setting of every arm). ⚠⚠ **Correction to my Mouse3 reading
+  "τ is inert":** true for Mouse1/Mouse3 only. Initial and Subclone have hundreds of tested pairs at s 0.05–0.30 (fig a), and in Subclone and
+  Mouse2 τ moves the TABLE even while the conflict-set Jaccard stays ≥ 0.93: missing added 1.31 → 0.84% (Subclone) and 0.64 → 0.44% (M2)
+  across τ 0.05 → 0.20; suspect conflicts 1,670 → 660 and 51 → 16. ⇒ conflict-set Jaccard understates a setting's effect where a few
+  large-node pairs carry it; the table metrics, not Jaccard, are the stability measure.
+- ⚠ **w_min is NOT stable in any arm:** Jaccard (w_min 2 vs 3, at ½, 0.10) 0.42 / 0.54 / 0.58 / 0.58 / 0.66, below the proposal's 0.8 in all
+  five; the loss is in small nodes (2–4 cells: 0.03–0.16). Table effect: changed −0.04 to −0.20 pts (Initial largest, 0.66 → 0.46%),
+  missing added −0.01 to −0.14 pts (Subclone largest). ⇒ by the proposal's no-plateau rule, **the setting is not data-determined; do not
+  tune — choose w_min (and τ for Subclone) on a semi-synthetic truth.**
+- ⚠⚠ **Subclone suspect conflicts: 1,270** (two own branches, rarely co-detected) at the default, against 2–107 elsewhere. The smaller sides hold
+  ≤ 26,642 cells = **≤ 0.69% of entries** (upper bound, reachability ignored) against Subclone's 1.08% missing added ⇒ up to ~⅔ of Subclone's
+  added missingness may be GENUINE subclades deleted by false conflicts (cross-contamination in > τ of a branch's cells; Subclone has the
+  known leakage, Q ≈ 0.3). Median co-detection in these pairs is 30% of the smaller branch — ambiguous between leakage and poorly
+  co-detected copies. If false, this manufactures exactly the subclade-structured missingness read as heritable loss (row A9). Other arms ≤ 0.13%.
+- ⚠ **Blind-spot monitor: the depth-matched control is invalid** (excess −29 / −14 / −10 / −4 pts in Subclone / M1 / M2 / M3; +1.1 Initial).
+  Candidates are unique within their clone, hence rare sequences, while ordinary entries match other clones through common sequences and
+  related, separately labelled clones (the Step 1D lesson) ⇒ the control is not matched on sequence frequency. Withdrawn as an excess.
+  What survives is an UPPER BOUND on blind-spot entries traceable to a labelled clone in the same capture: candidates (entries departing alone
+  from a ≥ 90%-dominant node of ≥ 10 cells, 0.25–1.42% of entries) whose full sequence matches another clone = **0.030 / 0.035 / 0.197 / 0.040 /
+  0.133% of entries** (Initial / Subclone / M1 / M2 / M3). Not covered: sources outside labelled clones or the capture, and depth-1 candidates
+  (1,202 Initial, 490 Subclone, ≤ 65 per mouse).
+- Untested share (amendment), default: 64–94% of co-detected pairs have m < 2, highest in 2–4-cell nodes; pairs never co-detected
+  outnumber co-detected ones by 30–150×.
+- **⇒ NEXT (each its own proposal):** (1) semi-synthetic ground truth — inject known copies and known cross-contamination into real clones
+  and measure, per (τ, w_min), copies caught vs genuine splits wrongly dropped; this picks the setting. (2) Decompose Subclone's suspect
+  conflicts (leakage vs low-co-detection copies) before any Subclone table is written.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

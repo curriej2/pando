@@ -20,6 +20,7 @@ cap 1e5 cliques per node -> networkx max_weight_clique; (iii) brute force on the
 pieces <= 15.  Plus a self-test on random graphs before the data.
 Reporting: a cell holding two surviving molecules reports the higher n_UMI; exact tie -> deeper (Justin 2026-11-12);
 then the lexicographic key.  No edit table is written.
+Added 2026-11-13 (statistics only, algorithm unchanged): blind-spot monitor + w_min stability.
 Writes results/k6_<group>.json (aggregates) and results/k6_pairs_<group>.tsv.gz (GITIGNORED: clone, tape, prefixes).
   scripts/submit.sh --py /data1/choij10/justin/envs/park-cass/bin/python --part cpu --mem 48G \
       analyses/2026-11_q0-rate/src/43_k6_mes.py Mouse3
@@ -201,8 +202,23 @@ def load(group, t0):
     Sk = Smol[km["mid"].to_numpy()]
     for i in range(6):
         km[f"S{i}"] = Sk[:, i]
+    # blind-spot monitor (2026-11-13 re-proposal): number of distinct LABELLED clones in the same capture holding a kept molecule
+    # with the same full insert sequence on the same tape (all clone sizes, doublets removed; unlabelled cells excluded)
+    def seqs(S):
+        return np.array([".".join(x for x in r if x != "") for r in S], dtype=object)
+    al = kept[~kept["CellID"].isin(dbl)][EK + ["mid"]].copy()
+    al["clone"] = al["CellID"].map(E["clone"]).fillna("__none__")
+    al = al[al["clone"] != "__none__"]
+    al["cap"] = al["CellID"].str.split("-1_", n=1).str[1]
+    al["seq"] = seqs(Smol[al["mid"].to_numpy()])
+    ncl = al.drop_duplicates(["cap", "TargetBC", "seq", "clone"]).groupby(["cap", "TargetBC", "seq"]).size().rename("n_clones_seq")
+    km["cap"] = km["CellID"].str.split("-1_", n=1).str[1]
+    km["seq"] = seqs(Sk)
+    km = km.join(ncl, on=["cap", "TargetBC", "seq"])
+    km["foreign"] = km["n_clones_seq"].fillna(1).to_numpy() >= 2          # own clone always counted once
     print(f"[input] {group}: {len(dbl):,} doublets removed; {len(elig):,} entries in clones >= 2 cells; "
-          f"{len(km):,} molecules; {time.time() - t0:.0f}s", flush=True)
+          f"{len(km):,} molecules; foreign full-sequence match {100 * km['foreign'].mean():.2f}% of molecules; "
+          f"{time.time() - t0:.0f}s", flush=True)
     return km.reset_index(drop=True), elig, len(dbl)
 
 
@@ -286,6 +302,10 @@ def main(group):
     bn, bU = Bt["n"].to_numpy(), Bt["U"].to_numpy()
     bnode = Bt["node"].to_numpy()
     lone_b = (bn == 1) & (nchild[bnode] >= 2)
+    # blind-spot candidate branch: the cell is alone, at a node of >= 10 cells whose dominant sibling holds >= 90% of them
+    ncell_node = N["ncell"].to_numpy()
+    nmax_node = Bt.groupby("node")["n"].max().reindex(range(len(N))).to_numpy()
+    cand_b = (bn == 1) & (ncell_node[bnode] >= 10) & (nmax_node[bnode] >= 0.9 * ncell_node[bnode])
     ch_of = {nd: g.to_numpy() for nd, g in Bt.groupby("node")["bid"]}
     pidx_of = {nd: g.to_numpy() for nd, g in P.groupby("node").groups.items()} if len(P) else {}
     # cell sets per branch (for union coverage), only for nodes that ever need solving -- built lazily
@@ -311,6 +331,11 @@ def main(group):
     Bm_safe = np.where(Bm < 0, 0, Bm)
     mol_lone = np.any(lone_b[Bm_safe] & (Bm >= 0), axis=1)
     mol_lone_lvl = np.where(mol_lone, np.argmax(lone_b[Bm_safe] & (Bm >= 0), axis=1) + 1, 0)
+    _cm = cand_b[Bm_safe] & (Bm >= 0)
+    mol_cand = _cm.any(axis=1)
+    mol_cand_lvl = np.where(mol_cand, np.argmax(_cm, axis=1) + 1, 0)
+    mol_d = km["d"].to_numpy()
+    mol_foreign = km["foreign"].to_numpy()
 
     # pair-level arrays
     px, py = P["bid_x"].to_numpy(), P["bid_y"].to_numpy()
@@ -430,6 +455,28 @@ def main(group):
                 lv = mol_lone_lvl[rep[lone_rep]]
                 row["lone_reported_by_level"] = {str(L): int((lv == L).sum()) for L in range(1, 7)}
                 row["lone_reported_U_median"] = float(np.median(ent_U[lone_rep])) if lone_rep.any() else None
+                # blind-spot monitor (re-proposal 2026-11-12, approved 2026-11-13)
+                rr = np.where(rep >= 0, rep, 0); has = rep >= 0
+                cand_e = has & mol_cand[rr]
+                bs = {"candidates": int(cand_e.sum()), "candidates_pct_entries": float(100 * cand_e.sum() / n_ent),
+                      "candidates_by_level": {str(L): int((mol_cand_lvl[rr][cand_e] == L).sum()) for L in range(1, 7)}}
+                for lab, msk in (("2-19", ~ent_stratum), (">=20", ent_stratum)):
+                    bs[f"candidates_pct_{lab}"] = float(100 * (cand_e & msk).sum() / max(msk.sum(), 1))
+                ex, wsum, per_d = 0.0, 0, {}
+                for dd in range(2, 7):
+                    cs_ = cand_e & (mol_d[rr] == dd); ct_ = has & ~mol_cand[rr] & (mol_d[rr] == dd)
+                    if cs_.sum() == 0:
+                        continue
+                    fc, fo = mol_foreign[rr][cs_].mean(), (mol_foreign[rr][ct_].mean() if ct_.sum() else np.nan)
+                    per_d[str(dd)] = {"cand": int(cs_.sum()), "cand_foreign_pct": float(100 * fc),
+                                      "ctrl": int(ct_.sum()), "ctrl_foreign_pct": float(100 * fo)}
+                    if ct_.sum():
+                        ex += cs_.sum() * (fc - fo); wsum += cs_.sum()
+                bs["by_depth"] = per_d
+                bs["foreign_excess_pts_depth_matched"] = float(100 * ex / wsum) if wsum else None
+                bs["excess_entries_est"] = float(ex)
+                bs["excess_pct_of_entries"] = float(100 * ex / n_ent)
+                row["blind_spot"] = bs
                 row["other_reported_U_median"] = float(np.median(ent_U[(rep >= 0) & ~lone_rep]))
                 # suspect conflicts / dominant flags
                 susp = conf & (own_x >= 0.5) & (own_y >= 0.5) & (m / np.minimum(nx_, ny_) < 0.5)
@@ -476,6 +523,23 @@ def main(group):
         row["jaccard_lower"] = jac(me, confsets[(row["tie"], TAUS[i - 1], row["w_min"])]) if i > 0 and (row["tie"], TAUS[i - 1], row["w_min"]) in confsets else None
         row["jaccard_upper"] = jac(me, confsets[(row["tie"], TAUS[i + 1], row["w_min"])]) if i + 1 < len(TAUS) and (row["tie"], TAUS[i + 1], row["w_min"]) in confsets else None
 
+    # w_min stability (re-proposal 2026-11-12, approved 2026-11-13)
+    wstab = []
+    for tie in TIES:
+        for tau in TAUS:
+            a2, a3 = confsets.get((tie, tau, 2)), confsets.get((tie, tau, 3))
+            if a2 is None or a3 is None:
+                continue
+            r2 = next(r for r in settings if r["tie"] == tie and r["tau"] == tau and r["w_min"] == 2)
+            r3 = next(r for r in settings if r["tie"] == tie and r["tau"] == tau and r["w_min"] == 3)
+            row = {"tie": tie, "tau": tau, "jaccard_all": jac(a2, a3), "conf_w2": int(a2.sum()), "conf_w3": int(a3.sum()),
+                   "d_changed_pts": r2["changed_pct_all"] - r3["changed_pct_all"],
+                   "d_missing_added_pts": r2["missing_added_pct_all"] - r3["missing_added_pct_all"], "by_node_cells": {}}
+            for lo, hi in NODE_BINS:
+                msk = (pncell >= lo) & (pncell <= hi)
+                row["by_node_cells"][f"{lo}-{hi if hi < 10 ** 9 else 'inf'}"] = {
+                    "conf_w2": int((a2 & msk).sum()), "conf_w3": int((a3 & msk).sum()), "jaccard": jac(a2 & msk, a3 & msk)}
+            wstab.append(row)
     ug = chk.pop("union_gain_cells")
     chk["union_gain_cells_median"] = float(np.median(ug)) if ug else None
     chk["union_gain_cells_max"] = int(max(ug)) if ug else None
@@ -493,7 +557,9 @@ def main(group):
            "clones": int(elig["clone"].nunique()), "nodes": int(len(N)), "nodes_ge2_children": int((nchild >= 2).sum()),
            "branches": int(len(Bt)), "co_occurring_pairs": int(len(P)), "lone_branches": int(lone_b.sum()),
            "never_co_detected_by_node_cells": never, "K4_status": pd.Series(k4_status0).value_counts().to_dict(),
-           "solver_check": chk, "settings": settings, "s_hist": s_hist, "s_bins": SB.tolist(),
+           "solver_check": chk, "settings": settings, "wmin_stability": wstab,
+           "note": "lone_reported_* fields are the WITHDRAWN first blind-spot monitor (counts genuine terminal writes); use blind_spot",
+           "foreign_molecule_pct": float(100 * mol_foreign.mean()), "s_hist": s_hist, "s_bins": SB.tolist(),
            "runtime_s": time.time() - t0}
     # per-pair table (GITIGNORED)
     PT = P.copy()

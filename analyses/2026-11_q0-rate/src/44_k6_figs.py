@@ -37,13 +37,15 @@ for ax, a in zip(axes[0], arms):
     ymax = max(sh["all"]) if max(sh["all"]) else 1
     ax.plot(k4, [ymax * 1.6] * len(k4), "|", color="#c0392b", ms=12, mew=1.5, label=f"K4 copy forks (n={len(k4)})")
     ax.set_title(f"{a}: {sh['n']:,} tested pairs", fontsize=10)
-    ax.set_xlabel("pair score s = max(p_B|A, p_A|B)\n(share of one symbol's cells where the other is ≥ as strong)")
+    ax.set_xlabel("pair score s")
     ax.set_xlim(0, 1)
-    ax.legend(fontsize=8, loc="upper right", frameon=False)
+    ax.set_ylim(top=ymax * 4)
+    ax.legend(fontsize=8, loc="upper left", frameon=False, bbox_to_anchor=(0.0, 0.92))
 axes[0][0].set_ylabel("sibling pairs (log)")
-fig.suptitle("K6: pair scores, ties count ½, w_min = 2. Dotted lines = τ grid; a pair conflicts when s > τ (and the count floor passes)",
+fig.suptitle("K6 pair score s = max(p_B|A, p_A|B): the share of one symbol's cells where the other is at least as strong (ties count ½), "
+             "over pairs passing the count floor w_min = 2.\nDotted lines = τ grid (a pair conflicts when s > τ). Red ticks = K4 copy forks.",
              fontsize=10)
-fig.tight_layout()
+fig.tight_layout(rect=(0, 0, 1, 0.9))
 fig.savefig(os.path.join(FIG, "q0_k6a_score_hist.png"), dpi=150)
 plt.close(fig)
 
@@ -54,7 +56,9 @@ METRICS = [("K4 caught / reached", lambda r: r["K4_caught"] / max(r["K4_reached"
            ("entries changed", lambda r: r["changed_pct_all"], "% of entries"),
            ("missing added", lambda r: r["missing_added_pct_all"], "% of entries (0 = none)"),
            ("suspect conflicts (reached)", lambda r: r["suspect_conflicts_reached"], "pairs"),
-           ("lone-branch reported entries", lambda r: r["lone_reported_pct_all"], "% of entries")]
+           ("blind-spot candidates", lambda r: r["blind_spot"]["candidates_pct_entries"], "% of entries"),
+           ("candidates' foreign-match excess", lambda r: r["blind_spot"]["foreign_excess_pts_depth_matched"],
+            "pts vs depth-matched (0 = none)")]
 fig, axes = plt.subplots(len(METRICS), len(arms), figsize=(3.6 * len(arms), 2.1 * len(METRICS)), squeeze=False, sharex=True)
 for j, a in enumerate(arms):
     S = data[a]["settings"]
@@ -72,6 +76,15 @@ for j, a in enumerate(arms):
         if j == 0:
             ax.set_ylabel(f"{name}\n[{unit}]", fontsize=8)
         ax.tick_params(labelsize=7)
+        if i == 0:
+            ax.set_ylim(0, 1.05)
+        elif i == 2:
+            ax.set_ylim(0.8, 1.0)
+        elif i == len(METRICS) - 1:
+            ax.axhline(0, color="#444", lw=0.8)
+            lo, hi = ax.get_ylim(); ax.set_ylim(min(lo, -1), max(hi, 1))
+        else:
+            ax.set_ylim(bottom=0)
         ax.grid(alpha=0.25)
 for ax in axes[-1]:
     ax.set_xlabel("τ")

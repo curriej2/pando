@@ -217,3 +217,17 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
   only 0.08 points.
 - ⚠ The first blind-spot monitor (lone-branch entries, 34%) counted genuine single-cell terminal edits. It is withdrawn and a
   replacement is proposed. The other four arms wait for that go (`notes/q0_draft.md`).
+
+### K6 on all five arms (2026-11-13; figures `q0_k6a_score_hist.png`, `q0_k6b_grid.png`)
+- **The algorithm is sound.** The three solvers agree on all 20,532 node problems. Every one of the 24 settings catches all 190 K4 copy
+  forks in every arm.
+- **The setting is not determined by the data.**
+  - The count floor w_min changes the conflict set by a third to a half (overlap 0.42–0.66 between w_min 2 and 3), mostly in nodes of 2–9 cells.
+  - τ changes the missingness in Subclone (1.31 → 0.84% of entries) and Mouse2 (0.64 → 0.44%).
+  - Choosing a setting needs a semi-synthetic ground truth.
+- At ties ½, τ 0.10, w_min 2, the filter changes 0.66–1.14% of entries and makes 0.13–1.08% missing. Subclone is the highest on both.
+- ⚠⚠ **Subclone has 1,270 suspect conflicts:** pairs of branches that each own their own cells yet are rarely seen together. Their smaller
+  sides hold up to 0.69% of entries, against Subclone's 1.08% made missing. Some of these may be genuine subclades that the filter deletes.
+  That would be false heritable loss (row A9). This is unresolved.
+- ⚠ The blind-spot excess test failed its own control: the control entries are not matched on how common a sequence is. What remains is
+  an upper bound: 0.03–0.20% of entries could be contamination from a labelled clone in the same capture.

@@ -129,6 +129,11 @@ Opened 2026-11-03.
   fastest), K4 15/15 in all 24 settings, changed 1.02% / missing added 0.28% of entries at (½, 0.10, 2). ⚠ τ inert (nothing tested in 0.05–0.35) ⇒ w_min is
   the knob (Jaccard 0.66 between 2 and 3, small nodes); ⚠ blind-spot monitor as built measures genuine terminal writes (34%), withdrawn.
   ⏳ Re-proposal (blind-spot monitor + w_min stability in the reading rule) before the other four arms. `src/44_k6_figs.py` written, not run.
+  ✅ **All five arms RUN 2026-11-13** (statistics added, algorithm unchanged; Mouse3 reproduces exactly). Solvers agree on 20,532 problems; 24/24 settings
+  admissible everywhere (190/190 K4 forks). ⚠ w_min NOT stable (Jaccard 0.42–0.66) ⇒ setting not data-determined → semi-synthetic truth (proposal owed).
+  ⚠ τ moves Subclone/M2 missingness (1.31 → 0.84%, 0.64 → 0.44%) — corrects "τ inert". ⚠⚠ Subclone 1,270 suspect conflicts, ≤ 0.69% of entries of its
+  1.08% missing added (possible false subclade deletion, row A9). ⚠ Blind-spot depth-matched control invalid; upper bound 0.03–0.20% of entries.
+  Figs `q0_k6a_score_hist.png`, `q0_k6b_grid.png`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
