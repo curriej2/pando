@@ -27,6 +27,9 @@ for chance-identical prefixes (probability ~ q per site).
 K6-T additions (approved 2026-11-14): extended tau grid (via src/43 TAUS), outcome scoring (caught <=> < 2 cells still hold
 surviving molecules of both sources; flip entries f0/f1), per-pair (n, k, p) inputs of each test pair, cost counted only where the
 cross pair was a conflict.
+K6-E additions (approved 2026-11-14): per setting, UMI-rule flips (C: reports from the copy winning fewer cells, majority
+recomputed in the state scored, fl0/fl1_j; G: fg0/fg1_j) and missing added (C: mc_j within the pair, mc_all_j whole unit; G: mg_j
+vanished-only and lostc_j), denominator e0; keepmin_j = K6 kept the copy winning fewer cells.
 Writes results/k6s_<group>.json (aggregates) and results/k6s_units_<group>.tsv.gz (GITIGNORED: clone ids).
   scripts/submit.sh --py /data1/choij10/justin/envs/park-cass/bin/python --part cpu --mem 48G \
       analyses/2026-11_q0-rate/src/45_k6_synth.py Mouse3
@@ -370,6 +373,11 @@ def main(group):
                 n_h, n_d = int((bsrc == 0).sum()), int((bsrc == 1).sum())
                 minor = 0 if n_h < n_d else 1                                    # tie -> donor counted as minority
                 row["minor_src"] = minor; row["f0"] = int((bsrc == minor).sum())
+                # K6-E (approved 2026-11-14): UMI-rule flips = reports from the copy winning FEWER cells, majority recomputed in
+                # the state scored; denominator = entries with a report before filtering
+                row["e0"] = int((base_r >= 0).sum()); row["fl0"] = int(min(n_h, n_d))
+                bbC = np.where(base_r >= 0, base_r, 0)
+                divC = (base_r >= 0) & (f1r[bbC] | f2r[bbC])                    # baseline report inside the transplanted pair
             if m["test"] == "G":
                 tr_e = truth[R["ent_first"][ents]]                # all rows of an entry share a cell, hence a clone
                 bb = np.where(base_r >= 0, base_r, 0)
@@ -377,6 +385,8 @@ def main(group):
                 thruB = (base_r >= 0) & f2r[bb]
                 row["bs_AB_base"] = float(thruA[tr_e == 1].mean()) if (tr_e == 1).any() else np.nan
                 row["bs_BA_base"] = float(thruB[tr_e == 0].mean()) if (tr_e == 0).any() else np.nan
+                row["e0"] = int((base_r >= 0).sum())                                # K6-E denominator
+                row["fg0"] = int((thruA & (tr_e == 1)).sum() + (thruB & (tr_e == 0)).sum())   # K6-E flips before (UMI rule)
             for j, st in enumerate(SETTINGS):
                 conf, selb, rep, _ = R["res"][st]
                 k1, k2 = bool(selb[b1]), bool(selb[b2])
@@ -391,6 +401,11 @@ def main(group):
                     srep = np.where(has, src[np.where(has, rr, 0)], -1)
                     row[f"f1_{j}"] = 0 if caught_out else int((srep == row["minor_src"]).sum())
                     s_rep = src[rr[has]]
+                    a0, a1 = int((s_rep == 0).sum()), int((s_rep == 1).sum())
+                    row[f"fl1_{j}"] = min(a0, a1)                                # K6-E flips after filtering
+                    row[f"mc_all_{j}"] = int(((base_r >= 0) & ~has).sum())      # K6-E missing added, whole unit
+                    row[f"mc_{j}"] = int((divC & ~has).sum())                   # ... restricted to the transplanted pair
+                    row[f"keepmin_{j}"] = bool(k1 != k2 and (0 if k1 else 1) == minor and n_h != n_d)
                     if k1 != k2:
                         lose = 1 if k1 else 0                     # k1 = host kept => donor (1) lost
                         row[f"lose_rep_{j}"] = float((s_rep == lose).mean()) if has.any() else np.nan
@@ -409,6 +424,12 @@ def main(group):
                             lost += int(((tr_e == owner) & thr & (rr != base_r)).sum())
                     row[f"lost_{j}"] = lost / max(len(ents), 1)
                     row[f"lostc_{j}"] = lost if cf else 0                       # K6-T cost: only where the cross pair was a conflict
+                    row[f"fg1_{j}"] = int((tA & (tr_e == 1)).sum() + (tB & (tr_e == 0)).sum())   # K6-E flips after
+                    mg = 0
+                    for keep_, thr, owner in ((k1, thruA, 0), (k2, thruB, 1)):
+                        if not keep_:
+                            mg += int(((tr_e == owner) & thr & ~has).sum())
+                    row[f"mg_{j}"] = mg if cf else 0                            # K6-E: vanished-only part of lostc
             rows.append(row)
         print(f"[batch] {len(bu)} units, {len(B):,} rows done, {time.time() - t0:.0f}s", flush=True)
     U = pd.DataFrame(rows)

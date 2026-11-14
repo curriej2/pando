@@ -154,6 +154,9 @@ Opened 2026-11-03.
   ⭐ **Justin (2026-11-14): flipping is the enemy, missing is cheaper ⇒ keep τ low.** Checked: τ doesn't touch contamination flips except in Subclone (0.42 → 0.30% at τ 0.1
   for 0.18% deleted). ⏳ **K6-E proposed** (error budget flipped vs missing, λ = 0.25/0.5/1, needs a short `src/45` rerun for M_C) and ⏳ **K6-M proposed** (confident membership at
   conflict nodes: binomial copy test, φ₀ 0.2/0.35/0.5; runs after K6-E). `notes/q0_draft.md`.
+  ✅ **K6-E RUN 2026-11-14** (Justin's UMI-rule flip definition, majority recomputed after filtering; `src/45` rerun + `src/48` → `q0_k6e_budget.png`):
+  **τ = 0.05, ties ½, w_min 2 (marginal; ⚠ grid edge — the mice still improve at 0.05).** Copy flips removed at τ 0.05: mice/Subclone 86–97%, Initial 35%;
+  contamination flips 1–8 per 1,000 do not respond to τ. ⏳ Next: K6-M at this setting (Initial's leak); optional τ ∈ {0, 0.02} extension.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

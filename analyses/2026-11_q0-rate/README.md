@@ -242,3 +242,13 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **The trade-off:** Subclone is the only arm where τ costs real missingness. Raising τ from 0.10 to 0.30 cuts its added missingness from
   1.08% to 0.63% of entries, while co-held cells resolved fall from 97% to 89%. The mice are indifferent up to τ 0.30. Initial prefers a low τ.
 - The leftover flips are largest in Initial, which motivates extending K6 to remove the losing copy's minor branches.
+
+### K6-E: an error budget, flipped vs missing (2026-11-14; `q0_k6e_budget.png`)
+- A **flip** is a cell whose reported molecule (the one with the most UMIs) comes from the copy that wins in fewer cells, or, for
+  contamination, from the other clone. **Missing** = a cell that had a report and lost it. Both are counted per 1,000 entries of the synthetic unit.
+- **Rule's choice: τ = 0.05 (ties ½, w_min 2), marginal.** The mice are clearly best at 0.05. Initial and Subclone can't tell 0.05 from 0.10.
+  ⚠ 0.05 is the bottom of the tested grid, so the true optimum may be lower.
+- **Copies drive everything.** At τ 0.05 the filter removes 86–97% of copy flips in the mice and Subclone, but only 35% in Initial
+  (252 → 165 per 1,000; the minor-branch leak). Raising τ to 0.30 saves little missingness and costs 18–25 flips per 1,000.
+- **Contamination flips (1–8 per 1,000) barely respond to τ.** Only Subclone moves (4.2 → 2.6), so weighting copies vs contamination doesn't matter.
+- K6 keeps the copy present in more cells. In 9–31% of calls that copy wins in fewer cells, and keeping it minimises missingness.

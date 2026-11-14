@@ -2276,6 +2276,54 @@ M3    0.25  0.10  14.2 → 1.1                         2.3                     1
 neighbouring grid steps beyond their intervals. **Marginal:** τ* differs by arm, or E is flat within its interval across ≥ 3 grid steps (then take the
 lowest τ in the flat region). Cost: `src/45` minutes per arm; `src/48` seconds.
 
+### AMENDMENT (Justin, 2026-11-14): K6-E's copy flips follow the UMI rule
+F_C as proposed (= R₁, every co-held cell) is replaced. **A flip is a cell whose UMI-rule report (top n_UMI, exact tie → deeper) comes from
+the copy that wins in FEWER cells**, counted over every cell where either copy wins — including cells that recovered only one copy.
+Justin's reasoning: had the copy been called, K6 would most likely have kept the copy winning more cells. **The majority is recomputed in the
+state being scored** (unfiltered reports before, filtered reports after), so a call that keeps the other copy is not scored as all-flips.
+Source is known per molecule in Test C, so within-copy branching is never a flip (my "harmless subclade mixing" objection does not apply here).
+Test G flips were already UMI-rule (`fg0`/`fg1`). Missing unchanged (M_C = report before, none after). Diagnostic added: how often K6 keeps the
+copy winning fewer cells.
+
+### RESULT (2026-11-14): K6-E — τ = 0.05 by the rule (MARGINAL); the choice is made entirely by copies, and 0.05 is the grid edge
+`src/45` rerun (K6-E columns only; filter and sampling unchanged, Mouse3 2:19 → Subclone 7:34, ≤ 14.3 GB) → `src/48_k6e_budget.py` →
+`figures/q0_k6e_budget.png`, `results/k6e_summary.json`. Units: entries (cell × tape) per 1,000 entries of the synthetic unit; no-effect =
+before filtering (missing 0). Ties ½, w_min 2 unless stated; λ = cost of a missing entry relative to a flipped one.
+
+**Reading rule applied.** τ* for λ ≤ 0.5 is 0.05 or 0.10 in every arm (one grid step ⇒ condition 1 holds), but it is not sharp against its
+neighbours in Initial or Subclone (paired bootstrap difference E(0.10) − E(0.05) includes 0), and Subclone is flat over 4 steps at λ 0.5 ⇒
+**marginal ⇒ lowest τ in the flat region = 0.05.** Mice: sharp at 0.05 for λ 0.25 and 0.5. Same verdict and τ in all six (tie, w_min) families;
+w_min 2 beats w_min 3 (E at τ 0.05, λ 0.5: Initial 207.8 vs 229.4, mice by 3–5), ties ½ / ≥ / > within 2 of each other except Initial.
+⚠ "Beyond their intervals" was implemented as a paired difference (the marginal bands overlap even where the paired difference is decisive).
+
+**What drives it — copies (Test C).** UMI-rule flips per 1,000 unit entries, before → after at τ 0.05 → after at τ 0.30:
+Initial 252 → 165 → 218 · Subclone 149 → 11 → 30 · Mouse1 209 → 29 → 47 · Mouse2 244 → 8 → 33 · Mouse3 224 → 26 → 46.
+⇒ at τ 0.05 the filter removes **86–97% of copy flips in the mice and Subclone, but only 35% in Initial** (the minor-branch leak + missed
+copies; K6-M's target). Missing added (whole unit) at τ 0.05 is 70–113 per 1,000 and falls only to 49–95 by τ 0.30, so raising τ buys little
+missingness and costs 18–25 flips per 1,000 in every arm except Initial (+54).
+**Contamination (Test G) does not move.** Flips before 1.2–8.0 per 1,000 and essentially unchanged at any τ in Initial and the mice; only
+Subclone falls (4.2 → 2.6 at τ 0.05) at a missing cost of 3.6 per 1,000 (1.8 at τ 0.10). The G flip count includes independent recurrence
+(upper bound), so most of it is probably not contamination at all. ⇒ the C + G equal-weighting assumption does not matter.
+
+**⚠ Caveats (none overturns a recorded number; one limits the claim).**
+- ⚠⚠ **τ = 0.05 is the bottom of the grid, and the mice are still improving there** (sharp vs 0.10). The rule picks 0.05, but the optimum may
+  lie below it — "0.05" is a ceiling on τ*, not its location. Lower τ means conflict iff w ≥ w_min (2 cells), so w_min becomes the binding knob.
+  The gain per step is small (mice E falls 1–2 per 1,000 from 0.10 to 0.05, λ 0.25). Extending the grid to τ ∈ {0, 0.02} is a proposal.
+- **Justin's "we'd keep the majority" holds in 69–91% of calls**: K6 keeps the copy winning fewer cells in 9–10% (Subclone, Mouse3), 13–14%
+  (Mouse1/2) and 22–31% (Initial) of resolved calls. This is not an error: K6 keeps the copy *present* in more cells, and the cells made
+  missing are the dropped copy's single-copy cells (= its holders − co-held), so keeping the most holders minimises missingness. The
+  recomputed majority scores these calls correctly.
+- **These are rates conditional on a copy / contamination being present** in the unit, not edit-table rates. Real-table cost from K6-T
+  stands (Subclone missing added 1.08% of entries at τ 0.10; mice flat).
+- M_C counts every cell in the unit that loses its report; restricted to cells whose baseline report lies inside the transplanted pair it is
+  30–105 per 1,000 instead of 70–113 (Initial's other 40 are conflicts elsewhere on the host tape). τ* with the restricted count is 0.05 in
+  every arm at λ 0.25 and 0.05–0.10 at λ 0.5–1 — unchanged.
+- Bootstrap clusters are thin in Subclone (13 clones for C, 53 pairs for G) and intervals are wide and right-skewed in the mice (one or two
+  big clones dominate), e.g. Mouse1 E 69.6 [57.3, 117.4] at τ 0.05, λ 0.5.
+
+**⇒ Recommendation:** τ = 0.05, ties ½, w_min 2 for the edit table, quoted as "the lowest τ tested; the optimum may be lower". Next: K6-M
+(confident membership) at this setting — Initial's 165 remaining flips per 1,000 are its target — and, optionally, the τ ∈ {0, 0.02} extension.
+
 ### PROPOSAL (2026-11-14): K6-M — "confident membership": close the minor-branch leak where a copy is known
 **Question.** At nodes where K6 has called at least one conflict (so a copy is known to be present), how many flips are removed and how many
 genuine entries lost if a kept branch is reported only when there is positive evidence that it is not a copy of another kept branch?
