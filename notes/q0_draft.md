@@ -2196,6 +2196,25 @@ Nothing below is interpreted; `src/47` (figures, choice) NOT run.
   mixing leaves no co-held cell, so it scores correctly; no threshold). **Caught ⇔ R₁ ≤ 0.1·R₀** (≥ 90% of the unit's co-held cells resolved).
   Stop check unchanged (mice, |outcome − dominant| ≤ 0.05 on K4-shaped). Computable from the stored R₀ / R₁ columns — no rerun of `src/45`.
 
+### RESULT (2026-11-14, cont.): the scale-free re-scoring also trips the check — and the CHECK's premise is what is wrong
+Approved re-scoring (y = 1 − ΣR₁/ΣR₀; caught ⇔ R₁ ≤ 0.1·R₀) applied in `src/47`; the pre-set check stopped it before any choice or figure:
+max over the 48 settings of |outcome − dominant| K4-shaped Se = 0.13 / 0.13 / 0.23 (M3 / M2 / M1), Subclone 0.08, Initial 0.52.
+- **Where (diagnostic):** systematic, not at extreme settings — 27–58 (Mouse3) and 35–88 (Mouse1) K4-shaped units are dominant-caught yet keep
+  > 10% of their co-held cells, against 0–5 units the other way.
+- **What (probe, Mouse3 ½ / 0.10 / 2, 29 such units, 228 residual co-held cells):** of the losing source's surviving molecules in those cells,
+  **225 sit on OTHER branches at the scored site** (minor branches of the losing copy) and 6 collide into the kept dominant branch. Each minor branch
+  is co-detected with the kept copy in too few cells to be tested, so it counts as exclusive and survives — the cost of "untested directions count
+  as exclusive" flagged on 2026-11-12, now measured. Cells holding the kept copy plus a surviving minor branch of the other still flip.
+- ⚠ **Correction (mine):** the stop check assumed outcome and dominant scores agree in the mice "because site 1 shows little subclade
+  structure". That premise was wrong — the dominant score is blind to minor branches of the losing copy. The outcome score measures the real
+  residual flip exposure; the check, not the metric, was mis-specified. Disclosed: the rule was set before the data, the diagnosis after.
+- ⚠ **Consequence seen during the diagnosis (not a reading):** mouse K4-shaped outcome Se is ≤ ~0.94 at every setting (e.g. Mouse3 ½ / 0.10 / 2:
+  0.93, Mouse1 0.86), so the decisive line "≥ 0.95 in every arm" is likely unreachable ⇒ the reading rule's "none" branch (knee + explicit weight).
+- ⏳ **Decision needed (Justin):** (a) accept the outcome score as the y-axis and retire the stop check (optionally replace it with a directional
+  sanity check — outcome-caught-but-dominant-missed ≤ 2% of K4-shaped units, observed 0–5 of 377–418 — disclosed as chosen after seeing it);
+  then run `src/47` and read via the knee; and/or (b) consider a K6 extension that also removes the losing copy's minor branches (an algorithm
+  change, own proposal).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

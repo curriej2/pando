@@ -2,8 +2,8 @@
 trade-off.  Reads results/k6s_<arm>.json + k6s_units_<arm>.tsv.gz (src/45, K6-T scoring) and k6_<arm>.json + k6_pairs_<arm>.tsv.gz
 (src/43, extended tau grid).  Aggregates only are written.
 Per arm and setting: FC (units whose larger clone has >= 20 cells), x = genuine entries deleted (lost entries in units where the cross pair
-was a conflict / all unit entries), y = flip entries prevented (1 - sum f1 / sum f0), K4-shaped outcome Se (caught <=> < 2 cells still hold
-both sources).  95% intervals: bootstrap over whole clone pairs (Test G) and whole clones (Test C), B = 1,000.
+was a conflict / all unit entries), y = co-held cells resolved (1 - sum R1 / sum R0), K4-shaped outcome Se (caught <=> R1 <= 0.1 R0; re-scored 2026-11-14
+after the '< 2 cells' rule failed the pre-set check).  95% intervals: bootstrap over whole clone pairs (Test G) and whole clones (Test C), B = 1,000.
 Choice: the SMALLEST tau such that in every arm FC(>= 20) <= 1% and K4-shaped outcome Se >= 0.95; ties -> w_min 2, then the tie rule
 with the highest minimum y.  Decisive iff it exists and Subclone's FC upper bound <= 2%; marginal iff only arm-specific or Subclone's
 interval crosses 2%; none -> knee + an explicit flip-vs-missing weight (Justin's call).
@@ -70,14 +70,25 @@ for a in ARMS:
     lost = np.stack([pd.to_numeric(G[f"lostc_{j}"]).to_numpy() for j in range(nS)], 1).astype(float)
     ent = np.repeat(G["ents"].to_numpy()[:, None], nS, 1).astype(float)
     xd = boot((G["A"] + "|" + G["B"]).to_numpy(), lost, ent)
-    # Test C
-    f1 = np.stack([pd.to_numeric(C[f"f1_{j}"]).to_numpy() for j in range(nS)], 1).astype(float)
-    f0 = np.repeat(C["f0"].to_numpy()[:, None], nS, 1).astype(float)
-    yp = boot(C["clone"].to_numpy(), f0 - f1, f0)
-    cok = np.stack([boolcol(k4, f"co_{j}") for j in range(nS)], 1).astype(float)
-    se4 = boot(k4["clone"].to_numpy(), cok, np.ones_like(cok))
-    res[a] = {"FC": fc, "x": xd, "y": yp, "Se4": se4, "n_k4": len(k4), "n_G_ge20_units": int(ge.sum()),
-              "n_G_ge20_pairs": int((Gge["A"] + "|" + Gge["B"]).nunique())}
+    # Test C (re-scored 2026-11-14, approved): y = 1 - sum R1 / sum R0; caught <=> R1 <= 0.1 R0
+    R0 = pd.to_numeric(C["R0"]).to_numpy(float)
+    R1 = np.stack([pd.to_numeric(C[f"R1_{j}"]).to_numpy() for j in range(nS)], 1).astype(float)
+    R0m = np.repeat(R0[:, None], nS, 1)
+    yp = boot(C["clone"].to_numpy(), R0m - R1, R0m)
+    k4m = ((C["host_n"] >= 20) & (C["host_rec"] >= 0.5) & (C["donor_rec"] >= 0.5)).to_numpy()
+    cok = (R1[k4m] <= 0.1 * R0m[k4m]).astype(float)
+    se4 = boot(C["clone"].to_numpy()[k4m], cok, np.ones_like(cok))
+    dom = np.stack([boolcol(k4, f"k1_{j}") != boolcol(k4, f"k2_{j}") for j in range(nS)], 1).astype(float)
+    res[a] = {"FC": fc, "x": xd, "y": yp, "Se4": se4, "Se4_dom": dom.mean(0), "n_k4": len(k4), "n_G_ge20_units": int(ge.sum()),
+              "n_G_ge20_pairs": int((Gge["A"] + "|" + Gge["B"]).nunique()),
+              }
+
+# ---- stop check (pre-set): mice, |outcome - dominant| K4-shaped Se <= 0.05 in every setting
+stop = {a: float(np.max(np.abs(res[a]["Se4"][0] - res[a]["Se4_dom"]))) for a in ARMS}
+if any(stop[a] > 0.05 for a in ("Mouse1", "Mouse2", "Mouse3")):
+    json.dump({"STOP": True, "maxdiff": stop}, open(os.path.join(RES, "k6t_summary.json"), "w"), indent=1)
+    print("STOP: outcome vs dominant K4-shaped Se differ by", stop)
+    sys.exit(0)
 
 # ---- choice
 rows = []
@@ -97,7 +108,7 @@ else:
     verdict = "none common; arm-specific: " + json.dumps(arm_specific)
 summary = {"choice": choice, "verdict": verdict, "n_settings_ok_all": len(cand),
            "counts": {a: {k: res[a][k] for k in ("n_k4", "n_G_ge20_units", "n_G_ge20_pairs")} for a in ARMS},
-           "stop_check": {a: {"maxdiff": J[a].get("outcome_vs_dominant_k4_maxdiff"), "STOP": J[a].get("STOP_outcome_check")} for a in ARMS},
+           "stop_check": {"rule": "mice |outcome - dominant| K4-shaped Se <= 0.05", "maxdiff": stop, "STOP": False},
            "table": rows}
 json.dump(summary, open(os.path.join(RES, "k6t_summary.json"), "w"), indent=1)
 TIE = choice["setting"][0] if choice else "half"
@@ -142,7 +153,8 @@ for ax, a in zip(axes, ARMS):
             ax.scatter(x_[cf], p_[cf] + jit[cf], s=22, facecolor="none", edgecolor="#c0392b", lw=1.1)
             nG, nGf = len(d), int(cf.sum())
         else:
-            co = boolcol(d, f"co_{jch}")
+            R0d = pd.to_numeric(d["R0"]).to_numpy(float); R1d = pd.to_numeric(d[f"R1_{jch}"]).to_numpy(float)
+            co = R1d <= 0.1 * R0d
             sz = 6 + 30 * d["codet"].fillna(0).to_numpy()
             ax.scatter(x_[co], p_[co] + jit[co], s=sz[co], c="#1f5fae", alpha=0.55, lw=0)
             ax.scatter(x_[~co], p_[~co] + jit[~co], s=sz[~co], facecolor="none", edgecolor="#1f5fae", lw=0.8)
@@ -186,7 +198,7 @@ for a in ARMS:
         ax2.plot([r["tau"] for r in rr], [r["changed_pct_all"] for r in rr], ls=ls, marker="o", ms=3, color=ARM_COL[a])
         ax3.plot([r["tau"] for r in rr], [r["missing_added_pct_all"] for r in rr], ls=ls, marker="o", ms=3, color=ARM_COL[a])
 ax1.set_xlabel("genuine entries deleted by false conflicts [% of merged-lineage entries]  (0 = none)")
-ax1.set_ylabel("flip entries prevented [% of transplanted-copy entries that would flip]  (100 = all)")
+ax1.set_ylabel("co-held cells resolved [% of cells holding both copies before filtering]  (100 = all)")
 ax1.set_title(f"Trade-off (ties {TIE_LAB[TIE]}); labels = τ; solid w_min 2, dashed 3; bars = 95% CI at w_min {WCH}", fontsize=9)
 ax2.set_xlabel("τ"); ax2.set_ylabel("real edit table: entries whose reported sequence changes [% of entries]")
 ax3.set_xlabel("τ"); ax3.set_ylabel("real edit table: entries made missing [% of entries]")
