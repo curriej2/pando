@@ -2110,6 +2110,32 @@ Approved 2026-11-13. `src/45_k6_synth.py Mouse3` (job 10721767, 2.3 min, 2.2 GB)
   the residual minority-source share reported; (2) the FC criterion applied to the mock's two columns (< 20 / ≥ 20), fine bins descriptive
   (a 1-in-98 bin otherwise fails it); (3) BS read as an upper bound because recurrence dominates.
 
+### RESULT (2026-11-14): K6-S on all five arms — Subclone fails the false-conflict test; Test C's scoring is wrong where site 1 has subclade structure
+Justin's go 2026-11-14 with the three reading points. Jobs 10907440–43 (2–8.5 min, ≤ 14 GB). `src/46_k6s_figs.py` → `results/k6s_summary.json`,
+`figures/q0_k6s_a_tradeoff.png` (fig b not drawn: no setting chosen).
+- **Realism PASS in every arm** (K4-shaped; UMI share / flip r): Initial 0.39 / 0.33 · Subclone 0.47 / 0.39 · M1 0.48 / 0.35 · M2 0.50 / 0.36 ·
+  M3 0.49 / 0.34 (K4 0.45–0.51 / 0.36–0.45; band 0.3–0.7 / 0.25–0.55). Initial's UMI share is the lowest.
+- **Guarded pairs:** 464 / **56** / 495 / 495 / 495; site-1 agreement ≤ 0.10 everywhere. Subclone has 13 clones ⇒ 56 pairs (abandon floor 50),
+  nearly all large–large, and its 1,058 units are correlated within pairs.
+- ⚠⚠ **Test G: Subclone FAILS in every setting.** False conflicts in units whose larger clone has ≥ 20 cells: **4.6–12.6%** (12.2% at ½, 0.05, 2 →
+  5.6% at ½, 0.20, 2; 8.9% at the default), against ≤ 0.63% in all four other arms (< 20-cell units ≤ 0.18% everywhere). ⇒ by the reading
+  rule no setting is admissible in all arms, and **Subclone needs a contamination-aware rule, not a setting.** This is direct evidence that real
+  between-clone traffic in Subclone is enough to call false conflicts between genuine lineages in large nodes ⇒ its 1,270 suspect conflicts
+  (≤ 0.69% of entries) are plausibly leakage-driven deletions of genuine subclades (row A9 risk). Caveat: 56 pairs from 13 clones.
+- **Test C (dominant-symbol scoring), K4-shaped Se at (½, 0.10, 2):** Initial **0.69** · Subclone 0.99 · M1 0.99 · M2 0.97 · M3 0.99.
+  ⚠⚠ **The scoring is wrong for Initial's shape.** Of Initial's 106 K4-shaped misses, **65 dropped BOTH dominant branches** (54 with the
+  conflict called); its dominant branches cover only ~60% (host) / ~36% (donor) of host cells ⇒ site-1 subclade structure (tapes often still
+  empty at the founder). The clique then keeps a mix of minor branches from both sources, which is harmless when no cell holds two kept
+  sources, yet "exactly one dominant kept" scores it as a miss. 41 misses keep both dominants (mostly ≤ 1 co-detected cell ⇒ evidence-
+  limited, as in Mouse3). Mice: 3–5 K4-shaped misses each. Probe scripts in `logs/` (not committed).
+- **Blind spot (upper bound, recurrence included):** 0.81% of recipient cells (Initial) · 0.26–0.35% (Subclone) · 0.12% (M1) · 0.19% (M2) · 0.22% (M3).
+- Among the four non-Subclone arms, every setting has FC ≤ 0.63%; w_min 3 costs 13–19 pts of overall Se for ≤ 0.2 pts of FC; ties "≥" and
+  τ 0.05 give the highest Se. Setting choice WITHHELD until Test C is re-scored.
+- ⏳ **Re-proposal (needs go): outcome-based Test C scoring.** Residual co-held share R = unit cells holding SURVIVING molecules of both
+  sources ÷ unit cells with any surviving molecule (unfiltered value = co-detection). **Caught ⇔ fewer than 2 cells still hold both sources**
+  (fixed across settings, so Se is comparable). Report R, cells made missing by the filter, and the old dominant-symbol score (both-kept /
+  both-dropped split) beside it. Same units, same seeds; Test G and the blind spot unchanged.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

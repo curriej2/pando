@@ -139,6 +139,9 @@ Opened 2026-11-03.
   ✅ **K6-S approved 2026-11-13; Mouse3 smoke test RUN** (`src/45`): realism PASS (UMI share 0.49, r 0.34, K4-shaped); Se 0.75 stratified / 0.99 K4-shaped (misses =
   weak donors, ≤ 1 co-detected cell); FC 0.12–0.15%; BS ≤ 0.22% of recipient cells, flat in abundance (recurrence). Picks (≥, 0.05, 2) on Mouse3. ⏳ Three reading
   points (decisive Se population, FC columns, BS as bound) before the other arms.
+  ✅ **K6-S all arms RUN 2026-11-14:** realism passes everywhere. ⚠⚠ Subclone FC 4.6–12.6% in ≥ 20-cell units in EVERY setting (others ≤ 0.63%) ⇒ Subclone needs a
+  contamination-aware rule; its suspect conflicts are plausibly leakage deletions. ⚠⚠ Test C scoring wrong where site 1 has subclade structure (Initial: 65/106 K4-shaped
+  'misses' dropped BOTH dominants, harmless mixing) ⇒ ⏳ re-proposed outcome scoring (caught ⇔ < 2 cells still hold both sources). Setting choice withheld.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
