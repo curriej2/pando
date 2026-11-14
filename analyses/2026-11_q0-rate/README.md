@@ -252,3 +252,4 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
   (252 → 165 per 1,000; the minor-branch leak). Raising τ to 0.30 saves little missingness and costs 18–25 flips per 1,000.
 - **Contamination flips (1–8 per 1,000) barely respond to τ.** Only Subclone moves (4.2 → 2.6), so weighting copies vs contamination doesn't matter.
 - K6 keeps the copy present in more cells. In 9–31% of calls that copy wins in fewer cells, and keeping it minimises missingness.
+- **τ 0.01 and 0.02 added:** going below 0.05 removes at most 2.6 more flips per 1,000, while τ 0.01 adds 22–28 missing entries per 1,000 in Mouse1/2, where big clones make a 1% threshold catch stray molecules. τ 0.05 stands, with 0.02 equivalent.

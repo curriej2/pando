@@ -148,7 +148,7 @@ for col, a in enumerate(ARMS):
         ax.plot(x, y, "-o", color=COL[t], ms=4, lw=1.5, label=lab)
         ax.scatter([0], [d[t]["flipped_before"]], marker="*", s=110, color=COL[t], edgecolor="k", lw=0.5, zorder=5)
         for i, tau in enumerate(taus):
-            if tau in (0.05, 0.1, 0.2, 0.3, 0.5):
+            if tau in (0.01, 0.05, 0.1, 0.2, 0.3, 0.5):
                 ax.annotate(f"{tau:g}", (x[i], y[i]), textcoords="offset points", xytext=(4, 3), fontsize=6.5, color=COL[t])
     xt = np.array(d["C"]["missing"]) + np.array(d["G"]["missing"]); yt = np.array(d["C"]["flipped"]) + np.array(d["G"]["flipped"])
     ax.plot(xt, yt, "-s", color=COL["tot"], ms=3.5, lw=1.2, label="sum (decision)")

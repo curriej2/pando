@@ -2324,6 +2324,24 @@ Subclone falls (4.2 → 2.6 at τ 0.05) at a missing cost of 3.6 per 1,000 (1.8 
 **⇒ Recommendation:** τ = 0.05, ties ½, w_min 2 for the edit table, quoted as "the lowest τ tested; the optimum may be lower". Next: K6-M
 (confident membership) at this setting — Initial's 165 remaining flips per 1,000 are its target — and, optionally, the τ ∈ {0, 0.02} extension.
 
+### RESULT (2026-11-14, cont.): K6-E with τ = 0.01 and 0.02 added (Justin's request) — the grid-edge worry is resolved; 0.05 stands
+Grid extended in `src/43` TAUS; `src/45` × 5 arms + `src/48` rerun. **Reproduction: every shared τ matches the 8-point run exactly (max |diff| 0).**
+Per 1,000 unit entries, ties ½, w_min 2, going from τ 0.05 → 0.02 → 0.01:
+- **Flips barely fall**: copies −0.1 to −1.9 in the mice, −2.6 in Subclone, +4 in Initial; contamination unchanged except Subclone (−0.3).
+- **Missing jumps at 0.01 in the arms with big clones**: copies Mouse1 78 → 79 → 100, Mouse2 113 → 117 → 141, Subclone 72 → 77 → 80 plus
+  contamination 3.6 → 7.6 → 12.6. Mouse3 (largest clone 210 cells) and Initial are flat, and Initial is identical at 0.01 and 0.02.
+  ⇒ consistent with (not verified) the floor w_min/n = 2/n: below τ = 2/n, τ has no effect. So τ 0.01 binds only in branches of > 200 cells,
+  where 1% means a handful of stray molecules or contaminants.
+- **E (λ 0.5)** at τ 0.01 / 0.02 / 0.05: Initial 211 / 211 / 208 · Subclone 58 / 54 / 52 · Mouse1 79 / 70 / 70 · Mouse2 80 / 68 / 66 · Mouse3 62 / 63 / 64.
+  τ 0.02 and 0.05 are within 2 of each other in every arm except Subclone (+1.8); 0.01 is worse by 9–14 in Mouse1/2 and Subclone and better by
+  1.6 only in Mouse3.
+⚠⚠ **The reading rule now outputs τ = 0.01 mechanically, and I do not recommend it.** "Lowest τ in the flat region" admits 0.01 because the
+paired bootstrap intervals are wide and right-skewed in the mice (one or two big clones dominate), so 0.01 is "not distinguishable" from the
+minimum even where its point estimate is 9–14 worse. With a wider grid the rule chases the grid edge, which is a defect of the rule, not a
+property of the data. **Recommendation unchanged: τ = 0.05** (0.02 is equivalent within ±2 per 1,000; 0.05 keeps Subclone's contamination
+deletions at half). ⇒ The earlier caveat "0.05 is a ceiling on τ*, not its location" is retired: the optimum lies at 0.02–0.05 in four arms
+and below 0.05 by < 2 per 1,000 in Mouse3. Pre-extension results kept in `results/k6e_grid8/`.
+
 ### PROPOSAL (2026-11-14): K6-M — "confident membership": close the minor-branch leak where a copy is known
 **Question.** At nodes where K6 has called at least one conflict (so a copy is known to be present), how many flips are removed and how many
 genuine entries lost if a kept branch is reported only when there is positive evidence that it is not a copy of another kept branch?
