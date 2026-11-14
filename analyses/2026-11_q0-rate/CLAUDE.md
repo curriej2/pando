@@ -148,6 +148,9 @@ Opened 2026-11-03.
   untestable minor-branch cells (Mouse3 median R₀ 79 → R₁ 1). ⏳ Re-proposed: y = 1 − ΣR₁/ΣR₀, caught ⇔ R₁ ≤ 0.1·R₀ (no rerun needed). `src/47` written, not run.
   ⚠ **Re-scoring also tripped the check (0.13–0.23 in mice); diagnosis: the CHECK's premise was wrong** — residual co-held cells are minor branches of the losing copy
   (225/231 molecules, Mouse3), untestable ⇒ kept; the outcome score is the honest one. ⏳ Justin: retire/replace the check and read via the knee, and/or a K6 extension.
+  ✅ **Option (a) RUN 2026-11-14** (`src/47` → `q0_k6t_map.png`, `q0_k6t_choice.png`): no setting meets both targets in any arm ⇒ knee. Subclone τ 0.1 → 0.3: FC 8.9 → 2.9%,
+  real missing 1.08 → 0.63%, y 96.9 → 89.4%; mice flat to 0.3; Initial prefers low τ (y 74 → 58%). Leak (minor branches left) largest in Initial ⇒ option (b) there.
+  ⏳ Justin: common τ 0.2–0.3 (½/≥, w_min 2) or arm-specific (Subclone 0.3, others 0.1).
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

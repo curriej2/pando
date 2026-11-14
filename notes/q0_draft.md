@@ -2215,6 +2215,28 @@ max over the 48 settings of |outcome − dominant| K4-shaped Se = 0.13 / 0.13 / 
   then run `src/47` and read via the knee; and/or (b) consider a K6 extension that also removes the losing copy's minor branches (an algorithm
   change, own proposal).
 
+### RESULT (2026-11-14, cont.): K6-T read via the knee (option a) — no setting meets both targets; recommendation for Justin
+Justin chose option (a): outcome score kept as the y-axis, pre-set stop check retired (its premise was wrong). One-way sanity check (chosen after
+seeing the data, disclosed, non-blocking): outcome-caught-but-dominant-missed ≤ 2% of K4-shaped units — Initial 13% (the harmless subclade mixing
+the outcome score exists to credit), Mouse2 2.5% (marginal), others ≤ 1.7%. `src/47` → `figures/q0_k6t_map.png`, `q0_k6t_choice.png`,
+`results/k6t_summary.json`. Bootstrap over whole clones (C) / pairs (G), B = 1,000.
+- **No setting meets "FC (≥ 20 cells) ≤ 1% and K4-shaped outcome Se ≥ 0.95" in ANY arm** — mouse outcome Se tops out at 0.88–0.95 (minor
+  branches of the losing copy survive), Subclone FC ≤ 1% only at τ = 0.5. ⇒ the reading rule's "none" branch: knee + explicit weight.
+- At ties ½, w_min 2 (y = co-held cells resolved; FC in ≥ 20-cell units, 95% CI; real table = changed / missing added, % of entries):
+  - **Subclone:** τ 0.10 → y 96.9%, FC 8.9% [6.7, 11.3], real 1.14 / 1.08% · τ 0.20 → 94.1%, 5.6% [4.2, 7.0], 1.07 / 0.84% · **τ 0.30 → 89.4%,
+    2.9% [2.0, 4.0], 0.91 / 0.63%** · τ 0.40 → 78.3%, 1.6% [0.9, 2.4], 0.59 / 0.35%.
+  - **Mice:** y 96–98% at τ 0.10, 92–94% at τ 0.30, then falls fast (83–87% at 0.40); FC ≤ 0.24% everywhere; real changed and missing added
+    flat up to τ 0.30 (changes ≤ 0.14 pts).
+  - **Initial:** y 74% at τ 0.10, 68% at 0.20, 58% at 0.30; FC ≤ 0.5%; real changed 0.66 → 0.55%, missing 0.13 → 0.10%.
+  - x (genuine entries deleted per merged-lineage entry) ≤ 0.36% everywhere (Subclone at τ 0.05), ≤ 0.04% in the mice.
+  - Ties "≥" add 1–4 pts of y (most in Initial) for ≤ 0.08 pts more missing; w_min 3 lowers y (most in Initial) and trims Subclone missing ~0.1 pt.
+- **Knee in entries (Subclone, the only arm where τ costs real missingness):** τ 0.10 → 0.30 removes 0.45 pts of added missing while
+  changed falls 0.23 pts (an upper bound on flips no longer fixed — changed also includes false switches) ⇒ break-even at a weight of
+  "one flip = two missing entries". Mice are indifferent up to 0.30; Initial prefers low τ (loses copy resolution, saves little missingness).
+- **Leftover flips (for option b):** at τ 0.10, of transplanted copies, "minor branches of the losing copy left" = 467 Initial (vs 479 resolved),
+  393 Subclone, 260 / 224 / 165 mice (of ~2,000) ⇒ the leak matters most in Initial; worth a K6 extension there.
+- ⏳ **Justin's call:** a common τ (recommended ½ or ≥, τ = 0.20–0.30, w_min 2) or arm-specific (Subclone 0.30; Initial and mice 0.10).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

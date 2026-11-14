@@ -231,3 +231,14 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
   That would be false heritable loss (row A9). This is unresolved.
 - ⚠ The blind-spot excess test failed its own control: the control entries are not matched on how common a sequence is. What remains is
   an upper bound: 0.03–0.20% of entries could be contamination from a labelled clone in the same capture.
+
+### K6-T: choosing τ (2026-11-14; `q0_k6t_map.png`, `q0_k6t_choice.png`)
+- **The decision map** plots every synthetic pair at (n = cells in the branch, p = share of those cells where the other symbol is at least
+  as strong). The rule calls a copy when the point lies above p = max(τ, 2/n). Subclone's false calls cluster at p ≈ 0.15–0.35 in branches of
+  10–300 cells; real copies spread up to 1.0.
+- **No τ meets both targets in any arm** (copies resolved ≥ 95% and false conflicts ≤ 1%):
+  - In the mice, the losing copy's small minor branches survive and cap copy resolution at about 0.88–0.95.
+  - In Subclone, false conflicts fall below 1% only at τ 0.5.
+- **The trade-off:** Subclone is the only arm where τ costs real missingness. Raising τ from 0.10 to 0.30 cuts its added missingness from
+  1.08% to 0.63% of entries, while co-held cells resolved fall from 97% to 89%. The mice are indifferent up to τ 0.30. Initial prefers a low τ.
+- The leftover flips are largest in Initial, which motivates extending K6 to remove the losing copy's minor branches.
