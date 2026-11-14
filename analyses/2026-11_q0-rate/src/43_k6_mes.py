@@ -44,7 +44,7 @@ _spec.loader.exec_module(D)
 SITES, EK = D.SITES, D.EK
 CUT, MINC_DBL = 0.3, 20                       # doublet rule exactly as src/31/35
 TIES = {"gt": 0.0, "half": 0.5, "ge": 1.0}
-TAUS = [0.05, 0.10, 0.15, 0.20]
+TAUS = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50]   # extended 2026-11-14 (K6-T); first four = the K6 grid
 WMINS = [2, 3]
 BIG = 10 ** 9
 CLIQUE_CAP, BRUTE_MAX = 100_000, 15

@@ -144,6 +144,8 @@ Opened 2026-11-03.
   'misses' dropped BOTH dominants, harmless mixing) ⇒ ⏳ re-proposed outcome scoring (caught ⇔ < 2 cells still hold both sources). Setting choice withheld.
   ⏳ **K6-T proposed 2026-11-14 (Justin: no contamination-aware rule):** choose τ on a copy-vs-deletion curve — extended τ grid to 0.50, outcome scoring, Fig 1 map
   p = max(τ, w_min/n) in the (n, p) plane, Fig 2 flip entries prevented vs genuine entries deleted per arm + real-table panel. `notes/q0_draft.md`.
+  ⚠ **K6-T STOPPED 2026-11-14 by its pre-set check** (mice: outcome vs dominant K4-shaped Se differ 0.38–0.63): "< 2 co-held cells" is absolute and fails large units on a few
+  untestable minor-branch cells (Mouse3 median R₀ 79 → R₁ 1). ⏳ Re-proposed: y = 1 − ΣR₁/ΣR₀, caught ⇔ R₁ ≤ 0.1·R₀ (no rerun needed). `src/47` written, not run.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

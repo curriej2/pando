@@ -24,6 +24,9 @@ NO purity requirement after pooling; chance collisions descend to the first diff
 symbol / B cells in the unit; both directions; stratified by A's share of the shared captures' cells.
 Disclosed simplification: the prefix rule and variant collapse are not re-applied ACROSS sources (host vs donor), which matters only
 for chance-identical prefixes (probability ~ q per site).
+K6-T additions (approved 2026-11-14): extended tau grid (via src/43 TAUS), outcome scoring (caught <=> < 2 cells still hold
+surviving molecules of both sources; flip entries f0/f1), per-pair (n, k, p) inputs of each test pair, cost counted only where the
+cross pair was a conflict.
 Writes results/k6s_<group>.json (aggregates) and results/k6s_units_<group>.tsv.gz (GITIGNORED: clone ids).
   scripts/submit.sh --py /data1/choij10/justin/envs/park-cass/bin/python --part cpu --mem 48G \
       analyses/2026-11_q0-rate/src/45_k6_synth.py Mouse3
@@ -131,13 +134,13 @@ def run_batch(B):
         so = order[surv[order]]; e2 = eid[so]
         f1 = np.r_[True, e2[1:] != e2[:-1]] if len(e2) else np.zeros(0, bool)
         rep = np.full(n_ent, -1, np.int64); rep[e2[f1]] = so[f1]
-        res[st] = (conf, selb, rep)
+        res[st] = (conf, selb, rep, surv)
     nkey = {(c, z, k, p): nd for nd, c, z, k, p in zip(N["node"], N["clone"], N["z"], N["k"], N["parent"])}
     bkey = {(nd, ch): b for b, nd, ch in zip(Bt["bid"], Bt["node"], Bt["child"])}
     pkey = {(a, b): i for i, (a, b) in enumerate(zip(px, py))}
     ent_first = np.full(n_ent, -1, np.int64); ent_first[eid[::-1]] = np.arange(len(eid))[::-1]
     return {"res": res, "nkey": nkey, "bkey": bkey, "pkey": pkey, "eid": eid, "base": base, "n_ent": n_ent,
-            "ent_first": ent_first}
+            "ent_first": ent_first, "bn": bn, "px": px, "pm": P["m"].to_numpy(), "pgx": gx, "pgy": gy, "pt": tt}
 
 
 def locate(R, unit_clone, z, H1, H2, L):
@@ -323,6 +326,17 @@ def main(group):
         src = B["src"].to_numpy() if "src" in B else None
         truth = B["truth"].to_numpy() if "truth" in B else None
         tupc = B["tup"].to_numpy()
+        eidb = R["eid"]
+        is0 = (src == 0) if src is not None else np.zeros(len(B), bool)
+        is1 = (src == 1) if src is not None else np.zeros(len(B), bool)
+        e0 = np.zeros(R["n_ent"], bool); e0[eidb[is0]] = True             # unfiltered: entry holds a host / donor molecule
+        e1 = np.zeros(R["n_ent"], bool); e1[eidb[is1]] = True
+        held = {}
+        for st in SETTINGS:                                                # surviving host / donor molecules per entry
+            sv = R["res"][st][3]
+            a0 = np.zeros(R["n_ent"], bool); a0[eidb[is0 & sv]] = True
+            a1 = np.zeros(R["n_ent"], bool); a1[eidb[is1 & sv]] = True
+            held[st] = a0 & a1
         f1r = np.zeros(len(B), bool); f2r = np.zeros(len(B), bool)
         for x, rows_x in B.groupby("unit").indices.items():
             m = meta[x]; L = m["L"]
@@ -340,6 +354,22 @@ def main(group):
                 rows.append(row); continue
             b1, b2, pi = loc
             base_r = R["base"][ents]
+            # K6-T: synthetic test pair statistics (setting-free); orientation 1 = H1's symbol, 2 = H2's symbol
+            row["n1"], row["n2"] = int(R["bn"][b1]), int(R["bn"][b2])
+            if pi is not None:
+                one_is_x = R["px"][pi] == b1
+                row["pm"] = int(R["pm"][pi]); row["pt"] = float(R["pt"][pi])
+                row["g1"] = float(R["pgx"][pi] if one_is_x else R["pgy"][pi])   # cells where 1 beats 2
+                row["g2"] = float(R["pgy"][pi] if one_is_x else R["pgx"][pi])   # cells where 2 beats 1
+            else:
+                row["pm"], row["pt"], row["g1"], row["g2"] = 0, 0.0, 0.0, 0.0
+            row["ents"] = int(len(ents))
+            if m["test"] == "C":
+                row["R0"] = int((e0[ents] & e1[ents]).sum())
+                bsrc = np.where(base_r >= 0, src[np.where(base_r >= 0, base_r, 0)], -1)
+                n_h, n_d = int((bsrc == 0).sum()), int((bsrc == 1).sum())
+                minor = 0 if n_h < n_d else 1                                    # tie -> donor counted as minority
+                row["minor_src"] = minor; row["f0"] = int((bsrc == minor).sum())
             if m["test"] == "G":
                 tr_e = truth[R["ent_first"][ents]]                # all rows of an entry share a cell, hence a clone
                 bb = np.where(base_r >= 0, base_r, 0)
@@ -348,13 +378,18 @@ def main(group):
                 row["bs_AB_base"] = float(thruA[tr_e == 1].mean()) if (tr_e == 1).any() else np.nan
                 row["bs_BA_base"] = float(thruB[tr_e == 0].mean()) if (tr_e == 0).any() else np.nan
             for j, st in enumerate(SETTINGS):
-                conf, selb, rep = R["res"][st]
+                conf, selb, rep, _ = R["res"][st]
                 k1, k2 = bool(selb[b1]), bool(selb[b2])
                 cf = bool(conf[pi]) if pi is not None else False
                 rr = rep[ents]
                 row[f"conf_{j}"] = cf; row[f"k1_{j}"] = k1; row[f"k2_{j}"] = k2
                 has = rr >= 0
                 if m["test"] == "C":
+                    R1 = int(held[st][ents].sum())
+                    caught_out = R1 < 2
+                    row[f"R1_{j}"] = R1; row[f"co_{j}"] = caught_out
+                    srep = np.where(has, src[np.where(has, rr, 0)], -1)
+                    row[f"f1_{j}"] = 0 if caught_out else int((srep == row["minor_src"]).sum())
                     s_rep = src[rr[has]]
                     if k1 != k2:
                         lose = 1 if k1 else 0                     # k1 = host kept => donor (1) lost
@@ -373,6 +408,7 @@ def main(group):
                         if not keep_:
                             lost += int(((tr_e == owner) & thr & (rr != base_r)).sum())
                     row[f"lost_{j}"] = lost / max(len(ents), 1)
+                    row[f"lostc_{j}"] = lost if cf else 0                       # K6-T cost: only where the cross pair was a conflict
             rows.append(row)
         print(f"[batch] {len(bu)} units, {len(B):,} rows done, {time.time() - t0:.0f}s", flush=True)
     U = pd.DataFrame(rows)
@@ -419,6 +455,11 @@ def main(group):
             r["donor_won_share"] = float((Cs.loc[caught, f"k2_{j}"]).mean()) if caught.any() else None
             r["neither_kept"] = int((~Cs[f"k1_{j}"] & ~Cs[f"k2_{j}"]).sum())
             r["losing_source_reported_mean"] = float(Cs[f"lose_rep_{j}"].mean())
+            co = Cs[f"co_{j}"].astype(bool)
+            r["Se_out"] = float(co.mean())
+            r["Se_out_k4_shaped"] = float(real[f"co_{j}"].astype(bool).mean()) if len(real) else None
+            r["flip_prevented"] = float(1 - Cs[f"f1_{j}"].sum() / Cs["f0"].sum()) if Cs["f0"].sum() else None
+            r["flip_prevented_k4_shaped"] = float(1 - real[f"f1_{j}"].sum() / real["f0"].sum()) if len(real) and real["f0"].sum() else None
         if len(Gs):
             fcv = Gs[f"conf_{j}"]
             r["FC"] = float(fcv.mean())
@@ -430,6 +471,9 @@ def main(group):
             r["FC_any_ge20"] = float(fcv[Gs[["nA", "nB"]].max(axis=1) >= 20].mean()) if (Gs[["nA", "nB"]].max(axis=1) >= 20).any() else None
             r["genuine_dominant_dropped"] = float((~Gs[f"k1_{j}"] | ~Gs[f"k2_{j}"]).mean())
             r["genuine_entries_lost_mean_pct"] = float(100 * Gs[f"lost_{j}"].mean())
+            ge = Gs[["nA", "nB"]].max(axis=1) >= 20
+            r["genuine_deleted_pct"] = float(100 * Gs[f"lostc_{j}"].sum() / Gs["ents"].sum())
+            r["genuine_deleted_pct_ge20"] = float(100 * Gs.loc[ge, f"lostc_{j}"].sum() / Gs.loc[ge, "ents"].sum()) if ge.any() else None
             # blind spot, both directions, by donor abundance
             bs = pd.concat([pd.DataFrame({"bs": Gs[f"bs_AB_{j}"], "base": Gs["bs_AB_base"], "ab": Gs["abA"], "n": Gs["nB"]}),
                             pd.DataFrame({"bs": Gs[f"bs_BA_{j}"], "base": Gs["bs_BA_base"], "ab": Gs["abB"], "n": Gs["nA"]})])
@@ -441,6 +485,10 @@ def main(group):
                                           for i in range(len(AB_EDGES) - 1) if (ab == i).any()}
         per.append(r)
     out["per_setting"] = per
+    # K6-T stop check (mice): outcome vs dominant-symbol K4-shaped Se must agree within 0.05
+    dif = [abs(r["Se_out_k4_shaped"] - r["Se_k4_shaped"]) for r in per if r.get("Se_out_k4_shaped") is not None and r.get("Se_k4_shaped") is not None]
+    out["outcome_vs_dominant_k4_maxdiff"] = float(max(dif)) if dif else None
+    out["STOP_outcome_check"] = bool(group.startswith("Mouse") and dif and max(dif) > 0.05)
     out["runtime_s"] = time.time() - t0
     U.to_csv(os.path.join(RES, f"k6s_units_{group}.tsv.gz"), sep="\t", index=False)
     json.dump(out, open(os.path.join(RES, f"k6s_{group}.json"), "w"), indent=1, default=float)

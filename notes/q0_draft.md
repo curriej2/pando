@@ -2182,6 +2182,20 @@ it exists only with arm-specific τ, or Subclone's interval crosses 2%. **None:*
 (e.g. one flipped entry = two missing entries — a flip writes false history, a missing entry only costs information the dropout model
 already handles); Justin's call. **Cost:** minutes per arm for each of `src/43` and `src/45`; `-p cpu`.
 
+### RESULT (2026-11-14): K6-T STOPPED by its pre-set check — the outcome rule "< 2 co-held cells" does not scale with unit size
+Approved 2026-11-14. `src/43` rerun with τ to 0.50 (statistics only; the earlier 24 settings reproduce exactly). `src/45` amended (first submission
+failed on a 3-vs-4 tuple unpack, fixed and rerun; the earlier 24 settings reproduce exactly). **Stop check fired:** in the mice, K4-shaped
+outcome Se differs from the dominant-symbol score by 0.38 / 0.45 / 0.63 (M3 / M2 / M1) > 0.05 ⇒ per the proposal, a defect, not a finding.
+Nothing below is interpreted; `src/47` (figures, choice) NOT run.
+- **Diagnosis (Mouse3, ½ / 0.10 / 2):** of 418 K4-shaped transplants, 415 are dominant-caught; among them the filter takes co-held cells from a
+  median R₀ = 79 to R₁ = 1 (quartiles 0 / 2; 90th percentile 4) — 0.7% of co-held cells remain at the median, 2.6% / 7.1% at the 75th / 90th.
+  The residue is minor branches each co-detected with the other source in ~1 cell, which the count floor can never act on by design. An
+  ABSOLUTE cut (R₁ < 2) therefore fails large units on a handful of untestable cells (outcome K4-shaped Se 0.72 vs dominant 0.99). My design
+  error. The f-based flip metric y inherits the same cut (f₁ zeroed only for "caught" units) ⇒ also withdrawn.
+- ⏳ **Re-proposal (fixed in advance, not tuned on these data):** y = co-held cells resolved = **1 − ΣR₁ / ΣR₀** (entries; scale-free; harmless subclade
+  mixing leaves no co-held cell, so it scores correctly; no threshold). **Caught ⇔ R₁ ≤ 0.1·R₀** (≥ 90% of the unit's co-held cells resolved).
+  Stop check unchanged (mice, |outcome − dominant| ≤ 0.05 on K4-shaped). Computable from the stored R₀ / R₁ columns — no rerun of `src/45`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
