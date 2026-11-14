@@ -2136,6 +2136,52 @@ Justin's go 2026-11-14 with the three reading points. Jobs 10907440–43 (2–8.
   (fixed across settings, so Se is comparable). Report R, cells made missing by the filter, and the old dominant-symbol score (both-kept /
   both-dropped split) beside it. Same units, same seeds; Test G and the blind spot unchanged.
 
+### PROPOSAL (2026-11-14): K6-T — choose τ on a copy-vs-deletion trade-off curve (no contamination-aware rule)
+Justin's direction (2026-11-14): no contamination-aware rule; pick τ to catch copies that would flip while adding little missingness from
+false deletions, shown as an intuitive curve across arms plus a map of when a pair is called.
+
+**Question.** Is there one τ (with tie rule and w_min) that catches ≥ 95% of K4-shaped copies in every arm while deleting genuine lineages in
+≤ 1% of large-node merged units, Subclone included? Yes ⇒ that setting writes the edit table and Subclone needs no extra rule. No ⇒ the knee
+of the curve plus an explicit flip-versus-missing weight (Justin's call) decides, and Subclone's residual cost is quoted with the table.
+
+**Math.** Symbols as K6 (clone × tape × parent node; U, n_A, w_{B|A}, h, τ, w_min).
+- Per sibling pair, the stronger direction: k = w (cells where the other symbol is at least as strong; ties weighted h), n = that branch's cells,
+  p = k/n. Conflict ⇔ **p > max(τ, w_min/n)** — one boundary in the (n, p) plane: the count floor w_min/n for small n, τ for large n.
+- **Test C, outcome scoring (replaces "exactly one dominant kept").** Co-held cells R₁ = unit cells holding SURVIVING molecules of both sources
+  (before filtering R₀ = co-detected cells). **Caught ⇔ R₁ < 2** (fixed across settings). Flip entries: f₀ = unit cells whose unfiltered report
+  comes from the minority source (source reported in fewer cells); f₁ = the same after filtering, set to 0 for caught units. **y = flip entries
+  prevented = 1 − Σf₁/Σf₀** (pooled over units, entries). No-effect 0, ideal 1.
+- **Test G cost.** Lost entries ℓ = owner cells whose unfiltered report passes through a dominant symbol that was dropped, and whose report
+  changed or vanished, counted only in units where the cross-lineage pair was a conflict. **x = genuine entries deleted = Σℓ / Σ unit entries**
+  (all units; also for units whose larger clone has ≥ 20 cells). No-effect 0.
+- FC (≥ 20-cell units), as before. Uncertainty: bootstrap over whole clone pairs (G) and whole clones (C), B = 1,000, 95% percentile intervals.
+- Grid: ties {>, ½, ≥} × **τ {0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50}** × w_min {2, 3} = 48 settings; same units and seeds as K6-S.
+
+**What could make it wrong.** Defeated: the missing ground truth (synthetic), Initial's harmless subclade mixing scored as misses (outcome
+scoring). NOT defeated: (i) contamination between unrelated clones may understate that between sibling subclades (homotypic doublets) ⇒ x
+and FC are lower bounds; (ii) Subclone rests on 56 pairs from 13 clones ⇒ wide intervals (shown); (iii) x and y are per-event rates, not
+arm-level counts (the real prevalence of copies vs genuine splits is unknown) ⇒ a companion panel shows the actual edit-table movement;
+(iv) τ is chosen on the same arms it will be applied to (one scalar; mild). **Stop (bug, not a finding)** if, in the mice — where site 1 shows
+little subclade structure — K4-shaped Se under outcome scoring differs from the dominant-symbol score by > 0.05.
+
+**Output.** `src/45` amended (τ grid, outcome scoring, per-pair (n, k, p) of each synthetic test pair, per-unit cells); `src/43` rerun with the
+extended τ grid (statistics only, algorithm unchanged) for the real-table panel and the real-pair background; `src/47_k6t_figs.py`.
+- **Fig 1 `q0_k6t_map.png`** — one panel per arm: x = n (cells in the branch, log), y = p; synthetic copies (filled if caught / hollow if
+  missed; size = co-detection), synthetic distinct-lineage pairs (open circles, red if falsely called), real pairs as grey density; boundaries
+  p = max(τ, w_min/n) for τ = 0.10, 0.20, 0.30, 0.50, solid w_min 2 / dashed 3; drawn at the chosen tie rule.
+- **Fig 2 `q0_k6t_choice.png`** — (left) one curve per arm: x = genuine entries deleted (%), y = flip entries prevented (%), points labelled
+  by τ, w_min 2 solid / 3 dashed, bootstrap bars; (right) real edit table vs τ: entries changed and missing added (% of the arm's entries).
+```
+Chosen-setting table (one row per arm; placeholder):
+arm      tie τ    w_min  FC ≥20 cells [95% CI]  Se K4-shaped (outcome)  flip entries prevented  genuine entries deleted  real: changed / missing added
+Subclone ½   0.30  2     0.8% [0.2, 2.1]        0.97                    0.93                    0.10%                    0.9% / 0.5%
+```
+**Reading rule.** Choose the SMALLEST τ (ties → w_min 2, then the tie rule with the highest minimum y) such that in every arm FC (≥ 20-cell
+units) ≤ 1% and K4-shaped outcome Se ≥ 0.95. **Decisive:** such a common τ exists and Subclone's FC interval upper bound ≤ 2%. **Marginal:**
+it exists only with arm-specific τ, or Subclone's interval crosses 2%. **None:** present the knee of Fig 2 and decide with an explicit weight
+(e.g. one flipped entry = two missing entries — a flip writes false history, a missing entry only costs information the dropout model
+already handles); Justin's call. **Cost:** minutes per arm for each of `src/43` and `src/45`; `-p cpu`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

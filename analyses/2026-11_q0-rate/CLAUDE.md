@@ -142,6 +142,8 @@ Opened 2026-11-03.
   ✅ **K6-S all arms RUN 2026-11-14:** realism passes everywhere. ⚠⚠ Subclone FC 4.6–12.6% in ≥ 20-cell units in EVERY setting (others ≤ 0.63%) ⇒ Subclone needs a
   contamination-aware rule; its suspect conflicts are plausibly leakage deletions. ⚠⚠ Test C scoring wrong where site 1 has subclade structure (Initial: 65/106 K4-shaped
   'misses' dropped BOTH dominants, harmless mixing) ⇒ ⏳ re-proposed outcome scoring (caught ⇔ < 2 cells still hold both sources). Setting choice withheld.
+  ⏳ **K6-T proposed 2026-11-14 (Justin: no contamination-aware rule):** choose τ on a copy-vs-deletion curve — extended τ grid to 0.50, outcome scoring, Fig 1 map
+  p = max(τ, w_min/n) in the (n, p) plane, Fig 2 flip entries prevented vs genuine entries deleted per arm + real-table panel. `notes/q0_draft.md`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
