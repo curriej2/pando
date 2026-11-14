@@ -151,6 +151,9 @@ Opened 2026-11-03.
   ✅ **Option (a) RUN 2026-11-14** (`src/47` → `q0_k6t_map.png`, `q0_k6t_choice.png`): no setting meets both targets in any arm ⇒ knee. Subclone τ 0.1 → 0.3: FC 8.9 → 2.9%,
   real missing 1.08 → 0.63%, y 96.9 → 89.4%; mice flat to 0.3; Initial prefers low τ (y 74 → 58%). Leak (minor branches left) largest in Initial ⇒ option (b) there.
   ⏳ Justin: common τ 0.2–0.3 (½/≥, w_min 2) or arm-specific (Subclone 0.3, others 0.1).
+  ⭐ **Justin (2026-11-14): flipping is the enemy, missing is cheaper ⇒ keep τ low.** Checked: τ doesn't touch contamination flips except in Subclone (0.42 → 0.30% at τ 0.1
+  for 0.18% deleted). ⏳ **K6-E proposed** (error budget flipped vs missing, λ = 0.25/0.5/1, needs a short `src/45` rerun for M_C) and ⏳ **K6-M proposed** (confident membership at
+  conflict nodes: binomial copy test, φ₀ 0.2/0.35/0.5; runs after K6-E). `notes/q0_draft.md`.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.

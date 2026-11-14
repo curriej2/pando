@@ -2237,6 +2237,63 @@ the outcome score exists to credit), Mouse2 2.5% (marginal), others ≤ 1.7%. `s
   393 Subclone, 260 / 224 / 165 mice (of ~2,000) ⇒ the leak matters most in Initial; worth a K6 extension there.
 - ⏳ **Justin's call:** a common τ (recommended ½ or ≥, τ = 0.20–0.30, w_min 2) or arm-specific (Subclone 0.30; Initial and mice 0.10).
 
+### DISCUSSION (2026-11-14): Justin — flipping is the enemy; keep τ low; "no read beats a flipping read"
+Justin's framing (adopted): every entry ends correct, FLIPPED (reports a sequence not its own history — from a copy OR contamination) or
+MISSING; the filter's job is to turn flips into missing without turning too many correct entries into missing; missing is cheaper than a flip.
+Checked against stored Test G output (½, w_min 2): contamination-driven flips (blind-spot rate) do NOT respond to τ in Initial (0.80% → 0.81%)
+or the mice (0.12–0.26% → 0.12–0.25%); in Subclone 0.42% → 0.26 / 0.30 / 0.37% at τ 0.05 / 0.10 / 0.30, for 0.36 / 0.18 / 0.01% genuine entries
+deleted. Mechanism: the filter removes a stray molecule only if its branch is dropped — a large lineage's strays in a small lineage's cells
+survive any τ. Back-of-envelope on Subclone Test G only: flips + λ·missing is flat, minimum ≈ τ 0.10 at λ = 0.25, ≈ 0.20 at λ = 0.5.
+⇒ low τ (≈ 0.10) is defensible under Justin's weighting; τ cannot fix kept-lineage contamination or the untested minor-branch leak.
+
+### PROPOSAL (2026-11-14): K6-E — an error budget (flipped vs missing entries) to fix τ
+**Question.** Which τ (ties ½ / ≥, w_min 2 / 3) minimises flipped + λ·missing entries in each arm, for λ = 0.25, 0.5, 1 (λ = the cost of a missing
+entry relative to a flipped one; Justin: λ < 1)? One τ* across arms and λ ≤ 0.5 ⇒ it writes the table; arm-dependent ⇒ arm-specific τ; a flat
+curve ⇒ take the lowest τ in the flat region (Justin's stringency preference).
+
+**Math (per synthetic unit, counts of entries; truth known).**
+- Copies (Test C): F_C = R₁ (cells still holding surviving molecules of both copies — a coin-flip report); M_C = cells with a report before
+  filtering and none after (needs a rerun to store). Before filtering F_C = R₀, M_C = 0.
+- Contamination (Test G): F_G = cells reporting the OTHER lineage's dominant symbol (= bs_AB·n_B + bs_BA·n_A); M_G = genuine entries deleted
+  because the cross pair was a conflict (ℓ). Before filtering F_G = baseline blind spot, M_G = 0.
+- Per arm, test and setting: rates per 1,000 unit entries, f = ΣF/Σentries, m = ΣM/Σentries; error E_λ = f + λ·m. The decision sums the two tests,
+  E = E_C + E_G (each synthetic entry weighted equally — the real prevalence of copies vs contamination is unknown; separate curves shown so any
+  disagreement is visible). 95% intervals by bootstrap over whole clones (C) and clone pairs (G), B = 1,000.
+
+**What could make it wrong.** (i) R₁ overstates copy flips (only some co-held cells report the minority copy) ⇒ favours low τ; (ii) the blind-spot
+count includes independent recurrence ⇒ overstates contamination flips prevented ⇒ favours low τ; (iii) equal weighting of the two tests is an
+assumption; (iv) between-clone contamination may understate within-clone (homotypic doublets). (i)–(ii) push the same way, so if E still prefers
+a higher τ the conclusion is robust; if it prefers low τ, say so with that caveat.
+
+**Output.** `src/45` rerun storing M_C (and F_G counts directly); `src/48_k6e_budget.py` → `figures/q0_k6e_budget.png`: one panel per arm,
+x = missing per 1,000 entries, y = flipped per 1,000 entries, two curves (copies, contamination) with points labelled by τ, the "before filtering"
+point marked, iso-cost lines for λ = 0.25 / 0.5 / 1; a strip below each panel: E(τ) for the three λ. `results/k6e_summary.json`.
+```
+arm   λ     τ*    flipped / 1,000 (before → after)   missing / 1,000 added   E at τ* [95% CI]   E at τ 0.30
+M3    0.25  0.10  14.2 → 1.1                         2.3                     1.7 [1.4, 2.0]     2.6
+```
+**Reading rule.** No-effect = the "before" point. **Decisive:** one τ* (± one grid step) for all λ ≤ 0.5 in every arm, and E at τ* below E at the
+neighbouring grid steps beyond their intervals. **Marginal:** τ* differs by arm, or E is flat within its interval across ≥ 3 grid steps (then take the
+lowest τ in the flat region). Cost: `src/45` minutes per arm; `src/48` seconds.
+
+### PROPOSAL (2026-11-14): K6-M — "confident membership": close the minor-branch leak where a copy is known
+**Question.** At nodes where K6 has called at least one conflict (so a copy is known to be present), how many flips are removed and how many
+genuine entries lost if a kept branch is reported only when there is positive evidence that it is not a copy of another kept branch?
+Large flip reduction at small cost ⇒ add to K6 (this is option b); otherwise the leak is quoted as a residual.
+
+**Math.** At a node with ≥ 1 conflict, after the MES selection, a kept branch b is CONFIDENT iff for every other kept branch b′ at that node the
+copy hypothesis is rejected: P(Binomial(min(n_b, n_b′), φ₀) ≤ m_{bb′}) < α, where m = cells holding both, n = branch cells, φ₀ = the co-detection a
+weak copy would still show, α = 0.05. Non-confident branches are dropped (their molecules removed, as for any dropped branch). Nodes with no
+conflict are untouched (default "untested = exclusive" kept there). With m = 0 this requires min(n) ≥ ln α / ln(1 − φ₀): 5 cells at φ₀ = 0.5,
+14 at φ₀ = 0.2. Grid: φ₀ ∈ {0.2, 0.35, 0.5}, at the K6-E setting.
+
+**What could make it wrong.** Defeated: the leak at copy nodes (minor branches of the losing copy are small and rarely co-held ⇒ cannot reject
+⇒ dropped). NOT defeated: genuine small subclades of the KEPT copy at the same node are dropped too (row A9 risk) — measured in Test C, where the
+kept source's own minor branches are genuine; nodes without a called conflict keep their leak.
+**Output.** Same units: Test C — F_C and the kept source's genuine minor-branch cells lost; Test G — M_G; real table — entries made missing,
+by level. Figure: the K6-E budget panel with K6-M points added per φ₀. **Reading rule:** adopt the φ₀ minimising E_λ (λ as K6-E) if it lowers E
+beyond its interval; else record the leak as a residual and stop. Runs after K6-E (needs its setting).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
