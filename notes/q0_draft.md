@@ -2342,7 +2342,10 @@ property of the data. **Recommendation unchanged: τ = 0.05** (0.02 is equivalen
 deletions at half). ⇒ The earlier caveat "0.05 is a ceiling on τ*, not its location" is retired: the optimum lies at 0.02–0.05 in four arms
 and below 0.05 by < 2 per 1,000 in Mouse3. Pre-extension results kept in `results/k6e_grid8/`.
 
-### PROPOSAL (2026-11-14): K6-M — "confident membership": close the minor-branch leak where a copy is known
+### ~~PROPOSAL (2026-11-14): K6-M — "confident membership"~~ — SUPERSEDED same day by "PROPOSAL (2026-11-14, rewritten): K6-M" below
+⚠ **Design defect found on rewrite (never run):** the test below is symmetric (min(n_b, n_b′)) and marks BOTH branches of an unrejected pair
+non-confident, so the kept dominant branch would be dropped alongside any small untestable sibling. Replaced by a per-branch two-sided
+assignment with per-node plug-in co-detection.
 **Question.** At nodes where K6 has called at least one conflict (so a copy is known to be present), how many flips are removed and how many
 genuine entries lost if a kept branch is reported only when there is positive evidence that it is not a copy of another kept branch?
 Large flip reduction at small cost ⇒ add to K6 (this is option b); otherwise the leak is quoted as a residual.
@@ -2359,6 +2362,47 @@ kept source's own minor branches are genuine; nodes without a called conflict ke
 **Output.** Same units: Test C — F_C and the kept source's genuine minor-branch cells lost; Test G — M_G; real table — entries made missing,
 by level. Figure: the K6-E budget panel with K6-M points added per φ₀. **Reading rule:** adopt the φ₀ minimising E_λ (λ as K6-E) if it lowers E
 beyond its interval; else record the leak as a residual and stop. Runs after K6-E (needs its setting).
+
+### PROPOSAL (2026-11-14, rewritten): K6-M — assign each leftover small branch to a copy by which big branch its cells co-hold
+**Probe behind it (K6-E output, no new compute; τ 0.05, ties ½, w_min 2, Test C).** Remaining copy flips split by whether K6 called the copy
+(dominant pair in conflict, one kept): **49–56% of the remaining flips sit in CALLED units in every arm** — per 1,000 of those units' entries,
+after K6: Initial 137 (before 269), Mouse1 19, Mouse3 15, Subclone 8, Mouse2 5. The rest are in uncalled units (weak or missed copies), which
+K6-M cannot touch. ⇒ K6-M's ceiling ≈ half the remaining copy flips: per 1,000 unit entries, Initial 81, Mouse1 16, Mouse3 13, Subclone 6, Mouse2 4.
+
+**Question.** At nodes where K6 called a conflict, does dropping kept branches that lack positive evidence of belonging to the kept copy
+remove enough flips to be worth the genuine small subclades it also drops? Lower E_λ beyond its interval ⇒ add to K6; else the leak is a
+quoted residual.
+
+**Math.** At a node with ≥ 1 called conflict, after the MES selection: W = kept branches that won a called conflict, D = dropped branches,
+R = the other kept branches (never in a called conflict — the leak candidates). For b ∈ R with n_b cells (cells holding a kept molecule of b):
+x_b = cells of b that also hold a branch in W; y_b = cells of b that also hold a branch in D (exact, from cell sets).
+Plug-in co-detection from the called conflict itself: φ_W = share of D's cells that also hold W; φ_D = share of W's cells that also hold D.
+ε = stray co-holding rate (molecules not from the cell's own lineage), fixed 0.02 (0.05 as sensitivity).
+- H_copy (b is the losing copy's branch): x_b ~ Bin(n_b, φ_W), y_b ~ Bin(n_b, ε).
+- H_gen (b is a genuine subclade of the kept copy): x_b ~ Bin(n_b, ε), y_b ~ Bin(n_b, φ_D).
+- Λ_b = ln P(x_b, y_b | H_gen) − ln P(x_b, y_b | H_copy) [nats; > 0 favours genuine]. **Keep b iff Λ_b > c**, else drop b with its subtree.
+  c ∈ {0, ln 3, ln 10} nats. No evidence (x = y = 0) ⇒ Λ ≈ ln[(1 − φ_D)/(1 − φ_W)] ≈ 0 ⇒ dropped for c > 0 — "no read beats a flipping read".
+Assumptions: one copy carries one symbol per cell at site k (sibling branches of a copy exclusive except strays); every cell carries both
+copies; two lineages at the node (three-copy nodes treated as kept-vs-dropped). Nodes without a called conflict are untouched.
+
+**What could make it wrong.** Defeated: the leak at called nodes — a losing-copy branch is caught by co-holding cells whoever wins the UMI
+contest, with evidence from both sides. NOT defeated: (i) uncalled copies (half the residual); (ii) genuine small subclades with no co-holding
+evidence are dropped (n = 1 shows nothing with probability ≈ 1 − φ ≈ 0.5); (iii) at false-conflict nodes (contamination) both clones' small
+branches have x ≈ y ≈ ε and are dropped — Test G measures it; (iv) a subclade that silenced the other copy (row A9) carries no co-holding and
+looks genuine; (v) φ from small nodes is noisy. **Abandon (not reinterpret):** if, in Test C called units, the assignment is no better than
+chance — losing-copy branches with n_b ≥ 3 dropped at a rate ≤ the kept copy's own branches with n_b ≥ 3, at c = 0.
+
+**Output.** `src/45` + `src/48` with K6-M as a post-step (and in `src/43` for the real table), τ 0.05, ties ½, w_min 2. (1) **Assignment check
+(Test C, source known):** share of R branches dropped, by true copy (losing / kept) × n_b (1, 2, 3–4, 5–9, ≥ 10), per arm and c.
+(2) **Budget:** the K6-E panel with one K6-M point per c, arrowed from K6 at τ 0.05. (3) Table:
+```
+arm      c [nats]  copy flips /1,000 (K6 → K6-M)  missing /1,000, C (K6 → K6-M)  missing /1,000, G (K6 → K6-M)  ΔE λ0.5 vs K6 [95% CI]  real table: extra missing [% entries]
+Initial  ln 3      165 → 110                       70 → 85                        0.7 → 1.0                       −47 [−60, −35]          +0.4
+```
+**Reading rule.** No-effect = ΔE = 0 (K6 alone). c* = the point-estimate minimum of E at λ 0.5 (λ 0.25 / 1 reported). **Decisive:** ΔE(c*) < 0
+with its paired 95% interval below 0 in every arm, and real-table extra missing ≤ 1% of entries (about K6's own deletion). **Marginal:** below 0
+beyond the interval in some arms and not above 0 beyond it in any ⇒ adopt (flips are the enemy), stated per arm. Otherwise do not adopt. Not
+"lowest c in a flat region" (that rule chased the grid edge in K6-E). Cost: minutes per arm.
 
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 

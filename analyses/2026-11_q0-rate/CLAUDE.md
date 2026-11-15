@@ -158,6 +158,7 @@ Opened 2026-11-03.
   **τ = 0.05, ties ½, w_min 2 (marginal; ⚠ grid edge — the mice still improve at 0.05).** Copy flips removed at τ 0.05: mice/Subclone 86–97%, Initial 35%;
   contamination flips 1–8 per 1,000 do not respond to τ. ⏳ Next: K6-M at this setting (Initial's leak); optional τ ∈ {0, 0.02} extension.
   ✅ **τ 0.01/0.02 added (Justin):** shared τ reproduce exactly; below 0.05 flips fall ≤ 2.6 per 1,000 while τ 0.01 adds 22–28 missing in Mouse1/2 (big clones). The rule mechanically outputs 0.01 (wide skewed bootstrap ⇒ "flat"); ⚠ recommend τ 0.05 (0.02 equivalent). Grid-edge caveat retired.
+  ⏳ **K6-M rewritten 2026-11-14** (old symmetric test would have dropped the kept dominant branch — never run): assign each leftover kept branch at a called node to a copy by which big branch (winner vs dropped) its cells co-hold; keep iff Λ > c. Ceiling: 49–56% of remaining copy flips sit in called units. Awaiting Justin.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
