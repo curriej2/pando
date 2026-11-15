@@ -2441,6 +2441,54 @@ Gain judged marginal (clear only in Initial and Mouse1). **Not adopted; the edit
 minor-branch leak is a quoted residual. K6-M may be revisited later; its code stays in `src/45`/`49`/`50` (switchable, base columns untouched).
 Next: a figure set telling the whole copies story (prevalence → algorithm with real examples → validation tests → results).
 
+### PROPOSAL (2026-11-15): Copies figure set, ACT I — the problem (second molecules exist, and they cause flips)
+Justin 2026-11-14: one figure set telling the copies story, proposed act by act (I problem · II algorithm · III tests · IV results).
+Act I = three figures. Fig I-1 is a schematic; I-2 and I-3 read existing pipeline objects (`src/28.build_entries`, K2 ω, K3-D, K4) — no new
+statistic, but I-2's breakdown and I-3's example need new extraction (`src/51_act1_prevalence.py`, `src/52_act1_figs.py`).
+
+**Question.** How common are second molecules in Park's tape data, what are they, and does the reported edit table pick them up as flips?
+If clone-level copies are a negligible share of entries the copy filter is cosmetic; if they are concentrated and flip in ~4 of 10 cells,
+it is needed — the figure set's premise. (K4 already says the latter; Act I shows it plainly.)
+
+**Fig I-1 — where a second molecule comes from (schematic, no data).** One cell × tape: reads → UMIs → distinct structures; the UMI rule
+(most UMIs, exact tie → deeper) picks the reported history. Four sources of a second structure, each tagged with what removes or flags it:
+PCR by-product (owns almost none of its UMIs, ω < 0.95 — K2), same history read differently (shorter prefix / sequencing variant — prefix
+and variant rules), a second cell (doublet, f ≥ 0.3 — K3-D), a second template in the same cell (genomic copy, or a contaminating molecule).
+
+**Fig I-2 — prevalence, per arm (stacked bars, % of entries).** Entry = cell × tape with ≥ 1 clean edited row (d ≥ 1). Each entry gets ONE
+class, first that applies, in pipeline order:
+- (a) all-entries bar: **one structure** · **extras were PCR by-products only** (ω < 0.95) · **extras were the same history read
+  differently** (prefix / variant / unedited rows) · **≥ 2 distinct histories remain** (Y = 1, the input K6 sees).
+- (b) the Y = 1 entries only, 100% bar: **doublet cell** (f ≥ 0.3, removed) · **clone too small to judge** (clone × tape with < 20 cells at
+  U ≥ 10 — no carrier share) · **clone-wide copy** (the entry's fork is the clone's modal fork with s(10) ≥ 0.5) · **part-clone copy** (modal
+  fork, s(10) 0.1–0.5, Q < 0.05) · **leakage pattern** (modal fork, s(10) 0.1–0.5, Q ≥ 0.05) · **sporadic** (not the modal fork, or s(10) < 0.1).
+  s(10) = share of the clone's cells with U ≥ 10 that carry the modal fork; Q = share of other clones' cells in the same captures holding the
+  fork's branch (both K3-D, unchanged). Counts printed on each segment.
+**Fig I-3 — what a copy does to the edit table (one real clone × tape + the five-arm summary).**
+- (a) rows = cells of one high-band clone × tape (doublets removed), sorted by copy-B share φ_c; columns: UMIs on copy A, UMIs on copy B, the
+  reported copy (UMI rule). Inserts drawn as coloured blocks (no sequences, no barcodes; "clone A").
+- (b) the same cells, pairwise shared-prefix length ON THIS TAPE (0–6 sites), ordered by reported copy: the clone splits into two blocks that
+  look unrelated from site 1 (δ = 0) — an artefact of which copy won.
+- (c) K4 across arms: per high-band pair, flip rate r (share of cells reporting copy B; 0 = none, 0.5 = coin flip) vs r̂ (sampling-only
+  expectation), diagonal = pure sampling; arm-coloured. Inset: flipped entries as % of each arm's entries (0.03–0.30%).
+- **Example-selection rule (stated before looking):** mouse arms, K4 high band (s(10) ≥ 0.5, Q < 0.05), 30–80 cells (all rows legible),
+  δ = 0; rank by |r − 0.5|; show Justin the top 3 as a candidate sheet, he picks.
+
+**What could make it wrong.** (i) Class order decides attribution where classes overlap (e.g. a doublet cell carrying a clone-wide copy is
+counted as doublet) — the order is the pipeline's and is printed on the figure. (ii) "Clone too small to judge" will be large (median clone ~8
+cells) — it is an honest "unknown", not a copy-free share. (iii) s(10), Q and the bands are K3-D's, chosen from the same data; they describe,
+they do not call. (iv) The example is chosen for legibility; (c) carries the generality. Abandon nothing — descriptive; but if I-2's Y = 1
+total differs from K3-D's recorded rates by > 0.5 points in any arm, stop (different input) before drawing.
+
+**Output mock (I-2a, one bar per arm; % of entries, counts on segments):**
+```
+arm       entries    one structure   PCR by-products only   same history, read differently   ≥ 2 distinct histories
+Mouse3    161,511        88.0%              6.0%                      4.5%                           1.5%
+```
+**Reading rule.** I-2: no-effect = the last segment ≈ 0. The figure's message holds if the clone-wide + part-clone copy segments are a
+visible share of Y = 1 in every mouse arm (≥ 10%) and doublets dominate Y = 1 in vitro (K3-D: ~¾). I-3: points on the diagonal at r ≈ 0.4
+= copies flip by sampling alone; points far below the diagonal = selection is not random (would undercut the premise).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

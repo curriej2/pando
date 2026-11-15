@@ -161,6 +161,7 @@ Opened 2026-11-03.
   ⏳ **K6-M rewritten 2026-11-14** (old symmetric test would have dropped the kept dominant branch — never run): assign each leftover kept branch at a called node to a copy by which big branch (winner vs dropped) its cells co-hold; keep iff Λ > c. Ceiling: 49–56% of remaining copy flips sit in called units. Awaiting Justin.
   ✅ **K6-M RUN 2026-11-14** (`src/45`/`49`/`50`; real-table gate PASS exact ×5): signature real (n ≥ 3: losing branches dropped 43–66% vs kept 5–20%) but partial. c = 0, per 1,000: ΔE(λ 0.5) Initial −8.9, Mouse1 −2.0 (both beyond CI), Mouse3 −1.5, Mouse2 +0.9, Subclone +3.1 (+0.86 pts real deletion). Rule ⇒ MARGINAL ⇒ adopt at c = 0; ⚠ Mouse2/Subclone point estimates wrong-signed ⇒ ⏳ Justin: everywhere vs Initial/Mouse1/Mouse3 only. ε irrelevant.
   ⛔ **K6-M DROPPED (Justin, 2026-11-14): filter = K6 alone, τ 0.05, ties ½, w_min 2; leak quoted as residual.** ⏳ Next: copies figure set (proposal).
+  ⏳ **Act I proposal written 2026-11-15** (figs I-1 schematic, I-2 prevalence breakdown, I-3 flipping example + K4 summary; `src/51`/`52`). Awaiting Justin.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
