@@ -2404,6 +2404,38 @@ with its paired 95% interval below 0 in every arm, and real-table extra missing 
 beyond the interval in some arms and not above 0 beyond it in any ⇒ adopt (flips are the enemy), stated per arm. Otherwise do not adopt. Not
 "lowest c in a flat region" (that rule chased the grid edge in K6-E). Cost: minutes per arm.
 
+### RESULT (2026-11-14): K6-M run as proposed — the copy signature is real but only partly separates; MARGINAL by the rule (adopt at c = 0)
+`src/45` (K6-M post-step, `k6m_lambda`), `src/49_k6m_real.py` (real table), `src/50_k6m_figs.py` → `figures/q0_k6m_assign.png`,
+`figures/q0_k6m_budget.png`, `results/k6m_summary.json`, `results/k6m_real_<arm>.json`. Base K6 = ties ½, τ 0.05, w_min 2.
+**Gate: base K6 on the real table reproduces `src/43` exactly in all five arms** (changed and missing-added % identical to every digit).
+ε = 0.05 gives the same answers as ε = 0.02 to within 0.1 per 1,000 everywhere ⇒ ε is not a live choice. Numbers below: ε = 0.02.
+
+**(1) Assignment check (Test C, true copy known; leftover branches at the divergence node of called units).** Share dropped at c = 0, branches
+of ≥ 3 cells: losing copy's 43–66% vs the kept copy's own 5–20% (Initial 43 / 20, Subclone 66 / 17, Mouse1 46 / 13, Mouse2 65 / 13,
+Mouse3 64 / 5) ⇒ **abandon rule not met in any arm; the signature is real.** But separation is incomplete: 34–57% of losing-copy branches of
+≥ 3 cells are kept, and the kept copy's 1-cell branches are dropped 19–49% (Subclone 49%). Raising c drops more of both, roughly in parallel.
+Hypotheses, NOT checked: (i) a losing branch's cells whose kept-copy molecule lies on a kept *minor* branch (R, not W) don't count as
+co-holding — strongest where site 1 has subclade structure (Initial); (ii) 1-cell branches carry little evidence either way.
+
+**(2) Budget, per 1,000 unit entries, K6 → K6-M at c = 0** (copy flips; copy missing; ΔE at λ 0.5 [paired 95% CI]; real-table extra missing):
+- Initial  164.5 → 147.6; 69.8 → 86.1; **−8.9 [−15.4, −5.5]**; +0.23 pts (0.14 → 0.37% of entries)
+- Mouse1   29.3 → 25.9; 77.9 → 80.7; **−2.0 [−4.5, −1.4]**; +0.08 pts
+- Mouse3   26.4 → 21.7; 70.6 → 77.0; −1.5 [−4.1, +1.6]; +0.04 pts
+- Mouse2   7.8 → 6.0; 113.0 → 118.3; +0.9 [−4.6, +1.5]; +0.35 pts
+- Subclone 11.5 → 9.0; 72.1 → 82.7; +3.1 [−0.8, +7.8]; **+0.86 pts (1.31 → 2.17%)**
+Contamination flips and missing move by ≤ 0.8 per 1,000. K6-M removes 21–43% of the leak ceiling (Initial 17 of ~81, mice 2–5 of 4–16).
+At λ 0.25: better beyond its interval in Initial (−13.0), Mouse1 (−2.7), Mouse3 (−3.1); Mouse2 −0.5 and Subclone +0.3 not distinguishable.
+Higher c removes more flips at a steeper missing cost; c = ln 3 is the per-arm optimum only in Initial (−10.4).
+
+**Reading rule.** Common c* = 0 (also the per-arm c* in 4 of 5 arms). ΔE(c*) is below 0 beyond its interval in Initial and Mouse1 and
+above 0 beyond its interval in none; real-table extra missing ≤ 1 pt everywhere ⇒ **MARGINAL ⇒ adopt at c = 0, stated per arm.**
+⚠ **What the verdict hides:** Mouse2 and Subclone have point estimates on the WRONG side (+0.9, +3.1 at λ 0.5), and Subclone pays
++0.86 points of real-table deletion (66% more than K6's own 1.31%) for 2.5 fewer flips per 1,000 synthetic units. The rule allows adoption
+there because the intervals include 0, not because it helps. ⇒ Defensible alternatives for Justin: (a) adopt everywhere at c = 0 (the rule;
+consistent with λ ≤ 0.25); (b) adopt in Initial, Mouse1, Mouse3 only, where the point estimate helps.
+**Effective? Partly.** It does what it was designed to do in Initial (the target), which is where the leak was largest; elsewhere the gain is
+1.5–2 per 1,000 or a loss. No recorded number moves: K6's τ 0.05 results stand unchanged as the base.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

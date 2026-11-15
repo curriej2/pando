@@ -253,3 +253,10 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **Contamination flips (1–8 per 1,000) barely respond to τ.** Only Subclone moves (4.2 → 2.6), so weighting copies vs contamination doesn't matter.
 - K6 keeps the copy present in more cells. In 9–31% of calls that copy wins in fewer cells, and keeping it minimises missingness.
 - **τ 0.01 and 0.02 added:** going below 0.05 removes at most 2.6 more flips per 1,000, while τ 0.01 adds 22–28 missing entries per 1,000 in Mouse1/2, where big clones make a 1% threshold catch stray molecules. τ 0.05 stands, with 0.02 equivalent.
+
+### K6-M: assigning leftover small branches to a copy (2026-11-14; `q0_k6m_assign.png`, `q0_k6m_budget.png`)
+- **The copy signature is real but separates only partly.** Among leftover branches of ≥ 3 cells, K6-M drops 43–66% of the losing copy's
+  and 5–20% of the kept copy's own.
+- **Flips vs missing, per 1,000 entries, at c = 0:** Initial loses 17 flips for +16 missing (ΔE −8.9 at λ 0.5). Mouse1 and Mouse3 gain 1.5–2.
+  Mouse2 and Subclone come out slightly worse. Subclone's real-table deletion rises from 1.31% to 2.17% of entries.
+- **The rule says marginal, so adopt at c = 0.** Whether to adopt in every arm or only in Initial, Mouse1 and Mouse3 is open for Justin.

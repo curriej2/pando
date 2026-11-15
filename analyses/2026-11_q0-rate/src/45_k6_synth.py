@@ -30,6 +30,9 @@ cross pair was a conflict.
 K6-E additions (approved 2026-11-14): per setting, UMI-rule flips (C: reports from the copy winning fewer cells, majority
 recomputed in the state scored, fl0/fl1_j; G: fg0/fg1_j) and missing added (C: mc_j within the pair, mc_all_j whole unit; G: mg_j
 vanished-only and lostc_j), denominator e0; keepmin_j = K6 kept the copy winning fewer cells.
+K6-M additions (approved 2026-11-14): MSETS = base K6 (half, 0.05, 2) + K6-M post-step (c, eps), scored as extra columns j >= len(SETTINGS)
+(out['k6m'] has the map); mgx_j = G genuine entries changed or vanished where the cross pair conflicted; assignment check of R branches at
+the transplant's divergence node by true copy -> results/k6m_assign_<group>.tsv.gz (GITIGNORED) + out['k6m']['assignment'].
 Writes results/k6s_<group>.json (aggregates) and results/k6s_units_<group>.tsv.gz (GITIGNORED: clone ids).
   scripts/submit.sh --py /data1/choij10/justin/envs/park-cass/bin/python --part cpu --mem 48G \
       analyses/2026-11_q0-rate/src/45_k6_synth.py Mouse3
@@ -51,6 +54,12 @@ M = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(M)
 TIES, TAUS, WMINS, BIG, EK = M.TIES, M.TAUS, M.WMINS, M.BIG, M.EK
 SETTINGS = [(t, tau, w) for t in TIES for w in WMINS for tau in TAUS]
+# K6-M (approved 2026-11-14, notes "PROPOSAL (2026-11-14, rewritten): K6-M"): post-step on the base K6 setting; (tie, tau, w_min, c [nats], eps)
+M_BASE = ("half", 0.05, 2)
+M_CS = [0.0, float(np.log(3)), float(np.log(10))]
+M_EPS = [0.02, 0.05]
+MSETS = [M_BASE + (c, e) for e in M_EPS for c in M_CS]
+ALL = SETTINGS + MSETS
 SEED = 13112026 + 45
 SIZE_BINS = [(2, 4), (5, 9), (10, 19), (20, 99), (100, 10 ** 9)]
 SIZE_LAB = ["2-4", "5-9", "10-19", "20-99", ">=100"]
@@ -101,7 +110,53 @@ def top_rows(df):
 
 
 # --------------------------------------------------------------------------------------------- K6 on a batch of units
-def run_batch(B):
+def k6m_lambda(B, Bm, P, ch_of, pidx_of, conf, selb, px, py):
+    """K6-M: for every kept branch at a node with >= 1 called conflict that was itself in no called conflict (R), count x = its cells also
+    holding a kept conflict-winner (W), y = its cells also holding a dropped branch (D), with plug-in phi_W = |D cells & W cells| / |D cells|,
+    phi_D = same / |W cells|.  Returns {eps: (node, bid, n, x, y, phiW, phiD, Lambda)} with Lambda = ln P(x,y|genuine) - ln P(x,y|copy) [nats]."""
+    pnode = P["node"].to_numpy()
+    cnodes = np.unique(pnode[conf])
+    if not len(cnodes):
+        return {e: tuple(np.zeros(0) for _ in range(8)) for e in M_EPS}
+    need = np.concatenate([ch_of[nd] for nd in cnodes])
+    cell = B["CellID"].astype("category").cat.codes.to_numpy().astype(np.int64)
+    nc = int(cell.max()) + 1
+    keys = []
+    for k in range(6):
+        m = Bm[:, k] >= 0
+        if m.any():
+            bb = Bm[m, k]; mm = np.isin(bb, need)
+            keys.append(bb[mm] * nc + cell[m][mm])
+    kk = np.unique(np.concatenate(keys))
+    kb, kc = kk // nc, kk % nc
+    cuts = np.flatnonzero(np.r_[True, kb[1:] != kb[:-1]])
+    cells_of = dict(zip(kb[cuts], np.split(kc, cuts[1:])))
+    rows = []
+    for nd in cnodes:
+        bids = ch_of[nd]; pi = pidx_of[nd]; ci = pi[conf[pi]]
+        inconf = set(px[ci].tolist()) | set(py[ci].tolist())
+        W = [b for b in bids if selb[b] and b in inconf]
+        D = [b for b in bids if not selb[b]]
+        R = [b for b in bids if selb[b] and b not in inconf]
+        if not R or not W or not D:
+            continue
+        cW = np.unique(np.concatenate([cells_of[b] for b in W])); cD = np.unique(np.concatenate([cells_of[b] for b in D]))
+        both = np.intersect1d(cW, cD, assume_unique=True).size
+        phiW = min(max(both / cD.size, 1e-3), 1 - 1e-3); phiD = min(max(both / cW.size, 1e-3), 1 - 1e-3)
+        for b in R:
+            cb = cells_of[b]
+            rows.append((nd, b, cb.size, int(np.isin(cb, cW, assume_unique=True).sum()), int(np.isin(cb, cD, assume_unique=True).sum()), phiW, phiD))
+    out = {}
+    A = np.array(rows, dtype=float) if rows else np.zeros((0, 7))
+    for e in M_EPS:
+        n, x, y, fW, fD = A[:, 2], A[:, 3], A[:, 4], A[:, 5], A[:, 6]
+        lam = (x * np.log(e / fW) + (n - x) * np.log((1 - e) / (1 - fW)) + y * np.log(fD / e) + (n - y) * np.log((1 - fD) / (1 - e)))
+        out[e] = (A[:, 0].astype(np.int64), A[:, 1].astype(np.int64), n, x, y, fW, fD, lam)
+    return out
+
+
+def run_batch(B, sets=None):
+    sets = ALL if sets is None else sets
     N, Bt, P, Bm = M.build_tree(B)
     bn, bU = Bt["n"].to_numpy(), Bt["U"].to_numpy()
     ch_of = {nd: g.to_numpy() for nd, g in Bt.groupby("node")["bid"]}
@@ -117,7 +172,20 @@ def run_batch(B):
     base = np.full(n_ent, -1, np.int64); base[eo[f]] = order[f]
     Bm_safe = np.where(Bm < 0, 0, Bm)
     res = {}
-    for st in SETTINGS:
+    lamR = None
+    for st in sets:
+        if len(st) == 5:                                                   # K6-M post-step on the base K6 selection
+            conf, selb0 = res[M_BASE][0], res[M_BASE][1]
+            if lamR is None:
+                lamR = k6m_lambda(B, Bm, P, ch_of, pidx_of, conf, selb0, px, py)
+            _, rb, _, _, _, _, _, lam = lamR[st[4]]
+            selb = selb0.copy(); selb[rb[lam <= st[3]]] = False
+            surv = np.all((Bm < 0) | selb[Bm_safe], axis=1)
+            so = order[surv[order]]; e2 = eid[so]
+            f1 = np.r_[True, e2[1:] != e2[:-1]] if len(e2) else np.zeros(0, bool)
+            rep = np.full(n_ent, -1, np.int64); rep[e2[f1]] = so[f1]
+            res[st] = (conf, selb, rep, surv)
+            continue
         tie, tau, w = st
         h = TIES[tie]
         wyx, wxy = gy + h * tt, gx + h * tt
@@ -142,7 +210,7 @@ def run_batch(B):
     bkey = {(nd, ch): b for b, nd, ch in zip(Bt["bid"], Bt["node"], Bt["child"])}
     pkey = {(a, b): i for i, (a, b) in enumerate(zip(px, py))}
     ent_first = np.full(n_ent, -1, np.int64); ent_first[eid[::-1]] = np.arange(len(eid))[::-1]
-    return {"res": res, "nkey": nkey, "bkey": bkey, "pkey": pkey, "eid": eid, "base": base, "n_ent": n_ent,
+    return {"res": res, "lamR": lamR, "Bm": Bm, "bnode": Bt["node"].to_numpy(), "nkey": nkey, "bkey": bkey, "pkey": pkey, "eid": eid, "base": base, "n_ent": n_ent,
             "ent_first": ent_first, "bn": bn, "px": px, "pm": P["m"].to_numpy(), "pgx": gx, "pgy": gy, "pt": tt}
 
 
@@ -320,7 +388,8 @@ def main(group):
     print(f"[units] C {nC}, G {u - nC}; rows {sum(len(f) for f in frames.values()):,}, {time.time() - t0:.0f}s", flush=True)
 
     # ======================= run + score
-    rows = []
+    rows, arows = [], []
+    JB = ALL.index(M_BASE)
     for bu in batches(list(frames), frames):
         B = pd.concat([frames[x].assign(unit=x) for x in bu], ignore_index=True)
         R = run_batch(B)
@@ -333,9 +402,17 @@ def main(group):
         is0 = (src == 0) if src is not None else np.zeros(len(B), bool)
         is1 = (src == 1) if src is not None else np.zeros(len(B), bool)
         e0 = np.zeros(R["n_ent"], bool); e0[eidb[is0]] = True             # unfiltered: entry holds a host / donor molecule
+        if src is not None and R["lamR"] is not None:                      # K6-M assignment check: donor share of each branch's molecules
+            Bm_ = R["Bm"]; nb_ = len(R["bn"]); ssum = np.zeros(nb_); scnt = np.zeros(nb_)
+            sw = np.nan_to_num(src.astype(float))
+            for k in range(6):
+                mk = Bm_[:, k] >= 0
+                ssum += np.bincount(Bm_[mk, k], weights=sw[mk], minlength=nb_); scnt += np.bincount(Bm_[mk, k], minlength=nb_)
+            dsh = ssum / np.maximum(scnt, 1)
+            lam_by_node = {e: pd.Series(np.arange(len(v[0]))).groupby(v[0]).indices for e, v in R["lamR"].items()}
         e1 = np.zeros(R["n_ent"], bool); e1[eidb[is1]] = True
         held = {}
-        for st in SETTINGS:                                                # surviving host / donor molecules per entry
+        for st in ALL:                                                     # surviving host / donor molecules per entry
             sv = R["res"][st][3]
             a0 = np.zeros(R["n_ent"], bool); a0[eidb[is0 & sv]] = True
             a1 = np.zeros(R["n_ent"], bool); a1[eidb[is1 & sv]] = True
@@ -387,7 +464,7 @@ def main(group):
                 row["bs_BA_base"] = float(thruB[tr_e == 0].mean()) if (tr_e == 0).any() else np.nan
                 row["e0"] = int((base_r >= 0).sum())                                # K6-E denominator
                 row["fg0"] = int((thruA & (tr_e == 1)).sum() + (thruB & (tr_e == 0)).sum())   # K6-E flips before (UMI rule)
-            for j, st in enumerate(SETTINGS):
+            for j, st in enumerate(ALL):
                 conf, selb, rep, _ = R["res"][st]
                 k1, k2 = bool(selb[b1]), bool(selb[b2])
                 cf = bool(conf[pi]) if pi is not None else False
@@ -430,12 +507,40 @@ def main(group):
                         if not keep_:
                             mg += int(((tr_e == owner) & thr & ~has).sum())
                     row[f"mg_{j}"] = mg if cf else 0                            # K6-E: vanished-only part of lostc
+                    flipb = (thruA & (tr_e == 1)) | (thruB & (tr_e == 0))
+                    row[f"mgx_{j}"] = int(((base_r >= 0) & ~flipb & (rr != base_r)).sum()) if cf else 0   # K6-M: any genuine entry changed/vanished
+            if m["test"] == "C" and R["lamR"] is not None and row[f"k1_{JB}"] != row[f"k2_{JB}"]:
+                lose = 1 if row[f"k1_{JB}"] else 0
+                nd = R["bnode"][b1]
+                for e in M_EPS:
+                    v = R["lamR"][e]
+                    for i in lam_by_node[e].get(nd, []):
+                        b = v[1][i]; sh = dsh[b] if lose == 1 else 1 - dsh[b]
+                        cls = "lose" if sh >= 0.8 else ("keep" if sh <= 0.2 else "mixed")
+                        for c in M_CS:
+                            arows.append((x, m["clone"], e, c, cls, int(v[2][i]), bool(v[7][i] <= c), int(v[3][i]), int(v[4][i]), float(v[7][i])))
             rows.append(row)
         print(f"[batch] {len(bu)} units, {len(B):,} rows done, {time.time() - t0:.0f}s", flush=True)
     U = pd.DataFrame(rows)
 
     # ======================= aggregate
     out = {"group": group, "doublets_removed": ndbl, "settings": [list(map(str, s)) for s in SETTINGS]}
+    Adf = pd.DataFrame(arows, columns=["unit", "clone", "eps", "c", "copy", "n", "dropped", "x", "y", "Lambda"])
+    Adf.to_csv(os.path.join(RES, f"k6m_assign_{group}.tsv.gz"), sep="\t", index=False)
+    asg = []
+    nbin = pd.cut(Adf["n"], [0, 1, 2, 4, 9, 10 ** 9], labels=["1", "2", "3-4", "5-9", ">=10"]) if len(Adf) else None
+    if len(Adf):
+        for (e, c, cp, nb), g in Adf.assign(nb=nbin).groupby(["eps", "c", "copy", "nb"], observed=True):
+            asg.append({"eps": e, "c": c, "copy": cp, "n_bin": str(nb), "branches": int(len(g)), "dropped_share": float(g["dropped"].mean()),
+                        "cells": int(g["n"].sum())})
+    chk = Adf[(Adf["eps"] == 0.02) & (Adf["c"] == 0.0) & (Adf["n"] >= 3)] if len(Adf) else Adf
+    dl = float(chk.loc[chk["copy"] == "lose", "dropped"].mean()) if len(chk) and (chk["copy"] == "lose").any() else None
+    dk = float(chk.loc[chk["copy"] == "keep", "dropped"].mean()) if len(chk) and (chk["copy"] == "keep").any() else None
+    out["k6m"] = {"msettings": [list(map(str, s)) for s in MSETS], "j_offset": len(SETTINGS), "base_j": JB, "assignment": asg,
+                  "abandon_check": {"drop_rate_losing_n_ge3": dl, "drop_rate_kept_n_ge3": dk,
+                                    "n_losing": int((chk["copy"] == "lose").sum()) if len(chk) else 0,
+                                    "n_kept": int((chk["copy"] == "keep").sum()) if len(chk) else 0,
+                                    "ABANDON": bool(dl is not None and dk is not None and dl <= dk)}}
     C = U[(U["test"] == "C")]
     Cs = C[C["scored"]]
     real = Cs[(Cs["host_n"] >= 20) & (Cs["host_rec"] >= 0.5) & (Cs["donor_rec"] >= 0.5)]
