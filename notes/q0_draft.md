@@ -2436,6 +2436,11 @@ consistent with λ ≤ 0.25); (b) adopt in Initial, Mouse1, Mouse3 only, where t
 **Effective? Partly.** It does what it was designed to do in Initial (the target), which is where the leak was largest; elsewhere the gain is
 1.5–2 per 1,000 or a loss. No recorded number moves: K6's τ 0.05 results stand unchanged as the base.
 
+### DECISION (Justin, 2026-11-14): K6-M dropped for now
+Gain judged marginal (clear only in Initial and Mouse1). **Not adopted; the edit-table filter is K6 alone at τ 0.05, ties ½, w_min 2.** The
+minor-branch leak is a quoted residual. K6-M may be revisited later; its code stays in `src/45`/`49`/`50` (switchable, base columns untouched).
+Next: a figure set telling the whole copies story (prevalence → algorithm with real examples → validation tests → results).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
