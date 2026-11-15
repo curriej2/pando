@@ -2489,6 +2489,30 @@ Mouse3    161,511        88.0%              6.0%                      4.5%      
 visible share of Y = 1 in every mouse arm (≥ 10%) and doublets dominate Y = 1 in vitro (K3-D: ~¾). I-3: points on the diagonal at r ≈ 0.4
 = copies flip by sampling alone; points far below the diagonal = selection is not random (would undercut the premise).
 
+### RESULT (2026-11-15): Copies figure set, ACT I built as proposed
+`src/51_act1_prevalence.py` (5 arms, ≤ 6 min, ≤ 20 GB) → `src/52_act1_figs.py` → `figures/act1_fig1_sources.png`, `act1_fig2_prevalence.png`,
+`act1_fig3_flipping.png`, `act1_fig3_candidates.png`; `results/act1_prev_<arm>.json`. **Gate PASS in all five arms, exactly:** the ≥ 2-histories
+share over entries with a qualifying molecule equals K3-D's recorded Y rate to every digit, and the class agrees with the pipeline's Y in every
+entry (0 mismatches). One disclosed definitional choice: the doublet class uses the pipeline's f′ (foreign-fork share ≥ 0.3), the rule that
+actually removes cells, rather than K3-D's f.
+
+**I-2a (all entries, % of entries).** One structure 49–69%. PCR by-products only: 42–45% in Mouse1/Mouse3, 20% Mouse2, 17% Subclone, 7% Initial.
+Same history read differently: 16% Initial (RNA lag / prefix, as recorded), 6% Subclone, ≤ 1.2% mice. No qualifying molecule 1.5–7%.
+**≥ 2 distinct histories: Initial 12.3%, Subclone 9.3%, Mouse1 4.5%, Mouse2 3.4%, Mouse3 3.3%.**
+**I-2b (those entries, % of them).** Doublet cell: Initial 76%, Subclone 61%, Mouse1 36%, Mouse2 7%, Mouse3 4%. No clone label: 16–25% in
+the mice. Clone too small to judge: 37% Mouse3, 14–17% Mouse1/2, 15% Initial, 0.1% Subclone. **Copies (clone-wide + part-clone): Mouse3
+17.5%, Mouse2 13.9%, Mouse1 8.7%, Subclone 2.6%, Initial 1.5%** = 0.58 / 0.47 / 0.39 / 0.24 / 0.18% of ALL entries. Leakage pattern 0–8%
+(Mouse2 8.4%); sporadic 6–37%.
+**Reading rule:** copies ≥ 10% of the ≥ 2-history entries in every mouse arm — **met in Mouse2 and Mouse3, NOT in Mouse1 (8.7%)**: Mouse1's
+doublets take 36% of its multi-history entries; among non-doublet ones copies are 13.6%. In vitro, doublets dominate (76% / 61%; K3-D's ~¾ was
+for f, Subclone is lower under f′). Copies are a small share of entries everywhere (0.18–0.58%) — the K4 point: rare in aggregate, concentrated.
+
+**I-3.** Example rule as stated: the top 3 across mouse arms are all Mouse1 (34, 34, 66 cells; r 0.50, 0.50, 0.52). ⚠ Candidates 1–2 have 14
+and 10 of 34 cells reported as AMBIGUOUS — neither copy's site-1 symbol, mostly cells holding no molecule of either copy — so they illustrate
+less cleanly; candidate 3 (66 cells, 6 ambiguous, r 0.52 vs sampling-only 0.41) is the cleanest. The main figure uses rank 1 provisionally
+(the rule); Justin picks. Panel (c) = K4 high band unchanged (190 copies; points scatter around the diagonal).
+⚠ Not checked: what the ambiguous cells in candidates 1–2 are (third lineage in the ClonalBC clone, contamination, or reads too short).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

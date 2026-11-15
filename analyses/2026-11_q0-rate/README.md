@@ -260,3 +260,9 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **Flips vs missing, per 1,000 entries, at c = 0:** Initial loses 17 flips for +16 missing (ΔE −8.9 at λ 0.5). Mouse1 and Mouse3 gain 1.5–2.
   Mouse2 and Subclone come out slightly worse. Subclone's real-table deletion rises from 1.31% to 2.17% of entries.
 - **The rule says marginal, so adopt at c = 0.** Whether to adopt in every arm or only in Initial, Mouse1 and Mouse3 is open for Justin.
+
+### Copies figure set, Act I: the problem (2026-11-15; `act1_fig1_sources.png`, `act1_fig2_prevalence.png`, `act1_fig3_flipping.png`)
+- **How common:** 3.3–12.3% of entries carry two or more distinct edited histories after PCR by-products and re-reads are removed.
+- **What those are:** in vitro they are mostly doublet cells (61–76%). In the mice, copies the clone actually carries make up 8.7–17.5% of them; the rest are unlabelled cells, clones too small to judge, and sporadic second histories.
+- **Scale:** copies are only 0.18–0.58% of all entries, but where they occur about half the cells report the "other" copy, as sampling predicts.
+

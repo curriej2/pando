@@ -1,0 +1,60 @@
+{
+ "group": "Subclone",
+ "entries": 4648662,
+ "class_a": {
+  "no qualifying molecule": 281114,
+  "one structure": 2856612,
+  "PCR by-products only": 802574,
+  "same history, read differently": 274707,
+  ">= 2 distinct histories": 433655
+ },
+ "class_a_pct": {
+  "no qualifying molecule": 6.047202399314039,
+  "one structure": 61.4501979279199,
+  "PCR by-products only": 17.264623670208763,
+  "same history, read differently": 5.909377795159123,
+  ">= 2 distinct histories": 9.328598207398171
+ },
+ "structures_without_k2_record": 0,
+ "y_entries": 433655,
+ "class_b": {
+  "doublet cell": 265381,
+  "no clone label": 2039,
+  "clone too small to judge": 393,
+  "clone-wide copy": 9315,
+  "part-clone copy": 2058,
+  "leakage pattern": 4711,
+  "part-clone, Q n/a": 0,
+  "sporadic": 149758
+ },
+ "class_b_pct_of_Y": {
+  "doublet cell": 61.19634271483091,
+  "no clone label": 0.47018943630305193,
+  "clone too small to judge": 0.09062503603094625,
+  "clone-wide copy": 2.148020892183879,
+  "part-clone copy": 0.4745707993681614,
+  "leakage pattern": 1.0863474420910633,
+  "part-clone, Q n/a": 0.0,
+  "sporadic": 34.53390367919199
+ },
+ "class_b_pct_of_entries": {
+  "doublet cell": 5.7087609294889585,
+  "no clone label": 0.043862083326342075,
+  "clone too small to judge": 0.0084540454866368,
+  "clone-wide copy": 0.20038023844280353,
+  "part-clone copy": 0.044270803082693475,
+  "leakage pattern": 0.10134098800902282,
+  "part-clone, Q n/a": 0.0,
+  "sporadic": 3.2215291195617146
+ },
+ "gate": {
+  "Y_share_pct_over_qualifying_entries": 9.929026538460482,
+  "k3d_Y_rate_pct": 9.929026538460482,
+  "PASS": true,
+  "entries_qualifying": 4367548,
+  "k3d_entries": 4367548,
+  "class_vs_pipeline_Y_mismatches": 0
+ },
+ "doublet_cells": 3380,
+ "runtime_s": 342.89634585380554
+}

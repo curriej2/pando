@@ -1,0 +1,95 @@
+{
+ "group": "Mouse1",
+ "entries": 1093930,
+ "class_a": {
+  "no qualifying molecule": 29324,
+  "one structure": 545289,
+  "PCR by-products only": 457230,
+  "same history, read differently": 12690,
+  ">= 2 distinct histories": 49397
+ },
+ "class_a_pct": {
+  "no qualifying molecule": 2.6806102767087476,
+  "one structure": 49.84679092812154,
+  "PCR by-products only": 41.79700712111378,
+  "same history, read differently": 1.160037662373278,
+  ">= 2 distinct histories": 4.5155540116826485
+ },
+ "structures_without_k2_record": 0,
+ "y_entries": 49397,
+ "class_b": {
+  "doublet cell": 17683,
+  "no clone label": 11391,
+  "clone too small to judge": 6850,
+  "clone-wide copy": 3279,
+  "part-clone copy": 1022,
+  "leakage pattern": 1429,
+  "part-clone, Q n/a": 0,
+  "sporadic": 7743
+ },
+ "class_b_pct_of_Y": {
+  "doublet cell": 35.797720509342675,
+  "no clone label": 23.060104864667892,
+  "clone too small to judge": 13.867238901147843,
+  "clone-wide copy": 6.63805494260785,
+  "part-clone copy": 2.068951555762496,
+  "leakage pattern": 2.892888232078871,
+  "part-clone, Q n/a": 0.0,
+  "sporadic": 15.675040994392372
+ },
+ "class_b_pct_of_entries": {
+  "doublet cell": 1.6164654045505653,
+  "no clone label": 1.0412914903147368,
+  "clone too small to judge": 0.6261826625103983,
+  "clone-wide copy": 0.2997449562586271,
+  "part-clone copy": 0.09342462497600396,
+  "leakage pattern": 0.1306299306171327,
+  "part-clone, Q n/a": 0.0,
+  "sporadic": 0.7078149424551845
+ },
+ "gate": {
+  "Y_share_pct_over_qualifying_entries": 4.639932519636372,
+  "k3d_Y_rate_pct": 4.639932519636372,
+  "PASS": true,
+  "entries_qualifying": 1064606,
+  "k3d_entries": 1064606,
+  "class_vs_pipeline_Y_mismatches": 0
+ },
+ "doublet_cells": 289,
+ "candidates": [
+  {
+   "cells": 34,
+   "r": 0.5,
+   "r_hat": 0.6597,
+   "phi_hat": 0.5467,
+   "D": 1.2833,
+   "both_cells": 19,
+   "s10": 0.5385,
+   "Q": 0.013,
+   "amb_share": 0.4118
+  },
+  {
+   "cells": 34,
+   "r": 0.5,
+   "r_hat": 0.6319,
+   "phi_hat": 0.5345,
+   "D": 1.7794,
+   "both_cells": 26,
+   "s10": 0.6667,
+   "Q": 0.0105,
+   "amb_share": 0.2941
+  },
+  {
+   "cells": 66,
+   "r": 0.5167,
+   "r_hat": 0.4137,
+   "phi_hat": 0.469,
+   "D": 1.6094,
+   "both_cells": 42,
+   "s10": 0.6757,
+   "Q": 0.0074,
+   "amb_share": 0.0909
+  }
+ ],
+ "runtime_s": 118.55627870559692
+}
