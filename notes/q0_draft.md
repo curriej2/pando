@@ -2723,6 +2723,61 @@ tested for "G" (clone strip missing) — fixed before showing.
   case — a clone's dominant symbol dropped because K6 resolved a copy WITHIN that clone — as harm. It is therefore an upper bound on harm to genuine
   lineages. It never entered a decision (FC, lostc and the K6-E counts do not include it).
 
+### PROPOSAL (2026-11-16): Copies figure set, ACT IV — what K6 buys, what it costs, what is left
+Three figures at the adopted setting (ties ½, τ 0.05, w_min 2). Every number is READ from recorded outputs (`k6e_summary.json`, `k6_<arm>.json`,
+`k6s_units_<arm>.tsv.gz`, `k6s_<arm>.json`) except IV-2a, which needs one small extraction. `src/57_act4_extract.py` (IV-2a only), `src/58_act4_figs.py`.
+
+**Question.** Does the story's bottom line hold in one view — K6 removes most copy flips for a small number of missing entries, leaves
+contamination flips alone, and what remains is identifiable — and is it honest about where it does not (Initial, Subclone)? Nothing in the
+conclusions changes; the figures are judged by their gates.
+
+**Symbols (as recorded).** All synthetic rates are per 1,000 unit entries (entry = cell × tape with a report before filtering), summed over units.
+Copy flip = report from the copy reported in fewer cells, majority recomputed in the state scored (Copy Test); contamination flip = a cell reporting
+the other clone's dominant history (Contamination Test); missing = a report before, none after; false-conflict deletion = genuine entries lost where
+K6 called the A–B pair (`lostc`). Real tables: changed = entries whose reported molecule changed; made missing = entries with no report after;
+both as % of ALL entries of the arm. "Called" Copy Test unit = the two dominant branches in conflict and exactly one kept.
+
+**Fig IV-1 — choosing τ: the error budget (K6-E, simplified).** One panel per arm: x = missing per 1,000, y = flipped per 1,000; the Copy Test
+curve over τ 0.01–0.50 (points labelled at 0.01 / 0.05 / 0.20 / 0.50), the "before filtering" star (missing 0), τ 0.05 ringed with its bootstrap
+interval, one iso-cost line E = flipped + 0.5·missing through it. Contamination drawn as a second, short curve (it barely moves). Panel subtitle =
+copy flips before → after at τ 0.05 and the share removed (recorded: 86–97% mice / Subclone, 35% Initial).
+
+**Fig IV-2 — on the real tables.** (a) The Act I / Act II example (Mouse1 clone × tape, gallery case 1) after K6: left, the Fig I-3b heat map
+(pairwise inserts shared from site 1, cells grouped by reported copy) BEFORE; right, the same cells AFTER, regrouped — the two "unrelated" blocks
+should become one clone (A-only cells shown as missing rows). Needs the full reported history per cell after K6 (`src/57`: rebuild that clone ×
+tape with `src/43` / `src/45` unchanged). (b) Per arm, two bars, % of all entries: reported history changed / made missing (recorded at τ 0.05:
+Initial 0.67 / 0.14, Subclone 1.19 / 1.31, Mouse1 0.97 / 0.35, Mouse2 1.00 / 0.64, Mouse3 1.02 / 0.28), split by clone × tape size (< 20, ≥ 20
+cells); the K4 copies caught printed above each arm (82/82, 12/12, 62/62, 19/19, 15/15).
+
+**Fig IV-3 — what is left.** (a) Remaining flips after K6 per 1,000 synthetic entries, one stacked bar per arm: copy flips in CALLED units (the
+leak through small untested branches) · copy flips in uncalled units (copy too weak to call) · contamination flips (untouched by τ). (b) Copy
+Test catch rate vs co-detection (bins < 0.1, 0.1–0.2, 0.2–0.3, 0.3–0.5, ≥ 0.5), one line per arm, with the number of units per bin — the
+sensitivity floor. (c) The cost side: missing per 1,000 by source (Copy Test cells left without a report; Contamination Test false-conflict
+deletions), one bar per arm — Subclone's deletions stand out. Caveat box on the figure: Initial's planted copies are less balanced than its real
+ones (III-1c); Subclone's false conflicts may not be ambient leakage (III-2c2, ⚠ untested); the w_min floor question is parked.
+"Caught" in (b) = outcome scoring (fewer than 2 cells still hold both sources after K6, `co_` column), not the dominant-symbol score (wrong for
+Initial's shape, K6-S result).
+
+**Gates (stop on failure).** IV-1 curves equal `k6e_summary.json` (half | wmin2) exactly; IV-2b equals `k6_<arm>.json` at (½, 0.05, 2); IV-3a's
+three segments sum to the recorded copy-after + contamination-after flips per arm, and its called share reproduces the recorded 49–56%;
+IV-2a: K6's decisions at the site-1 node equal Act II gallery case 1, and the BEFORE heat map's grouping equals Act I's reported-copy grouping
+for the cells both contain (Act I used Park's Step5 winner, ours the UMI rule — any disagreement is printed, not hidden).
+
+**What could make it wrong.** (i) Synthetic rates are conditional on a copy / contaminant being present; they are not edit-table prevalences —
+IV-2b is the only real-table panel, and the two must not be read on one scale (separate figures, stated). (ii) The before/after heat map is one
+clone × tape, chosen in Act I; IV-2b and IV-1 carry generality. (iii) IV-3a's "too weak" segment includes copies untested at w_min 2 (the parked
+question) — labelled as such. (iv) Equal weighting of the two tests in E (as in K6-E) — shown separately so no weighting is hidden.
+
+**Output mock (IV-3a; per 1,000 synthetic unit entries, placeholders).**
+```
+arm       copy, called (leak)   copy, not called (weak)   contamination   total remaining   [before filtering: copy | contamination]
+Mouse3          13                     13                      3                29                    224 | 3
+```
+**Reading rule.** Descriptive. IV-1: the star → ring distance is what K6 buys; a ring left of / below the iso-cost line through the star = net gain
+at λ 0.5. IV-2a: one block after = the copy no longer splits the clone. IV-2b: missing ≤ ~1% of entries reads "cheap"; Subclone (1.31%) is the
+exception and gets its caveat. IV-3a: the leak segment is what K6-M targeted (dropped); the weak segment is the w_min / evidence floor;
+contamination is outside K6's reach. Cost: `src/57` minutes on Mouse1 (`-p cpu`), `src/58` seconds.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
