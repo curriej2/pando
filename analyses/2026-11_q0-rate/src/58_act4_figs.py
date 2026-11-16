@@ -49,16 +49,12 @@ def fig1():
             f, m = np.array(d[test]["flipped"]), np.array(d[test]["missing"]); f0 = d[test]["flipped_before"]
             ax.plot(m, f, "-o", color=col, ms=3.2, lw=1.4, label=f"{lab} (τ 0.01 → 0.50)")
             ax.scatter([0], [f0], marker="*", s=150, color=col, edgecolor="white", lw=0.6, zorder=4)
-            fci, mci = d[test]["flipped_ci"][i5], d[test]["missing_ci"][i5]
-            ax.plot([m[i5], m[i5]], fci, color=col, lw=0.9); ax.plot(mci, [f[i5], f[i5]], color=col, lw=0.9)
             ax.scatter([m[i5]], [f[i5]], s=110, facecolor="none", edgecolor=INK, lw=1.3, zorder=5)
             if test == "C":
                 for t in (0.01, 0.2, 0.5):
                     j = taus.index(t)
                     ax.annotate(f"{t:g}", (m[j], f[j]), xytext=(4, 3), textcoords="offset points", fontsize=6.3, color=col)
                 ax.annotate("τ 0.05", (m[i5], f[i5]), xytext=(8, -12), textcoords="offset points", fontsize=7, color=INK, weight="bold")
-                xs = np.linspace(0, max(m.max(), 1) * 1.15, 10)
-                ax.plot(xs, f[i5] + 0.5 * (m[i5] - xs), color=MUTED, ls=":", lw=0.9)
                 s1[a] = {"copy_before": f0, "copy_after": float(f[i5]), "copy_removed_pct": 100 * (1 - f[i5] / f0), "copy_missing": float(m[i5]),
                          "contam_before": d["G"]["flipped_before"], "contam_after": d["G"]["flipped"][i5], "contam_missing": d["G"]["missing"][i5]}
         r = s1[a]
@@ -69,7 +65,7 @@ def fig1():
     axes[0].set_ylabel("flipped entries per 1,000 unit entries")
     axes[0].legend(fontsize=6.6, frameon=False, loc="center right")
     fig.text(0.01, 0.99, "Choosing τ: what K6 buys (flips removed) and costs (entries made missing) on the synthetic tests.  ★ = before filtering; "
-             "ring = τ 0.05 with its 95% bootstrap interval; dotted = equal cost (flips + 0.5 × missing) through the ring — anything below it is cheaper.",
+             "ring = τ 0.05 (the adopted setting); the curve traces τ from 0.50 (upper left) down to 0.01.",
              fontsize=8.5, va="top")
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(os.path.join(FIG, "act4_fig1_budget.png"), dpi=170)
@@ -166,7 +162,7 @@ COD_LAB = ["< 0.1", "0.1–0.2", "0.2–0.3", "0.3–0.5", "≥ 0.5"]
 
 def fig3():
     fig = plt.figure(figsize=(18, 6.6))
-    axA = fig.add_axes([0.04, 0.14, 0.27, 0.68]); axB = fig.add_axes([0.37, 0.14, 0.25, 0.68]); axC = fig.add_axes([0.68, 0.36, 0.16, 0.46])
+    axA = fig.add_axes([0.04, 0.14, 0.27, 0.68]); axB = fig.add_axes([0.37, 0.40, 0.25, 0.42]); axB2 = fig.add_axes([0.37, 0.14, 0.25, 0.19]); axC = fig.add_axes([0.68, 0.36, 0.16, 0.46])
     s3 = {}
     for i, a in enumerate(ARMS):
         u = pd.read_csv(os.path.join(RES, f"k6s_units_{a}.tsv.gz"), sep="\t", low_memory=False)
@@ -191,31 +187,37 @@ def fig3():
         axA.text(i, bot + 2, f"{bot:.0f}", ha="center", fontsize=7, weight="bold")
         axA.text(i, -0.13, f"before: {d['C']['flipped_before']:.0f} | {d['G']['flipped_before']:.1f}", ha="center", fontsize=6.3, color=MUTED,
                  transform=axA.get_xaxis_transform())
-        # (b) catch rate by co-detection (outcome scoring)
+        # (b) RE-PROPOSAL (approved 2026-11-16): share of copy flips removed by K6 within each co-detection bin, 1 - sum fl1 / sum fl0,
+        #     and missing added per 1,000 unit entries in the bin; flip-weighted over bins = IV-1's "% removed" (gate)
         cb = pd.cut(C["codet"], COD, right=False, labels=COD_LAB)
-        co = tb(C, f"co_{JB}")
-        rate = co.groupby(cb, observed=False).mean(); nn = co.groupby(cb, observed=False).size()
-        axB.plot(range(len(COD_LAB)), rate.to_numpy(), "-o", color=ACOL[a], ms=4, lw=1.5, label=a)
+        assert cb.notna().all(), a
+        g0 = C[f"fl0"].groupby(cb, observed=False).sum(); g1 = C[f"fl1_{JB}"].groupby(cb, observed=False).sum()
+        gm = C[f"mc_all_{JB}"].groupby(cb, observed=False).sum(); ge = C["ents"].groupby(cb, observed=False).sum()
+        nn = C["fl0"].groupby(cb, observed=False).size()
+        rem = 1 - g1 / g0.where(g0 > 0)
+        assert np.isclose(1 - g1.sum() / g0.sum(), 1 - d["C"]["flipped"][i5] / d["C"]["flipped_before"]), a
+        xo = (i - 2) * 0.06
+        axB.plot(np.arange(len(COD_LAB)) + xo, rem.to_numpy(), "-o", color=ACOL[a], ms=4, lw=1.5, label=a)
+        axB2.plot(np.arange(len(COD_LAB)) + xo, (1000 * gm / ge).to_numpy(), "-o", color=ACOL[a], ms=3, lw=1.1)
+        catch = {k: [float(r_), int(f0_), int(n_), float(1000 * m_ / e_)] for k, r_, f0_, n_, m_, e_ in
+                 zip(COD_LAB, rem.to_numpy(), g0.to_numpy(), nn.to_numpy(), gm.to_numpy(), ge.to_numpy())}
         # (c) cost by source
         axC.bar(i - 0.18, mc, width=0.34, color=CC, label="Copy Test: cells left without a report" if i == 0 else None)
         axC.bar(i + 0.18, mg, width=0.34, color=CG, label="Contamination Test: false-conflict deletions" if i == 0 else None)
         axC.text(i + 0.18, mg + 1.5, f"{mg:.1f}", ha="center", fontsize=6.2)
         s3[a] = {"copy_called_flips": fcall, "copy_uncalled_flips": fun, "contam_flips": fg, "called_share_of_copy_flips": fcall / (fcall + fun),
-                 "copy_missing": mc, "contam_deleted": mg, "catch_by_codet": {k: [float(r_), int(n_)] for k, r_, n_ in zip(COD_LAB, rate.to_numpy(), nn.to_numpy())}}
+                 "copy_missing": mc, "contam_deleted": mg, "by_codet_removed_flips0_units_missing": catch}
     axA.set_xticks(range(len(ARMS))); axA.set_xticklabels(ARMS); axA.set_ylabel("flipped entries left after K6, per 1,000 unit entries")
     axA.legend(fontsize=6.6, frameon=False, loc="upper right"); axA.spines[["top", "right"]].set_visible(False)
     axA.set_title("(a) What is left after K6 (τ 0.05)", fontsize=9.5, weight="bold", loc="left")
     axA.text(-0.45, -0.2, "before filtering: copy | contamination", fontsize=6.3, color=MUTED, transform=axA.get_xaxis_transform())
-    axB.set_xticks(range(len(COD_LAB))); axB.set_xticklabels(COD_LAB); axB.set_ylim(0, 1.02)
-    axB.set_xlabel("co-detection of the planted copy = cells holding both copies / cells holding either")
-    axB.set_ylabel("share of planted copies caught\n(fewer than 2 cells still hold both copies after K6)")
-    axB.legend(fontsize=6.8, frameon=False, loc="lower right"); axB.spines[["top", "right"]].set_visible(False)
-    axB.set_title("(b) Copy Test: the sensitivity floor", fontsize=9.5, weight="bold", loc="left")
-    # WITHHELD 2026-11-16: the outcome 'catch' (< 2 cells still hold both copies) is met BEFORE K6 in 24-76% of the lowest co-detection bin and is
-    # too strict for large units (the K6-T finding) -> panel re-proposed; drawn blank so no one reads it.
-    axB.cla(); axB.axis("off")
-    axB.text(0.5, 0.5, "(b) WITHHELD\n\nthe proposed 'caught' definition is satisfied before K6\nfor most low co-detection copies\n(design error, re-proposed in the notes)",
-             ha="center", va="center", fontsize=8.5, color=RED, transform=axB.transAxes)
+    axB.set_xticks(range(len(COD_LAB))); axB.set_xticklabels([]); axB.set_ylim(0, 1.02)
+    axB.set_ylabel("share of copy flips removed by K6\n(0 = none, 1 = all)")
+    axB.legend(fontsize=6.8, frameon=False, loc="lower right", ncol=2); axB.spines[["top", "right"]].set_visible(False)
+    axB.set_title("(b) Copy Test, by how often both copies are seen in the same cell", fontsize=9.5, weight="bold", loc="left")
+    axB2.set_xticks(range(len(COD_LAB))); axB2.set_xticklabels(COD_LAB)
+    axB2.set_xlabel("co-detection of the planted copy = cells holding both copies / cells holding either")
+    axB2.set_ylabel("missing added\nper 1,000 entries"); axB2.spines[["top", "right"]].set_visible(False)
     axC.set_xticks(range(len(ARMS))); axC.set_xticklabels(ARMS, rotation=30, fontsize=7); axC.set_ylabel("missing entries per 1,000 unit entries")
     axC.legend(fontsize=6.4, frameon=False, loc="upper left", bbox_to_anchor=(0, 1.0)); axC.spines[["top", "right"]].set_visible(False)
     axC.set_title("(c) The cost, by source", fontsize=9.5, weight="bold", loc="left")
@@ -233,7 +235,8 @@ def fig3():
     fig.savefig(os.path.join(FIG, "act4_fig3_residuals.png"), dpi=170)
     plt.close(fig)
     SUM["fig3"] = s3
-    SUM["gate_fig3"] = "PASS: called + uncalled copy flips, contamination flips and both missing counts equal k6e_summary (half|wmin2, tau 0.05)"
+    SUM["gate_fig3"] = ("PASS: called + uncalled copy flips, contamination flips and both missing counts equal k6e_summary (half|wmin2, tau 0.05); "
+                        "IV-3b flip-weighted share removed equals IV-1's share removed in every arm")
 
 
 if __name__ == "__main__":

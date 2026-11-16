@@ -286,4 +286,5 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **Budget:** copy flips removed 86–97% (mice, Subclone), 35% (Initial) at 70–113 missing per 1,000 synthetic entries; contamination flips do not move.
 - **Real tables:** the Act I example becomes one block after K6; changed 0.67–1.19% and missing 0.14–1.31% of all entries; every known copy caught.
 - **What is left:** half the remaining copy flips are the small-branch leak, half are copies too weak to call; contamination 1–8 per 1,000.
-  ⚠ Panel IV-3b withheld (design error) and re-proposed.
+  IV-3b: share of copy flips removed by co-detection — Initial removes only 39% even where both copies are usually seen together (others 91–98%),
+  so its shortfall is not about weak copies.

@@ -2806,6 +2806,20 @@ node of the example equals Act II gallery case 1 exactly (5 branches: n, UMIs, k
   "% removed". Could make it wrong: at low co-detection most flips are single-copy cells reporting the minority copy, which K6 can only fix by
   dropping that copy (turning them missing) — so pair it with missing added per bin (Σ mc_all / Σ ents) on a second axis or panel.
 
+### RESULT (2026-11-16): ACT IV revisions (Justin) — IV-3b built as re-proposed; IV-1 simplified
+- **IV-1** (Justin: the main figure to highlight): bootstrap whiskers and the equal-cost line removed; star, curve and τ 0.05 ring kept. No number changes.
+- **IV-3b built (approved):** share of copy flips removed by K6 within each co-detection bin (1 − Σ fl1 / Σ fl0) and missing added per 1,000 entries
+  in the bin. **Gate PASS:** flip-weighted over bins, the share removed equals IV-1's in every arm. Share removed, co-detection < 0.1 → ≥ 0.5:
+  Initial 0.02 / 0.09 / 0.24 / 0.31 / **0.39** · Subclone 0.46 / 0.79 / 0.96 / 0.85 / 0.98 · Mouse1 0.30 / 0.69 / 0.79 / 0.85 / 0.91 · Mouse2
+  0.74 / 0.88 / 0.97 / 0.96 / 0.98 · Mouse3 0.35 / 0.64 / 0.74 / 0.91 / 0.93. Missing added rises with co-detection in every arm (9–21 → 86–139 per
+  1,000): the more often both copies are seen together, the more K6 removes and the more single-copy cells of the dropped copy go missing.
+  Most flips sit at high co-detection (Initial 7,629 of 10,709 flips before filtering are in the ≥ 0.5 bin).
+- ⭐ **What it says about Initial:** its shortfall is NOT a weak-copy problem — at co-detection ≥ 0.5, where every other arm removes 91–98% of copy
+  flips, Initial removes 39%. Consistent with (not tested here) the recorded K6-S explanation: day-10 tapes are often still unedited at the clone
+  founder, so each copy splits into many small site-1 branches (Initial's dominant branches cover only ~60% host / ~36% donor of host cells; gallery
+  case 3: 37 branches, 22 of 1–2 cells), most pairs stay untested under w_min 2, and both the leak (81 per 1,000) and the "not called" (84) segments
+  are large. ⇒ Initial is where the parked w_min question would matter most.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
