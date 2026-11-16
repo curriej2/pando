@@ -2522,6 +2522,56 @@ less cleanly; candidate 3 (66 cells, 6 ambiguous, r 0.52 vs sampling-only 0.41) 
   = inserts shared from site 1 until the histories first differ, A-vs-B block annotated; (c) axes spelled out (observed vs capture-only expected
   share of cells reporting copy B; B = the copy seen in fewer cells), regions above/below the diagonal labelled, legend and inset moved.
 
+### PROPOSAL (2026-11-16): Copies figure set, ACT II — how the algorithm (K6) decides
+Fig I-3 with candidate 3 also kept as a separate file (`act1_fig3_flipping_cand3.png`, Justin 2026-11-16). Act II = three figures, all at the adopted
+setting (ties ½, τ = 0.05, w_min = 2). `src/53_act2_extract.py` (real nodes, reusing `src/43` load/tree/solver and `src/45` run_batch), `src/54_act2_figs.py`.
+
+**Question.** Can a reader follow, from pictures alone, how K6 turns a clone × tape's molecules into one consistent history — and do real nodes behave
+as the toy says? Nothing in the project's conclusions changes; the figures are judged by whether every number they print is the production code's.
+
+**Symbols (house K6 notation).** At one node (clone × tape × shared prefix up to site k − 1), each child BRANCH b = the insert at site k.
+n_b = cells holding ≥ 1 kept molecule of b. U_{b,c} = UMIs of cell c on b. For an ordered pair (b → b′):
+w = Σ over cells holding b of ([U_{b′,c} > U_{b,c}] + ½[U_{b′,c} = U_{b,c}]) — cells where b′ is at least as strong (ties count ½); p = w / n_b.
+Direction is a conflict iff w ≥ w_min = 2 AND p > τ = 0.05; untested if w < 2 (counts as exclusive). A pair conflicts if either direction does.
+K6 keeps the mutually exclusive set of branches with the most cells (UMIs break ties), drops the rest with everything below them, and repeats at site k + 1.
+
+**Fig II-1 — the algorithm on a toy clone (schematic, numbers from the code).** A hand-built clone of 8 cells: two copies (site-1 symbols X, Y),
+two genuine subclades under X at site 2 (p, q), one stray molecule z in one cell. Panels: (a) the molecules per cell (strips + UMI dots); (b) the
+prefix tree with n per branch; (c) counting w and p for X–Y (both directions) and X–z; (d) the conflict graph and the kept set (coverage
+written out for each candidate set); (e) site 2 under X (p, q never in the same cell → kept), the final report per cell (z kept as untested, but its
+cell still reports X by the UMI rule). **The toy is run through the production `src/43` functions; every printed n, w, p, decision and coverage is
+the code's output.** Stop if the code disagrees with the intended story (then the toy, not the code, is redesigned and the discrepancy reported).
+
+**Fig II-2 — gallery of three real nodes.** Each row: left, the branch graph (circles = branches, area ∝ n, label n; a line joins branches that
+share ≥ 1 cell, labelled with p in each direction; red = conflict, grey = tested and exclusive, dotted = untested; kept filled, dropped hollow);
+right, the cell × branch UMI matrix (rows = cells, shade = UMIs) with each cell's report before and after K6. No barcodes; inserts as colours.
+Selection rules, fixed before looking; the top-ranked node is drawn, ranks 2–3 go on a candidate sheet:
+1. **A copy:** the site-1 node of the Act I candidate-3 clone × tape (continuity with Fig I-3).
+2. **Genuine subclades:** mouse arms, a node of 30–80 cells with no conflict and the most branches of ≥ 5 cells.
+3. **A hard case:** Initial, a site-1 node of 20–60 cells with ≥ 1 conflict and the most branches — many small branches, some untestable (the leak).
+**Gate:** every drawn decision must equal the production run's selection at the base setting for that node (assert; stop on mismatch).
+
+**Fig II-3 — the decision map.** Every tested direction b → b′ of every co-occurring sibling pair, one panel per arm: x = n_b (log, cells),
+y = p; density shading. Boundary p = max(τ, w_min / n_b): below w_min/n (n small) = untested; below τ = exclusive; above both = conflict. Region
+counts printed per panel. Gallery pairs and the Act I example marked. **Gate:** per arm, the number of conflicting PAIRS recomputed here equals
+`src/43`'s conflicts_all at (½, 0.05, 2), else stop.
+
+**What could make it wrong.** (i) Examples chosen for legibility — fixed rules and a candidate sheet limit cherry-picking, but a single node is never
+typical; II-3 carries the generality. (ii) The map shows directions; a decision is per pair (either direction), and which branch is dropped is decided by
+coverage in the next step — the map cannot show that, Fig II-1(d) does. (iii) Branch statistics are computed after the molecule rules (ownership,
+prefix, variant), so a reader comparing with raw reads will see fewer structures — stated in the caption. (iv) The toy's z illustrates why "untested =
+exclusive" is mostly harmless (the UMI rule then decides within the cell) and where it is not (the minor-branch leak, shown in II-2 row 3 and Act IV).
+
+**Output mock (II-3, one panel per arm).**
+```
+x: n_b, cells holding branch b [log, 1 to 10^4]      y: p, share of those cells where the other branch is at least as strong [0-1]
+regions  untested (w < 2): 61%   exclusive (p ≤ 0.05): 9%   conflict: 30%      (placeholder shares of tested directions)
+```
+**Reading rule.** Descriptive. II-1 succeeds if its printed numbers are the code's (gate); II-2 if each row's drawn decisions match the production
+run (gate) and the three cases show conflict → one kept, no conflict → all kept, many branches → largest exclusive set kept; II-3's no-effect reading is
+"all pairs untested/exclusive" (nothing filtered); conflicts concentrated at large n and high p = copies, a band at small n near the w_min/n curve =
+the decisions w_min controls. Cost: minutes (`src/53` reads the existing tree for 5 nodes; II-3 reads `k6_pairs_<arm>.tsv.gz`).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

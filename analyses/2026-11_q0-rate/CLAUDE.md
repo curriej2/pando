@@ -164,6 +164,7 @@ Opened 2026-11-03.
   ⏳ **Act I proposal written 2026-11-15** (figs I-1 schematic, I-2 prevalence breakdown, I-3 flipping example + K4 summary; `src/51`/`52`). Awaiting Justin.
   ✅ **Act I BUILT 2026-11-15** (`src/51`/`52` → `figures/act1_fig{1,2,3}_*.png`; gate PASS exact ×5): ≥ 2 histories 3.3–12.3% of entries; copies 8.7–17.5% of those in the mice (Mouse1 below the 10% line: doublets 36%), 1.5–2.6% in vitro (doublets 61–76%); copies = 0.18–0.58% of all entries. Example: ⏳ Justin picks among 3 Mouse1 candidates (rank 1 provisional; #3 cleanest). ⏳ Next: Act II proposal.
   ✅ **Revised 2026-11-16 (Justin):** fig I-2 = one panel, ≥ 2 histories split doublet vs other (finer classes dropped — K6's job); fig I-3 b/c relabelled.
+  ✅ Fig I-3 candidate-3 version kept separately (`act1_fig3_flipping_cand3.png`). ⏳ **Act II proposal written 2026-11-16** (II-1 toy run through production code, II-2 gallery of 3 real nodes by fixed rules, II-3 (n, p) decision map; gates vs `src/43`). Awaiting Justin.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
 - ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
