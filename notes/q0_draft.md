@@ -2706,6 +2706,23 @@ tested for "G" (clone strip missing) — fixed before showing.
 - Minor (labels only): in `src/55` a G cell that is both "lost" and vanished is labelled "missing" in the per-cell JSON; counts and gates use separate
   arrays and no drawn figure depends on it.
 
+### REVISION (Justin, 2026-11-16): Act III — tests renamed, a Copy Test example with no residual flips, Contamination Test report colouring fixed
+- **Renamed on the figures:** Test C → **Copy Test**, Test G → **Contamination Test** (code, file names and earlier notes keep C / G).
+- **Copy Test example (III-1b) — new rule C0 = rule C restricted to units with no flips left after K6 (recorded fl1 = 0).** `src/55` rerun on the
+  mice (gates PASS exactly again). Pick: **Mouse3, 55 cells, host on 48, co-detection 0.64, planted UMI share 0.49, r 0.36** — the two copies'
+  dominant branches (47 host / 42 planted cells) conflict at p 0.29 / 0.49, the host copy is kept, and flips go **20 → 0 of 55 entries (364 → 0
+  per 1,000) at 7 cells made missing** (cells holding only the planted copy). C0 candidates exist in all three mouse arms (9 extracted, all fl1 = 0).
+  The original rule's pick (Mouse1, flips 13 → 4, the minor-branch leak) moves to the candidate sheet. III-3 now scores the C0 unit.
+- ⚠ **Display bug of mine (no number changes): the Contamination Test before / after columns were coloured by "passes through the clone's dominant
+  symbol".** In the Mouse3 unit clone A carries its own second site-1 branch (A, 16 cells) beside its dominant symbol B* (14 cells; conflict
+  0.66 / 0.18 — a within-clone copy). K6 keeps A and drops B*, so every A cell ends up reporting branch A — which, not being A's dominant symbol,
+  was painted grey, so the "after" column showed no green and looked like a failure. Recoloured by the clone that OWNS the reported branch (majority
+  of its molecules): after K6, 15 A cells report green, 2 report B's symbol (the contamination flips, untested and untouched), 3 are missing (held
+  only the dropped B* / E branches); B's cells report purple, 2 missing. No conflict between A's and B's branches — correct, as Justin read it.
+- ⚠ **Consequence for one recorded statistic:** K6-S's "genuine dominant dropped for any reason" (0.9–1.2%, Mouse3 smoke test) counts exactly this
+  case — a clone's dominant symbol dropped because K6 resolved a copy WITHIN that clone — as harm. It is therefore an upper bound on harm to genuine
+  lineages. It never entered a decision (FC, lostc and the K6-E counts do not include it).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

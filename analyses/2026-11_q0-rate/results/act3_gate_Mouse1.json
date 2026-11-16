@@ -59,6 +59,57 @@
    }
   },
   {
+   "what": "C0",
+   "rank": 1,
+   "PASS": true,
+   "mine": {
+    "fl0": 18,
+    "fl1": 0,
+    "mc_all": 7,
+    "e0": 42
+   },
+   "table": {
+    "fl0": 18.0,
+    "fl1": 0.0,
+    "mc_all": 7.0,
+    "e0": 42.0
+   }
+  },
+  {
+   "what": "C0",
+   "rank": 2,
+   "PASS": true,
+   "mine": {
+    "fl0": 22,
+    "fl1": 0,
+    "mc_all": 9,
+    "e0": 50
+   },
+   "table": {
+    "fl0": 22.0,
+    "fl1": 0.0,
+    "mc_all": 9.0,
+    "e0": 50.0
+   }
+  },
+  {
+   "what": "C0",
+   "rank": 3,
+   "PASS": true,
+   "mine": {
+    "fl0": 13,
+    "fl1": 0,
+    "mc_all": 0,
+    "e0": 31
+   },
+   "table": {
+    "fl0": 13.0,
+    "fl1": 0.0,
+    "mc_all": 0.0,
+    "e0": 31.0
+   }
+  },
+  {
    "what": "G1",
    "rank": 1,
    "PASS": true,
@@ -123,6 +174,6 @@
   }
  ],
  "ALL_PASS": true,
- "n_examples": 6,
- "runtime_s": 60.649144649505615
+ "n_examples": 9,
+ "runtime_s": 72.30793762207031
 }

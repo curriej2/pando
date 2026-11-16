@@ -8,6 +8,7 @@ Realism (III-1c), K4-shaped scored transplants (host >= 20 cells, both recoverie
 fewer cells; ties -> host, as src/45's flip r) so it is defined like K4's phi_hat (copy B = present in fewer cells).  The recorded donor share is
 recomputed and must equal the table (gate).
 Example rules (fixed in the proposal; top 3 per arm stored, src/56 ranks across arms):
+  C0 (added 2026-11-16, Justin): rule C restricted to units with no flips left after K6 (recorded fl1 = 0).
   C (mouse arms): K4-shaped, caught at base (exactly one dominant symbol kept), 30-80 cells in the unit; rank by |r - arm's K4 high-band median r|.
   G1 (mouse arms): no false conflict at base, 30-80 cells, >= 1 cell holding molecules through BOTH clones' symbols; rank by that count (desc),
      ties -> fewer cells.
@@ -106,7 +107,7 @@ def main(group):
     # ---------------- realism + C candidates (K4-shaped scored transplants)
     C = U[(U["test"] == "C") & U["scored"]]
     Ck = C[(C["host_n"] >= 20) & (C["host_rec"] >= 0.5) & (C["donor_rec"] >= 0.5)]
-    real, ccand = [], []
+    real, ccand, c0cand = [], [], []
     for _, r in Ck.iterrows():
         u = int(r["unit"])
         f_, _, _ = c_frame(u, r)
@@ -117,6 +118,8 @@ def main(group):
         real.append({"minor_share": q["minor_share"], "donor_share": q["umi_share"], "flip_r": q["flip_r"], "codet": q["codet"]})
         if group.startswith("Mouse") and r[f"k1_{JB}"] != r[f"k2_{JB}"] and 30 <= q["cells"] <= 80:
             ccand.append((abs(r["flip_r"] - med_r), u, q["cells"]))
+            if int(r[f"fl1_{JB}"]) == 0:                    # C0 (Justin 2026-11-16): same rule, no flips left after K6
+                c0cand.append((abs(r["flip_r"] - med_r), u, q["cells"]))
     nfail = sum(not g["PASS"] for g in gates)
     gates.append({"what": "realism_all", "units": len(Ck), "failures": nfail, "PASS": nfail == 0})
     out["realism"] = real
@@ -124,6 +127,7 @@ def main(group):
     out["realism_recorded_median_flip_r"] = float(Ck["flip_r"].median()) if len(Ck) else None
     print(f"[realism] {len(Ck)} K4-shaped transplants rebuilt, {nfail} gate failures; C candidates {len(ccand)}; {time.time() - t0:.0f}s", flush=True)
     picks = [("C", u, rank + 1, {"dist_r": d, "cells": n}) for rank, (d, u, n) in enumerate(sorted(ccand)[:3])]
+    picks += [("C0", u, rank + 1, {"dist_r": d, "cells": n}) for rank, (d, u, n) in enumerate(sorted(c0cand)[:3])]
 
     # ---------------- G candidates
     G = U[(U["test"] == "G") & U["scored"]].copy()
@@ -150,7 +154,7 @@ def main(group):
         frames, meta = {}, {}
         for kind, u, rank, info in picks:
             r = U[U["unit"] == u].iloc[0]
-            f_, H1, H2 = (c_frame if kind == "C" else g_frame)(u, r)
+            f_, H1, H2 = (c_frame if kind in ("C", "C0") else g_frame)(u, r)
             frames[u] = f_; meta[u] = (kind, rank, info, r, H1, H2)
         B = pd.concat([frames[u].assign(unit=u) for u in frames], ignore_index=True)
         R = S.run_batch(B, sets=[BASE])
@@ -167,7 +171,8 @@ def main(group):
         for u in frames:
             kind, rank, info, r, H1, H2 = meta[u]
             L = S.first_diff(H1, H2)
-            loc = S.locate(R, f"{'C' if kind == 'C' else 'G'}{u}", r["z"], H1, H2, L)
+            isC = kind in ("C", "C0")
+            loc = S.locate(R, f"{'C' if isC else 'G'}{u}", r["z"], H1, H2, L)
             b1, b2, pi = loc
             ents = ent_idx[u]
             base_r, rr = base[ents], rep[ents]
@@ -180,7 +185,7 @@ def main(group):
             k1, k2 = bool(selb[b1]), bool(selb[b2])
             sc = {"L": L, "e0": int(has0.sum()), "conf": cf, "k1": k1, "k2": k2}
             status0, status1 = np.array(["correct"] * len(ents), dtype=object), np.array(["correct"] * len(ents), dtype=object)
-            if kind == "C":
+            if isC:
                 bsrc = np.where(has0, src[b0s], -1); asrc = np.where(has1, src[r0s], -1)
                 n_h, n_d = int((bsrc == 0).sum()), int((bsrc == 1).sum())
                 a0, a1 = int((asrc == 0).sum()), int((asrc == 1).sum())
@@ -212,7 +217,7 @@ def main(group):
             br = Bt[Bt["node"] == nd].sort_values(["n", "U"], ascending=False)
             lab = {b: labname(i) for i, b in enumerate(br["bid"])}
             comp = {}
-            lab_src = src if kind == "C" else truth
+            lab_src = src if isC else truth
             for b in br["bid"]:
                 mk = Bm[:, L - 1] == b
                 comp[lab[b]] = float(np.mean(lab_src[mk])) if mk.any() else np.nan     # share of the branch's molecules from source / clone 1
@@ -232,7 +237,7 @@ def main(group):
                 c = cellv[R["ent_first"][e]]
                 cells.append({"U": Ud.get(c, {}), "before": br_of(base_r[i]), "after": br_of(rr[i]), "own0": int(own0[i]), "own1": int(own1[i]),
                               "status0": status0[i], "status1": status1[i],
-                              "truth": int(truth[R["ent_first"][e]]) if kind != "C" else -1})
+                              "truth": int(truth[R["ent_first"][e]]) if not isC else -1})
             pairs = []
             for i in np.flatnonzero(P["node"].to_numpy() == nd):
                 x, y = int(P["bid_x"].iloc[i]), int(P["bid_y"].iloc[i])

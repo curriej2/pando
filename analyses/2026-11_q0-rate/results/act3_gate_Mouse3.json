@@ -8,7 +8,7 @@
    "PASS": true
   },
   {
-   "what": "C",
+   "what": "C0",
    "rank": 1,
    "PASS": true,
    "mine": {
@@ -25,7 +25,7 @@
    }
   },
   {
-   "what": "C",
+   "what": "C0",
    "rank": 2,
    "PASS": true,
    "mine": {
@@ -56,6 +56,23 @@
     "fl1": 1.0,
     "mc_all": 7.0,
     "e0": 52.0
+   }
+  },
+  {
+   "what": "C0",
+   "rank": 3,
+   "PASS": true,
+   "mine": {
+    "fl0": 21,
+    "fl1": 0,
+    "mc_all": 2,
+    "e0": 58
+   },
+   "table": {
+    "fl0": 21.0,
+    "fl1": 0.0,
+    "mc_all": 2.0,
+    "e0": 58.0
    }
   },
   {
@@ -123,6 +140,6 @@
   }
  ],
  "ALL_PASS": true,
- "n_examples": 6,
- "runtime_s": 26.516337394714355
+ "n_examples": 7,
+ "runtime_s": 35.505707025527954
 }

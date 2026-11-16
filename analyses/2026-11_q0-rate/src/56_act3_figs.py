@@ -1,8 +1,8 @@
 """Q0 copies figure set, ACT III figures (approved by Justin 2026-11-16).  Setting ties 1/2, tau 0.05, w_min 2.
 Reads results/act3_detail_<arm>.json + act3_gate_<arm>.json (src/55), k6s_units_<arm>.tsv.gz (coverage, guard), k4_pairs_<arm>.tsv.gz (real copies).
 Writes:
-  figures/act3_fig1_testC.png        Test C: cartoon, one real transplant, realism vs real K4 copies, coverage of co-detection
-  figures/act3_fig2_testG.png        Test G: cartoon, relatedness guard, two real pooled units (mouse: no false conflict; Subclone: false conflict)
+  figures/act3_fig1_testC.png        Copy Test: cartoon, one real transplant, realism vs real K4 copies, coverage of co-detection
+  figures/act3_fig2_testG.png        Contamination Test: cartoon, relatedness guard, two real pooled units (mouse: no false conflict; Subclone: false conflict)
   figures/act3_fig3_scoring.png      the III-1b and III-2c row-1 units scored cell by cell (correct / flipped / missing), tallies = table (gate in src/55)
   figures/act3_fig_candidates.png    ranks 2-3 of the C and G1 rules
   results/act3_summary.json
@@ -65,6 +65,19 @@ def bcol(b, kind):
     return one if s >= 0.8 else (zero if s <= 0.2 else MIX)
 
 
+def rep_col(det, c, which):
+    """Colour of a cell's report.  Copy Test: true source of the reported molecule.  Contamination Test: the clone that owns the
+    REPORTED BRANCH at the node (majority of its molecules; Justin 2026-11-16 -- colouring by 'passes through the clone's dominant
+    symbol' painted a clone's own second branch grey).  Reports that do not pass through the node: grey."""
+    if K(det) == "C":
+        return src_col(c["own0" if which == 0 else "own1"], "C")
+    lab = c["before" if which == 0 else "after"]
+    sh = {b["lab"]: b["share1"] for b in det["branches"]}.get(lab)
+    if sh is None or (isinstance(sh, float) and np.isnan(sh)):
+        return None
+    return GB if sh >= 0.5 else GA
+
+
 def src_col(o, kind):
     if o < 0:
         return None
@@ -73,7 +86,7 @@ def src_col(o, kind):
 
 # ------------------------------------------------------------------ shared drawing: branch graph + cell matrix
 def K(det):
-    return "C" if det["kind"] == "C" else "G"
+    return "C" if det["kind"] in ("C", "C0") else "G"
 
 
 def draw_graph(ax, det):
@@ -148,8 +161,8 @@ def draw_matrix(ax, det, cols, cap=None):
             if u > 0:
                 a = 0.25 + 0.75 * np.log1p(u) / np.log1p(Umax)
                 ax.add_patch(Rectangle((j, y), 0.92, 0.9, color=cols[l], alpha=a, lw=0))
-        rep_box(ax, m + 0.6, y, src_col(c["own0"], kind), False)
-        rep_box(ax, m + 1.8, y, src_col(c["own1"], kind), c["status1"] == "missing")
+        rep_box(ax, m + 0.6, y, rep_col(det, c, 0), False)
+        rep_box(ax, m + 1.8, y, rep_col(det, c, 1), c["status1"] == "missing")
     for j, l in enumerate(br):
         ax.text(j + 0.46, n + 0.4, l, ha="center", fontsize=6.3 if m <= 20 else 4.8, color=cols[l] if kept[l] else MUTED, weight="bold")
         if not kept[l]:
@@ -174,16 +187,18 @@ def desc_G(e):
     s = e["score"]; us = e["unit_stats"]
     return (f"{e['arm']}: clone A {int(us['nA'])} cells + clone B {int(us['nB'])} cells (shared captures); site-1 agreement {us['agree']:.2f}\n"
             f"first differing site {e['L']}: A's symbol {e['sym1']}*, B's symbol {e['sym2']}*; "
-            f"{'FALSE CONFLICT called' if s['conf'] else 'no conflict (correct)'}; kept: A's {'yes' if s['k1'] else 'no'}, B's {'yes' if s['k2'] else 'no'}")
+            f"{'FALSE CONFLICT called' if s['conf'] else 'no conflict (correct)'}; kept: A's {'yes' if s['k1'] else 'no'}, B's {'yes' if s['k2'] else 'no'}\n"
+            f"left strip = the cell's true clone; report before / after coloured by the clone that owns the reported branch")
 
 
 # ================================================================ Fig III-1: Test C
 def fig1(D):
-    exC = pick(D, "C", lambda e: (e["info"]["dist_r"], e["arm"]))
+    exC = pick(D, "C0", lambda e: (e["info"]["dist_r"], e["arm"]))      # no flips left after K6 (Justin 2026-11-16)
+    exLeak = pick(D, "C", lambda e: (e["info"]["dist_r"], e["arm"]))     # the original rule's pick (flips left: the minor-branch leak)
     eC = exC[0]
     fig = plt.figure(figsize=(17, 12.2))
     ax = fig.add_axes([0, 0.5, 0.46, 0.5]); ax.set_xlim(0, 16); ax.set_ylim(0, 12); ax.axis("off")
-    box(ax, 0.2, 0.3, 15.6, 11.4, "(a) Test C: plant a copy whose identity we know")
+    box(ax, 0.2, 0.3, 15.6, 11.4, "(a) Copy Test: plant a copy whose identity we know")
     ax.text(0.5, 10.7, "clone C, 5 of its cells.  Each cell carries many tapes; two of them are shown.", fontsize=7.5, color=MUTED)
     hostc = [CH, "#5b8fe6", "#8fb2ee"]; donc = [CD, "#eb9a63", "#f2bb92"]
     rows = [(3, 2), (3, 2), (4, 0), (2, 3), (0, 3)]          # (host sites, donor sites) per cell; 0 = not captured
@@ -286,7 +301,7 @@ def fig1(D):
     fig.savefig(os.path.join(FIG, "act3_fig1_testC.png"), dpi=170)
     plt.close(fig)
     SUMMARY["fig1_example"] = {"arm": eC["arm"], "cells": len(eC["cells"]), "score": eC["score"], "unit_stats": eC["unit_stats"], "L": eC["L"]}
-    return eC, exC
+    return eC, exC, exLeak
 
 
 # ================================================================ Fig III-2: Test G
@@ -295,7 +310,7 @@ def fig2(D):
     exG2 = pick(D, "G2", lambda e: (e["info"]["cells"], e["arm"]))
     fig = plt.figure(figsize=(17, 14))
     ax = fig.add_axes([0, 0.64, 0.55, 0.36]); ax.set_xlim(0, 20); ax.set_ylim(0, 10); ax.axis("off")
-    box(ax, 0.2, 0.2, 19.6, 9.6, "(a) Test G: two unrelated clones, merged, with the contamination they really exchanged")
+    box(ax, 0.2, 0.2, 19.6, 9.6, "(a) Contamination Test: two unrelated clones, merged, with the contamination they really exchanged")
     ax.text(0.6, 8.75, "one capture (droplet library): clone A and clone B were sequenced together, so stray molecules and doublet remnants move between them",
             fontsize=7.3, color=MUTED)
     for i in range(4):
@@ -319,7 +334,7 @@ def fig2(D):
             fontsize=7.4, va="top", color=RED)
     # (b) guard
     axB = fig.add_axes([0.62, 0.69, 0.35, 0.26])
-    fig.text(0.6, 0.98, "(b) The relatedness guard (pairs kept for Test G)", fontsize=9.5, weight="bold", va="top")
+    fig.text(0.6, 0.98, "(b) The relatedness guard (pairs kept for the Contamination Test)", fontsize=9.5, weight="bold", va="top")
     acols = {"Initial": "#1f3b73", "Subclone": "#d62728", "Mouse1": "#3a9d5d", "Mouse2": "#9467bd", "Mouse3": "#e07b39"}
     bins = np.linspace(0, 0.11, 23)
     gd = {}
@@ -370,10 +385,10 @@ def score_col(ax, det, x0, title, defs):
         y = n - 1 - i
         if kind == "G":
             ax.add_patch(Rectangle((x0, y), 0.6, 0.9, color=(GA, GB)[c["truth"]], lw=0))
-        for j, (kind_, v) in enumerate((("rep", c["own0"]), ("st", c["status0"]), ("rep", c["own1"]), ("st", c["status1"]))):
+        for j, (kind_, v) in enumerate((("rep", 0), ("st", c["status0"]), ("rep", 1), ("st", c["status1"]))):
             xx = x0 + 1.0 + j * 1.2
             if kind_ == "rep":
-                rep_box(ax, xx, y, src_col(v, kind), j == 2 and c["status1"] == "missing")
+                rep_box(ax, xx, y, rep_col(det, c, v), j == 2 and c["status1"] == "missing")
             else:
                 if v == "missing":
                     rep_box(ax, xx, y, None, True)
@@ -401,11 +416,11 @@ def fig3(eC, eG):
     fig = plt.figure(figsize=(17, max(8, 0.16 * nmax + 3.5)))
     ax = fig.add_axes([0.01, 0.02, 0.98, 0.96])
     ax.set_xlim(0, 30); ax.set_ylim(-1, nmax + 7.5); ax.axis("off")
-    dC = ("Test C (unit of Fig III-1b).  Report colour = its TRUE source (blue host, orange planted).\n"
+    dC = ("Copy Test (unit of Fig III-1b).  Report colour = its TRUE source (blue host, orange planted).\n"
           "flipped = the report comes from the copy reported in FEWER cells, the majority recomputed\n"
           "in the state being scored (before: unfiltered; after: filtered).  missing = a report before, none after.")
-    dG = ("Test G (unit of Fig III-2c1).  Report colour = the clone whose symbol it passes through\n"
-          "(green A, purple B; grey = through neither).  flipped = a cell reporting the OTHER clone's symbol.\n"
+    dG = ("Contamination Test (unit of Fig III-2c1).  Report colour = the clone that owns the reported branch\n"
+          "(green A, purple B).  flipped = a cell reporting the OTHER clone's symbol (its dominant history).\n"
           "lost = a genuine report deleted because the A-B pair was called a conflict (none here).")
     score_col(ax, eC, 0.3, "Scoring a planted copy", dC)
     score_col(ax, eG, 15.3, "Scoring a merged pair", dG)
@@ -419,8 +434,9 @@ def fig3(eC, eG):
     plt.close(fig)
 
 
-def candidates(exC, exG1):
-    alts = [(e, "Test C") for e in exC[1:3]] + [(e, "Test G mouse") for e in exG1[1:3]]
+def candidates(exC, exG1, exLeak):
+    alts = [(e, "Copy Test, no flips left") for e in exC[1:3]] + [(exLeak[0], "Copy Test, original rule (flips left = minor-branch leak)")] \
+        + [(e, "Contamination Test mouse") for e in exG1[1:3]]
     if not alts:
         return
     fig = plt.figure(figsize=(17, 5.2 * len(alts)))
@@ -429,8 +445,8 @@ def candidates(exC, exG1):
         h = 1 / len(alts)
         axG = fig.add_axes([0.02, yb + 0.1 * h, 0.17, 0.75 * h]); axM = fig.add_axes([0.22, yb + 0.05 * h, 0.76, 0.8 * h])
         cols = draw_graph(axG, e); draw_matrix(axM, e, cols)
-        fig.text(0.02, yb + 0.95 * h, f"{t}, rank {i % 2 + 2}", fontsize=9.5, weight="bold", va="top")
-        fig.text(0.22, yb + 0.95 * h, desc_C(e) if e["kind"] == "C" else desc_G(e), fontsize=7, va="top")
+        fig.text(0.02, yb + 0.95 * h, f"{t}, rank {e['rank']}", fontsize=9.5, weight="bold", va="top")
+        fig.text(0.22, yb + 0.95 * h, desc_C(e) if K(e) == "C" else desc_G(e), fontsize=7, va="top")
     fig.savefig(os.path.join(FIG, "act3_fig_candidates.png"), dpi=130)
     plt.close(fig)
 
@@ -439,10 +455,10 @@ def main():
     D, gates = load()
     SUMMARY["gates"] = {a: g["ALL_PASS"] for a, g in gates.items()}
     assert all(SUMMARY["gates"].values()), "a src/55 gate failed -- stop"
-    eC, exC = fig1(D)
+    eC, exC, exLeak = fig1(D)
     exG1, exG2 = fig2(D)
     fig3(eC, exG1[0])
-    candidates(exC, exG1)
+    candidates(exC, exG1, exLeak)
     # realism gate: recomputed donor-share / r medians equal the recorded K6-S medians
     for a, r in SUMMARY["realism"].items():
         assert np.isclose(r["planted_donor_share_median"], r["recorded_donor_share_median"]) and np.isclose(r["planted_r_median"], r["recorded_r_median"]), a
