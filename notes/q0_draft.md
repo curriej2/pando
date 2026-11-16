@@ -2872,6 +2872,36 @@ Initial's remaining copy flips; **marginal** if clone-wide removal is 0.6–0.8.
 assignment rule (K6-M's idea); mostly coin-flip cells ⇒ the w_min floor. Cost: F1 reads `src/43` load + tree (≤ 7 min, ≤ 14 GB per arm); F2b re-runs
 ≤ 2,000 small units per arm (minutes); `-p cpu`.
 
+### RESULT (2026-11-16): K6-F — site-1 fragmentation is 4–7× more common in Initial (DECISIVE); it accounts for 95% of Initial's remaining copy flips, but Initial's clone-wide units still fall short (MARGINAL by the rule); remaining flips are mostly wrong-copy cells in every arm
+Run as proposed: `src/59_k6f.py` × 5 arms (`-p cpu`, ≤ 7 min each) → `src/60_k6f_fig.py` → `figures/q0_k6f_fragmentation.png`, `results/k6f_<arm>.json`,
+`k6f_summary.json` (per-unit table gitignored). **Gate PASS in all five arms:** every Copy Test unit re-run reproduces its recorded fl0 and fl1
+exactly, and coin-flip + wrong-copy cells sum to fl1 in every unit.
+- **F1 (F = share of cells whose reported site-1 insert is held by < half the clone; clone × tapes ≥ 20 cells; θ 0.5):** Initial **0.57**
+  (20–49 cells 0.55 · 50–99 0.70 · ≥ 100 0.71, one clone × tape only) vs Mouse1 0.12 (0.14 / 0.10 / 0.13) · Mouse2 0.04 (0.10 / 0.14 / 0.03) ·
+  Mouse3 0.09 (0.08 / 0.11 / 0.08) · Subclone 0.11 (0.48 / 0.38 / 0.11; its small clone × tapes are poorly recovered tapes of large clones).
+  Ratio Initial / mouse in matched strata **4.0–6.7× at 20–49 and 4.9–6.8× at 50–99** (≥ 100 has a single Initial clone × tape) ⇒ **decisive by the
+  rule (≥ 3× in every shared stratum).** Holds over θ: Initial 0.41 / 0.71 at θ 0.3 / 0.7, mice 0.03–0.16. 72% of Initial's clone × tapes (≥ 20 cells)
+  have f ≥ 0.2, against 22% in Mouse1.
+- ⚠ **F is about twice my rough prediction (≈ 0.3 from e^−1.21).** Two readings, neither tested: founder tapes emptier than E(3) = 1.21 implies
+  (Λ_pre is recorded as uncertain on [0, 1.21] — "~8,000 cells vs ~8,000 clones"), or F counts more than founder emptiness (a subclade larger than half
+  the clone counts as clone-wide, so F is not P(empty); ClonalBC groups could also merge lineages). **F is not an estimator of Λ_pre**, but it is a
+  candidate handle on it — bears on the engine's Λ_pre prior, own proposal if wanted.
+- **F2 (share of copy flips removed by K6, τ 0.05, by the fragmentation of the clone's two original tapes; units in brackets):**
+  Initial clone-wide **0.70** (404) · one fragmented 0.42 (659) · both 0.27 (675). Mice / Subclone clone-wide 0.92–0.98, one fragmented 0.77–0.90,
+  both 0.40–0.53. **Fragmented classes carry 95% of Initial's remaining copy flips** (✓ ≥ 70%), and 1,334 of its 1,738 units are fragmented.
+  **But Initial's clone-wide class removes 0.70, not within 0.1 of the mice (0.92–0.98) ⇒ MARGINAL by the rule (0.6–0.8), not abandoned.**
+  Pre-declared sensitivity, hosts ≥ 20 cells: Initial clone-wide **0.91** (55 units) — within 0.1 of the mice (0.94–0.99). ⇒ the shortfall in the
+  all-units clone-wide class sits in small hosts, where f is too coarse to detect fragmentation (n_Cz < 5 cannot fall below θ 0.5 except at 3
+  cells), so some fragmented copies are classed clone-wide. Plausible, not shown; quote the main (marginal) result, the sensitivity beside it.
+- ⭐ **Fragmentation hurts K6 in every arm, not only Initial:** both-fragmented units lose ~half their removal everywhere (0.40–0.53 vs 0.92–0.98).
+  Initial is special because fragmentation is 4–7× more common there, not because K6 behaves differently on it.
+- **F2b (remaining copy flips per 1,000 unit entries, coin-flip / wrong-copy cells):** Initial 54 / 111 · Subclone 2.6 / 8.9 · Mouse1 5.2 / 24.1 ·
+  Mouse2 2.6 / 5.3 · Mouse3 7.4 / 19.0 ⇒ **wrong-copy cells are 67–82% of what is left in every arm.** By the reading rule this points to a COPY-LEVEL
+  assignment rule (K6-M's idea) rather than the w_min floor, which acts on coin-flip cells (the smaller part). ⚠ "Wrong-copy" mixes the cross-subclade
+  patchwork with cells of a copy K6 never called (only the minority copy recovered); F2b does not separate the two.
+- **Bears on:** the Act IV caption for Initial (its shortfall = site-1 fragmentation, quoted as decisive on prevalence, marginal on cause); the
+  parked w_min question (would target the minority of remaining flips); K6-M (dropped as marginal overall — this result says where it should help).
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

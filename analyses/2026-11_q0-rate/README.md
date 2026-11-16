@@ -288,3 +288,10 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **What is left:** half the remaining copy flips are the small-branch leak, half are copies too weak to call; contamination 1–8 per 1,000.
   IV-3b: share of copy flips removed by co-detection — Initial removes only 39% even where both copies are usually seen together (others 91–98%),
   so its shortfall is not about weak copies.
+
+### K6-F: why K6 underperforms on Initial (2026-11-16; `q0_k6f_fragmentation.png`)
+- Site 1 is split across subclades for 57% of Initial's cells vs 4–12% in the mice (4–7× in matched clone sizes): day-10 clones descend from day-3
+  founders whose tapes were often still empty, so each copy breaks into small subclade-specific branches.
+- Fragmented Copy Test units carry 95% of Initial's remaining copy flips; fragmentation halves K6's removal in every arm. Initial's clone-wide units
+  remove 0.70 (mice 0.92–0.98; 0.91 for hosts ≥ 20 cells) ⇒ marginal on cause.
+- What is left is mostly wrong-copy cells (67–82%, every arm) ⇒ a copy-level assignment rule would help more than lowering w_min.
