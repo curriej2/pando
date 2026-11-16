@@ -2588,6 +2588,87 @@ printed the wrong direction (w = 0 instead of 1; fixed — still untested).
 - **II-3 map:** of all tested directions, **88–91% are untested (w < 2)**, 0–3% tested-and-coexist, 6–11% conflict. ⇒ w_min, not τ, governs most
   sibling pairs (consistent with the 2026-11-13 w_min instability); untested directions sit mostly at n ≤ 10.
 
+### PARKED (Justin, 2026-11-16): drop the w_min = 2 floor? — revisit later, no compute now
+Prompted by Fig II-3 (88–91% of directions untested) and gallery case 1's branch D. Read from recorded objects only (`act2_detail_Mouse1.json`,
+`src/43`'s `floor_only` at ½ / 0.05 / 2); no new statistic.
+- **Branch D (Mouse1 case 1, 5 cells).** All 5 cells also hold A; A–D is a TESTED conflict (A ≥ D in 3.5 of D's 5 cells, p = 0.70). Only 2 hold B,
+  and they split one each ⇒ B–D w = 1 in both directions (p 0.20 on D's side, 0.02 on B's) ⇒ untested. D survives because A is dropped and D's
+  association with A is not carried forward; it then reports in 4 cells. Without the floor: B–D conflicts, kept set {B, E} (55 cells) beats {A} (53);
+  D's cells → 2 B, 2 E, 1 missing. E (2 cells, only ever with A and D, never B) survives under ANY floor — so the floor-free rule removes D but
+  promotes E, and "drop a small branch sharing a cell with an MES member" would not catch E either.
+- ⚠ **The 88–91% counts DIRECTIONS, including w = 0 ones no floor change touches.** Pair level: 74–80% of co-occurring sibling pairs share exactly one
+  cell; 65–81% (within the node-size bins `src/43` tabulates) are conflict-free ONLY because of the floor (p > τ with 0 < w < 2) ⇒ removing it adds
+  ≥ 3.8–5.4 conflicting pairs per current one (Mouse3 … Subclone; no-change = 1×). For n_b ≤ 20, 1/n_b ≥ τ ⇒ τ becomes inert and K6 reduces to
+  "siblings that share a cell cannot coexist".
+- **For:** catches small copies like D; matches "no read beats a flipping read" (λ < 1); removes the knob already shown unstable (w_min 2 vs 3);
+  may help Initial most (τ 0.05 removes only 35% of its copy flips; its nodes look like gallery case 3).
+- **Against:** one shared cell is also the signature of an ambient molecule, UMI / barcode swap, PCR chimera, or a WITHIN-clone doublet (f′ ≥ 0.3
+  removes only cross-clone doublets) ⇒ genuine small subclades and their subtrees are dropped for no flip saved; the 53-vs-53 copy choice in case 1
+  is decided by debris (D's 5 cells now, E's 2 without the floor); debris that meets only dropped branches (E) is still missed; the targeted version
+  of this idea (K6-M's co-holding signal) was marginal (ΔE −8.9 to +3.1 per 1,000).
+- ⚠⚠ **CORRECTION to what I told Justin the same day:** I said Test C "plants copies only when the host has ≥ 20 cells and both recoveries ≥ 0.5,
+  so it never contains a D-sized copy". **Wrong** — that is the K4-shaped subset used for the realism check. Test C stratifies hosts by node size
+  and donors by natural recovery: hosts < 20 cells are 60–68% of transplants, donor recovery < 0.5 is 43–48%, K4-shaped only 9–21%; median
+  co-detection 0.17–0.48, 10th percentile 0–0.10. ⇒ Test C as built DOES contain small / weakly co-detected copies and would see the benefit as well
+  as Test G the cost. A dedicated small-copy arm is optional, not required. (A D-like minor variant inside a big-copy node is a different shape and
+  is represented only incidentally.)
+- **When it returns:** add w_min = 1 and "any shared cell" (w ≥ ½) to the K6-E grid at τ 0.05 (`src/43` WMINS + `src/45` + `src/48`), read flips vs
+  missing as before. Own proposal.
+
+### PROPOSAL (2026-11-16): Copies figure set, ACT III — how we tested K6 (semi-synthetic truth)
+Three figures; every number is read from the existing K6-S / K6-E outputs (`k6s_units_<arm>.tsv.gz`, `k6s_<arm>.json`, `k4_pairs_<arm>.tsv.gz`) or from
+a rebuilt unit that must reproduce them. `src/55_act3_extract.py` (picks and rebuilds ≤ 3 units per figure, reusing `src/43` / `src/45` unchanged),
+`src/56_act3_figs.py`. Setting throughout: ties ½, τ 0.05, w_min 2.
+
+**Question.** Can a reader see how the two tests manufacture a known answer, believe the planted copies look like real ones, and know exactly what
+"flipped" and "missing" count before Act IV quotes them? Nothing in the conclusions changes; the figures are judged by their gates.
+
+**Symbols (as in K6-S / K6-E).** Test C: clone C, host tape z, donor tape z′ (a different integration of the same cells); the transplant relabels C's
+z′ molecules as z. Co-detection φ = cells holding both sources / cells holding either (no unit). UMI share = donor UMIs / all UMIs over co-detected
+cells (K4's φ̂). Flip rate r = cells whose top molecule comes from the source present in FEWER cells / all cells (0 = none, 0.5 = coin flip).
+K4-shaped = host ≥ 20 cells and both recoveries ≥ 0.5. Test G: unrelated clones A, B pooled on tape z using only cells from captures holding both;
+agreement a = share of commonly captured tapes (≥ 10, z excluded) on which their site-1 consensus is identical (chance ≈ q = 0.017; guard a ≤ 0.10).
+Each clone's symbol = its dominant sequence from its own cells, fixed before pooling. False conflict = K6 calls a conflict on (A's symbol, B's symbol).
+Scoring per unit, per 1,000 unit entries (cell × tape with a report before filtering): C flip = report from the copy winning fewer cells (majority
+recomputed in the state scored; `fl0` / `fl1`); C missing = report before, none after, whole unit (`mc_all`); G flip = a cell reporting the OTHER
+clone's symbol (`fg0` / `fg1`); G missing = genuine entries lost where the cross pair was called a conflict (`lostc`).
+
+**Fig III-1 — Test C, planting a known copy.** (a) Cartoon: clone C's cells, tapes z and z′ side by side; z′'s molecules relabelled into z ⇒ one node,
+two sources, source known per molecule. Labels say what is real (prefix, subclades, UMIs, per-cell capture) and what is not (z′ has its own TargetBC,
+so its expression is not co-regulated like a same-TargetBC copy). (b) One real transplant as a gallery matrix (cells × branches at the divergence node,
+branches coloured by TRUE source, report before / after). Rule: mice, K4-shaped, 30–80 cells, caught at base, rank by |r − that arm's K4 median r|
+(most typical first); ranks 2–3 on a candidate sheet. (c) Realism: per arm, real K4 high-band copies vs K4-shaped transplants, UMI share and r side by
+side, abandon windows shaded (0.3–0.7, 0.25–0.55). (d) Coverage: distribution of φ over ALL transplants per arm, K4 copies' φ range marked —
+shows the test runs down into weak copies (median 0.17–0.48) where K4 has no reference.
+
+**Fig III-2 — Test G, unrelated clones with their real contamination.** (a) Cartoon: two clones sharing captures; ambient molecules and doublet
+remnants carry B's molecules into A's cells; pool on z; dominant symbols fixed per clone first; a false conflict and a blind-spot cell drawn. (b) The
+relatedness guard: per arm, distribution of a over guarded pairs, chance q and the 0.10 guard marked (only guarded pairs were stored — said in the
+caption). (c) Two real units as matrices, cells grouped by TRUE clone: row 1 = mice, 30–80 cells, ≥ 1 cell holding both clones' symbols, no false
+conflict, rank by the number of such cells; row 2 = Subclone, a false conflict at base (the failure Act IV reports), smallest unit; cells capped at
+every cross-holding cell + 30 random per clone if larger (stated).
+
+**Fig III-3 — how we score.** The III-1b and III-2c row-1 units again, one strip of cells each, every cell marked correct / flipped / missing
+before and after K6, with the tallies per 1,000 unit entries and the definitions above printed beside them.
+
+**Gates (stop and report on any failure).** Each rebuilt unit reproduces its `k6s_units` row exactly (φ, UMI share, r, `fl0`, `fl1`, `mc_all`,
+`fg0`, `fg1`, `lostc` at base); III-1c medians equal `k6s_<arm>.json`'s recorded realism medians.
+
+**What could make it wrong.** (i) Examples are chosen for legibility; fixed rules + candidate sheets limit cherry-picking; III-1c/d and III-2b carry the
+generality. (ii) Realism is checkable only on K4-shaped transplants (9–21% of them); the weak-copy majority has no real reference. (iii) Test G's
+traffic is between unrelated clones; within-clone (homotypic doublet) traffic may be heavier ⇒ its false-conflict rate is a lower bound for genuine
+subclades — written on III-2a. (iv) III-3 must not suggest flips are counted on the real tables; they are counted only where truth is known — caption.
+
+**Output mock (III-1c, one panel per statistic).**
+```
+x: arm (Initial, Subclone, Mouse1, Mouse2, Mouse3); two boxes per arm: real K4 copies | planted (K4-shaped)
+y (left): UMI share of copy B over co-detected cells [0-1], window 0.3-0.7 shaded    y (right): flip rate r [0-1], window 0.25-0.55
+n under boxes:  real 24 | planted 418   (placeholders)
+```
+**Reading rule.** Descriptive. III-1c: planted and real boxes overlap inside the windows (already PASS by the K6-S rule — the figure shows it, it does
+not re-test it); a planted median outside a window would contradict the recorded PASS ⇒ stop. III-2b: all mass ≤ 0.10, concentrated near q. III-3:
+tallies equal the table (gate). Cost: minutes, `-p cpu`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
