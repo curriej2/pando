@@ -2669,6 +2669,43 @@ n under boxes:  real 24 | planted 418   (placeholders)
 not re-test it); a planted median outside a window would contradict the recorded PASS ⇒ stop. III-2b: all mass ≤ 0.10, concentrated near q. III-3:
 tallies equal the table (gate). Cost: minutes, `-p cpu`.
 
+### RESULT (2026-11-16): Copies figure set, ACT III built as proposed (one disclosed definitional change; two ⚠ findings from the examples)
+`src/55_act3_extract.py` (5 arms, 0.5–3.3 min, `-p cpu`) → `src/56_act3_figs.py` → `figures/act3_fig1_testC.png`, `act3_fig2_testG.png`,
+`act3_fig3_scoring.png`, `act3_fig_candidates.png`; `results/act3_gate_<arm>.json`, `act3_summary.json` (per-cell detail `act3_detail_<arm>.json`
+gitignored). **All gates PASS:** every K4-shaped transplant rebuilt from `k6s_units` reproduces its co-detection, donor UMI share and r exactly
+(342 / 181 / 377 / 400 / 418), and every drawn unit reproduces its recorded K6-E counts exactly (C: e0, fl0, fl1, mc_all; G: L, e0, fg0, fg1, lostc,
+conf); recomputed realism medians equal `k6s_<arm>.json`. One bug of mine caught on first render: the G examples are tagged G1/G2 and the drawing code
+tested for "G" (clone strip missing) — fixed before showing.
+- ⚠ **Disclosed change (definitional, found while building):** K4's φ̂ is the UMI share of the copy present in FEWER cells; Test C's recorded UMI
+  share is the DONOR's (arbitrary). III-1c plots the planted share re-oriented to the minority source so the two are defined alike; the recorded
+  donor share is the gate. No recorded number changes.
+- **III-1c realism (medians, planted vs real K4 high band; minority UMI share | flip rate r):** Initial 0.39 vs 0.51 | 0.33 vs 0.45 · Subclone
+  0.45 vs 0.45 | 0.39 vs 0.37 · Mouse1 0.44 vs 0.48 | 0.35 vs 0.43 · Mouse2 0.44 vs 0.49 | 0.36 vs 0.41 · Mouse3 0.44 vs 0.50 | 0.34 vs 0.36. All
+  inside the windows (as recorded); planted copies are slightly LESS balanced and flip slightly less than real ones — 4–6 points of share in the mice,
+  12 in Initial. ⇒ Initial's planted copies are the least realistic (weaker minority copy than its real copies); worth stating beside Initial's Test C
+  numbers in Act IV.
+- **III-1d coverage:** co-detection of ALL transplants, median 0.17 (Subclone) – 0.48 (Mouse3), 10th percentile 0.00–0.10; real K4 copies
+  (cells holding both / all cells) median 0.58–0.67. The test runs well below anything the real reference covers.
+- **III-2b guard:** median site-1 agreement per pair 0.016–0.018 in Initial and the mice (chance q ≈ 0.017), **0.025 in Subclone** (53 pairs with
+  units; 56 guarded pairs recorded in K6-S — 3 produced no evaluable tape).
+- **Examples (rules as fixed):** III-1b Mouse1, 30 cells, co-detection 0.83 — conflict called (p 0.53 / 0.28), planted copy kept; flips 13 → 4
+  of 30 entries (433 → 133 per 1,000), 1 missing. ⇒ the 4 remaining flips are host-source minor branches of 1–2 cells (D–G), untested and kept: the
+  minor-branch leak, visible in one picture. III-2c1 Mouse3 (A 20 + B 13 cells) and III-2c2 Subclone (A 32 + B 143) — see the two ⚠ below.
+- ⚠ **The III-2c1 rule pick is a muddled illustration.** "Most cells holding both clones' symbols" selected a unit where BOTH clones carry their
+  own within-clone structure on this tape: clone A has two co-occurring site-1 branches (16 and 14 cells, conflict 0.66 / 0.18 — a within-clone
+  copy), and clone B's symbol co-occurs with three other B branches. Cross-clone traffic is only 3 A cells holding B's symbol (3, 4, 26 UMIs).
+  K6 resolves the within-clone copies (A's dominant symbol dropped, 5 cells made missing) and leaves the 2 contamination flips untouched (untested).
+  Correct by Test G's criterion (no false conflict) but not the intended picture. Candidate rank 2 (Mouse2, A 2 + B 41 cells: one stray B molecule
+  in A's cells, nothing called) is the clean version → Justin's call.
+- ⚠⚠ **The Subclone false conflict does not look like ambient contamination.** 18 of clone B's 143 cells hold clone A's symbol at 2–30 UMIs, and in
+  8 of the 11 cells holding both it is AT LEAST AS STRONG as B's own — ambient strays should be weak. Candidates (untested): undetected cross-clone
+  doublets, or a site-1 insert genuinely shared by a B subclade (residual relatedness — this pair's agreement is 0.07, near the guard, and Subclone's
+  median agreement 0.025 is above chance). The conflict deletes 15 of A's 32 reports while B's flips fall 18 → 3. **Affects the K6-S interpretation**
+  ("real between-clone traffic is enough to call false conflicts ⇒ Subclone's suspects are leakage-driven"), **not any recorded number.** One unit
+  is not a measurement; quantifying it (UMI strength of cross-held symbols across Subclone's false-conflict units; agreement vs FC) is a proposal.
+- Minor (labels only): in `src/55` a G cell that is both "lost" and vanished is labelled "missing" in the per-cell JSON; counts and gates use separate
+  arrays and no drawn figure depends on it.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

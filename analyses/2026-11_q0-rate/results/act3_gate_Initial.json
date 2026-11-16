@@ -1,0 +1,14 @@
+{
+ "group": "Initial",
+ "gates": [
+  {
+   "what": "realism_all",
+   "units": 342,
+   "failures": 0,
+   "PASS": true
+  }
+ ],
+ "ALL_PASS": true,
+ "n_examples": 0,
+ "runtime_s": 185.7165665626526
+}

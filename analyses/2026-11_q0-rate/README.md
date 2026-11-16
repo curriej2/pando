@@ -274,3 +274,10 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
   - an Initial node with 37 branches.
 - **Decision map:** 88–91% of sibling-pair directions are untested (fewer than 2 informative cells) and 6–11% are conflicts. So w_min, not τ, decides most pairs.
 
+### Copies figure set, Act III: how K6 was tested (2026-11-16; `act3_fig1_testC.png`, `act3_fig2_testG.png`, `act3_fig3_scoring.png`)
+- **Test C (planted copy):** cartoon; one real transplant (Mouse1, planted copy kept, flips 13 → 4 of 30 cells; the 4 left are 1–2-cell host branches,
+  the minor-branch leak); realism vs real K4 copies (inside the windows, planted copies slightly less balanced, most in Initial); coverage of weak copies.
+- **Test G (merged unrelated clones):** cartoon; relatedness guard (median agreement at chance, Subclone 0.025); a mouse unit with no false conflict and a
+  Subclone false conflict. ⚠ In the Subclone example clone A's symbol sits in 18 of B's 143 cells at up to 30 UMIs, often stronger than B's own — not
+  ambient-like; bears on reading Subclone's false conflicts as leakage (no number moves).
+- **Scoring:** the two units cell by cell (correct / flipped / missing); tallies equal the recorded K6-E counts exactly.

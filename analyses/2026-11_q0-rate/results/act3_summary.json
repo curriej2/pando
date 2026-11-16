@@ -1,0 +1,250 @@
+{
+ "setting": [
+  "half",
+  0.05,
+  2
+ ],
+ "gates": {
+  "Initial": true,
+  "Subclone": true,
+  "Mouse1": true,
+  "Mouse2": true,
+  "Mouse3": true
+ },
+ "realism": {
+  "Initial": {
+   "K4_pairs": 82,
+   "planted_n": 342,
+   "K4_phi_hat_median": 0.5144777622508646,
+   "K4_r_median": 0.446360153256705,
+   "planted_minor_share_median": 0.3890665456879191,
+   "planted_donor_share_median": 0.39396751640682937,
+   "planted_r_median": 0.3333333333333333,
+   "recorded_donor_share_median": 0.3939675164068293,
+   "recorded_r_median": 0.3333333333333333
+  },
+  "Subclone": {
+   "K4_pairs": 12,
+   "planted_n": 181,
+   "K4_phi_hat_median": 0.4482797505302282,
+   "K4_r_median": 0.3650272004233014,
+   "planted_minor_share_median": 0.45359701388727885,
+   "planted_donor_share_median": 0.4747503979163652,
+   "planted_r_median": 0.3900729927007299,
+   "recorded_donor_share_median": 0.4747503979163652,
+   "recorded_r_median": 0.3900729927007299
+  },
+  "Mouse1": {
+   "K4_pairs": 62,
+   "planted_n": 377,
+   "K4_phi_hat_median": 0.4809217408840545,
+   "K4_r_median": 0.43293180890159244,
+   "planted_minor_share_median": 0.44407465413730096,
+   "planted_donor_share_median": 0.48389806776813216,
+   "planted_r_median": 0.35294117647058826,
+   "recorded_donor_share_median": 0.4838980677681321,
+   "recorded_r_median": 0.3529411764705882
+  },
+  "Mouse2": {
+   "K4_pairs": 19,
+   "planted_n": 400,
+   "K4_phi_hat_median": 0.4885590599876314,
+   "K4_r_median": 0.4137931034482758,
+   "planted_minor_share_median": 0.43726574212893554,
+   "planted_donor_share_median": 0.4986169742678919,
+   "planted_r_median": 0.36363636363636365,
+   "recorded_donor_share_median": 0.49861697426789187,
+   "recorded_r_median": 0.3636363636363636
+  },
+  "Mouse3": {
+   "K4_pairs": 15,
+   "planted_n": 418,
+   "K4_phi_hat_median": 0.4971181556195965,
+   "K4_r_median": 0.3642857142857142,
+   "planted_minor_share_median": 0.4403077911600021,
+   "planted_donor_share_median": 0.49090655352045615,
+   "planted_r_median": 0.3398556231003039,
+   "recorded_donor_share_median": 0.4909065535204561,
+   "recorded_r_median": 0.3398556231003039
+  }
+ },
+ "coverage": {
+  "Initial": {
+   "planted_all_codet_q10_q50_q90": [
+    0.1,
+    0.462,
+    0.783
+   ],
+   "K4_both_over_cells_q10_q50_q90": [
+    0.432,
+    0.618,
+    0.793
+   ],
+   "planted_n": 1738
+  },
+  "Subclone": {
+   "planted_all_codet_q10_q50_q90": [
+    0.004,
+    0.173,
+    0.637
+   ],
+   "K4_both_over_cells_q10_q50_q90": [
+    0.444,
+    0.618,
+    0.761
+   ],
+   "planted_n": 1998
+  },
+  "Mouse1": {
+   "planted_all_codet_q10_q50_q90": [
+    0.075,
+    0.429,
+    0.758
+   ],
+   "K4_both_over_cells_q10_q50_q90": [
+    0.454,
+    0.667,
+    0.811
+   ],
+   "planted_n": 1999
+  },
+  "Mouse2": {
+   "planted_all_codet_q10_q50_q90": [
+    0.1,
+    0.467,
+    0.78
+   ],
+   "K4_both_over_cells_q10_q50_q90": [
+    0.527,
+    0.641,
+    0.804
+   ],
+   "planted_n": 2000
+  },
+  "Mouse3": {
+   "planted_all_codet_q10_q50_q90": [
+    0.1,
+    0.481,
+    0.778
+   ],
+   "K4_both_over_cells_q10_q50_q90": [
+    0.352,
+    0.582,
+    0.767
+   ],
+   "planted_n": 2000
+  }
+ },
+ "fig1_example": {
+  "arm": "Mouse1",
+  "cells": 30,
+  "score": {
+   "L": 1,
+   "e0": 30,
+   "conf": true,
+   "k1": false,
+   "k2": true,
+   "fl0": 13,
+   "fl1": 4,
+   "mc_all": 1
+  },
+  "unit_stats": {
+   "codet": 0.8333333333333334,
+   "umi_share": 0.4854651162790697,
+   "flip_r": 0.4333333333333333,
+   "host_n": 26.0,
+   "host_rec": 0.7878787878787878,
+   "donor_rec": 0.8787878787878788,
+   "nA": null,
+   "nB": null,
+   "agree": null,
+   "abA": null,
+   "abB": null
+  },
+  "L": 1
+ },
+ "guard": {
+  "Initial": {
+   "pairs": 464,
+   "agree_median": 0.0173926194797338,
+   "agree_max": 0.1
+  },
+  "Subclone": {
+   "pairs": 53,
+   "agree_median": 0.024793388429752,
+   "agree_max": 0.0983606557377049
+  },
+  "Mouse1": {
+   "pairs": 495,
+   "agree_median": 0.0163934426229508,
+   "agree_max": 0.0833333333333333
+  },
+  "Mouse2": {
+   "pairs": 495,
+   "agree_median": 0.0169491525423728,
+   "agree_max": 0.0919540229885057
+  },
+  "Mouse3": {
+   "pairs": 495,
+   "agree_median": 0.018018018018018,
+   "agree_max": 0.1
+  }
+ },
+ "fig2_examples": [
+  {
+   "arm": "Mouse3",
+   "cells": 33,
+   "score": {
+    "L": 1,
+    "e0": 33,
+    "conf": false,
+    "k1": false,
+    "k2": true,
+    "fg0": 2,
+    "fg1": 2,
+    "lostc": 0
+   },
+   "unit_stats": {
+    "codet": null,
+    "umi_share": null,
+    "flip_r": null,
+    "host_n": null,
+    "host_rec": null,
+    "donor_rec": null,
+    "nA": 20.0,
+    "nB": 13.0,
+    "agree": 0.0265486725663716,
+    "abA": 0.0140931372549019,
+    "abB": 0.0079656862745098
+   }
+  },
+  {
+   "arm": "Subclone",
+   "cells": 175,
+   "score": {
+    "L": 1,
+    "e0": 175,
+    "conf": true,
+    "k1": false,
+    "k2": true,
+    "fg0": 18,
+    "fg1": 3,
+    "lostc": 15
+   },
+   "unit_stats": {
+    "codet": null,
+    "umi_share": null,
+    "flip_r": null,
+    "host_n": null,
+    "host_rec": null,
+    "donor_rec": null,
+    "nA": 32.0,
+    "nB": 143.0,
+    "agree": 0.0681818181818181,
+    "abA": 0.0338825778877516,
+    "abB": 0.0073951186593184
+   }
+  }
+ ],
+ "realism_gate": "PASS: recomputed medians equal k6s_<arm>.json realism medians"
+}

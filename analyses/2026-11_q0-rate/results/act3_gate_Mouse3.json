@@ -1,0 +1,128 @@
+{
+ "group": "Mouse3",
+ "gates": [
+  {
+   "what": "realism_all",
+   "units": 418,
+   "failures": 0,
+   "PASS": true
+  },
+  {
+   "what": "C",
+   "rank": 1,
+   "PASS": true,
+   "mine": {
+    "fl0": 20,
+    "fl1": 0,
+    "mc_all": 7,
+    "e0": 55
+   },
+   "table": {
+    "fl0": 20.0,
+    "fl1": 0.0,
+    "mc_all": 7.0,
+    "e0": 55.0
+   }
+  },
+  {
+   "what": "C",
+   "rank": 2,
+   "PASS": true,
+   "mine": {
+    "fl0": 12,
+    "fl1": 0,
+    "mc_all": 4,
+    "e0": 33
+   },
+   "table": {
+    "fl0": 12.0,
+    "fl1": 0.0,
+    "mc_all": 4.0,
+    "e0": 33.0
+   }
+  },
+  {
+   "what": "C",
+   "rank": 3,
+   "PASS": true,
+   "mine": {
+    "fl0": 19,
+    "fl1": 1,
+    "mc_all": 7,
+    "e0": 52
+   },
+   "table": {
+    "fl0": 19.0,
+    "fl1": 1.0,
+    "mc_all": 7.0,
+    "e0": 52.0
+   }
+  },
+  {
+   "what": "G1",
+   "rank": 1,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 2,
+    "fg1": 2,
+    "lostc": 0,
+    "e0": 33,
+    "conf": false
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 2.0,
+    "fg1": 2.0,
+    "lostc": 0.0,
+    "e0": 33.0,
+    "conf": false
+   }
+  },
+  {
+   "what": "G1",
+   "rank": 2,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 0,
+    "fg1": 0,
+    "lostc": 0,
+    "e0": 32,
+    "conf": false
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 0.0,
+    "fg1": 0.0,
+    "lostc": 0.0,
+    "e0": 32.0,
+    "conf": false
+   }
+  },
+  {
+   "what": "G1",
+   "rank": 3,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 0,
+    "fg1": 0,
+    "lostc": 0,
+    "e0": 40,
+    "conf": false
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 0.0,
+    "fg1": 0.0,
+    "lostc": 0.0,
+    "e0": 40.0,
+    "conf": false
+   }
+  }
+ ],
+ "ALL_PASS": true,
+ "n_examples": 6,
+ "runtime_s": 26.516337394714355
+}

@@ -1,0 +1,77 @@
+{
+ "group": "Subclone",
+ "gates": [
+  {
+   "what": "realism_all",
+   "units": 181,
+   "failures": 0,
+   "PASS": true
+  },
+  {
+   "what": "G2",
+   "rank": 1,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 18,
+    "fg1": 3,
+    "lostc": 15,
+    "e0": 175,
+    "conf": true
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 18.0,
+    "fg1": 3.0,
+    "lostc": 15.0,
+    "e0": 175.0,
+    "conf": true
+   }
+  },
+  {
+   "what": "G2",
+   "rank": 2,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 14,
+    "fg1": 0,
+    "lostc": 40,
+    "e0": 183,
+    "conf": true
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 14.0,
+    "fg1": 0.0,
+    "lostc": 40.0,
+    "e0": 183.0,
+    "conf": true
+   }
+  },
+  {
+   "what": "G2",
+   "rank": 3,
+   "PASS": true,
+   "mine": {
+    "L": 1,
+    "fg0": 12,
+    "fg1": 0,
+    "lostc": 19,
+    "e0": 220,
+    "conf": true
+   },
+   "table": {
+    "L": 1.0,
+    "fg0": 12.0,
+    "fg1": 0.0,
+    "lostc": 19.0,
+    "e0": 220.0,
+    "conf": true
+   }
+  }
+ ],
+ "ALL_PASS": true,
+ "n_examples": 3,
+ "runtime_s": 195.3087227344513
+}
