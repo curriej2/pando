@@ -1,0 +1,31 @@
+{
+ "group": "Initial",
+ "nodes": [
+  {
+   "case": 3,
+   "rank": 1,
+   "pairs": 43,
+   "conflicts": 8,
+   "PASS": true
+  },
+  {
+   "case": 3,
+   "rank": 2,
+   "pairs": 21,
+   "conflicts": 6,
+   "PASS": true
+  },
+  {
+   "case": 3,
+   "rank": 3,
+   "pairs": 25,
+   "conflicts": 5,
+   "PASS": true
+  }
+ ],
+ "ALL_PASS": true,
+ "candidates_by_case": {
+  "3": 1707
+ },
+ "runtime_s": 302.06135725975037
+}

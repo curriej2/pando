@@ -2572,6 +2572,22 @@ run (gate) and the three cases show conflict → one kept, no conflict → all k
 "all pairs untested/exclusive" (nothing filtered); conflicts concentrated at large n and high p = copies, a band at small n near the w_min/n curve =
 the decisions w_min controls. Cost: minutes (`src/53` reads the existing tree for 5 nodes; II-3 reads `k6_pairs_<arm>.tsv.gz`).
 
+### RESULT (2026-11-16): Copies figure set, ACT II built as proposed
+`src/53_act2_extract.py` (toy + 4 arms, ≤ 5 min, ≤ 13 GB) → `src/54_act2_figs.py` → `figures/act2_fig1_toy.png`, `act2_fig2_gallery.png`,
+`act2_fig2_candidates.png`, `act2_fig3_map.png`; `results/act2_toy.json`, `act2_gate_<arm>.json`, `act2_summary.json` (per-cell node detail
+`act2_detail_<arm>.json` gitignored). **All gates PASS:** every extracted node's conflict set equals `src/43`'s stored bits; the map's
+conflicting pairs equal `src/43`'s conflicts_all exactly in all five arms (15,423 / 7,646 / 1,512 / 726 / 431).
+Two bugs of mine, caught before showing: branch labels ran out past Z on Initial's 37-branch node (job failed; fixed, rerun); the toy's X-vs-z line
+printed the wrong direction (w = 0 instead of 1; fixed — still untested).
+- **II-1 toy:** production code gives X–Y p = 0.31 / 0.58 (conflict), X–z w = 1 (untested although p = 1.00), kept {X, z} = 9 cells vs {Y, z} 7;
+  p, q kept; c4 and c6 switch from copy Y to X.
+- **II-2 gallery (rank 1 of each rule):** (1) Mouse1 candidate-3 site-1 node, 66 cells, 5 branches, 6 conflicts — K6 keeps {B (53), D (5)} = 58
+  cells over {A (53)} alone, because A conflicts with every other branch; A, C, E dropped; cells that held only A become missing. (2) Mouse1 site-5
+  node, 68 cells, 7 branches of 7–15 cells, NO cell holds two branches ⇒ nothing tested, all kept (block-diagonal matrix). (3) Initial site-1 node,
+  54 cells, 37 branches (22 of them 1–2 cells), 8 conflicts, 5 dropped — including the largest branch (11 cells), which conflicts with several others.
+- **II-3 map:** of all tested directions, **88–91% are untested (w < 2)**, 0–3% tested-and-coexist, 6–11% conflict. ⇒ w_min, not τ, governs most
+  sibling pairs (consistent with the 2026-11-13 w_min instability); untested directions sit mostly at n ≤ 10.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?

@@ -1,0 +1,39 @@
+{
+ "group": "Mouse1",
+ "nodes": [
+  {
+   "case": 1,
+   "rank": 1,
+   "pairs": 7,
+   "conflicts": 6,
+   "PASS": true
+  },
+  {
+   "case": 2,
+   "rank": 1,
+   "pairs": 0,
+   "conflicts": 0,
+   "PASS": true
+  },
+  {
+   "case": 2,
+   "rank": 2,
+   "pairs": 0,
+   "conflicts": 0,
+   "PASS": true
+  },
+  {
+   "case": 2,
+   "rank": 3,
+   "pairs": 0,
+   "conflicts": 0,
+   "PASS": true
+  }
+ ],
+ "ALL_PASS": true,
+ "candidates_by_case": {
+  "1": 1,
+  "2": 3486
+ },
+ "runtime_s": 86.81243753433228
+}

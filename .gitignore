@@ -83,3 +83,4 @@ analyses/2026-11_q0-rate/results/read_atlas/
 # barcode-carrying sidecars of q0-rate (worked-example trees, tape lists)
 analyses/2026-11_q0-rate/results/*example*.json
 analyses/2026-11_q0-rate/results/multi_parental_tapes.json
+analyses/2026-11_q0-rate/results/act2_detail_*.json

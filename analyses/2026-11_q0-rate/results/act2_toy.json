@@ -1,0 +1,555 @@
+{
+ "setting": [
+  "half",
+  "0.05",
+  "2"
+ ],
+ "molecules": [
+  {
+   "cell": "c1",
+   "ins": [
+    "X",
+    "p"
+   ],
+   "u": 5
+  },
+  {
+   "cell": "c1",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 4
+  },
+  {
+   "cell": "c2",
+   "ins": [
+    "X",
+    "p"
+   ],
+   "u": 3
+  },
+  {
+   "cell": "c2",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 3
+  },
+  {
+   "cell": "c3",
+   "ins": [
+    "X",
+    "p"
+   ],
+   "u": 6
+  },
+  {
+   "cell": "c3",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 2
+  },
+  {
+   "cell": "c4",
+   "ins": [
+    "X",
+    "p"
+   ],
+   "u": 2
+  },
+  {
+   "cell": "c4",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 5
+  },
+  {
+   "cell": "c5",
+   "ins": [
+    "X",
+    "p"
+   ],
+   "u": 4
+  },
+  {
+   "cell": "c6",
+   "ins": [
+    "X",
+    "q"
+   ],
+   "u": 3
+  },
+  {
+   "cell": "c6",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 4
+  },
+  {
+   "cell": "c7",
+   "ins": [
+    "X",
+    "q"
+   ],
+   "u": 5
+  },
+  {
+   "cell": "c7",
+   "ins": [
+    "Y",
+    "r"
+   ],
+   "u": 1
+  },
+  {
+   "cell": "c8",
+   "ins": [
+    "X",
+    "q"
+   ],
+   "u": 2
+  },
+  {
+   "cell": "c8",
+   "ins": [
+    "z",
+    "s"
+   ],
+   "u": 1
+  }
+ ],
+ "nodes": [
+  {
+   "k": 1,
+   "node_cells": 8,
+   "branches": [
+    {
+     "lab": "A",
+     "n": 8,
+     "U": 30,
+     "kept": true
+    },
+    {
+     "lab": "B",
+     "n": 6,
+     "U": 19,
+     "kept": false
+    },
+    {
+     "lab": "C",
+     "n": 1,
+     "U": 1,
+     "kept": true
+    }
+   ],
+   "pairs": [
+    {
+     "x": "A",
+     "y": "B",
+     "m": 6,
+     "n_x": 8,
+     "n_y": 6,
+     "w_y_over_x": 2.5,
+     "p_y_over_x": 0.3125,
+     "w_x_over_y": 3.5,
+     "p_x_over_y": 0.5833333333333334,
+     "conf_dir_x": true,
+     "conf_dir_y": true,
+     "conf": true
+    },
+    {
+     "x": "A",
+     "y": "C",
+     "m": 1,
+     "n_x": 8,
+     "n_y": 1,
+     "w_y_over_x": 0.0,
+     "p_y_over_x": 0.0,
+     "w_x_over_y": 1.0,
+     "p_x_over_y": 1.0,
+     "conf_dir_x": false,
+     "conf_dir_y": false,
+     "conf": false
+    }
+   ],
+   "cells": [
+    {
+     "U": {
+      "A": 5.0,
+      "B": 4.0,
+      "C": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 3.0,
+      "B": 3.0,
+      "C": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 6.0,
+      "B": 2.0,
+      "C": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 2.0,
+      "B": 5.0,
+      "C": 0.0
+     },
+     "before": "B",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 4.0,
+      "B": 0.0,
+      "C": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 3.0,
+      "B": 4.0,
+      "C": 0.0
+     },
+     "before": "B",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 5.0,
+      "B": 1.0,
+      "C": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 2.0,
+      "B": 0.0,
+      "C": 1.0
+     },
+     "before": "A",
+     "after": "A"
+    }
+   ],
+   "names": {
+    "A": "X",
+    "B": "Y",
+    "C": "z"
+   },
+   "parent": "",
+   "exclusive_sets": [
+    {
+     "set": [
+      "X",
+      "z"
+     ],
+     "cells": 9
+    },
+    {
+     "set": [
+      "X"
+     ],
+     "cells": 8
+    },
+    {
+     "set": [
+      "Y",
+      "z"
+     ],
+     "cells": 7
+    },
+    {
+     "set": [
+      "Y"
+     ],
+     "cells": 6
+    },
+    {
+     "set": [
+      "z"
+     ],
+     "cells": 1
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "node_cells": 8,
+   "branches": [
+    {
+     "lab": "A",
+     "n": 5,
+     "U": 20,
+     "kept": true
+    },
+    {
+     "lab": "B",
+     "n": 3,
+     "U": 10,
+     "kept": true
+    }
+   ],
+   "pairs": [],
+   "cells": [
+    {
+     "U": {
+      "A": 5.0,
+      "B": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 3.0,
+      "B": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 6.0,
+      "B": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 2.0,
+      "B": 0.0
+     },
+     "before": "other",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 4.0,
+      "B": 0.0
+     },
+     "before": "A",
+     "after": "A"
+    },
+    {
+     "U": {
+      "A": 0.0,
+      "B": 3.0
+     },
+     "before": "other",
+     "after": "B"
+    },
+    {
+     "U": {
+      "A": 0.0,
+      "B": 5.0
+     },
+     "before": "B",
+     "after": "B"
+    },
+    {
+     "U": {
+      "A": 0.0,
+      "B": 2.0
+     },
+     "before": "B",
+     "after": "B"
+    }
+   ],
+   "names": {
+    "A": "p",
+    "B": "q"
+   },
+   "parent": "X",
+   "exclusive_sets": [
+    {
+     "set": [
+      "p",
+      "q"
+     ],
+     "cells": 8
+    },
+    {
+     "set": [
+      "p"
+     ],
+     "cells": 5
+    },
+    {
+     "set": [
+      "q"
+     ],
+     "cells": 3
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "node_cells": 6,
+   "branches": [
+    {
+     "lab": "A",
+     "n": 6,
+     "U": 19,
+     "kept": true
+    }
+   ],
+   "pairs": [],
+   "cells": [
+    {
+     "U": {
+      "A": 4.0
+     },
+     "before": "other",
+     "after": "other"
+    },
+    {
+     "U": {
+      "A": 3.0
+     },
+     "before": "other",
+     "after": "other"
+    },
+    {
+     "U": {
+      "A": 2.0
+     },
+     "before": "other",
+     "after": "other"
+    },
+    {
+     "U": {
+      "A": 5.0
+     },
+     "before": "A",
+     "after": "other"
+    },
+    {
+     "U": {
+      "A": 4.0
+     },
+     "before": "A",
+     "after": "other"
+    },
+    {
+     "U": {
+      "A": 1.0
+     },
+     "before": "other",
+     "after": "other"
+    }
+   ],
+   "names": {
+    "A": "r"
+   },
+   "parent": "Y",
+   "exclusive_sets": [
+    {
+     "set": [
+      "r"
+     ],
+     "cells": 6
+    }
+   ]
+  },
+  {
+   "k": 2,
+   "node_cells": 1,
+   "branches": [
+    {
+     "lab": "A",
+     "n": 1,
+     "U": 1,
+     "kept": true
+    }
+   ],
+   "pairs": [],
+   "cells": [
+    {
+     "U": {
+      "A": 1.0
+     },
+     "before": "other",
+     "after": "other"
+    }
+   ],
+   "names": {
+    "A": "s"
+   },
+   "parent": "z",
+   "exclusive_sets": [
+    {
+     "set": [
+      "s"
+     ],
+     "cells": 1
+    }
+   ]
+  }
+ ],
+ "reports": [
+  {
+   "cell": "c1",
+   "before": "X|p",
+   "after": "X|p"
+  },
+  {
+   "cell": "c2",
+   "before": "X|p",
+   "after": "X|p"
+  },
+  {
+   "cell": "c3",
+   "before": "X|p",
+   "after": "X|p"
+  },
+  {
+   "cell": "c4",
+   "before": "Y|r",
+   "after": "X|p"
+  },
+  {
+   "cell": "c5",
+   "before": "X|p",
+   "after": "X|p"
+  },
+  {
+   "cell": "c6",
+   "before": "Y|r",
+   "after": "X|q"
+  },
+  {
+   "cell": "c7",
+   "before": "X|q",
+   "after": "X|q"
+  },
+  {
+   "cell": "c8",
+   "before": "X|q",
+   "after": "X|q"
+  }
+ ]
+}

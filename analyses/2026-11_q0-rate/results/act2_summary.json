@@ -1,0 +1,63 @@
+{
+ "gallery": [
+  {
+   "case": 1,
+   "arm": "Mouse1",
+   "k": 1,
+   "cells": 66,
+   "branches": 5,
+   "conflicts": 6,
+   "dropped": 3
+  },
+  {
+   "case": 2,
+   "arm": "Mouse1",
+   "k": 5,
+   "cells": 68,
+   "branches": 7,
+   "conflicts": 0,
+   "dropped": 0
+  },
+  {
+   "case": 3,
+   "arm": "Initial",
+   "k": 1,
+   "cells": 54,
+   "branches": 37,
+   "conflicts": 8,
+   "dropped": 5
+  }
+ ],
+ "map_gate": {
+  "Initial": {
+   "pairs": 109577,
+   "conflicting_pairs": 15423,
+   "src43_conflicts_all": 15423,
+   "PASS": true
+  },
+  "Subclone": {
+   "pairs": 69453,
+   "conflicting_pairs": 7646,
+   "src43_conflicts_all": 7646,
+   "PASS": true
+  },
+  "Mouse1": {
+   "pairs": 9808,
+   "conflicting_pairs": 1512,
+   "src43_conflicts_all": 1512,
+   "PASS": true
+  },
+  "Mouse2": {
+   "pairs": 6144,
+   "conflicting_pairs": 726,
+   "src43_conflicts_all": 726,
+   "PASS": true
+  },
+  "Mouse3": {
+   "pairs": 2737,
+   "conflicting_pairs": 431,
+   "src43_conflicts_all": 431,
+   "PASS": true
+  }
+ }
+}

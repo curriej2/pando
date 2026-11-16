@@ -266,3 +266,11 @@ as the other in more than τ of the other's cells AND in at least w_min cells. K
 - **What those are:** in vitro they are mostly doublet cells (61–76%). In the mice, copies the clone actually carries make up 8.7–17.5% of them; the rest are unlabelled cells, clones too small to judge, and sporadic second histories.
 - **Scale:** copies are only 0.18–0.58% of all entries, but where they occur about half the cells report the "other" copy, as sampling predicts.
 
+### Copies figure set, Act II: how K6 decides (2026-11-16; `act2_fig1_toy.png`, `act2_fig2_gallery.png`, `act2_fig3_map.png`)
+- **Toy clone:** run through the production code; every number in the figure is the code's output.
+- **Three real nodes:**
+  - a copy, where K6 keeps the largest set of branches that can coexist;
+  - genuine subclades, which never share a cell, so all are kept;
+  - an Initial node with 37 branches.
+- **Decision map:** 88–91% of sibling-pair directions are untested (fewer than 2 informative cells) and 6–11% are conflicts. So w_min, not τ, decides most pairs.
+
