@@ -202,7 +202,7 @@ def example_panels(axA, axB, g, title=True, small=False):
     return im
 
 
-def fig3(P, force=None):
+def fig3(P, force=None, out="act1_fig3_flipping.png"):
     ex = pd.concat([pd.read_csv(os.path.join(RES, f"act1_examples_{a}.tsv.gz"), sep="\t") for a in ARMS
                     if os.path.exists(os.path.join(RES, f"act1_examples_{a}.tsv.gz"))], ignore_index=True)
     cand = ex.drop_duplicates(["arm", "cand"])[["arm", "cand", "r", "r_hat", "cells_k4"]].copy()
@@ -257,7 +257,7 @@ def fig3(P, force=None):
     ins.bar(range(len(ARMS)), vals, color=[cols[a] for a in ARMS])
     ins.set_xticks(range(len(ARMS))); ins.set_xticklabels([a[0] + a[-1] if a.startswith("M") else a[:3] for a in ARMS], fontsize=6)
     ins.set_title("flipped entries, % of arm", fontsize=6.5); ins.tick_params(labelsize=6)
-    fig.savefig(os.path.join(FIG, "act1_fig3_flipping.png"), dpi=170)
+    fig.savefig(os.path.join(FIG, out), dpi=170)
     plt.close(fig)
     return cand, pick
 
@@ -267,3 +267,6 @@ if __name__ == "__main__":
     fig1(); fig2(P)
     cand, pick = fig3(P, sys.argv[1] if len(sys.argv) > 1 else None)
     print(cand.to_string()); print("picked:", pick["arm"], int(pick["cand"]))
+    if len(cand) >= 3:                                   # Justin 2026-11-16: also keep a separate version with candidate 3
+        c3 = cand.iloc[2]
+        fig3(P, f"{c3['arm']}:{int(c3['cand'])}", out="act1_fig3_flipping_cand3.png")
