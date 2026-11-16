@@ -91,51 +91,44 @@ B_LAB = {"clone-wide copy": "clone-wide copy (shared by ≥ 50% of the clone)", 
          "no clone label": "cell without a clone label", "doublet cell": "doublet cell (removed)"}
 
 
+A2 = [("one structure", "#d9d9d9", "one structure"), ("PCR by-products only", "#a6bddb", "extras were PCR by-products only (removed)"),
+      ("same history, read differently", "#c7e9c0", "extras were the same history read differently (merged)"),
+      ("no qualifying molecule", "#f0f0f0", "no qualifying molecule"),
+      ("dbl", "#8c510a", "≥ 2 distinct histories: doublet cell (cell removed)"),
+      ("oth", "#e07b39", "≥ 2 distinct histories: everything else → K6 decides what each is")]
+
+
 def fig2(P):
+    """Revised 2026-11-16 (Justin): one panel; the >= 2-histories segment split into doublet calls vs everything else.  The finer
+    breakdown (copy / leakage / sporadic) is NOT shown: those assignments are the algorithm's job (Act II), not something to assert first."""
     arms = [a for a in ARMS if a in P]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 4.2), gridspec_kw={"width_ratios": [1, 1.15]})
+    fig, ax = plt.subplots(figsize=(10.5, 4.2))
     for i, a in enumerate(arms):
+        d = P[a]; y = d["class_a_pct"][">= 2 distinct histories"]; dbl = d["class_b_pct_of_entries"]["doublet cell"]
+        vals = {"one structure": d["class_a_pct"]["one structure"], "PCR by-products only": d["class_a_pct"]["PCR by-products only"],
+                "same history, read differently": d["class_a_pct"]["same history, read differently"],
+                "no qualifying molecule": d["class_a_pct"]["no qualifying molecule"], "dbl": dbl, "oth": y - dbl}
         left = 0
-        for cl, col in A_CL:
-            v = P[a]["class_a_pct"][cl]
-            ax1.barh(i, v, left=left, color=col, edgecolor="white", lw=1, height=0.62)
-            if v >= 3.5:
-                ax1.text(left + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=7, color=INK if cl != ">= 2 distinct histories" else "white")
+        for key, col, _ in A2:
+            v = vals[key]
+            ax.barh(i, v, left=left, color=col, edgecolor="white", lw=1, height=0.62)
+            if v >= 4 and key not in ("dbl", "oth"):
+                ax.text(left + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=7, color=INK)
             left += v
-        v = P[a]["class_a_pct"][">= 2 distinct histories"]
-        if v < 3.5:
-            ax1.text(101, i, f"{v:.1f}%", va="center", fontsize=7, color=CB)
-        ax1.text(-1.5, i, f"{a}\n{P[a]['entries']:,} entries", ha="right", va="center", fontsize=7.5, color=INK)
-    ax1.set_yticks([]); ax1.set_xlim(0, 108); ax1.invert_yaxis()
-    ax1.set_xlabel("share of entries (cell × tape with ≥ 1 edited structure) [%]")
-    ax1.set_title("(a) Every entry, by what its extra structures turned out to be", fontsize=9, loc="left")
-    ax1.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for _, c in A_CL],
-               labels=[c.replace(">= 2", "≥ 2") + (" → K6 input" if c.startswith(">=") else "") for c, _ in A_CL],
-               loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=7, frameon=False)
-    for s in ("top", "right", "left"):
-        ax1.spines[s].set_visible(False)
-    for i, a in enumerate(arms):
-        left = 0
-        nY = P[a]["y_entries"]
-        for cl, col in B_CL:
-            v = P[a]["class_b_pct_of_Y"][cl]
-            ax2.barh(i, v, left=left, color=col, edgecolor="white", lw=1, height=0.62)
-            if v >= 4.5:
-                dark = cl in ("clone-wide copy", "doublet cell")
-                ax2.text(left + v / 2, i, f"{v:.0f}%", ha="center", va="center", fontsize=7, color="white" if dark else INK)
-            left += v
-        cp = P[a]["class_b_pct_of_entries"]["clone-wide copy"] + P[a]["class_b_pct_of_entries"]["part-clone copy"]
-        ax2.text(101.5, i, f"copies = {cp:.2f}%\nof all entries", va="center", fontsize=7, color=CA)
-        ax2.text(-1.5, i, f"{a}\n{nY:,}", ha="right", va="center", fontsize=7.5, color=INK)
-    ax2.set_yticks([]); ax2.set_xlim(0, 118); ax2.invert_yaxis()
-    ax2.set_xlabel("share of entries with ≥ 2 distinct histories [%]")
-    ax2.set_title("(b) Entries with ≥ 2 distinct histories, by what the second history is", fontsize=9, loc="left")
-    ax2.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for _, c in B_CL], labels=[B_LAB[c] for c, _ in B_CL],
-               loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7, frameon=False)
-    for s in ("top", "right", "left"):
-        ax2.spines[s].set_visible(False)
-    fig.text(0.5, 0.005, "Each entry is assigned ONE class, the first that applies, in the order the pipeline applies its filters "
-             "(left to right in each legend for (a); doublet → no label → too small → copy classes → sporadic for (b)).", ha="center", fontsize=7, color=MUTED)
+        ax.text(101.5, i - 0.17, f"≥ 2 histories: {y:.1f}%", va="center", fontsize=7.5, color=INK)
+        ax.text(101.5, i + 0.17, f"doublet {dbl:.1f}%", va="center", fontsize=7.5, color="#8c510a")
+        ax.text(113.5, i + 0.17, f"+ other {y - dbl:.1f}%", va="center", fontsize=7.5, color="#e07b39", weight="bold")
+        ax.text(-1.5, i, f"{a}\n{d['entries']:,} entries", ha="right", va="center", fontsize=7.5, color=INK)
+    ax.set_yticks([]); ax.set_xlim(0, 126); ax.invert_yaxis()
+    ax.set_xticks(range(0, 101, 20))
+    ax.set_xlabel("share of entries (cell × tape with ≥ 1 edited structure) [%]")
+    ax.set_title("Every entry, by what its extra structures turned out to be", fontsize=9.5, loc="left")
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for _, c, _ in A2], labels=[l for _, _, l in A2],
+              loc="upper center", bbox_to_anchor=(0.42, -0.16), ncol=2, fontsize=7.5, frameon=False)
+    for sp in ("top", "right", "left"):
+        ax.spines[sp].set_visible(False)
+    fig.text(0.5, 0.005, "Each entry gets ONE class, the first that applies, in the order the pipeline applies its filters (legend order). "
+             "Doublet = ≥ 30% of the cell's tapes carry a second history its clone does not share.", ha="center", fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(os.path.join(FIG, "act1_fig2_prevalence.png"), dpi=170)
     plt.close(fig)
@@ -195,9 +188,17 @@ def example_panels(axA, axB, g, title=True, small=False):
     cuts = np.cumsum([int((gb["win"] == w).sum()) for w in ("A", "B")])
     for c in cuts:
         axB.axhline(c - 0.5, color="#c0392b", lw=0.8); axB.axvline(c - 0.5, color="#c0392b", lw=0.8)
-    axB.set_xticks([]); axB.set_yticks([])
     nA, nB = int((gb["win"] == "A").sum()), int((gb["win"] == "B").sum())
-    axB.set_xlabel(f"cells ordered by reported copy: A ({nA}) | B ({nB}) | ambiguous ({n - nA - nB})", fontsize=7.5)
+    centres = [(nA - 1) / 2, nA + (nB - 1) / 2, nA + nB + (n - nA - nB - 1) / 2]
+    labs = [f"reported\ncopy A ({nA})", f"reported\ncopy B ({nB})", f"reported\nneither ({n - nA - nB})"]
+    axB.set_xticks(centres); axB.set_xticklabels(labs, fontsize=6.8)
+    axB.set_yticks(centres); axB.set_yticklabels([l.replace("\n", " ") for l in labs], fontsize=6.8, rotation=90, va="center")
+    axB.tick_params(length=0)
+    axB.set_xlabel("cell j (each column = one cell of this clone)", fontsize=7.5)
+    axB.set_ylabel("cell i (each row = one cell, same order)", fontsize=7.5)
+    if nA and nB:
+        axB.text(nA + (nB - 1) / 2, (nA - 1) / 2, "A vs B\npairs:\n0 shared\n→ look\nunrelated", ha="center", va="center",
+                 fontsize=6.3, color="#c0392b")
     return im
 
 
@@ -225,12 +226,14 @@ def fig3(P, force=None):
     else:
         pick = cand.iloc[0]
     g = ex[(ex["arm"] == pick["arm"]) & (ex["cand"] == pick["cand"])]
-    fig = plt.figure(figsize=(15, 5.6))
-    axA = fig.add_axes([0.04, 0.12, 0.33, 0.76]); axB = fig.add_axes([0.40, 0.12, 0.26, 0.76]); axC = fig.add_axes([0.72, 0.12, 0.26, 0.76])
+    fig = plt.figure(figsize=(16.5, 6.0))
+    axA = fig.add_axes([0.03, 0.14, 0.30, 0.74]); axB = fig.add_axes([0.385, 0.14, 0.23, 0.74])
+    cax = fig.add_axes([0.622, 0.14, 0.008, 0.74]); axC = fig.add_axes([0.74, 0.14, 0.245, 0.74])
     im = example_panels(axA, axB, g)
     axA.set_title(f"(a) One clone × tape ({pick['arm']}, {len(g)} cells): both copies in most cells, coin-flip report", fontsize=8.5, loc="left", pad=22)
-    axB.set_title("(b) Sites shared on this tape between each pair of cells", fontsize=8.5, loc="left")
-    cb = fig.colorbar(im, ax=axB, fraction=0.046, pad=0.02); cb.set_label("shared sites (0 = unrelated on this tape, 6 = identical)", fontsize=7)
+    axB.set_title("(b) How related each pair of cells LOOKS on this tape", fontsize=8.5, loc="left")
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label("inserts shared, counted from site 1 until the two histories first differ\n(0 = differ at site 1 → unrelated; 6 = identical)", fontsize=6.8)
     # (c) K4 across arms
     cols = dict(zip(ARMS, plt.cm.viridis(np.linspace(0, 0.9, len(ARMS)))))
     for a in ARMS:
@@ -240,14 +243,16 @@ def fig3(P, force=None):
         k4 = pd.read_csv(f, sep="\t"); k4 = k4[k4["band"] == "high"]
         axC.scatter(k4["r_hat"], k4["r"], s=14, color=cols[a], alpha=0.8, edgecolor="white", lw=0.3, label=f"{a} ({len(k4)})")
     axC.plot([0, 0.7], [0, 0.7], color=INK, lw=0.8, ls="--")
-    axC.text(0.62, 0.66, "pure sampling", rotation=45, fontsize=7, color=MUTED, ha="center")
+    axC.text(0.25, 0.28, "on the line = capture noise only", rotation=45, fontsize=6.5, color=INK, ha="center")
     axC.set_xlim(0, 0.7); axC.set_ylim(0, 0.7)
-    axC.set_xlabel("flip rate expected from UMI sampling alone, r̂")
-    axC.set_ylabel("observed flip rate r (share of cells reporting copy B)")
-    axC.set_title("(c) Every clone-wide copy, all arms (K4)", fontsize=8.5, loc="left")
-    axC.legend(fontsize=7, frameon=False, loc="upper left", title="arm (copies)", title_fontsize=7)
+    axC.set_xlabel("expected share of cells reporting copy B if the report were decided\nonly by which copy's molecules happened to be captured (r̂)")
+    axC.set_ylabel("observed share of cells reporting copy B (r)\n(copy B = the copy seen in fewer cells)")
+    axC.set_title("(c) Every clone × tape with a clone-wide copy, all arms: one point each", fontsize=8.5, loc="left")
+    axC.text(0.10, 0.31, "above the line:\nmore flipping than\ncapture noise", fontsize=6.5, color=MUTED, ha="center")
+    axC.text(0.47, 0.17, "below the line: less flipping\n(e.g. one copy silenced\nin a subclade)", fontsize=6.5, color=MUTED, ha="center")
+    axC.legend(fontsize=6.8, frameon=False, loc="lower right", title="arm (clone × tapes)", title_fontsize=6.8)
     axC.grid(alpha=0.3)
-    ins = axC.inset_axes([0.62, 0.08, 0.35, 0.3])
+    ins = axC.inset_axes([0.08, 0.66, 0.33, 0.27])
     vals = [json.load(open(os.path.join(RES, f"k4_{a}.json")))["bands"]["high"].get("entries_flipped_pct_of_arm", 0) for a in ARMS]
     ins.bar(range(len(ARMS)), vals, color=[cols[a] for a in ARMS])
     ins.set_xticks(range(len(ARMS))); ins.set_xticklabels([a[0] + a[-1] if a.startswith("M") else a[:3] for a in ARMS], fontsize=6)

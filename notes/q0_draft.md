@@ -2513,6 +2513,15 @@ less cleanly; candidate 3 (66 cells, 6 ambiguous, r 0.52 vs sampling-only 0.41) 
 (the rule); Justin picks. Panel (c) = K4 high band unchanged (190 copies; points scatter around the diagonal).
 ⚠ Not checked: what the ambiguous cells in candidates 1–2 are (third lineage in the ClonalBC clone, contamination, or reads too short).
 
+### REVISION (Justin, 2026-11-16): Act I figures — presentation only, no number changes
+- **Fig I-2 reduced to one panel.** The ≥ 2-histories segment is split into doublet cell (removed) vs everything else (→ K6). The finer breakdown
+  (copy / part-clone / leakage / sporadic / too small / no label) is dropped from the figure: those assignments are what the algorithm decides
+  (Act II), and showing them first would claim we can make them without it. The numbers stay in `results/act1_prev_<arm>.json`. Doublet vs other,
+  % of all entries: Initial 9.3 / 3.0 · Subclone 5.7 / 3.6 · Mouse1 1.6 / 2.9 · Mouse2 0.2 / 3.1 · Mouse3 0.1 / 3.2.
+- **Fig I-3 (b) and (c) relabelled:** (b) both axes named (cell i / cell j, grouped by reported copy, group names on the ticks), colourbar
+  = inserts shared from site 1 until the histories first differ, A-vs-B block annotated; (c) axes spelled out (observed vs capture-only expected
+  share of cells reporting copy B; B = the copy seen in fewer cells), regions above/below the diagonal labelled, legend and inset moved.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
