@@ -2820,6 +2820,58 @@ node of the example equals Act II gallery case 1 exactly (5 branches: n, UMIs, k
   case 3: 37 branches, 22 of 1–2 cells), most pairs stay untested under w_min 2, and both the leak (81 per 1,000) and the "not called" (84) segments
   are large. ⇒ Initial is where the parked w_min question would matter most.
 
+### PROPOSAL (2026-11-16): K6-F — is Initial's shortfall caused by copies that are split across subclades at site 1?
+Prompted by Act IV (Initial removes 39% of copy flips even at co-detection ≥ 0.5; the other arms 91–98%). Hypothesis (reasoning only, untested):
+day-10 Initial clones descend from day-3 founders whose tapes were often still empty (≈ e^−1.21 ≈ 30% at Park's E(3) = 1.21 edits/tape, rough), so
+a copy's site 1 was written separately in each subclade; mouse clones pass a second bottleneck at injection (day ≈ 10, E ≈ 3.0, ≈ 5% empty), so
+their copies are clone-wide. Fragmented copies defeat K6's cell-level rule by a cross-subclade PATCHWORK (copy 1 kept in one subclade, copy 2 in
+another; no cell holds both) and by fragments too small to test (w < 2). `src/59_k6f.py <arm>` (reads `src/43` load / tree and `src/45` run_batch
+unchanged; re-runs only the Copy Test units already listed in `k6s_units`), `src/60_k6f_fig.py`.
+
+**Question.** Is site-1 fragmentation much more common in Initial than in the mice, and does it account for Initial's poor copy-flip removal?
+Yes ⇒ the remedy is a copy-level rule, not a setting (Initial's Copy Test numbers get this explanation in Act IV, and K6-M / the parked w_min question
+are re-scoped to Initial); no ⇒ the explanation is dropped and Initial's shortfall stays unexplained.
+
+**Math.** Data: `src/43` kept molecules (molecule rule, prefix rule, variant collapse, doublets removed, labelled clones).
+- Clone C, tape z: n_Cz = cells of C holding ≥ 1 kept edited molecule on z (cells). For a site-1 insert a, its clone share
+  π_Cz(a) = (cells of C holding a kept molecule on z whose site 1 is a) / n_Cz (0–1; a clone-wide copy has π ≈ its recovery, typically 0.6–0.9).
+- a_c = site-1 insert of cell c's reported history (UMI rule). **Fragmentation f_Cz** = share of C × z's cells with π_Cz(a_c) < θ, θ = 0.5
+  (0 = every cell reports a site-1 insert held by most of the clone; 1 = none does). **Arm-level F** = cell-weighted mean of f_Cz over C × z
+  with n_Cz ≥ 20, reported within clone × tape size strata (20–49, 50–99, ≥ 100 cells) because Initial's clones are small (largest 127 cells).
+- **F1 (prevalence):** F per arm and stratum. Null (fragmentation not specific to Initial): F_Initial / F_mouse ≈ 1 in matched strata.
+- **F2 (consequence):** Copy Test units split by fragmentation of the two ORIGINAL tapes in the clone, f_host = f_Cz and f_donor = f_Cz′
+  (classes: both < 0.2 "clone-wide" · one ≥ 0.2 · both ≥ 0.2). Per class and arm: share of copy flips removed, 1 − Σ fl1 / Σ fl0 (recorded K6-E
+  columns, τ 0.05), and missing added per 1,000 entries. Null: removal does not depend on class.
+- **F2b (which failure):** re-run K6 on the Copy Test units and attribute each remaining flipped cell (reports the minority source after K6):
+  **coin-flip cell** = it still holds a surviving molecule of the majority source too (untested co-occurrence, failure 2); **wrong-copy cell** =
+  its surviving molecules are all minority-source (patchwork or an un-dropped copy, failure 1). The two counts sum to fl1 per unit (gate).
+
+**What could make it wrong.** Defeated: dropout makes a clone-wide copy look non-clone-wide (π < θ), but in-vitro recovery is HIGHER than in vivo
+(edit table holds 84–90% vs 14–38% of called cells), so dropout inflates the MICE's F — against the hypothesis; Copy Test units have known truth, so
+F2 needs no assumption about which branch is a copy. NOT defeated: (i) F1 measures the consequence, not the cause — low mouse F fits a second
+bottleneck at engraftment but also in-vivo selection of one dominant subclade; (ii) θ = 0.5 and the 0.2 class cut are choices — F is also shown
+as a curve over θ ∈ {0.3, 0.5, 0.7}; (iii) Subclone's timeline (when colonies were picked) is unchecked, so it is reported, not used as a control.
+**Abandon (do not reinterpret):** F_Initial ≤ 1.5 × F_mouse in every shared stratum (fragmentation not specific to Initial), OR Initial's clone-wide
+class removes < 0.6 of copy flips (fragmentation present but not the cause). F2b: gate fails ⇒ stop.
+
+**Output.**
+```
+F1  arm        C×z (n ≥ 20)   F, 20-49 cells   F, 50-99   F, ≥ 100   [F at θ 0.3 / 0.7, all strata]
+    Initial        1,830          0.27            0.24        0.22         0.18 / 0.35
+    Mouse1           410          0.06            0.05        0.05         0.03 / 0.10        (placeholders)
+F2  arm      class (host / donor)    units   copy flips before   share removed   missing added /1,000
+    Initial  clone-wide / clone-wide   310         2,100              0.88              80
+    Initial  fragmented (either)      1,430        8,600              0.25              65
+F2b arm      flips left /1,000   coin-flip cells   wrong-copy cells
+    Initial        164                 70                94
+```
+Figure: (a) F against θ, one line per arm; (b) share of copy flips removed by class, bars per arm with unit counts; (c) F2b stacked bars.
+**Reading rule.** F1: no-effect = ratio 1; **decisive** if F_Initial ≥ 3 × F_mouse in every shared stratum, **marginal** 1.5–3×. F2: no-effect = equal
+removal across classes; **decisive** if Initial's clone-wide class removes within 0.1 of the mice's (≈ 0.9) and its fragmented classes carry ≥ 70% of
+Initial's remaining copy flips; **marginal** if clone-wide removal is 0.6–0.8. F2b says which remedy fits: mostly wrong-copy cells ⇒ a copy-level
+assignment rule (K6-M's idea); mostly coin-flip cells ⇒ the w_min floor. Cost: F1 reads `src/43` load + tree (≤ 7 min, ≤ 14 GB per arm); F2b re-runs
+≤ 2,000 small units per arm (minutes); `-p cpu`.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
