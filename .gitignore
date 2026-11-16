@@ -85,3 +85,4 @@ analyses/2026-11_q0-rate/results/*example*.json
 analyses/2026-11_q0-rate/results/multi_parental_tapes.json
 analyses/2026-11_q0-rate/results/act2_detail_*.json
 analyses/2026-11_q0-rate/results/act3_detail_*.json
+analyses/2026-11_q0-rate/results/act4_detail_*.json

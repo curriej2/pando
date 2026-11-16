@@ -1,0 +1,76 @@
+{
+ "gate_site1_node_equals_act2_case1": true,
+ "mine": [
+  [
+   53,
+   478,
+   false
+  ],
+  [
+   53,
+   423,
+   true
+  ],
+  [
+   14,
+   87,
+   false
+  ],
+  [
+   5,
+   41,
+   true
+  ],
+  [
+   2,
+   19,
+   false
+  ]
+ ],
+ "act2": [
+  [
+   53,
+   478,
+   false
+  ],
+  [
+   53,
+   423,
+   true
+  ],
+  [
+   14,
+   87,
+   false
+  ],
+  [
+   5,
+   41,
+   true
+  ],
+  [
+   2,
+   19,
+   false
+  ]
+ ],
+ "n_cells_k6": 66,
+ "n_cells_act1": 66,
+ "before_by_copy_k6_umi_rule": {
+  "A": 33,
+  "B": 28,
+  "other": 5
+ },
+ "after_by_copy": {
+  "B": 52,
+  "missing": 10,
+  "other": 4
+ },
+ "act1_park_winner_by_copy": {
+  "B": 31,
+  "A": 29,
+  "amb": 6
+ },
+ "note": "Act I labels A/B by cell counts among its own qualifying molecules; both copies hold 53 cells here, so A/B may be swapped vs K6's labels",
+ "runtime_s": 61.80613040924072
+}

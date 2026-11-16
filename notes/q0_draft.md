@@ -2778,6 +2778,34 @@ at λ 0.5. IV-2a: one block after = the copy no longer splits the clone. IV-2b: 
 exception and gets its caveat. IV-3a: the leak segment is what K6-M targeted (dropped); the weak segment is the w_min / evidence floor;
 contamination is outside K6's reach. Cost: `src/57` minutes on Mouse1 (`-p cpu`), `src/58` seconds.
 
+### RESULT (2026-11-16): Copies figure set, ACT IV built — IV-1, IV-2 and IV-3a/c as proposed; ⚠ IV-3b STOPPED (design error), re-proposed
+`src/57_act4_extract.py` (Mouse1, 1 min) → `src/58_act4_figs.py` → `figures/act4_fig1_budget.png`, `act4_fig2_real.png`, `act4_fig3_residuals.png`;
+`results/act4_gate.json`, `act4_summary.json` (per-cell histories as integer codes, `act4_detail_Mouse1.json`, gitignored). **Gates PASS:** the site-1
+node of the example equals Act II gallery case 1 exactly (5 branches: n, UMIs, kept); IV-3a's segments and both missing counts equal `k6e_summary`
+(half | wmin2, τ 0.05) exactly in every arm; IV-1 and IV-2b are read directly from the recorded JSONs.
+- **IV-1 (per 1,000 synthetic unit entries, τ 0.05):** copy flips Initial 252 → 164 (35% removed, 70 missing) · Subclone 149 → 11 (92%, 72) · Mouse1
+  209 → 29 (86%, 78) · Mouse2 244 → 8 (97%, 113) · Mouse3 224 → 26 (88%, 71). Contamination flips 8.0 → 8.1 / 4.2 → 2.6 / 1.2 → 1.2 / 1.9 → 1.9 /
+  2.6 → 2.2 (missing 0.2–3.6). Recorded numbers, now in one panel each.
+- **IV-2a (Mouse1 example, 66 cells):** before, 33 cells report copy A and 28 copy B, and the two groups share 0 inserts (look unrelated); after, 52
+  report copy B and form one block, 10 have no report (held only dropped branches), and **4 report branch D** — the 5-cell branch Justin flagged in the
+  w_min discussion — which still looks unrelated (differs at site 1). Before-grouping vs Act I (Park's Step5 winner): ours 33 / 28 / 5 other, Act I
+  29 / 31 / 6 ambiguous (Act I's A/B labels may be swapped: both copies hold 53 cells) — small disagreement, printed, not hidden.
+- **IV-2b (real tables, % of ALL entries, τ 0.05):** changed / missing Initial 0.67 / 0.14 · Subclone 1.19 / 1.31 · Mouse1 0.97 / 0.35 · Mouse2
+  1.00 / 0.64 · Mouse3 1.02 / 0.28; higher within clone × tapes of ≥ 20 cells in every arm; every known K4 copy caught (82/82, 12/12, 62/62, 19/19, 15/15).
+- **IV-3a (flips left, per 1,000):** copy-called leak / copy-not-called / contamination: Initial 81 / 84 / 8 · Subclone 6 / 5 / 2.6 · Mouse1 16 / 13 /
+  1.2 · Mouse2 4 / 4 / 1.9 · Mouse3 13 / 13 / 2.2. Called share 49–56% (reproduces the recorded probe). **IV-3c:** missing by source — Copy Test 70–113,
+  contamination false-conflict deletions 0.2–0.7 except Subclone 3.6.
+- ⚠⚠ **IV-3b STOPPED — my design error, caught on the first read of the output.** The proposed "caught" (fewer than 2 cells still hold both copies
+  after K6) is satisfied BEFORE K6 in 24–76% of units in the lowest co-detection bin (< 0.1) — so the left end of the curve credited K6 with copies it
+  never touched — and is too strict at high co-detection (small branches of both sources survive in ≥ 2 cells: Initial 0.31 at ≥ 0.5). This is the
+  same defect that stopped K6-T ("< 2 co-held cells does not scale with unit size"); I should have caught it in the proposal. Panel drawn blank,
+  marked WITHHELD; no number from it is quoted.
+- **RE-PROPOSAL (IV-3b), needs go:** plot the SHARE OF COPY FLIPS REMOVED by K6 within each co-detection bin, 1 − Σ fl1 / Σ fl0 over the Copy Test
+  units in the bin (fl0 / fl1 = K6-E flips before / after; Justin's flip definition), one line per arm, with Σ fl0 and the unit count printed per
+  bin. No-effect = 0, everything removed = 1. It needs no "caught" threshold, is in the same units as IV-1, and its bins sum (flip-weighted) to IV-1's
+  "% removed". Could make it wrong: at low co-detection most flips are single-copy cells reporting the minority copy, which K6 can only fix by
+  dropping that copy (turning them missing) — so pair it with missing added per bin (Σ mc_all / Σ ents) on a second axis or panel.
+
 ### PROPOSAL (2026-11-06): Step 1c(a) — does tape truncation account for the slowdown? (observed-capacity refit of `37`)
 
 **Question.** If each tape is read with its OWN array length instead of 6 sites, how much of S₂ = 0.45 / S₃ = 0.25 remains?
