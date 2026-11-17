@@ -1,0 +1,657 @@
+% !TEX program = pdflatex
+% ---------------------------------------------------------------------------
+% copies.tex -- Second molecules and tape copies in the Park edit tables:
+% the problem, the K6 rule that handles it, how it was tested, what it buys, and what is left.
+% Follows the copies figure set (Acts I-IV, 2026-11-15/16) plus K6-F (2026-11-16).
+%
+% Build: pdflatex copies.tex (twice, for cross-references), from this directory.
+% Figures are read from ../figures/.  Every number quoted is in one of
+%   ../results/act1_prev_<arm>.json, k4_<arm>.json           (Act I)
+%   ../results/act2_summary.json, act2_toy.json, k6_<arm>.json (Act II)
+%   ../results/k6s_<arm>.json, act3_summary.json               (Act III)
+%   ../results/k6e_summary.json, act4_summary.json             (Act IV)
+%   ../results/k6f_summary.json                                (K6-F)
+% and in notes/q0_draft.md, where every proposal, result and correction is recorded.
+% No barcodes or sequences appear: inserts are drawn as colours, clones as "clone A".
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=3em
+\setlist{itemsep=2pt,topsep=3pt}
+
+\newcommand{\Cells}{\mathcal{C}}
+\newcommand{\wmin}{w_{\min}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\warn}[1]{\par\smallskip\noindent\fbox{\parbox{0.97\linewidth}{\small #1}}\par\smallskip}
+\newcommand{\inwords}[1]{\par\smallskip\noindent\colorbox{black!5}{\parbox{0.97\linewidth}{\small\textbf{In words.} #1}}\par\smallskip}
+\newcommand{\howtoread}[1]{\par\smallskip\noindent\textbf{How to read it.} #1\par\smallskip}
+
+\title{Second molecules and tape copies in the Park edit tables\\[2pt]
+\large The problem, the K6 rule that handles it, how it was tested, and what is left}
+\author{Justin}  % edit
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\noindent This document goes with \texttt{analyses/\allowbreak 2026-11\_q0-rate/} and follows the four-act
+``copies'' figure set: \textbf{I}~the problem, \textbf{II}~how the algorithm decides, \textbf{III}~how it was
+tested, \textbf{IV}~what it buys, what it costs and what is left. A fifth section explains why the rule does
+worst on the day-10 \emph{Initial} arm, and a last section lists what is unresolved. The running record,
+with every proposal, result and correction, is \texttt{notes/q0\_draft.md}.
+
+\medskip
+\noindent\textbf{The story on one page.}
+\begin{itemize}
+\item \textbf{The problem.} A reconstructed tree compares cells by the edit history read off each tape. When a cell
+  carries two \emph{different} histories on the same tape, the pipeline reports whichever has more UMIs.
+  If the two histories are two genomic copies of the tape, each present in every cell of the clone, that choice is
+  close to a coin flip: in the clone~$\times$~tapes where a copy is carried clone-wide, the median share of cells
+  reporting the less common copy is 0.36--0.45. Two clone-mates that report different copies look unrelated
+  from site~1 onward.
+\item \textbf{The rule (K6).} At every branching point of a tape's history, look at the sibling branches. Two
+  branches that sit in the same cells and \emph{compete} there (each is at least as strong as the other in a
+  real share of cells) behave like two copies; branches that divide the cells between them behave like
+  subclades. Keep the set of branches that never compete and covers the most cells; drop the rest. Adopted
+  setting: ties count \(\tfrac12\), \(\tau = 0.05\), \(\wmin = 2\).
+\item \textbf{The tests.} Two semi-synthetic experiments with known answers: the \emph{Copy Test} plants a
+  second tape of the same cells as a fake copy; the \emph{Contamination Test} pools two unrelated clones,
+  keeping the stray molecules they really exchanged.
+\item \textbf{What it buys.} In the Copy Test, K6 removes 86--97\% of copy flips in the mice and Subclone and
+  35\% in Initial, at a cost of 70--113 entries made missing per 1,000. On the real tables it changes
+  0.67--1.19\% of entries, makes 0.14--1.31\% missing, and catches every clone-wide copy already identified.
+\item \textbf{What is left.} Initial's shortfall is explained mainly by \emph{fragmented} copies: on day-10
+  tapes site~1 is split across subclades for 57\% of cells, against 4--12\% in the mice. Most remaining
+  flips, in every arm, are cells left holding only the wrong copy. That points to a copy-level assignment rule as
+  the next step. Contamination flips (1--8 per 1,000) are out of K6's reach.
+\end{itemize}
+
+\tableofcontents
+
+% ===========================================================================
+\section{Background: what one entry of the edit table is}\label{sec:bg}
+
+\inwords{Each cell carries 166 tapes (DNA Typewriter arrays, one per TargetBC). Each tape has 6 sites that are
+written left to right, one insert per edit, so a tape's state is a \emph{history}: the inserts written so far, in
+order. The tape is read from cDNA, so one cell gives many RNA molecules of the same tape, each tagged with a UMI.
+An \emph{entry} is one cell \(\times\) one tape. The edit table stores one history per entry.}
+
+Formally, an entry \((c,z)\) holds a set of kept molecules after the pipeline's molecule rules
+(\S\ref{sec:rules}). Each kept molecule \(m\) has a history \(h_m = (h_{m,1},\dots,h_{m,d_m})\) of
+\(d_m \le 6\) inserts and a UMI count \(U_m\). The \textbf{UMI rule} reports the history of the molecule with
+the most UMIs; an exact tie goes to the deeper history, then to a fixed key order. Everything downstream (the
+tree, the clock) sees only this reported history.
+
+The arms are the five groups of captures used throughout the project: \emph{Initial} (day~10, in vitro),
+\emph{Subclone} (in-vitro single-cell colonies) and \emph{Mouse1--3} (day~45, in vivo). Cells are grouped into
+clones by their ClonalBC lentiviral barcode.
+
+% ===========================================================================
+\section{Act I --- the problem}\label{sec:act1}
+
+\subsection{Where a second structure comes from}\label{sec:rules}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act1_fig1_sources}
+\caption{\textbf{Fig I-1. Where a second structure comes from, and what happens to it.} Left: one cell \(\times\)
+one tape as the sequencer reports it; each distinct sequence is a structure, dots are its UMIs, and the UMI rule
+reports the one with the most. Right: the four sources of a second structure, each with the rule that removes,
+merges or keeps it. Only source~4 reaches K6.}
+\label{fig:I1}
+\end{figure}
+
+\howtoread{Fig.~\ref{fig:I1} is a schematic, with no data. The left box is a single entry with four structures:
+the top molecule (blue dots), a genuinely different second history (orange), a shorter read of the top, and a
+1-nt PCR variant of the top. The right column lists, in pipeline order, what a second structure can be:}
+\begin{enumerate}
+\item \textbf{A PCR by-product}: a copy of a molecule already in the cell, made during amplification. It owns
+  almost none of its UMIs; the ownership statistic \(\omega\) (share of the structure's UMIs not shared with a
+  stronger structure) is bimodal, and structures with \(\omega<0.95\) are removed (step K2).
+\item \textbf{The same history read differently}: a prefix (a shorter read, mostly RNA that lags the DNA by one
+  edit) or a 1-nt sequencing variant. The prefix rule keeps the deeper of two histories when one is a prefix of
+  the other; variants are collapsed.
+\item \textbf{A second cell in the droplet} (a doublet). If at least 30\% of a cell's tapes carry a second
+  history that the cell's clone does not share (\(f' \ge 0.3\)), the whole cell is removed.
+\item \textbf{A second template in the same cell}: a second genomic copy of the tape, which every cell of the
+  clone inherits, or a molecule from another cell (contamination). These are kept, and \textbf{K6 decides}.
+\end{enumerate}
+
+\subsection{How common it is}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act1_fig2_prevalence}
+\caption{\textbf{Fig I-2. Every entry, by what its extra structures turned out to be.} One bar per arm, \% of
+entries (cell \(\times\) tape with at least one edited structure). Each entry gets one class, the first that
+applies in pipeline order. The last two segments are entries with at least two distinct histories: doublet cells
+(removed) and everything else (passed to K6).}
+\label{fig:I2}
+\end{figure}
+
+\howtoread{Read each bar left to right as the pipeline reads an entry. Grey: only one structure. Blue: the extras
+were PCR by-products. Green: the extras were the same history read differently. Light grey: nothing qualified.
+Brown and orange: two or more genuinely different histories remain. The right-hand labels give that total and
+split it into doublet cells (brown) and everything else (orange).}
+
+\noindent Two or more distinct histories remain in \textbf{12.3\%} of Initial's entries, \textbf{9.3\%} of
+Subclone's, and \textbf{3.3--4.5\%} in the mice. In vitro most of those are doublets (Initial 9.3 of 12.3 points,
+Subclone 5.7 of 9.3); in the mice almost none are (0.1--1.6 points). What is left for K6, ``other'', is
+2.9--3.6\% of entries in every arm.
+
+The figure deliberately does not split ``other'' into copies, contamination and the rest. Deciding which is which is
+what the algorithm does (Act~II), and labelling them here would claim we could do it without the algorithm.
+
+\subsection{What a copy does to the edit table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act1_fig3_flipping_cand3}
+\caption{\textbf{Fig I-3. What a copy does.} (a) One Mouse1 clone \(\times\) tape, 66 cells (rows, sorted by
+copy B's UMI share): UMIs on copy A (left, blue) and copy B (right, orange), the reported copy, and the reported
+history with inserts as colours (copy colours at site~1 only). (b) For every pair of these cells, how many inserts
+their reported histories share counting from site~1 (0~=~differ at site~1, so they look unrelated). (c) Every
+clone \(\times\) tape with a clone-wide copy, all arms: observed share of cells reporting the rarer copy against
+the share expected if capture alone decided; inset, flipped entries as \% of each arm.}
+\label{fig:I3}
+\end{figure}
+
+\howtoread{(a) Most cells hold both copies at similar UMI counts, so the reported copy (the narrow column)
+alternates between blue and orange almost at random. (b) Cells reporting copy~A share several inserts with
+each other (the grey block top left), as do cells reporting copy~B (bottom right), but every A--B pair shares
+\emph{zero}: from the tape's point of view this one clone looks like two unrelated clones. (c) Each point is one
+clone \(\times\) tape. Points on the dashed line flip exactly as often as capture noise predicts.}
+
+Panel (c) uses two quantities (step K4). For one clone \(\times\) tape with copies A (present in more cells) and
+B:
+\begin{align}
+r &= \frac{\#\{\text{cells whose reported history is copy B}\}}{\#\{\text{cells reporting A or B}\}},
+\qquad
+\hat r = \frac{1}{n}\sum_{c} \Pr\!\big(\text{B wins in cell } c \,\big|\, U_c,\hat\phi\big),
+\end{align}
+where \(U_c\) is the cell's total UMIs on the two copies, \(\hat\phi\) is copy~B's pooled UMI share, and a cell's
+UMIs are split binomially. \(r=0\) means no flipping and \(r=0.5\) a coin flip; \(\hat r\) is what capture noise
+alone would give. Across the 190 clone-wide copies (82 Initial, 12 Subclone, 62 / 19 / 15 Mouse1--3) the median
+\(r\) is \textbf{0.36--0.45} in every arm, the two copies carry equal UMIs (\(\hat\phi\) 0.45--0.51), and in the mice
+\(r \approx \hat r\). \textbf{The flipping is sampling noise between two equally expressed copies, not biology.}
+Flipped entries are 0.03--0.30\% of each arm's entries: rare in aggregate, but concentrated on the clone \(\times\)
+tapes they affect.
+
+% ===========================================================================
+\section{Act II --- how the algorithm decides (K6)}\label{sec:act2}
+
+\subsection{The idea}
+
+\inwords{Line up a clone's histories on one tape as a tree: the root is the empty tape, the first level is the
+different inserts seen at site~1, the second level the inserts at site~2 under each of those, and so on. At any
+branching point, the sibling branches can relate in two ways.
+\begin{itemize}
+\item \textbf{Genuine subclades} divide the cells between them: a cell is in one subclade or the other, so two
+  subclade branches (almost) never occur in the same cell.
+\item \textbf{Two copies} sit in the same cells. Within a cell they \emph{compete}, and each wins in a real share
+  of cells, which is exactly what makes the report flip.
+\end{itemize}
+So K6 asks, for each pair of siblings: in the cells holding one branch, how often is the other at least as
+strong? If that happens often enough, in enough cells, the two cannot both be the clone's history; they
+\emph{conflict}. K6 then keeps the largest set of branches with no conflicts among them (largest = covers the most
+cells), drops the rest together with everything below them, and repeats one site further down inside what was
+kept. A stray molecule that lands in one or two cells gives too little evidence to call, and is left alone; the UMI
+rule then decides inside the cell, and the stray almost always loses.}
+
+\subsection{Definitions}
+
+Fix a clone \(C\) and a tape \(z\). A \textbf{node} \(v=(C,z,k,\pi)\) is a branching point at site \(k\) below the
+shared prefix \(\pi=(\pi_1,\dots,\pi_{k-1})\). Its \textbf{branches} are the distinct inserts \(b\) seen at site
+\(k\) among kept molecules whose first \(k-1\) inserts equal \(\pi\). For a branch \(b\):
+\begin{align}
+\Cells(b) &= \{c \in C : c \text{ holds a kept molecule with history starting } \pi\,b\}, \qquad n_b = |\Cells(b)|,\\
+U_{b,c} &= \textstyle\sum\{U_m : m \text{ a kept molecule of } c \text{ in } b\}\quad\text{(UMIs of cell } c \text{ on } b\text{)}.
+\end{align}
+For an ordered pair of siblings \(b \to b'\), the \textbf{evidence count} and \textbf{share} are
+\begin{equation}
+w_{b'|b} = \sum_{c \in \Cells(b)} \Big(\one[U_{b',c} > U_{b,c}] + \tfrac12\,\one[U_{b',c} = U_{b,c}]\Big),
+\qquad
+p_{b'|b} = \frac{w_{b'|b}}{n_b}.
+\end{equation}
+In words, \(w_{b'|b}\) counts the cells of \(b\) where \(b'\) is at least as strong (a tie counts a half) and
+\(p_{b'|b}\) is that count as a share of \(b\)'s cells. A cell of \(b\) that lacks \(b'\) has \(U_{b',c}=0\) and
+contributes nothing, so only shared cells can supply evidence. The direction \(b\to b'\) \textbf{conflicts} if
+\begin{equation}
+w_{b'|b} \ge \wmin \quad\text{and}\quad p_{b'|b} > \tau ,
+\end{equation}
+is \textbf{untested} if \(w_{b'|b} < \wmin\) (too few informative cells to decide), and the pair \(\{b,b'\}\)
+conflicts if either direction does. An untested pair is treated as able to coexist.
+
+\textbf{Selection.} Let \(G_v\) be the conflict graph on the branches of \(v\). K6 keeps the mutually exclusive set
+(an independent set of \(G_v\)) of maximum weight,
+\begin{equation}
+S^*_v = \arg\max_{S \text{ independent in } G_v}\ \sum_{b\in S} \big(10^{9}\,n_b + U_b\big),
+\qquad U_b = \textstyle\sum_c U_{b,c},
+\end{equation}
+i.e.\ the most cells, with UMIs only breaking ties. Every branch not in \(S^*_v\) is dropped together with its
+whole subtree, and the procedure recurses into the children of the kept branches, from site~1 to site~6.
+Finally each entry is reported by the UMI rule \emph{among surviving molecules}. An entry whose molecules were all
+dropped has no report (it becomes missing).
+
+\textbf{Adopted setting:} ties \(\tfrac12\), \(\tau=0.05\), \(\wmin=2\) (chosen in \S\ref{sec:budget}). The
+selection is solved exactly. The production solver agreed with full clique enumeration and brute force on all
+20,532 real node problems.
+
+\subsection{A toy clone, run through the production code}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act2_fig1_toy}
+\caption{\textbf{Fig II-1. K6 on a hand-built clone.} Every count, \(w\), \(p\), decision, coverage and report
+printed is the output of the production code run on these molecules.}
+\label{fig:II1}
+\end{figure}
+
+\howtoread{Fig.~\ref{fig:II1} walks through one decision.}
+\begin{itemize}
+\item \textbf{(a) The data.} Eight cells, one tape; each strip is one molecule, with its UMIs. The clone carries two
+  copies that differ at site~1, X (blue) and Y (orange). Under X there are two genuine subclades at site~2, p
+  (cells c1--c5) and q (c6--c8). Cell c8 also holds one stray molecule, z.
+\item \textbf{(b) The branches.} At site~1: X in 8 cells, Y in 6, z in 1.
+\item \textbf{(c) The test at site~1.} In X's 8 cells, Y is at least as strong in 2.5 (c4, c6, and a tie in c2), so
+  \(p_{Y|X}=0.31\). The other way, \(p_{X|Y}=0.58\). Both exceed 0.05 with \(w\ge2\), so X--Y conflict.
+  X--z: X is stronger in z's one cell, so \(w=1\); one cell cannot tell a copy from a stray, so the pair is untested.
+\item \textbf{(d) Selection.} The coexisting sets are \{X, z\} (9 cells), \{X\} (8), \{Y, z\} (7) and \{Y\} (6). K6
+  keeps \{X, z\} and drops Y with everything below it.
+\item \textbf{(e) Site~2.} p and q are never in the same cell, so there is nothing to test and both are kept as
+  genuine subclades of X.
+\item \textbf{(f) Reports.} Cells c4 and c6 used to report copy Y; now every cell reports copy X. c8 keeps z, but X
+  beats it on UMIs, so c8 still reports X. This is why ``untested counts as coexisting'' is usually harmless.
+\end{itemize}
+
+\subsection{Three real nodes}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act2_fig2_gallery}
+\caption{\textbf{Fig II-2. Three real nodes, chosen by rules fixed in advance.} Left: the branch graph (circles =
+branches, area \(\propto n_b\); a line joins branches sharing a cell, labelled with \(p\) both ways; red = conflict,
+grey = tested and can coexist, dotted = untested; filled = kept, hollow = dropped). Right: cells (rows) \(\times\)
+branches (columns), shade = UMIs, with each cell's report before and after K6 (crossed = no report).}
+\label{fig:II2}
+\end{figure}
+
+\howtoread{Each row is one node, shown as a graph (left) and as data (right).}
+\begin{enumerate}
+\item \textbf{A copy} (the Fig.~I-3 clone \(\times\) tape, Mouse1, site~1, 66 cells, 5 branches). Branches A and B
+  (53 cells each) are the two copies and conflict (\(p\) 0.42 / 0.37). A conflicts with every other branch, so the
+  best coexisting set is \{B, D\} (58 cells), which beats \{A\} (53). Before K6 the reports split between blue and
+  orange; after, almost every cell reports B. Cells that held only A, or only another dropped branch, lose their report.
+\item \textbf{Genuine subclades} (Mouse1, site~5, 68 cells, 7 branches of 7--15 cells). No cell holds two of these
+  branches, so there are no lines and nothing to test, and all seven are kept. The matrix is block-diagonal and the
+  reports do not change.
+\item \textbf{A hard case} (Initial, site~1, 54 cells, 37 branches, 22 of them in 1--2 cells). Eight conflicts, five
+  branches dropped, including the largest (11 cells). Most lines are dotted: the tiny branches share a cell with
+  something, but too few to test. Section~\ref{sec:k6f} shows why this shape is typical of Initial.
+\end{enumerate}
+
+\subsection{Where the decisions fall}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act2_fig3_map}
+\caption{\textbf{Fig II-3. The decision map.} Every direction \(b\to b'\) of every sibling pair that shares at least
+one cell, one panel per arm: \(x=n_b\) (log), \(y=p_{b'|b}\). Blue curve: \(p=2/n\), below which a direction is
+untested. Orange line: \(\tau=0.05\), below which a tested direction can coexist. Pink region: conflict.}
+\label{fig:II3}
+\end{figure}
+
+\howtoread{Each point is one direction of one sibling pair; shading is density. The blue curve is the evidence
+floor \(w=\wmin=2\) rewritten as \(p = 2/n\). A pair conflicts if either of its directions lands in the pink region.}
+
+\noindent \textbf{88--91\% of directions are untested}, 6--11\% are conflicts, and only 0--3\% are tested and found able
+to coexist. Most sibling pairs share one or a few cells, which is the overlap a stray molecule or a doublet remnant
+produces. K6 leaves those to the UMI rule. \textbf{In practice the 2-cell floor, not \(\tau\), decides most pairs}
+(\S\ref{sec:open}). The direction counts, not the pairs, carry the 88--91\%. Counted by pair, 74--80\% of sibling pairs
+that share any cell share exactly one.
+
+% ===========================================================================
+\section{Act III --- how the rule was tested}\label{sec:act3}
+
+\inwords{On the real data we never know which branch is a copy, so we cannot score the rule there. Instead we
+build test cases from real data whose answer is known by construction. The \emph{Copy Test} manufactures a copy
+that must be removed. The \emph{Contamination Test} manufactures two genuine lineages that must both be kept, with
+the stray molecules that really passed between them. Everything except the input is unchanged: the production K6
+code runs on these units exactly as on the real tables.}
+
+\subsection{The Copy Test: plant a copy whose identity we know}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act3_fig1_testC}
+\caption{\textbf{Fig III-1. The Copy Test.} (a) Cartoon. (b) One real planted copy run through K6 (branch graph and
+cell matrix; colour = true source, blue host, orange planted). (c) Realism: real clone-wide copies (grey, K4) against
+planted copies of the same shape (orange). (d) Co-detection of all planted copies against the real copies.}
+\label{fig:III1}
+\end{figure}
+
+\textbf{Construction.} Take a clone \(C\) and two of its tapes, a host \(z\) and a donor \(z'\). Relabel every
+kept molecule of \(z'\) in \(C\)'s cells as tape \(z\), with fresh molecule identifiers. The host tape now holds two
+sources in the same cells, and we know which molecule came from which. The planted copy is a real record of the same
+cells, with its own pre-founder prefix, subclade splits, UMI counts and per-cell capture. What is \emph{not} real is
+that \(z'\) has its own TargetBC and promoter, so it is not co-expressed with \(z\) the way a true second copy under one
+TargetBC would be. Units were sampled stratified by host size and by the donor's natural recovery in the clone, up to
+2,000 per arm.
+
+\howtoread{(a) Five cells; host molecules blue, donor molecules orange; after relabelling, tape \(z\) carries both.
+(b) A Mouse3 unit of 55 cells (picked as the most typical unit with no flips left after K6). The host's dominant
+branch (47 cells) and the planted one (42 cells) conflict (\(p\) 0.29 / 0.49); K6 keeps the host copy. Before, 20
+cells report the planted copy (orange in the ``before'' column); after, none do, and 7 cells that held only the
+planted copy have no report. (c) For each arm, real copies (grey) and planted copies of the same shape (orange) on two
+measures; the shaded bands are the realism windows set before the run. (d) How often both sources are seen in the
+same cell.}
+
+\noindent For a unit, the \textbf{co-detection} is \(\#\{\text{cells holding both sources}\}/\#\{\text{cells holding
+either}\}\); the \textbf{minority UMI share} is the UMI share of the source present in fewer cells, over cells holding
+both; and \(r\) is as in Act~I. Median planted vs real, minority share \(|\) \(r\):
+Initial 0.39 vs 0.51 \(|\) 0.33 vs 0.45; Subclone 0.45 vs 0.45 \(|\) 0.39 vs 0.37; Mouse1 0.44 vs 0.48 \(|\) 0.35 vs
+0.43; Mouse2 0.44 vs 0.49 \(|\) 0.36 vs 0.41; Mouse3 0.44 vs 0.50 \(|\) 0.34 vs 0.36. All are inside the realism
+windows (0.3--0.7 and 0.25--0.55). Planted copies are a little less balanced than real ones, most in Initial, whose Copy
+Test is therefore the least realistic. Co-detection of all planted copies has median 0.17--0.48 and 10th percentile
+0--0.10, well below the real copies (median 0.58--0.67): the test reaches weak copies that have no real reference.
+
+\subsection{The Contamination Test: two unrelated clones and their real traffic}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act3_fig2_testG}
+\caption{\textbf{Fig III-2. The Contamination Test.} (a) Cartoon. (b) The relatedness guard: site-1 agreement per
+kept pair, chance \(q\approx0.017\) and the 0.10 cutoff marked. (c1) A mouse unit with stray traffic and no false
+conflict. (c2) A Subclone unit with a false conflict. Left strip = the cell's true clone; reports are coloured by the
+clone that owns the reported branch.}
+\label{fig:III2}
+\end{figure}
+
+\textbf{Construction.} Take two clones A and B that were captured together and are unrelated, and pool their cells
+on one tape, using only cells from the captures they share. The stray molecules and doublet remnants that really moved
+between them in those captures are kept as they are, not simulated. Each clone's \emph{symbol} at the scored node is
+its dominant history, fixed from its own cells \emph{before} pooling. The truth is two genuine lineages, so K6 should
+keep both symbols. Pairs must be unrelated: their site-1 inserts may agree on at most 10\% of commonly captured tapes
+(chance is \(q=\sum_i\xi_i^2\approx0.017\)).
+
+\howtoread{(a) Clone A's cells (green) and clone B's (purple); one A cell holds a stray 1-UMI B molecule, and one B cell
+whose own molecule was not captured holds only a stray A molecule, so it reports A's history. (b) The guard: median
+agreement per pair is 0.016--0.018 in Initial and the mice (chance), 0.025 in Subclone. (c1) A Mouse3 unit (A 20 cells,
+B 13). Clone A has its own second site-1 branch, a copy within A, which K6 resolves; the two clones' branches are never
+called a conflict (correct). Two A cells still report B's history: these are contamination flips, untested and left to
+the UMI rule. (c2) A Subclone unit (A 32, B 143) in which K6 \emph{does} call A's and B's histories a conflict and drops
+A's: 15 of A's 32 cells lose their report.}
+
+\warn{\textbf{\(\triangle\) The Subclone false conflict does not look like ambient contamination.} In the unit of
+Fig.~III-2(c2), 18 of clone B's 143 cells hold clone A's history at 2--30 UMIs, and in 8 of the 11 cells holding both,
+it is at least as strong as B's own. Stray molecules should be weak. Possible explanations, untested: doublets between
+the two clones that the doublet rule missed, or a B subclade that genuinely carries the same site-1 insert (residual
+relatedness; this pair's agreement is 0.07, near the guard). This affects how Subclone's false conflicts are read
+(previously ``leakage between clones''), not any number.}
+
+\subsection{How the tests are scored}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act3_fig3_scoring}
+\caption{\textbf{Fig III-3. Scoring, cell by cell.} The units of Fig.~III-1(b) and III-2(c1). Each cell: its report
+before and after K6, coloured by true source (left) or by the clone owning the reported branch (right), and its score:
+correct, flipped, missing, or lost. The tallies equal the recorded counts for these units exactly.}
+\label{fig:III3}
+\end{figure}
+
+\inwords{A cell is \emph{flipped} if it reports the wrong copy, judged against what most of the clone reports. It is
+\emph{missing} if it had a report before filtering and has none after. Missing is cheaper than flipped: no tape read
+is better than a flipping tape read.}
+
+For one Copy Test unit, let \(R_s\) be the number of cells whose report comes from source \(s\in\{\text{host},
+\text{donor}\}\). The \textbf{copy flips} are
+\begin{equation}
+F_C = \min(R_{\text{host}}, R_{\text{donor}}),
+\end{equation}
+the reports from the copy reported in fewer cells, with \(R_s\) recomputed in the state being scored (before:
+unfiltered; after: filtered). Had K6 called the copy, it would most likely have kept the copy winning more cells, so the
+rest are flips. A cell that recovered only the rarer copy counts as a flip too. \textbf{Missing} \(M_C\) = cells with a
+report before and none after. In the Contamination Test, a \textbf{contamination flip} \(F_G\) is a cell reporting the
+\emph{other} clone's symbol, and a \textbf{false-conflict deletion} \(M_G\) is a genuine report lost because K6 called
+A's and B's symbols a conflict. Rates are per 1,000 unit entries, summed over units:
+\begin{equation}
+f = 1000\,\frac{\sum_u F_u}{\sum_u n_u},\qquad m = 1000\,\frac{\sum_u M_u}{\sum_u n_u},
+\end{equation}
+with \(n_u\) the entries of unit \(u\). The \textbf{error budget} weighs a missing entry at \(\lambda<1\) of a flipped
+one,
+\begin{equation}
+E_\lambda = (f_C + \lambda\, m_C) + (f_G + \lambda\, m_G),\qquad \lambda = 0.5 .
+\end{equation}
+These are rates \emph{given that} a copy or a contaminant is present in the unit. They are not edit-table prevalences.
+
+% ===========================================================================
+\section{Act IV --- what K6 buys, costs, and leaves}\label{sec:act4}
+
+\subsection{Choosing \texorpdfstring{\(\tau\)}{tau}: the error budget}\label{sec:budget}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act4_fig1_budget}
+\caption{\textbf{Fig IV-1. What K6 buys and costs on the synthetic tests.} One panel per arm; \(x\) = entries made
+missing, \(y\) = entries flipped, both per 1,000 unit entries. Blue: the Copy Test as \(\tau\) goes from 0.50
+(upper left) to 0.01. Orange: the Contamination Test. Star: before filtering. Ring: the adopted \(\tau=0.05\).}
+\label{fig:IV1}
+\end{figure}
+
+\howtoread{The star is where each test starts, with all flips and no missing entries. Lowering \(\tau\) moves the blue
+curve down (fewer flips) and right (more missing). The ring is the adopted setting. A good setting is low and not far
+right; the orange curve barely leaves its star.}
+
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+arm & copy flips before & after (\(\tau\) 0.05) & removed & missing added\\
+\midrule
+Initial  & 252 & 164 & 35\% & 70\\
+Subclone & 149 & 11  & 92\% & 72\\
+Mouse1   & 209 & 29  & 86\% & 78\\
+Mouse2   & 244 & 8   & 97\% & 113\\
+Mouse3   & 224 & 26  & 88\% & 71\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize All per 1,000 Copy Test unit entries; no-effect value = the ``before'' column with 0 missing.}
+\end{center}
+
+\noindent Below \(\tau\approx0.2\) the curves turn horizontal: lowering \(\tau\) further barely reduces flips and adds
+missing entries. The pre-set rule (lowest \(E_{0.5}\); if flat within its bootstrap interval, the lowest \(\tau\) in the
+flat region) gave \(\tau=0.05\), marginal. When the grid was extended to 0.01 and 0.02, the rule mechanically picked
+0.01, because the bootstrap intervals are wide and skewed. 0.01 costs 9--14 more per 1,000 in Mouse1/2 and Subclone, so
+\textbf{\(\tau=0.05\) was kept} (0.02 is equivalent within \(\pm2\)). \(\wmin=2\) beat \(\wmin=3\) in every arm; the
+three tie conventions were within 2 per 1,000 of each other except in Initial. Contamination flips (1.2--8.0 per 1,000)
+do not respond to \(\tau\), except a small fall in Subclone (4.2 to 2.6 at \(\tau=0.05\)).
+
+\subsection{On the real tables}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act4_fig2_real}
+\caption{\textbf{Fig IV-2. On the real edit tables.} (a) The Fig.~I-3 clone \(\times\) tape before and after K6: for
+each pair of cells, inserts shared from site~1; strip = reported copy (blue A, orange B, grey other, white = no
+report). (b) Per arm, \% of all entries whose reported history changed (grey) or became missing (red), with the rate
+inside clone \(\times\) tapes of fewer than 20 (\(\blacktriangledown\)) and at least 20 cells (\(\blacktriangle\)); the
+clone-wide copies caught are printed under each arm.}
+\label{fig:IV2}
+\end{figure}
+
+\howtoread{(a) Before K6, the 33 cells reporting copy A and the 28 reporting copy B form two blocks with nothing shared
+between them: one clone that looks like two. After K6, the 52 cells reporting copy B form one block, with the clone's
+subclade structure visible as nested squares. Ten cells have no report (they held only dropped branches). Four cells
+still report a separate site-1 branch (branch D of Fig.~II-2), which survives because its link to B was untested.
+(b) Real-table rates have a different denominator from Fig.~IV-1 and are not comparable with it.}
+
+\noindent Reported history changed in 0.67\% (Initial), 1.19\% (Subclone) and 0.97--1.02\% (mice) of all entries;
+made missing 0.14\%, 1.31\% and 0.28--0.64\%. Both rates are higher inside larger clone \(\times\) tapes. Every
+clone-wide copy identified in Act~I is caught: 82/82, 12/12, 62/62, 19/19, 15/15. Subclone's 1.31\% is the one cost
+above \(\sim\)1\% and goes with its Contamination Test caveat.
+
+\subsection{What is left}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{act4_fig3_residuals}
+\caption{\textbf{Fig IV-3. What is left after K6.} (a) Flips remaining per 1,000 synthetic entries, split into copy
+flips where K6 called the copy (the leak through small untested branches), copy flips where it did not (too weak to
+call), and contamination flips. (b) Copy Test: share of copy flips removed by co-detection bin (top) and entries made
+missing (bottom). (c) Entries made missing per 1,000, by source.}
+\label{fig:IV3}
+\end{figure}
+
+\howtoread{(a) The bar height is everything that is still wrong. The dark-blue part is what K6 could have fixed but did
+not (it called the copy, yet small fragments of the losing copy survived); light blue is copies K6 never called; orange
+is contamination. (b) Each line is one arm; 0 means K6 removed none of that bin's flips and 1 means all of them. (c) What
+the filter cost.}
+
+\noindent Remaining flips per 1,000 (leak / not called / contamination): Initial 81 / 84 / 8; Subclone 6 / 5 / 2.6;
+Mouse1 16 / 13 / 1.2; Mouse2 4 / 4 / 1.9; Mouse3 13 / 13 / 2.2. The leak is 49--56\% of the remaining copy flips in
+every arm. In panel (b), the share of copy flips removed in a co-detection bin is
+\begin{equation}
+1-\frac{\sum_{u\in\text{bin}} F_{C,u}^{\text{after}}}{\sum_{u\in\text{bin}} F_{C,u}^{\text{before}}}.
+\end{equation}
+Weighted by flips, the bins reproduce Fig.~IV-1's ``removed'' exactly. Removal rises with co-detection everywhere, and
+so does the cost: when both copies are usually seen together, K6 removes more, and more single-copy cells of the dropped
+copy go missing. \textbf{Initial is the exception: even at co-detection \(\ge 0.5\) it removes 0.39 of copy flips,
+against 0.91--0.98 in the other arms.} Initial's shortfall is therefore not a weak-copy problem. Section~\ref{sec:k6f}
+explains it.
+
+% ===========================================================================
+\section{Why Initial lags: fragmented copies (K6-F)}\label{sec:k6f}
+
+\inwords{K6's rule works cell by cell: no cell may report from two branches that conflict. That produces one
+consistent copy across the whole clone only when each copy appears at a node as \emph{one} branch spread across the
+clone. Initial clones were sampled at day~10, and every cell descends from a day-3 founder. If a tape (or one of its
+copies) was still empty at the founder, its site~1 was written later and separately in each subclade, so the copy
+appears as several small branches, one per subclade. That defeats K6 in two ways.
+\begin{itemize}
+\item \textbf{A patchwork.} With copy~1 split into X\(_1\) (subclade a) and X\(_2\) (subclade b), and copy~2 into
+  Y\(_1\), Y\(_2\) the same way, X\(_1\)--Y\(_1\) and X\(_2\)--Y\(_2\) conflict, but X\(_1\) and Y\(_2\) never share a
+  cell. K6 may keep \{X\(_1\), Y\(_2\)\}: each cell is consistent, but subclade a reports copy~1 and subclade b
+  reports copy~2, so the two subclades look unrelated from site~1, which is exactly the Act~I artefact.
+\item \textbf{Fragments too small to test.} The pieces share one or two cells with each other, below the 2-cell floor,
+  so they are never compared.
+\end{itemize}
+Mouse clones come from the same day-3 founders, but plausibly pass a second bottleneck when only a few cells per clone
+engraft after injection (day~\(\approx\)10). A mouse clone's cells would then share a later common ancestor whose site~1
+was already written, and copies would appear as two clean, clone-wide branches.}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{q0_k6f_fragmentation}
+\caption{\textbf{Fig K6-F.} (a) \(F\), the share of cells whose reported site-1 insert is held by fewer than \(\theta\) of
+the clone, against \(\theta\) (clone \(\times\) tapes of at least 20 cells; markers = size strata at \(\theta=0.5\)).
+(b) Copy Test: share of copy flips removed, by the fragmentation of the clone's two original tapes. (c) Remaining copy
+flips split into coin-flip cells (still holding the majority copy) and wrong-copy cells (holding only the minority copy).}
+\label{fig:k6f}
+\end{figure}
+
+\textbf{Definitions.} For clone \(C\), tape \(z\) and a site-1 insert \(a\), let \(n_{Cz}\) be the cells of \(C\)
+holding a kept edited molecule on \(z\), and
+\begin{equation}
+\pi_{Cz}(a) = \frac{\#\{c\in C: c \text{ holds a kept molecule on } z \text{ with site 1} = a\}}{n_{Cz}} .
+\end{equation}
+A copy carried by the whole clone has \(\pi\) near its recovery rate (typically 0.6--0.9). With \(a_c\) the site-1 insert
+of cell \(c\)'s reported history, the \textbf{fragmentation} of \(C\times z\) is
+\(f_{Cz}(\theta) = \#\{c: \pi_{Cz}(a_c)<\theta\}/n_{Cz}\), and \(F\) is its cell-weighted mean over \(C\times z\) with
+\(n_{Cz}\ge 20\), reported within size strata.
+
+\howtoread{(a) Higher means more cells report a site-1 insert that most of their clone does not share. (b) Bars per arm;
+``clone-wide'' means both of the clone's original tapes have \(f<0.2\) at \(\theta=0.5\). (c) The two kinds of cell left
+flipped. A coin-flip cell still holds the majority copy, so a lower evidence floor could in principle fix it. A wrong-copy
+cell holds only the minority copy, so the fix must be to drop that copy (turning the cell missing).}
+
+\begin{itemize}
+\item \textbf{Prevalence (decisive).} \(F=0.57\) in Initial (0.55 at 20--49 cells, 0.70 at 50--99) against 0.12 / 0.04 /
+  0.09 in Mouse1--3: 4.0--6.8\(\times\) in every matched size stratum, at every \(\theta\) tried (Initial 0.41 / 0.71 at
+  \(\theta\) 0.3 / 0.7; mice 0.03--0.16).
+\item \textbf{Consequence (marginal).} Fragmented Copy Test units carry 95\% of Initial's remaining copy flips. In every
+  arm, units where both tapes are fragmented lose about half their removal (0.27--0.53, against 0.92--0.98 for clone-wide
+  units outside Initial). Initial's clone-wide units still remove only 0.70 (0.91 when hosts have at least 20 cells, where
+  \(f\) can actually detect fragmentation), so the explanation is marginal by the pre-set rule rather than complete.
+\item \textbf{What is left (every arm).} Wrong-copy cells are 67--82\% of the remaining copy flips (Initial 111 of 164 per
+  1,000). By the reading rule fixed in advance, that points to a rule that assigns branches to whole copies, rather than to
+  lowering the evidence floor, which only acts on coin-flip cells.
+\end{itemize}
+
+\warn{\textbf{\(\triangle\) \(F\) is about twice the rough prediction.} With Park's clock, a tape carries
+\(E(3)\approx1.21\) edits at the day-3 founder, so roughly \(e^{-1.21}\approx0.30\) of tapes would be empty. \(F=0.57\) is
+consistent with founder tapes being emptier than that (the pre-founder depth \(\Lambda_{\rm pre}\) is recorded as uncertain
+on \([0,1.21]\)), but \(F\) is not an estimator of it: a subclade larger than half the clone counts as clone-wide, and a
+ClonalBC group may merge lineages. Using \(F\) as a handle on \(\Lambda_{\rm pre}\) would be a separate proposal.}
+
+% ===========================================================================
+\section{Unresolved issues and future directions}\label{sec:open}
+
+\begin{enumerate}
+\item \textbf{A copy-level assignment rule.} K6 decides branch by branch; fragmented copies need a decision per copy. The
+  natural next step assigns each small branch at a called node to the copy whose cells it co-holds, and keeps one copy per
+  clone \(\times\) tape across subclades. The earlier attempt (K6-M, a likelihood ratio on co-holding with kept vs dropped
+  branches) was marginal overall (\(\Delta E_{0.5}\) from \(-8.9\) to \(+3.1\) per 1,000) and dropped. K6-F says where it
+  should help: Initial and fragmented units in every arm, where wrong-copy cells dominate.
+\item \textbf{The 2-cell evidence floor (parked).} Untested directions are 88--91\% of the map. Removing the floor
+  catches small copies like branch D of Fig.~II-2, but it would add at least 3.8--5.4 conflicting pairs for every current
+  one, and turns K6 into ``siblings that share a cell cannot coexist''. One shared cell is also the signature of a stray
+  molecule, a UMI swap or a within-clone doublet, so genuine small subclades would be dropped. K6-F shows the floor acts
+  on the smaller share of remaining flips (coin-flip cells). If revisited: add \(\wmin = 1\) and ``any shared cell'' to
+  the error budget.
+\item \textbf{Subclone's false conflicts.} The Contamination Test calls false conflicts in 12.2\% of Subclone units whose
+  larger clone has at least 20 cells (at most 0.6\% elsewhere), and Subclone carries the largest real-table cost (1.31\%
+  of entries made missing). The Act~III example suggests these may be undetected doublets or residual relatedness rather
+  than stray molecules. Proposed check: the UMI strength of cross-held symbols across all of Subclone's false-conflict
+  units, and agreement vs false-conflict rate.
+\item \textbf{Contamination flips are out of K6's reach.} 1--8 per 1,000, unchanged at any \(\tau\). The count includes
+  independent recurrence of the same insert, so it is an upper bound on contamination.
+\item \textbf{Realism limits of the tests.} The planted copy has its own TargetBC; Initial's planted copies are less
+  balanced than its real ones; the Contamination Test's traffic is between unrelated clones and may understate traffic
+  between subclades of one clone. Synthetic rates are conditional on a copy or contaminant being present.
+\item \textbf{The pre-founder depth.} Site-1 fragmentation may constrain \(\Lambda_{\rm pre}\), which the likelihood engine
+  currently fixes at~0 (\S\ref{sec:k6f}).
+\end{enumerate}
+
+% ===========================================================================
+\appendix
+\section{Corrections recorded along the way}
+
+Each was recorded in \texttt{notes/q0\_draft.md} when found. None moved a number that was quoted as a result, except
+where stated.
+\begin{itemize}
+\item \textbf{Outcome scoring ``fewer than 2 cells still hold both copies''} does not scale with unit size. It stopped
+  K6-T; I then proposed it again for Fig.~IV-3(b), where it is satisfied \emph{before} K6 in 24--76\% of the lowest
+  co-detection bin. The panel was withheld and replaced by the share of flips removed.
+\item \textbf{The first K6-M design} would have dropped the kept dominant branch; it was superseded before running.
+\item \textbf{``The Copy Test has no small copies''} was wrong: hosts under 20 cells are 60--68\% of planted copies.
+\item \textbf{Contamination Test report colouring.} Colouring by ``passes through the clone's dominant symbol'' painted a
+  clone's own second branch grey, so a correct unit looked like a failure. Reports are now coloured by the clone that owns
+  the reported branch; no count changed.
+\item \textbf{``Genuine dominant dropped for any reason''} (K6-S, 0.9--1.2\% on Mouse3) counts the resolution of a copy
+  \emph{within} a clone as harm, so it is an upper bound. It never entered a decision.
+\item \textbf{The lowest-flat-\(\tau\) rule} chases the grid edge when bootstrap intervals are wide (\S\ref{sec:budget}).
+\end{itemize}
+
+\section{Where everything lives}
+\begin{itemize}
+\item Act I: \texttt{src/51\_act1\_prevalence.py}, \texttt{src/52\_act1\_figs.py}; K4: \texttt{src/33}, \texttt{src/34}.
+\item K6 itself: \texttt{src/43\_k6\_mes.py} (tree, conflicts, exact solver); synthetic tests and scoring:
+  \texttt{src/45\_k6\_synth.py}; error budget: \texttt{src/48\_k6e\_budget.py}.
+\item Act II: \texttt{src/53}, \texttt{src/54}. Act III: \texttt{src/55}, \texttt{src/56}. Act IV: \texttt{src/57},
+  \texttt{src/58}. K6-F: \texttt{src/59}, \texttt{src/60}.
+\item Every figure checks its numbers against the recorded outputs (gates); all passed exactly.
+\end{itemize}
+
+\end{document}

@@ -2517,3 +2517,26 @@ slowdown. ⚠ Not independent of our captures; Legs 1–2 still needed.
 - **2026-11-10: K5d proposed.** ψ_large cut set by the uniform contamination null (≤ 1 expected false pair per arm, B = 20). Awaiting go.
 - **K5d mice run (2026-11-10):** cut 0.50 / 0.55 / 0.45; the eyeballed 0.5 survives (calls 0 / −8 / +1); K4 100%; Initial/Subclone running.
 - ⚠⚠ **K5d stopped (2026-11-10):** the null was diluted (only analysed cells' molecules moved; strength 0.43–0.99). Mouse cuts and K5a′ 'clean gap' suspended; K5d′ proposed. Method schematic built (`src/40`).
+
+## 2026-11-10 → 11-17 — Q0 copies: the K6 rule, its semi-synthetic tests, and the copies figure set (Acts I–IV)
+Full record: `notes/q0_draft.md` (K5d → K6-F); write-up `analyses/2026-11_q0-rate/writeup/copies.tex`.
+- **K6 replaces K5 (design Justin, 2026-11-10/12):** at every node (clone × tape × shared prefix) sibling branches conflict if one is at
+  least as strong as the other in > τ of its cells with ≥ w_min such cells; keep the maximum-coverage mutually exclusive set, drop the
+  rest with their subtrees, recurse. Exact solver = clique enumeration = brute force on 20,532 real node problems.
+- **Synthetic truth (K6-S, 11-13/14):** Copy Test (a second tape of the same cells transplanted in) and Contamination Test (two unrelated
+  clones pooled with their real traffic). Realism PASS in all arms. ⚠ Subclone false conflicts 4.6–12.6% in large units.
+- **K6-T stopped by its own check (11-14):** "< 2 co-held cells" does not scale with unit size.
+- **K6-E error budget (11-14):** Justin's flip definition (report from the copy winning fewer cells, majority recomputed);
+  ⭐ adopted ties ½, τ 0.05, w_min 2. Copy flips removed 86–97% (mice, Subclone), 35% (Initial); contamination flips do not move.
+- **K6-M dropped (Justin, 11-14):** the copy signature is real but the gain is marginal (ΔE −8.9 … +3.1 per 1,000).
+- **Copies figure set, Acts I–IV (11-15/16), all gates exact.** I problem (≥ 2 histories in 3.3–12.3% of entries; copies flip coin-like);
+  II how K6 decides (toy, gallery, decision map: 88–91% of directions untested ⇒ w_min governs); III the tests (renamed Copy /
+  Contamination Test); IV budget, real-table cost (missing 0.14–1.31% of entries), residuals.
+  - ⚠ Corrections, all mine: wrong claim that the Copy Test has no small copies; Contamination Test report colouring (no number moved);
+    IV-3b "caught" definition met before K6 (the K6-T defect) ⇒ stopped, re-proposed as share of flips removed by co-detection;
+    K6-S "genuine dominant dropped" is an upper bound.
+  - ⚠⚠ The Subclone false-conflict example looks unlike ambient contamination (other clone's history at up to 30 UMIs in 18/143 cells).
+- **w_min floor question PARKED (Justin, 11-16):** removing it adds ≥ 3.8–5.4 conflicting pairs per current one.
+- **K6-F (11-16):** site-1 fragmentation F = 0.57 in Initial vs 0.04–0.12 in the mice (DECISIVE); it carries 95% of Initial's remaining
+  copy flips, but Initial's clone-wide units still remove only 0.70 (MARGINAL; 0.91 at hosts ≥ 20 cells). Remaining flips 67–82%
+  wrong-copy cells in every arm ⇒ a copy-level assignment rule, not w_min. ⚠ F ≈ 2× the rough prediction ⇒ possible handle on Λ_pre.
