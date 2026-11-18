@@ -1,0 +1,120 @@
+{
+ "group": "Subclone",
+ "G1": {
+  "pass": true,
+  "mine": {
+   "parsed_entries": 5172429,
+   "kept_nonrt_junkfree": 4680632,
+   "state_counts": {
+    "U": 37823,
+    "O": 1516577,
+    "F": 1254564,
+    "C": 1392716,
+    "P": 419419,
+    "X": 59533
+   },
+   "unclassified_kept": 0
+  },
+  "recorded": {
+   "parsed_entries": 5172429,
+   "kept_nonrt_junkfree": 4680632,
+   "state_counts": {
+    "U": 37823,
+    "O": 1516577,
+    "F": 1254564,
+    "C": 1392716,
+    "P": 419419,
+    "X": 59533
+   },
+   "unclassified_kept": 0
+  }
+ },
+ "G2": {
+  "pass": true,
+  "mine": {
+   "doublets_removed": 3380,
+   "entries_all": 3857643,
+   "changed": 45930,
+   "missing_added": 50524,
+   "changed_pct": 1.1906233936110728,
+   "missing_pct": 1.3097116555368136
+  },
+  "recorded": {
+   "doublets_removed": 3380,
+   "entries_all": 3857643,
+   "changed_pct": 1.1906233936110728,
+   "missing_pct": 1.3097116555368136
+  }
+ },
+ "entries": 5172729,
+ "cells_park": 39606,
+ "doublet_cells": 3380,
+ "cells_nondoublet": 36226,
+ "cells_with_edited_refined": 36225,
+ "cell_retention_pct": 99.9972395517032,
+ "r_src": {
+  "k6": 3807119,
+  "doublet": 500841,
+  "junk": 401616,
+  "none": 342315,
+  "nounit": 68714,
+  "k6_missing": 47793,
+  "junk_B": 4331
+ },
+ "p_state": {
+  "O": 1516733,
+  "C": 1392716,
+  "F": 1254564,
+  "J": 443364,
+  "P": 419491,
+  "X": 60186,
+  "R": 47493,
+  "U": 37882,
+  "NA": 300
+ },
+ "r_state": {
+  "O": 1246908,
+  "C": 1182518,
+  "F": 1050329,
+  "J": 362371,
+  "P": 345914,
+  "X": 50912,
+  "R": 38447,
+  "U": 50
+ },
+ "p_cen": {
+  "": 4680932,
+  "J": 443364,
+  "R": 47493,
+  "H": 940
+ },
+ "r_cen": {
+  "": 3875833,
+  "J": 362371,
+  "R": 38447,
+  "H": 798
+ },
+ "junk_fallback": {
+  "candidates": 405947,
+  "placement": {
+   "A": 246990,
+   "C2": 124744,
+   "D": 21811,
+   "C1": 8071,
+   "B": 4331
+  },
+  "added_back": 401616,
+  "by_censor": {
+   "J": 365927,
+   "R": 39213,
+   "H": 807
+  },
+  "site1_junk_added": 62687,
+  "hole_added": 798
+ },
+ "rare7_reported": 4689,
+ "D1_entries": 2599,
+ "D2_entries": 10104,
+ "D2_junkwinner_entries_with_clean": 19338,
+ "runtime_s": 400
+}

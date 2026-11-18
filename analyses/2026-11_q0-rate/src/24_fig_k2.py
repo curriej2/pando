@@ -2,7 +2,9 @@
 (a) schematic: reads of one cell x tape grouped by UMI; a second real molecule owns its own UMIs (omega = 1), a PCR/
     sequencing derivative of the top molecule only ever appears as the minority inside the top molecule's UMIs
     (omega = 0) -- yet it passes Park's n_UMI >= 2 filter.
-(b) the measured omega distribution on Mouse3 (top, Tier A second, unflagged minor), 20 bins, log y: bimodal.
+(b) the measured omega distribution on Mouse3 (top, Tier A second, unflagged strongest other row), 20 bins, log y:
+    bimodal.  Relabelled 2026-11-10: "unflagged minor" -> "unflagged: strongest other row", with the class
+    definitions printed in panel b (labels only; numbers unchanged).
 (c) all arms: share of structures at omega < 0.05 / 0.05-0.95 / >= 0.95, per class.
 (d) entries whose strongest DIFFERENT-history alternative owns its UMIs (src/25), flagged vs missed by the old flag
     (src/11: >= 3 UMIs, >= 20%).  (Corrected 2026-11-06; the first version counted any own-UMI minor row.)
@@ -24,7 +26,7 @@ INK, MUTED, FAINT, SURF = "#2b2b29", "#6f6e68", "#c9c8c1", "#fcfcfb"
 TOPC, SEPC, DERC, MIDC = "#104281", "#2a78d6", "#d9822b", "#bdbcb4"
 ARMS = [("Initial", 10), ("Subclone", 24), ("Mouse1", 45), ("Mouse2", 45), ("Mouse3", 45)]
 CLS = [("top", "top molecule (baseline)"), ("tierA", "Tier A second copy"), ("flagged", "other flagged second"),
-       ("minor", "unflagged minor (any kind)")]
+       ("minor", "unflagged: strongest other row")]
 
 
 def bins3(h):
@@ -105,15 +107,20 @@ def panel_b(fig, js):
     d = js["Mouse3"]["classes"]
     edges = np.linspace(0, 1, 21)
     show = [("top", "top molecule (baseline)", TOPC), ("tierA", "Tier A second copy", SEPC),
-            ("minor", "unflagged minor (any kind)", DERC)]
+            ("minor", "unflagged: strongest other row", DERC)]
     fig.text(0.03, 0.585, "b   Mouse3: ω is bimodal, so no threshold has to be tuned", fontsize=11.5, weight="bold",
              color=INK)
     fig.text(0.03, 0.563, "Structures per 0.05-wide ω bin, % of the class (log scale). Mass at 0 = derivative, at 1 = "
              "own molecule; the middle is ≤ 2% in every class.", fontsize=8.5, color=MUTED)
+    fig.text(0.03, 0.549, "Classes: top = the winner (most UMIs).  Tier A / other flagged = the strongest edit-distinct "
+             "alternative (≥ 2 nt at an in-alphabet site) on an entry the old flag (≥ 3 UMIs, ≥ 20%) flagged.  "
+             "Unflagged = on an entry it did not flag,\nthe strongest other clean row of ANY relation to the top "
+             "(1-nt variant, prefix, other monomer_num, or an edit-distinct row too weak to flag) — so the two "
+             "groups are picked by different rules.", fontsize=8, color=MUTED, va="top")
     for i, (c, lab, col) in enumerate(show):
         h = np.array(d[c]["omega_hist"], float)
         pct = 100 * h / h.sum()
-        ax = fig.add_axes([0.06 + i * 0.315, 0.39, 0.26, 0.15])
+        ax = fig.add_axes([0.06 + i * 0.315, 0.39, 0.26, 0.125])
         ax.bar(edges[:-1], np.maximum(pct, 1e-3), width=0.046, align="edge", color=col, edgecolor=SURF, lw=0.5)
         ax.set_yscale("log"); ax.set_ylim(0.01, 150); ax.set_xlim(-0.02, 1.02)
         ax.set_yticks([0.01, 0.1, 1, 10, 100]); ax.set_yticklabels(["0.01", "0.1", "1", "10", "100"])
@@ -131,7 +138,7 @@ def panel_b(fig, js):
 
 
 def panel_c(fig, js):
-    fig.text(0.03, 0.315, "c   Every arm: second copies own their UMIs; unflagged minors in the mice do not",
+    fig.text(0.03, 0.315, "c   Every arm: second copies own their UMIs; in the mice the unflagged strongest other row does not",
              fontsize=11.5, weight="bold", color=INK)
     fig.text(0.03, 0.293, "Reading rule (set before the run): Tier A median ω ≥ 0.8 ⇒ separate molecules, ≤ 0.2 ⇒ PCR "
              "derivatives; abandon if the top molecules' median ω < 0.8 (not triggered: 1.0 in every arm).",

@@ -1,0 +1,119 @@
+{
+ "group": "Mouse1",
+ "G1": {
+  "pass": true,
+  "mine": {
+   "parsed_entries": 1235828,
+   "kept_nonrt_junkfree": 1098691,
+   "state_counts": {
+    "U": 4939,
+    "O": 214294,
+    "F": 409847,
+    "C": 400065,
+    "P": 48096,
+    "X": 21450
+   },
+   "unclassified_kept": 0
+  },
+  "recorded": {
+   "parsed_entries": 1235828,
+   "kept_nonrt_junkfree": 1098691,
+   "state_counts": {
+    "U": 4939,
+    "O": 214294,
+    "F": 409847,
+    "C": 400065,
+    "P": 48096,
+    "X": 21450
+   },
+   "unclassified_kept": 0
+  }
+ },
+ "G2": {
+  "pass": true,
+  "mine": {
+   "doublets_removed": 289,
+   "entries_all": 579843,
+   "changed": 5635,
+   "missing_added": 2015,
+   "changed_pct": 0.9718147843467974,
+   "missing_pct": 0.3475078598862106
+  },
+  "recorded": {
+   "doublets_removed": 289,
+   "entries_all": 579843,
+   "changed_pct": 0.9718147843467974,
+   "missing_pct": 0.3475078598862106
+  }
+ },
+ "entries": 1236007,
+ "cells_park": 12232,
+ "doublet_cells": 289,
+ "cells_nondoublet": 11943,
+ "cells_with_edited_refined": 11943,
+ "cell_retention_pct": 100.0,
+ "r_src": {
+  "k6": 577828,
+  "nounit": 450537,
+  "junk": 124638,
+  "none": 41319,
+  "doublet": 38958,
+  "k6_missing": 1862,
+  "junk_B": 865
+ },
+ "p_state": {
+  "F": 409847,
+  "C": 400065,
+  "O": 214309,
+  "J": 123101,
+  "P": 48098,
+  "X": 21464,
+  "R": 14005,
+  "U": 4939,
+  "NA": 179
+ },
+ "r_state": {
+  "F": 385390,
+  "C": 377797,
+  "O": 200458,
+  "J": 112161,
+  "P": 44595,
+  "X": 20153,
+  "R": 12449
+ },
+ "p_cen": {
+  "": 1098870,
+  "J": 123101,
+  "R": 14005,
+  "H": 31
+ },
+ "r_cen": {
+  "": 1028365,
+  "J": 112161,
+  "R": 12449,
+  "H": 28
+ },
+ "junk_fallback": {
+  "candidates": 125503,
+  "placement": {
+   "C1": 71150,
+   "C2": 27680,
+   "A": 25645,
+   "B": 865,
+   "D": 163
+  },
+  "added_back": 124638,
+  "by_censor": {
+   "J": 112787,
+   "R": 12688,
+   "H": 28
+  },
+  "site1_junk_added": 21817,
+  "hole_added": 28
+ },
+ "rare7_reported": 1215,
+ "D1_entries": 108,
+ "D2_entries": 1155,
+ "D2_junkwinner_entries_with_clean": 3277,
+ "runtime_s": 119
+}

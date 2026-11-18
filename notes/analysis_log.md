@@ -2540,3 +2540,31 @@ Full record: `notes/q0_draft.md` (K5d → K6-F); write-up `analyses/2026-11_q0-r
 - **K6-F (11-16):** site-1 fragmentation F = 0.57 in Initial vs 0.04–0.12 in the mice (DECISIVE); it carries 95% of Initial's remaining
   copy flips, but Initial's clone-wide units still remove only 0.70 (MARGINAL; 0.91 at hosts ≥ 20 cells). Remaining flips 67–82%
   wrong-copy cells in every arm ⇒ a copy-level assignment rule, not w_min. ⚠ F ≈ 2× the rough prediction ⇒ possible handle on Λ_pre.
+
+## 2026-11-17 — Q0 back to the rate: Step 1c redesigned on the refined table; Stages 1–2 run; the mark check fails
+`analyses/2026-11_q0-rate` (README "Step 1c, Stages 1–2"); full record `notes/q0_draft.md` "DISCUSSION + DECISIONS (2026-11-17)" →
+"RESULT (2026-11-17)".
+- **Discussion (no compute):**
+  - ⭐ Derived that F1 is exact for μ under write-tied loss whose marks are independent of time and of the cell.
+  - Decisions (Justin): junk censored at Pr(X ≥ d+1); read-through at Pr(X ≥ d); junk entries added back after K6 only where they
+    agree with it; unedited tapes stay dropped.
+  - ⏸ Parked: junk molecules voting in K6 at clean depths; unedited as a copy category.
+- **Stages 1–2 (approved):** refined table built, gates exact ×5. Refinement moves tape states < 1 pt.
+- ⚠⚠ The mark check (condition (b)) is VIOLATED: −21 / −30 pts at j = 3 / 4, day 10 → 45, and also day 10 → 24 in vitro.
+  - ⚠ My lag explanation, offered the same day, is wrong.
+  - ⚠ The "construct-type" junk-tape label is confounded with inheritance.
+  - Stopped before Stage 3 by the pre-set rule.
+- **Stage 3 first estimate (Justin's go, after the expanded math), `src/63`:** R1 gate PASS.
+  - Own capacity lifts S₃ 0.24 → 0.39 [0.36, 0.43] and S₂ 0.44 → 0.54 [0.44, 0.71]. Truncation explains ~20%; a ~2.5× slowdown
+    survives. APPROXIMATE (mark check failed).
+  - Order check, flagged junk and fit check all fine.
+  - ⚠⚠ The mice disagree under F1 (Mouse1 0.35 vs 0.51 / 0.46).
+- **Step C1 clone-matched S (Justin's go), `src/64`:** reweighting day 10 to the day-45 lineages gives S₃ 0.36 vs 0.41 (Δ_comp −0.05 [−0.11, −0.00]).
+  - ⇒ Lineage turnover does not create the slowdown.
+  - Per mouse and Subclone are uninformative (ESS).
+  - ⚠ Two re-render identity checks had run early (wait-loop bug). Re-verified: identical.
+
+## 2026-11-18 — Q0 Step 6C: capacity capped at 5
+- `src/66` (Justin's go): own-capacity S₃ 0.391 → 0.382 (Δ₆ −0.009 [−0.015, −0.002]; null −0.002) ⇒ site 6 is not a driver.
+- Under the hard wall, the cap raises S₃ by +0.054. That is the 5-site closed-short tapes re-scored, not site 6.
+- The site-6 rate check is not triggered. ⚠ The mice bootstrap is stratified per mouse here (disclosed).

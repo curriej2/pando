@@ -4,7 +4,12 @@ inserts identical, keep the DEEPER and drop the shallower.
 (a) schematic: RNA lag -- transcripts from before and after the tape's latest edit coexist; winner-take-all picks by UMIs.
 (b) per arm: % of cell x tape entries holding such a pair, split by what the rule does to Park's call.
 (c) per arm: depth the rule restores, averaged over ALL entries (edits per tape), vs harvest day.
-Reads results/k2_prefix_<arm>.json (src/26; aggregates).  Writes figures/q0_prefix_lag.png.
+Revised 2026-11-10 (Justin): panel b adds, under each prefix bar, a thin bar = % of entries holding >= 1 own-UMI
+EDIT-DISTINCT second molecule (clean non-top, n_UMI >= 2, omega >= 0.95, >= 2 nt at an in-alphabet site; src/30
+results/k2_genuine_<arm>.json "genuine_by_class_entries_pct"["edit-distinct"]) -- the second molecules the prefix rule
+does NOT explain, left to the copy vs ambient handling.  Not a partition: one entry can hold both.  Prefix numbers unchanged.
+Reads results/k2_prefix_<arm>.json (src/26), k2_genuine_<arm>.json (src/30); aggregates.
+Writes figures/q0_prefix_lag.png.
 """
 import json
 import os
@@ -18,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results")
 FIG = os.path.join(HERE, "..", "figures", "q0_prefix_lag.png")
 INK, MUTED, FAINT, SURF = "#2b2b29", "#6f6e68", "#c9c8c1", "#fcfcfb"
-OLD, NEW, GREY = "#d9822b", "#2a78d6", "#bdbcb4"
+OLD, NEW, GREY, EDC = "#d9822b", "#2a78d6", "#bdbcb4", "#7b4f9e"
 ARMS = [("Initial", 10), ("Subclone", 24), ("Mouse1", 45), ("Mouse2", 45), ("Mouse3", 45)]
 
 
@@ -30,9 +35,12 @@ def load(a):
     plus2 = sum(v for (x, y), v in t.items() if y - x >= 2)
     own = d["entries_with_own_prefix_pct"] * n / 100
     shal_only = own - (plus1 + plus2)
+    g = json.load(open(os.path.join(RES, f"k2_genuine_{a}.json")))
+    assert g["entries"] == n, (a, g["entries"], n)
+    p_ed = g["genuine_by_class_entries_pct"]["edit-distinct"]
     return {"n": n, "p_plus1": 100 * plus1 / n, "p_plus2": 100 * plus2 / n, "p_shal": 100 * shal_only / n,
             "dbar1": sum((y - x) * v for (x, y), v in t.items() if y - x == 1) / n,
-            "dbar_all": d["delta_bar_edits_per_tape"], "mean_dT": d["mean_dT"]}
+            "dbar_all": d["delta_bar_edits_per_tape"], "mean_dT": d["mean_dT"], "p_ed": p_ed}
 
 
 def mol(ax, x, y, ins, col, w=0.55, h=0.42):
@@ -79,32 +87,39 @@ def panel_a(fig):
 
 
 def panel_b(fig, D):
-    fig.text(0.03, 0.50, "b   How often a cell × tape holds two states, and what the rule does to Park's call",
+    fig.text(0.03, 0.50, "b   How much of the second-molecule problem the prefix rule solves",
              fontsize=11.5, weight="bold", color=INK)
-    fig.text(0.03, 0.478, "% of all evaluable cell × tape entries (denominator per arm in brackets). Only the blue segment "
-             "changes the call.", fontsize=8.5, color=MUTED)
-    ax = fig.add_axes([0.13, 0.06, 0.36, 0.32])
+    fig.text(0.03, 0.488, "% of all evaluable cell × tape entries (denominator per arm in brackets). Both bars count only\nsecond "
+             "molecules that OWN their UMIs (≥ 2 UMIs, ω ≥ 0.95).", fontsize=8.5, color=MUTED, va="top")
+    fig.text(0.03, 0.452, "Thick bar: a prefix pair (T's insert at every shared site, different depth) — the prefix rule "
+             "resolves it; only blue changes Park's call.\nThin bar: an EDIT-DISTINCT second molecule (≥ 2 nt at an in-alphabet "
+             "site) — the prefix rule cannot resolve it, so it goes to the\ncopy vs ambient handling. One entry can hold both; "
+             "the bars are not a partition.", fontsize=8, color=MUTED, va="top")
+    ax = fig.add_axes([0.13, 0.06, 0.36, 0.265])
     for i, (a, day) in enumerate(ARMS[::-1]):
         v = D[a]
         segs = [(v["p_plus1"], NEW), (v["p_plus2"], OLD), (v["p_shal"], GREY)]
         left = 0
         for w, c in segs:
-            ax.barh(i, w, left=left, color=c, height=0.62, edgecolor=SURF, lw=1)
+            ax.barh(i + 0.12, w, left=left, color=c, height=0.46, edgecolor=SURF, lw=1)
             left += w
-        ax.text(-0.3, i + 0.08, f"{a} · d{day}", ha="right", va="center", fontsize=8.5, color=INK)
+        ax.barh(i - 0.3, v["p_ed"], color=EDC, height=0.2, edgecolor=SURF, lw=0.6)
+        ax.text(-0.3, i + 0.12, f"{a} · d{day}", ha="right", va="center", fontsize=8.5, color=INK)
         ax.text(-0.3, i - 0.22, f"({v['n'] / 1e6:.2f} M)" if v["n"] >= 1e6 else f"({v['n'] / 1e3:,.0f} k)", ha="right",
                 va="center", fontsize=7.5, color=MUTED)
-        ax.text(left + 0.25, i, f"{left:.2f}%  (call changes in {v['p_plus1']:.2f}%)", va="center", fontsize=8,
-                color=INK)
+        ax.text(left + 0.25, i + 0.12, f"prefix pair: {left:.2f}%  (call changes in {v['p_plus1']:.2f}%)", va="center",
+                fontsize=8, color=INK)
+        ax.text(v["p_ed"] + 0.25, i - 0.3, f"edit-distinct: {v['p_ed']:.2f}%", va="center", fontsize=8, color=EDC)
     ax.set_xlim(0, 27); ax.set_ylim(-0.6, len(ARMS) - 0.4); ax.set_yticks([])
-    ax.set_xlabel("% of cell × tape entries", fontsize=8.5)
+    ax.set_xlabel("% of cell × tape entries holding such a second molecule", fontsize=8.5)
     ax.tick_params(labelsize=8, colors=MUTED)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(FAINT)
     hs = [Patch(color=NEW, label="winner one edit shallower → rule takes the deeper (call changes)"),
           Patch(color=OLD, label="winner ≥ 2 edits shallower → outside the rule"),
-          Patch(color=GREY, label="winner already the deeper → rule drops the shallower (call unchanged)")]
+          Patch(color=GREY, label="winner already the deeper → rule drops the shallower (call unchanged)"),
+          Patch(color=EDC, label="thin: edit-distinct second molecule → copy vs ambient handling (not the prefix rule)")]
     ax.legend(handles=hs, fontsize=7.8, frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=1)
 
 

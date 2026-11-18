@@ -178,4 +178,24 @@ Opened 2026-11-03.
   ✅ **Write-up `writeup/copies.tex` (2026-11-17, pdflatex, 19 pp):** the copies story following Acts I–IV + K6-F, with intuitive descriptions of the rule and of every figure, the scoring math, open issues and the corrections list.
 - ⏸ **Step K3 (calling designs of 2026-11-06) superseded by K3-D** (lineage copy caller: foreign floor + detection model, δ = 0 + copy-prefix ratio, subclade gains by an
   exact hypergeometric scan on held-out trees) — `notes/q0_draft.md`. Justin: settle K3 before Step 1c(a).
-- ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — awaiting approval.
+- ⏳ **Step 1c(a) proposed 2026-11-06** (observed-capacity refit of `37`: closed-short tapes as P(X ≥ d)) — ⛔ SUPERSEDED 2026-11-17.
+- ⭐ **2026-11-17 (Justin): Step 1c redesigned on the refined K6 table** — decisions in `notes/q0_draft.md` "DISCUSSION + DECISIONS (2026-11-17)": junk censored at Pr(X ≥ d+1), read-through at Pr(X ≥ d), out-of-alphabet 7-nt = writes; junk entries added back after K6 only where they agree with it (fallback rule, K6 input unchanged); unedited stay dropped (zero-truncated). ⭐ Derived: F1 is exact for μ under write-tied loss (mark factor cancels). ⏸ Parked: junk molecules voting in K6 at clean depths; unedited as a copy category. Justin: approve Stages 1–2 first, Stage 3 after reading them. ⏳ **PROPOSAL (2026-11-17): Step 1c Stages 1–2** (`src/61` refined table + gates G1/G2 vs `closed_`/`k6_<arm>.json`; `src/62` composition, mark check, junk bookkeeping) — ✅ APPROVED + RUN 2026-11-17.
+- ✅ **Step 1c Stages 1–2 RUN 2026-11-17** (`src/61` → `refined_<arm>`, `src/62` → `refined_stage2.json`, figs `q0_1c_a_composition.png`,
+  `q0_1c_b_marks.png`). Gates G1/G2 exact ×5. Refinement moves every tape state < 1 pt (truncation record already complete in Step 1M).
+  ⚠⚠ **Mark check VIOLATED (decisive):** open-at-depth-j short share falls d10 → d45 by −21.1 (j = 3) / −30.2 (j = 4) pts, > 90% of tapes;
+  also d10 → d24 in vitro ⇒ F1 not exact; my lag explanation wrong (gap 24.7 → 26.3). ⛔ **STOPPED before Stage 3**; ⏳ Justin: how to model
+  loss (suggested first: s vs cell editing activity within a day). Junk: B 0.3–1.1%, D1/D2 closed; "construct-type" label confounded
+  with inherited malformed writes.
+- ✅ **Step 1c Stage 3 FIRST ESTIMATE RUN 2026-11-17** (`src/63` → `capacity_refit_summary.json`, fig `q0_1c_stage3_refit.png`; approved after the
+  expanded math). R1 gate PASS (4.2e-4). Own capacity (F1) on the refined table: **S₃ 0.243 → 0.391 [0.360, 0.433], S₂ 0.437 → 0.537 [0.435, 0.707];
+  truncation explains ~20% (PARTIAL); a ~2.5× slowdown survives.** Order check 0.409; flagged junk immaterial; F1 open-share fit 0.94–0.97 (F0 1.21 at d45).
+  ⚠ APPROXIMATE (mark check failed). ⚠⚠ Mice disagree under F1 (S₃ 0.35 / 0.51 / 0.46). ⏳ Next (Justin): the loss model (s vs cell activity), Legs 1–2.
+- ✅ **Step C1 clone-matched S RUN 2026-11-17** (`src/64` → `clone_matched_summary.json`, fig `q0_C1_clone_matched.png`). Gate exact. Mice pooled (ESS 646):
+  F1 S₃ (b) 0.412 → (d) 0.359, **Δ_comp −0.052 [−0.111, −0.002]** (F0 −0.036, immaterial) ⇒ lineage turnover does NOT make the slowdown; day-45 lineages slightly fast
+  at day 10 (few dominant clones; reach-vs-absent depth differs 0.04 edits/tape). Per mouse + Subclone UNINFORMATIVE (ESS < 500). ⚠ my wait loop exited early twice;
+  both re-render identity checks re-verified. ⏳ Remaining illusion candidates: silent dead ends, site 6, non-editing cells (Step D), time origin, depth.
+- ✅ Fig `q0_1c_stage3_refit.png` redrawn T2-style by `src/65_fig_stage3.py` (summary JSON only; no R0, no rung labels; separate S₂ / S₃ windows). `src/63` no longer draws it.
+- ✅ **Step 6C cap-5 RUN 2026-11-18** (`src/66` → `cap5_summary.json`, fig `q0_6C_cap5.png`). Gate exact. Own capacity: S₃ 0.391 → 0.382, **Δ₆ −0.009 [−0.015, −0.002]**
+  (S₂ −0.009) ⇒ site 6 NOT a driver; site-6 rate check not triggered. Hard wall Δ₆ +0.054 = 5-site closed-short tapes re-scored (truncation leaking in), not site 6.
+  Null band −0.002 [−0.004, 0]. ⚠ Mice bootstrap stratified per mouse here (CIs differ slightly from src/63). ⏳ Remaining illusion candidates: silent dead ends,
+  non-editing cells (Step D), time origin, depth.

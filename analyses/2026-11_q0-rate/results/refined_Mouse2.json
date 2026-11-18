@@ -1,0 +1,119 @@
+{
+ "group": "Mouse2",
+ "G1": {
+  "pass": true,
+  "mine": {
+   "parsed_entries": 689302,
+   "kept_nonrt_junkfree": 599456,
+   "state_counts": {
+    "U": 1259,
+    "O": 38080,
+    "F": 207137,
+    "C": 330604,
+    "P": 8738,
+    "X": 13638
+   },
+   "unclassified_kept": 0
+  },
+  "recorded": {
+   "parsed_entries": 689302,
+   "kept_nonrt_junkfree": 599456,
+   "state_counts": {
+    "U": 1259,
+    "O": 38080,
+    "F": 207137,
+    "C": 330604,
+    "P": 8738,
+    "X": 13638
+   },
+   "unclassified_kept": 0
+  }
+ },
+ "G2": {
+  "pass": true,
+  "mine": {
+   "doublets_removed": 26,
+   "entries_all": 440455,
+   "changed": 4426,
+   "missing_added": 2816,
+   "changed_pct": 1.004869964014485,
+   "missing_pct": 0.6393388654913669
+  },
+  "recorded": {
+   "doublets_removed": 26,
+   "entries_all": 440455,
+   "changed_pct": 1.004869964014485,
+   "missing_pct": 0.6393388654913669
+  }
+ },
+ "entries": 689527,
+ "cells_park": 6899,
+ "doublet_cells": 26,
+ "cells_nondoublet": 6873,
+ "cells_with_edited_refined": 6873,
+ "cell_retention_pct": 100.0,
+ "r_src": {
+  "k6": 437639,
+  "nounit": 116127,
+  "junk": 81005,
+  "none": 48283,
+  "doublet": 3510,
+  "k6_missing": 2708,
+  "junk_B": 255
+ },
+ "p_state": {
+  "C": 330604,
+  "F": 207137,
+  "J": 79520,
+  "O": 38087,
+  "X": 13654,
+  "R": 10300,
+  "P": 8741,
+  "U": 1259,
+  "NA": 225
+ },
+ "r_state": {
+  "C": 305748,
+  "F": 190548,
+  "J": 72523,
+  "O": 36447,
+  "X": 12724,
+  "R": 8456,
+  "P": 8325
+ },
+ "p_cen": {
+  "": 599681,
+  "J": 79520,
+  "R": 10300,
+  "H": 26
+ },
+ "r_cen": {
+  "": 553766,
+  "J": 72523,
+  "R": 8456,
+  "H": 26
+ },
+ "junk_fallback": {
+  "candidates": 81260,
+  "placement": {
+   "C1": 47890,
+   "A": 23228,
+   "C2": 9408,
+   "D": 479,
+   "B": 255
+  },
+  "added_back": 81005,
+  "by_censor": {
+   "J": 72721,
+   "R": 8513,
+   "H": 26
+  },
+  "site1_junk_added": 17214,
+  "hole_added": 26
+ },
+ "rare7_reported": 1284,
+ "D1_entries": 26,
+ "D2_entries": 401,
+ "D2_junkwinner_entries_with_clean": 1087,
+ "runtime_s": 64
+}

@@ -297,3 +297,55 @@ Write-up of the whole copies story (Acts I–IV + K6-F): `writeup/copies.tex` (p
 - Fragmented Copy Test units carry 95% of Initial's remaining copy flips; fragmentation halves K6's removal in every arm. Initial's clone-wide units
   remove 0.70 (mice 0.92–0.98; 0.91 for hosts ≥ 20 cells) ⇒ marginal on cause.
 - What is left is mostly wrong-copy cells (67–82%, every arm) ⇒ a copy-level assignment rule would help more than lowering w_min.
+
+## Step 1c, Stages 1–2 — the refined edit table and a look before fitting (2026-11-17)
+`src/61_refined_table.py` → `results/refined_<arm>.*` (per-entry tables gitignored); `src/62_refined_figs.py` → `results/refined_stage2.json`,
+`figures/q0_1c_a_composition.png`, `figures/q0_1c_b_marks.png`. Full record: `notes/q0_draft.md` "RESULT (2026-11-17)".
+- **Table:** Park's report and the refined report side by side for every cell × tape.
+  - The refined report applies the molecule rule, prefix rule, doublet removal and K6 (½, 0.05, 2), plus a junk fallback
+    placed in K6's tree.
+  - Gates exact in all five arms: Step 1M's counts and K6's recorded changed / missing counts.
+- **Refinement barely touches truncation:** every tape state moves < 1 pt of edited entries. The truncation record was already in Step 1M.
+- ⚠⚠ **The mark check fails (decisive).**
+  - Among open tapes at depth 3–4, the share that lost a unit falls from day 10 to day 45 by 21–30 pts on > 90% of tapes, and
+    by 18–20 pts already at day 24 (in vitro).
+  - So the F1 likelihood (each tape read at its own capacity) is not exact.
+  - My lag explanation was wrong (the gap grew, 24.7 → 26.3 pts).
+  - Stopped before the refit; loss needs modelling first.
+- Junk: dropped-by-K6 share 0.3–1.1% (no flag); deferred counts D1/D2 < 0.25% (closed). ⚠ The "construct-type" tape label
+  cannot separate a construct defect from an inherited malformed insert.
+
+## Step 1c, Stage 3 — first estimate with each tape at its own capacity (2026-11-17)
+`src/63_capacity_refit.py` → `results/capacity_refit_summary.json`; figure `figures/q0_1c_stage3_refit.png` redrawn by `src/65_fig_stage3.py` in the style of Fig T2 (separate day-24 and day-45 windows from day 10; Justin 2026-11-17). Record: `notes/q0_draft.md`
+"RESULT (2026-11-17): Step 1c Stage 3".
+- **Gate:** `37` re-run reproduces its recorded numbers (max deviation 4 × 10⁻⁴).
+- **The slowdown.** S₃ = (days 10–45 write speed) ÷ (days 0–10 speed), median over tapes; 1 means no slowdown.
+  - With closed-short tapes read as full at their own length, S₃ rises from 0.24 to **0.39 [0.36, 0.43]**, and S₂ from 0.44 to
+    **0.54 [0.44, 0.71]**.
+  - Truncation explains about 20% of the slowdown. A ~2.5× fall in write speed survives.
+  - ⚠ Approximate: the mark check failed, so the model error is not in the intervals.
+- **Checks.**
+  - Refinement and the new junk rules move S₃ by ≤ 0.013.
+  - The result does not depend on rung order.
+  - The own-capacity model fits the open-tape share (0.94–0.97 observed/predicted); the hard wall does not at day 45 (1.21).
+- ⚠ **New: the mice now disagree.** S₃ is 0.35 in Mouse1 vs 0.46–0.51 in Mouse2/3. Uninterpreted.
+
+## Step C1 — clone-matched S: does lineage turnover create the slowdown? (2026-11-17)
+`src/64_clone_matched.py` → `results/clone_matched_summary.json`, `figures/q0_C1_clone_matched.png`.
+- 99% of labelled day-45 cells belong to ClonalBCs seen at day 10. Re-measuring the day-10 speed on exactly the lineages harvested
+  at day 45 (each day-10 cell weighted to its clone's day-45 share) gives S₃ **0.36 [0.34, 0.39]**, against 0.41 for all labelled
+  cells (own capacity).
+  - Δ_comp −0.05 [−0.11, −0.00]; under the hard wall −0.04 [−0.05, +0.01].
+  - ⇒ **No**: the surviving lineages were not slow editors at day 10. If anything they were slightly fast, driven by a few
+    dominant clones.
+- Clones that reach a mouse and clones that don't differ by 0.04 edits/tape in day-10 depth.
+- Per-mouse and Subclone versions are uninformative by the pre-set ESS rule.
+
+## Step 6C — capacity capped at 5: is site 6 behind the slowdown? (2026-11-18)
+`src/66_cap5.py` → `results/cap5_summary.json`, `figures/q0_6C_cap5.png`.
+- Ignoring site 6 entirely (every tape read with at most 5 usable sites) leaves the own-capacity estimate where it was.
+  - S₃ 0.39 → 0.38, Δ₆ −0.009 [−0.015, −0.002]; S₂ 0.54 → 0.53.
+  - Not a driver (rule: |Δ₆| < 0.05). The site-6 rate check is not triggered.
+- Under the hard wall the same cap raises S₃ 0.24 → 0.30 (+0.054). That is the 5-site closed-short tapes being re-scored as full, i.e.
+  part of the truncation correction leaking in, not a site-6 effect.
+- Null band from 100 simulations under the model: Δ₆ −0.002 [−0.004, 0.000].

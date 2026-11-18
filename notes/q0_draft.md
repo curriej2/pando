@@ -2941,3 +2941,652 @@ panels, `37` style) + histograms of R₃/R₁ for both fits against the null.
 
 **Cost.** Entries from `06_closed_tapes.py`'s builder (≤ 3.5 min/arm, `-p cpu`), fits + bootstrap minutes. `src/23_capacity_refit.py`;
 per-tape table gitignored (TargetBC), summary JSON + figure committed.
+
+---
+
+### DISCUSSION + DECISIONS (Justin, 2026-11-17): Step 1c redesigned on the refined (K6) table — no compute
+
+Return to the rate question now that copies are settled (K6 adopted 2026-11-14). The 2026-11-06 Step 1c(a) text above is
+**superseded** by the proposal that follows this block (to be written). Recorded here: what was established in discussion.
+
+**(1) What the refined table adds for truncation (checked against code, nothing run).**
+- No refined edit table exists on disk: `src/43` writes aggregates only ("No edit table is written"). Building it is step one.
+  The molecule key includes `monomer_num`, so m travels with every kept molecule.
+- Most of the truncation record is already in Step 1M (winner-take-all moves the short share < 0.6 pts, Step 1D; copies are
+  0.18–0.58% of entries). The refinement matters most at **day 10** via the prefix rule: a lagging transcript of a tape just
+  closed reads as OPEN one site shallower (prefix molecules in 19.5% of day-10 entries vs ≤ 1.2% at day 45), and μ(10) is the
+  denominator of every S.
+- Within an entry, molecules almost never differ only in m ("same inserts, other m": 0.0–0.2% of minors in the mice /
+  Subclone; 3.9% in Initial, mostly ω < 0.95) ⇒ length is a property of the template, not RT/PCR slippage (an inference from
+  an existing table, not a designed test).
+
+**(2) ⭐ Derivation: F1 is exact for μ when truncation is caused by writes.** X(t) ~ Pois(μ(t)) write attempts. Write i carries a
+mark Lᵢ ≥ 0 (unwritten units deleted); capacity c_i = c_{i−1} − 1 − Lᵢ, c₀ = array length at integration; writing stops at c = 0.
+Observed d writes and m = d + c_d.
+- open (c_d > 0): Pr(X = d) · Pr(L₁..L_d leave c_d);  closed (c_d = 0): Pr(X ≥ d) · Pr(marks reach 0 exactly at write d);
+  both ÷ Pr(X ≥ 1).
+- The mark factor is free of μ ⇒ cancels in the MLE ⇒ exactly F1. ⇒ caveat (i) of the 2026-11-06 text ("m depends on μ") is
+  defeated, under three conditions: (a) loss is tied to writes, not to time (supported: short 40% of edited vs 7.5% of
+  unedited; at day 10 the short share rises with d, 23% at d = 1 → 70% at d = 5, recorded `closed_Initial.json`); (b) the mark
+  distribution does not change with time; (c) a loss removes only unwritten units.
+- **Testable consequence of (b):** among OPEN entries at fixed d, the distribution of m depends on the marks only, so it must
+  match across days 10 / 24 / 45 per tape. A pooled glance at the recorded tables (NOT a result): P(m = 5 | d = 2, open) 0.22
+  Initial vs 0.26 Mouse1/2 (agree); P(m = 5 | d = 4, open) 0.49 vs 0.24 (disagree) — the day-10 lag artefact above would
+  produce exactly this ⇒ run the check on the refined table, per tape.
+- **Back-of-envelope expectation (pre-registered, not a result):** a constant day-10 speed gives μ(45) ≈ 2.85 × 4.5 = 12.8, so
+  Pr(X ≤ 5) = 1.2% (4.8% for the 5th-percentile day-10 tape, μ = 2.35). Step 1M recorded 8.0–24.5% of edited day-45 entries
+  as open. F1 still scores open entries as Pr(X = d) ⇒ **expect S₃ to rise but not reach 1.** A residual is either a real
+  per-tape slowdown or a non-editing subset of cells; the per-tape model cannot tell them apart (⇒ a later Step D).
+
+**(3) DECISIONS (Justin).**
+- **Junk** (a site of length ≠ 0, 7): censored at the **exact** term **Pr(X ≥ d+1)**, d = clean inserts before the first junk
+  token (the token is itself a write; ±1-nt strings are 67% of terminal / 90% of interior junk on Mouse3, Step 1N). Right
+  whether or not the bad write closed the tape. ⚠ `37` used Pr(X ≥ d) ⇒ μ̂ slightly low, more at day 45 (junk rises with time).
+  Censored entries are excluded from any capacity summary.
+- **Read-through:** Pr(X ≥ d) (not a write).
+- **Out-of-alphabet 7-nt inserts:** ordinary writes (the clock needs the count, not the identity). `37` censored them.
+- **Tapes with concentrated junk** (Step 1N: a handful at 30–100%): flagged; S reported at Pr(X ≥ d) and Pr(X ≥ d+1) for them.
+- **Junk entries are added back after K6, only where they agree with it.** Locate the clean prefix h₁..h_d in its clone × tape's
+  K6 tree: (A) on kept nodes at every site ⇒ add back; (B) leaves the kept tree at a site ≤ d ⇒ missing, as a clean molecule
+  there would be; (C) reaches a node K6 never ruled on ⇒ add back (K6's own convention: untested = kept); (D) junk token at a
+  node where K6 split siblings ⇒ add back (either sibling says "a write happened at d+1"). Reasons: symmetry (whether an entry
+  stays must not depend on whether its read was malformed), one table for tree and clock, contamination. Expected effect on S
+  small (copies write at the same rate, an assumption) ⇒ report the A/B/C/D counts.
+- **Fallback rule:** junk molecules never vote in K6 and fill only entries with no surviving clean molecule. Count (do not yet
+  act on) entries where a junk molecule is deeper than the reported clean one with a compatible prefix (the day-10 lag case).
+- **K6 input unchanged** (as validated). Clean molecules inside junk-winner entries stay out; count those on kept branches.
+- **Junk molecules pass the same molecule rule** (n_UMI ≥ 2, ω ≥ 0.95). ✅ Checked 2026-11-17: junk structures carry ω in the
+  K2 tables (Mouse3_LV: 20,975 junk structures, all with ω; count includes read-through and PCR derivatives).
+- **Unedited tapes stay dropped** (they are removed before the prefix rule, `src/28`: `d >= 1`; an unedited molecule would
+  always lose the prefix rule anyway). The fit stays zero-truncated, so they never enter. The "observed unedited" rung is
+  deferred. Unedited share of kept winner entries (Step 1M): Initial 6.79%, Subclone 0.81%, mice 0.21–0.52%.
+
+**(4) ⏸ PARKED for later (Justin, 2026-11-17).**
+- **Junk molecules voting in K6 at their clean depths.** A molecule with junk at site 4 could still vote on the site-1..3
+  splits (its clean prefix is readable there). Adds evidence to shallow conflict tests; changes K6's validated input, so it
+  needs its own rerun + gates.
+- **Unedited as its own category in copy detection** (a dead copy that never edits vs RNA lag from before the first edit).
+  Harmless for the tree (always loses); matters only if unedited entries enter the clock. In the mice the 0.2–0.5% unedited
+  entries are ~1,000× the no-slowdown expectation (Pr(X = 0) ≈ 3 × 10⁻⁶ at μ = 12.8) and match the slowed μ̂ — dead copies or
+  a non-editing lineage would also produce them ⇒ clone-wide vs scattered is a Step D question.
+
+---
+
+### PROPOSAL (2026-11-17): Step 1c, Stages 1–2 — build the refined edit table; look before fitting (Stage 3, the refit ladder, is proposed separately after this is read)
+
+**Question.** (Stage 1) Can we build one edit table with each entry's array length that carries every rule adopted so far (molecule
+rule, prefix rule, doublets, K6, junk fallback), and does it reproduce the recorded tables exactly when the rules are switched off?
+(Stage 2) Before any fit, (a) what does refinement do to the tape-state composition, (b) does the data support condition (b) of the
+F1 derivation (the mark distribution does not change with time), and (c) what is the junk bookkeeping? **What changes:** (b) decides
+whether Stage 3's F1 rung is justified as derived. If it fails, F1 needs a time-dependent mark model and Stage 3 is re-proposed. (a)
+and (c) say where in the data a Stage 3 change will come from.
+
+**Stage 1 — the table (`src/61_refined_table.py <arm>`).**
+- **Universe.** Park's called cells in our EditTable × the 166 tapes, raw TAPE rows, as `src/06`/`src/19`.
+- **Two reports per entry (c, z), side by side.**
+  - **Park report:** Step5's winner row (max n_UMI), as Step 1M.
+  - **Refined report:**
+    1. Molecule rule (n_UMI ≥ 2, ω ≥ 0.95), prefix rule (keep the deeper), 1-nt variant collapse, doublet cells removed
+       (f′ ≥ 0.3) — all exactly `src/28`/`src/43`.
+    2. K6 at (ties ½, τ 0.05, w_min 2) inside its units (labelled clone × tape with ≥ 2 cells). Outside the units the UMI rule
+       over kept molecules applies, with no K6 decision.
+    3. **Junk fallback** for entries with no surviving clean molecule: the strongest junk/read-through molecule passing the
+       same molecule rule (ties: deeper d, then key), placed in its clone × tape K6 tree by its clean prefix h₁..h_d:
+       - (A) on kept nodes at every site ⇒ add back;
+       - (B) leaves the kept tree at a site ≤ d ⇒ missing;
+       - (C1) entry outside K6's units, (C2) prefix reaches a node with no clean molecule ⇒ add back;
+       - (D) junk token at a node where K6 split siblings ⇒ add back.
+- **Per-entry fields** (both reports):
+  - d = number of leading 7-nt sites (any 7-nt string is a write, alphabet or not);
+  - m = `monomer_num`;
+  - censor type: none / junk (first non-7-nt site non-empty ⇒ counts as write d+1) / read-through (`MONOMER_END`) / junk-after-hole
+    (first non-7-nt site empty ⇒ ordinary entry; later junk ignored, counted).
+- **States** (Step 1M's, extended):
+  - O: m = 6, 1 ≤ d < 6; P: 1 ≤ d < m < 6 (open);
+  - C: m = d < 6 (closed short); F: m = d = 6; X: m ≥ 7;
+  - J: junk-censored ⇒ Stage 3 term Pr(X ≥ d+1); R: read-through-censored ⇒ Pr(X ≥ d);
+  - U (d = 0) kept in the table and unused by the fit.
+  - X ≥ 0 is write attempts per tape, as `37`.
+- **GATES (exact, else stop before Stage 2).**
+  - G1: Park reports reproduce `closed_<arm>.json` (`parsed_entries`, `kept_nonrt_junkfree`, every `state_counts` entry).
+  - G2: the refined pipeline up to K6 reproduces `k6_<arm>.json` at (half, 0.05, 2): `doublets_removed`, `entries_all`, and the
+    changed / missing-added counts (`src/49`'s 0.01-pt rule).
+- **Abandon also if** refined cells < 95% of (Park cells − doublets) in any arm.
+- **Outputs.** `results/refined_<arm>.tsv.gz` (GITIGNORED: barcodes) + `results/refined_<arm>.json` (aggregates). `-p cpu`, park-cass
+  env, 48 G (src/43's footprint), minutes to < 1 h per arm.
+
+**Stage 2 — figures and tables only, no fits (`src/62_refined_figs.py`).**
+- **(a) Composition.** % of edited entries (d ≥ 1, plus J/R) in O+P / C / F / X / J / R, Park vs refined, per arm. Writable sites left
+  r̄ = mean(m − d) over O+P (0 for C, F; J/R excluded), sites/tape.
+- **(b) Mark check.**
+  - For tape z, arm-day a ∈ {10, 24, 45 (mice pooled)}, depth j ∈ {1, 2, 3, 4}:
+    s_{z,a,j} = % of OPEN entries at depth j (j < m ≤ 6) that are short (m < 6).
+  - Under condition (b), Pr(m | d = j, open) depends on the marks only, so s_{z,a,j} is the same at every day.
+  - Δ_{z,j} = s_{z,45,j} − s_{z,10,j} (pts); also day 24 − day 10.
+  - Eligible (z, j): ≥ 30 open entries from ≥ 5 clones in both arms. CIs by resampling clones (1,000).
+  - Computed on refined AND Park reports. ⭐ Prediction, stated now: the pooled day-10 vs day-45 gap seen on Park's winner rows at
+    j = 4 (P(m = 5 | open) 0.49 vs 0.24) shrinks on the refined table, because the prefix rule removes the lag transcripts that read
+    a closed tape as open one site shallower. If it does not shrink, my lag explanation is wrong.
+- **(c) Junk bookkeeping**, per arm:
+  - junk entries (% of entries); A / B / C1 / C2 / D (% of junk entries);
+  - junk-after-hole; site-1 junk (d = 0: uninformative in a zero-truncated fit); R entries;
+  - reported molecules with an out-of-alphabet 7-nt insert (`src/28`'s 99.95% alphabet; now ordinary writes);
+  - the two deferred counts (% of entries): D1 = a junk molecule deeper than the reported clean one with a compatible prefix;
+    D2 = clean molecules inside junk-winner entries that sit on kept branches;
+  - **flagged tapes**: junk ≥ 20% of the tape's edited Park entries in any arm, called *construct-type* if ≥ 50% of its junk is one
+    (site, string) pair. These get the Pr(X ≥ d) sensitivity in Stage 3.
+
+**What could make it wrong.**
+- *Defeated:*
+  - refinement effects confounded with cell or tape mix (both reports on identical entries);
+  - the lag artefact in (b) (prefix rule, with Park reports as the control);
+  - tape-specific mark rates (per-tape Δ).
+- *NOT defeated:*
+  - (i) **lineage composition.** Marks are inherited and day-45 open entries come from few large clones, so the effective n is
+    clones, not cells (⇒ clone bootstrap, ≥ 5 clones);
+  - (ii) **mark rate correlated with a cell's editing speed.** Day-45 open entries are selected on slow cells, so Δ ≠ 0 could
+    mean speed-coupling rather than time-dependence. Either breaks F1's factorisation, so either is a real finding for Stage 3,
+    but (b) cannot say which;
+  - (iii) **capture length bias** (closed arrays are shorter amplicons) touches (a) only. Step 1M's guard put it at ≤ 6 pts across
+    capture quintiles;
+  - (iv) case C's "untested = kept" mirrors K6, but is not validated for junk.
+- *Abandon:* G1 or G2 not exact; cell retention < 95%; fewer than 50 eligible tapes at every j (then (b) is reported as
+  UNINFORMATIVE, not as a pass).
+
+**Output (mock; placeholder numbers).**
+```
+Table A — composition, % of edited entries (Park → refined); r̄ in sites/tape
+arm (day)        cells (doublets removed)   O+P            C              F              X        J        R        r̄
+Initial (10)     n (x.x%)                   xx.x → xx.x    xx.x → xx.x    xx.x → xx.x    x.x→x.x  x.x→x.x  x.x→x.x  x.xx → x.xx
+Subclone (24)    …
+Mouse1/2/3 (45)  … (3 rows)
+```
+Reading rule (A): descriptive. A state moving ≥ 5 pts is where Stage 3's R3 rung will move; < 1 pt is immaterial.
+```
+Table B — mark check; s = % of open entries at depth j that are short; Δ in pts (no-effect value 0)
+j   eligible tapes   median s, day 10   median Δ 24−10 [95% CI]   median Δ 45−10 [95% CI]   tapes Δ45 < 0   median Δ 45−10, Park reports
+1   n                xx.x               +x.x [ , ]                 +x.x [ , ]                 xx%             +x.x
+2–4 …
+```
+Reading rule (B), on refined reports:
+- |median Δ45−10| < 5 pts at every j ⇒ **consistent** (F1 justified as derived);
+- ≥ 15 pts at any j with ≥ 80% of eligible tapes on the same side ⇒ **violated (decisive)** ⇒ STOP, discuss before Stage 3;
+- otherwise **marginal** ⇒ Stage 3 proceeds with the flag.
+
+Figure (b): per-tape s at day 45 vs day 10, one panel per j, identity line, refined (top row) vs Park (bottom row).
+```
+Table C — junk bookkeeping, per arm
+arm   junk % entries   A / B / C1 / C2 / D (% of junk)   added back % entries   after-hole   site-1   R %   rare-7nt %   flagged tapes (construct)   D1 %   D2 %
+```
+Reading rule (C):
+- B > 10% of junk entries ⇒ junk comes disproportionately from dropped copies ⇒ flag;
+- D1 or D2 ≥ 1% of a day's entries ⇒ raise before Stage 3 (the fallback / unchanged-input choices may matter);
+- < 0.5% ⇒ closed.
+
+**Cost.** Five array tasks (`-p cpu`, 48 G), then figures in seconds. Nothing in Stage 2 is fitted. Stage 3 is proposed after Justin
+has read Stage 2.
+
+### RESULT (2026-11-17): Step 1c Stages 1–2 — table built, gates exact ×5; ⚠⚠ the mark check is VIOLATED (decisive) ⇒ STOPPED before Stage 3 by the pre-set rule
+
+`src/61_refined_table.py` (5 jobs, `-p cpu`, 42 s – 6 min 45 s, peak 2.5–16.6 GB) → `results/refined_<arm>.{tsv.gz,json}`,
+`results/refined_tapes_<arm>.tsv.gz` (gitignored); `src/62_refined_figs.py` → `results/refined_stage2.json`,
+`figures/q0_1c_a_composition.png`, `figures/q0_1c_b_marks.png`, `results/refined_flagged_tapes.tsv.gz` (gitignored). Run as proposed.
+- **Stage 1 gates: PASS exactly in all five arms.**
+  - G1: the Park reports reproduce every Step 1M count.
+  - G2: doublets, entries and the changed / missing counts reproduce `k6_<arm>.json` to the integer.
+  - Cell retention is 99.99–100% of non-doublet cells. Doublets removed: 14.2 / 8.5 / 2.4 / 0.4 / 0.2% of Park's cells
+    (Initial / Subclone / Mouse1–3), as recorded in K3-D.
+  - The Mouse3 smoke-test outputs reproduced exactly on the full run.
+- **(a) Composition — refinement is IMMATERIAL for the truncation record.**
+  - Every state moves by < 1 pt of edited entries in every arm (largest: Initial closed-short 14.2 → 15.0, Subclone open
+    37.9 → 37.2).
+  - Sites left per tape: Initial 2.48 → 2.39, the others ≤ 0.03.
+  - ⇒ The truncation record was already complete in Step 1M; Stage 3's R3 rung is expected to move S very little.
+  - ⚠ This tempers the premise that the refined tables add truncation information: they make the record consistent, not larger.
+- **(b) Mark check — VIOLATED (decisive) by the pre-set rule, at j = 3 and 4.**
+  - s = % of open entries at depth j that are short (m < 6). Δ = s(day 45, mice pooled) − s(day 10); no-effect value 0.
+  - Refined median Δ, j = 1 → 4: −5.6 [−7.6, −3.7], −6.4 [−8.6, −4.9], **−21.1 [−22.2, −19.0]**, **−30.2 [−32.5, −28.7]** pts;
+    91 / 93% of the 162 / 161 eligible tapes are on the median's side at j = 3 / 4.
+  - Day 24 − day 10 (in vitro only) is also violated: −7.0, −11.3, −17.6, −20.2 pts (j = 3, 4: 84 / 86% on side) ⇒ **not
+    host-specific.**
+  - Pooled s at j = 4: 50.4% (d10) → 33.2% (d24) → 24.1% (d45), monotone in time.
+  - At day 10, s rises with depth (22.6 → 28.6 → 35.1 → 50.4%), as a per-write loss predicts. At day 45 it is flat
+    (21.2 → 28.6 → 18.4 → 24.1%).
+  - Park's reports give the same numbers to ≤ 2 pts ⇒ a property of the data, not of the pipeline.
+  - ⚠⚠ **My prediction FAILED.** I predicted the pooled j = 4 gap would shrink on the refined table (lag transcripts removed).
+    It went 24.7 → 26.3 pts. ⇒ **the RNA-lag explanation offered in the 2026-11-17 discussion is WRONG.**
+  - ⇒ **Condition (b) of the F1 derivation fails.** Among tapes that stopped at depth j, the later the harvest, the fewer have
+    lost a unit. Under write-tied marks that do not depend on time or on the cell, this share would be the same at every day.
+    F1 is therefore not exact. Its direction of error is not known, and I do not claim F0/F1 bracket the truth.
+  - **Candidate readings, NOT tested:**
+    1. the per-write loss probability fell with time;
+    2. loss is coupled to editing activity (e.g. editor nicking events that do not complete a write), so open tapes at later
+       days, which are enriched for slow cells, carry fewer losses;
+    3. the write rate depends on the array state (short arrays leave "open at depth j" faster).
+    - (1) and (2) both break the factorisation; (b) cannot separate them.
+    - Not (i) a time hazard on open tapes: that predicts s RISING with time.
+- **(c) Junk bookkeeping.**
+  - Junk-fallback entries: 6.1 / 8.7 / 10.5 / 11.8 / 11.0% of entries.
+  - Case B (dropped by K6): 0.3–1.1% of junk entries ⇒ **no flag** (rule: > 10%).
+  - D1: 0.15 / 0.06 / 0.007% and D2: 0.11 / 0.22 / 0.08% of day 10 / 24 / 45 entries ⇒ **both closed** (< 0.5%).
+  - ⚠ Case C1 (outside K6 units) is 26% of junk entries in Initial, 2% in Subclone and **57–59% in the mice**: mostly labelled
+    cells whose clone × tape has < 2 clean entries (Mouse2 33.5 k of 47.9 k), or unlabelled cells (Mouse1 53.8 k of 71.2 k).
+    These are added back unchecked, by design.
+  - Site-1 junk (d = 0; uninformative under zero truncation) is 15–26% of added-back junk.
+- ⚠ **Flagged tapes: 53 flagged, 47 "construct-type" — but the rule does not separate a construct defect from an INHERITED
+  malformed write.**
+  - No tape reaches 20% junk in Initial (max 12.9%, median 6.6%). All flags come from clone-dominated arms (max 95% Mouse1,
+    75% Mouse2, 73% Subclone).
+  - One malformed insert inherited by a large clone produces exactly the one-(site, string) signature.
+  - A construct defect would show at day 10 too ⇒ most flags are probably inheritance (inference, not tested).
+  - Recorded; the d-vs-d+1 sensitivity in Stage 3 is unaffected as a check, but "construct" is not a valid label. (Correction to my
+    proposal's design.)
+- **⇒ STOPPED before Stage 3 (pre-set rule). Decision for Justin:** how to model loss before refitting.
+  - My suggestion: a descriptive split of time vs activity — within ONE day, s against the cell's editing activity measured on
+    OTHER tapes. Coupling predicts s rising with activity; pure time-dependence predicts flat.
+  - Then choose between a time-windowed and an activity-coupled loss term in a joint (μ, loss) model.
+
+### PROPOSAL (2026-11-17b): Step 1c Stage 3 as a FIRST ESTIMATE — the own-capacity refit (F1), knowing it is approximate
+
+*Justin's question after the mark-check stop: can we get an initial estimate of the slowdown, or whether it exists, by treating
+truncated tapes as having a smaller capacity, and see how far that moves the curve?*
+
+**Question.** If each closed-short tape (m = d < 6) counts as FULL at its own length, how much of S₂ = 0.45 / S₃ = 0.25 is left?
+- All of it gone ⇒ the "slowdown" is mostly capacity, and Park's front-loaded clock shape loses its per-tape support.
+- Unchanged ⇒ truncation is not the explanation.
+- In between ⇒ the explained share is the number to quote, labelled approximate.
+
+**Why F1 is still a fair first estimate after the stop.** Every per-entry statement F1 makes is literally true:
+- a closed-short tape physically has no unused units (read-level look, 2026-11-04), so "X ≥ d" is correct;
+- an open tape at d had exactly d writes land.
+
+What the failed mark check removes is the guarantee that *which* tapes ended up closed carries no extra information about μ.
+⇒ F1 has a model error of UNKNOWN sign that its bootstrap interval does not contain.
+
+**Math.** Symbols as `37`:
+- X_z(a) ~ Pois(μ_z(a)): write attempts on tape z by the harvest of arm a (edits/tape).
+- Zero truncation: every term ÷ Pr(X ≥ 1).
+- MLE of μ on `37`'s log grid [0.02, 20]. A fit at 20 is right-censored.
+- R₁ = μ(10)/10, R₂ = [μ(24) − μ(10)]/14, R₃ = [μ(45) − μ(10)]/35 (edits·tape⁻¹·day⁻¹).
+- S₂ = median_z R₂/R₁, S₃ = median_z R₃/R₁ (dimensionless). **Null 1 = one constant rate.**
+- 1,000 clone bootstraps within each arm. Mice pooled by stacking units, as `37` does; per mouse too.
+
+Per-entry terms (states from `src/61`):
+
+| state | F0 (hard wall, N = 6) | F1 (own capacity) |
+|---|---|---|
+| open O, P (d < m ≤ 6) | Pr(X = d) | Pr(X = d) |
+| full F (m = d = 6) | Pr(X ≥ 6) | Pr(X ≥ 6) |
+| **closed short C (m = d < 6)** | **Pr(X = d)** | **Pr(X ≥ d)** |
+| junk J | Pr(X ≥ d+1) | Pr(X ≥ d+1) |
+| read-through R | Pr(X ≥ d) | Pr(X ≥ d) |
+| long X (m ≥ 7) | hard wall: Pr(X = d) if d < 6, Pr(X ≥ 6) if d = 6 | same |
+
+U entries and d = 0 junk carry no information and are dropped (term = 1).
+
+**Ladder** (one change per rung):
+
+| rung | data | model | role |
+|---|---|---|---|
+| R0 | `37`'s cache | `37` | as recorded |
+| R1 | `37`'s cache, re-run through the new script | `37` | **gate:** reproduces R0 exactly |
+| R2 | Park's winner rows | F0, new censoring (any 7-nt = write; junk d+1; read-through d) | our reading of Park's report |
+| R3 | refined table | F0 | molecule rules + doublets + K6 + junk fallback |
+| R4 | refined table | **F1** | **the truncation effect** |
+| R2′ | Park's winner rows | F1 | order check |
+
+Sensitivity: the 53 flagged junk tapes at Pr(X ≥ d).
+
+**What could make it wrong.**
+- *Defeated:*
+  - tape-to-tape speed differences (per-tape ratios, as `37`);
+  - data-source drift (R1 gate);
+  - attributing a refinement effect to truncation (R3 vs R4 on identical entries; R2′ checks order).
+- *NOT defeated:*
+  - **(i) the failed mark check:** loss tied to time or to cell activity makes F1 approximate, error of unknown sign;
+  - **(ii) cell-to-cell rate variation** within a tape (as `37`). Under-dispersion argues against a wide mixture, not decisively;
+  - **(iii) arms are different populations;**
+  - **(iv) depth / recovery artefacts** (Legs 1–2), untouched.
+- *Fit check:* expected open entries under F1 = Σ_entries Pr(1 ≤ X < m_e | X ≥ 1, μ̂_z), against observed, per arm.
+- *Abandon if* R1 misses R0's S₂, S₃ or median μ̂ by more than 0.005.
+
+**Output (mock).**
+```
+rung  data / model                      median μ̂ d10 / d24 / d45 (edits/tape)   S₂ [95% CI]      S₃ [95% CI]      S₃ M1/M2/M3     tapes μ̂ at 20, d45   open d45 obs/pred
+R0    `37` recorded                       2.85 / 4.60 / 5.41                      0.45 [0.38,0.51]  0.25 [0.24,0.26]  0.24/0.24/0.28   0                     —
+R1    `37` re-run (gate)                  x.xx / x.xx / x.xx                      …
+R2    F0, Park rows, new censoring        …
+R3    F0, refined                         …
+R4    F1, refined                         …
+R2′   F1, Park rows (order check)         …
+```
+Plus truncation's explained share, (S_R4 − S_R3)/(1 − S_R3), for S₂ and S₃.
+
+**Figure.** Median μ̂ (edits/tape) against harvest day (10, 24, 45), one line per rung (R0, R3, R4 emphasised). Dashed line =
+the median day-10 tape continuing at constant speed (μ̂(10)·t/10, i.e. S = 1). Second panel: histograms of per-tape R₃/R₁ under R3
+vs R4, with the null at 1.
+
+**Reading rule** (1 = constant rate):
+- S under R4 with a CI reaching ≥ 0.9 ⇒ truncation accounts for essentially all of the slowdown;
+- S_R4 − S_R3 < 0.05 ⇒ truncation immaterial;
+- otherwise quote the explained share.
+- If > 50% of tapes sit at the grid top at day 45 under R4, S₃ is a LOWER bound, and the reading is "cannot exclude no slowdown".
+- Open obs/pred outside 0.9–1.1 ⇒ F1 misfits that arm: flag, do not reinterpret.
+- Every R4 number is labelled "approximate (mark check failed)".
+- Pre-registered expectation (2026-11-17): S₃ rises but does not reach 1, because 8–25% of edited day-45 entries are open and
+  a constant speed allows ≲ 1–5%.
+
+**Cost.** `src/63_capacity_refit.py`, from the refined tables + `37`'s cache. Minutes on `-p cpu`; per-tape table gitignored; JSON +
+figure committed.
+
+#### MATH, expanded (Justin's request, 2026-11-17) — for PROPOSAL 2026-11-17b. No compute; the toy numbers are invented counts
+**0. One data point.** An entry is one cell c × one tape z, in one arm, harvested on day t_a (Initial 10, Subclone 24, mice 45).
+From its reported molecule:
+- d = inserts written (filled sites from site 1);
+- m = sites physically on the molecule (`monomer_num`): 6 for an intact array, fewer once units are lost;
+- open = d < m; closed = d = m; closed-short = d = m < 6.
+
+**1. The per-tape Poisson clock.** One site is writable at a time, so a tape is a counter.
+- λ_z(t) = editing rate (expected write attempts per day).
+- μ_z(t) = ∫₀ᵗ λ_z(s) ds = expected attempts by day t (edits/tape) = the tape's clock reading.
+- X ~ Poisson(μ) = attempts that actually happened: Pr(X = k) = e^{−μ} μ^k / k!.
+- Hard-wall depth D = min(X, N), N = 6.
+- Assumptions: μ(0) = 0; one μ per tape per arm (shared by all cells); writes independent.
+- Checked: at μ = 5.4, Pr(X ≥ 6) = 0.454 and mean min(X, 6) = 4.74. At μ = 12.8, Pr(X ≥ 6) = 0.988.
+
+**2. Likelihood.** Per tape × arm, the product over entries of Pr(observation | μ), with μ̂ the maximiser on a log grid [0.02, 20].
+- *exact* terms Pr(X = d) have slope d/μ − 1, which pulls μ toward d;
+- *at-least* terms Pr(X ≥ d) have slope Pr(X = d−1)/Pr(X ≥ d) > 0, which only pushes μ up
+  (since d/dμ Pr(X ≥ d) = Pr(X = d−1));
+- zero truncation (unedited = missing in the table): every term ÷ Pr(X ≥ 1), adding slope −e^{−μ}/(1 − e^{−μ}) per entry.
+
+**3. S.**
+- R₁ = μ(10)/10, R₂ = [μ(24) − μ(10)]/14, R₃ = [μ(45) − μ(10)]/35 (edits·tape⁻¹·day⁻¹).
+- S₂ = median_z R₂/R₁, S₃ = median_z R₃/R₁ (1 = constant speed).
+- A per-tape factor r_z in λ_z = r_z λ₀(t) cancels in the ratio.
+- Recorded medians: R₁ = 0.285, R₃ = 0.073 ⇒ 0.26 (recorded S₃ = 0.25, a median of ratios, not a ratio of medians).
+- Constant speed predicts μ(45) = 12.8.
+- Clone bootstrap ×1,000.
+
+**4. What F1 changes.**
+- Closed-short goes from Pr(X = d) (F0: "the clock stopped at d with room to spare") to Pr(X ≥ d) ("full at its own length").
+- Toy (invented counts):
+  - day-45 tape, 10 open at d = 4, 45 closed-short at d = 5, 45 full: μ̂ 6.15 → 8.73;
+  - day-10 tape, 60 open at d = 2, 25 at d = 3, 15 closed at d = 4 (m = 4): μ̂ 2.29 → 2.41;
+  - toy S₃ 0.48 → 0.75.
+- Closed-short is ~15% of edited entries at day 10 vs 41–48% at day 45 ⇒ F1 lifts μ(45) more than μ(10) ⇒ S rises.
+- Open entries are what hold μ(45) down. A tape with none goes to the grid top (toy: 19.98) ⇒ censored ⇒ its ratio is a lower bound.
+
+**5. Why approximate.** Pr(entry) = Pr(count | capacity) × Pr(capacity came out this way). F1 keeps only the first factor. The mark
+check showed the second varies with time or cell ⇒ it carries μ-information that F1 ignores; the sign of the error is unknown.
+
+### RESULT (2026-11-17): Step 1c Stage 3, first estimate — own capacity lifts S₃ from 0.24 to 0.39; truncation explains ~20% of the slowdown, the rest survives (APPROXIMATE)
+
+`src/63_capacity_refit.py` (1 job, `-p cpu`, 4 min 54 s, 3.3 GB) → `results/capacity_refit_summary.json`,
+`results/capacity_refit_pertape.tsv.gz` (gitignored), `figures/q0_1c_stage3_refit.png`. Run as proposed.
+
+**Gate.** R1 (`37` re-run through its own functions, same seed and loop order) matches R0 to max |dev| 4.2 × 10⁻⁴ ⇒ PASS (rule
+≤ 0.005). ⚠ Not bit-identical. Most likely a numpy/scipy version difference: this ran in `park-cass`, `37` in `pando`. Not
+investigated; no number quoted here moves at that size.
+
+**Reading rule** (S = later-window write speed ÷ day 0–10 speed, median over 166 tapes; null 1 = constant speed):
+- R4's CI reaching 0.9 ⇒ truncation explains it all;
+- S_R4 − S_R3 < 0.05 ⇒ truncation immaterial;
+- otherwise quote the explained share (S_R4 − S_R3)/(1 − S_R3).
+
+| rung | median μ̂ d10 / d24 / d45 (edits/tape) | S₂ (d10–24) [95% CI] | S₃ (d10–45, mice) [95% CI] | S₃ M1 / M2 / M3 |
+|---|---|---|---|---|
+| R0 `37` recorded | 2.85 / 4.60 / 5.41 | 0.448 [0.380, 0.505] | 0.250 [0.238, 0.257] | 0.236 / 0.244 / 0.278 |
+| R2 Park rows, F0, new censoring | 2.87 / 4.72 / 5.49 | 0.455 [0.388, 0.513] | 0.256 [0.245, 0.264] | 0.246 / 0.254 / 0.280 |
+| R3 refined, F0 | 2.95 / 4.75 / 5.49 | 0.437 [0.367, 0.498] | 0.243 [0.234, 0.252] | 0.232 / 0.243 / 0.268 |
+| **R4 refined, F1** | **3.10 / 5.45 / 7.33** | **0.537 [0.435, 0.707]** | **0.391 [0.360, 0.433]** | **0.346 / 0.506 / 0.458** |
+| R2′ Park rows, F1 (order check) | 3.02 / 5.38 / 7.36 | 0.559 [0.453, 0.723] | 0.409 [0.371, 0.453] | 0.358 / 0.527 / 0.473 |
+| R4s flagged junk tapes at Pr(X ≥ d) | 3.09 / 5.43 / 7.29 | 0.533 [0.426, 0.749] | 0.388 [0.359, 0.430] | 0.343 / 0.505 / 0.458 |
+
+- **Verdict by the rule: PARTIAL.**
+  - S₃ rises by +0.148 (0.243 → 0.391) and S₂ by +0.100.
+  - Neither CI reaches 0.9.
+  - **Explained share: S₃ 19.5%, S₂ 17.7%** of the gap to 1.
+  - ⇒ Read at its own capacity, the median tape's later-window speed is ~39% of its day 0–10 speed (mice), not ~25%.
+    **A slowdown of roughly 2.5× survives truncation** in this approximate model. The pre-registered expectation ("rises,
+    does not reach 1") holds.
+- **Non-truncation rungs are small, in the predicted directions.**
+  - New censoring (R0 → R2): S₃ +0.006.
+  - Refinement (R2 → R3): S₃ −0.013, through the prefix rule's day-10 depth (median μ̂(10) 2.87 → 2.95).
+  - Order check: F1 on Park's rows gives S₃ 0.409, within 0.02 of R4 ⇒ the truncation effect does not depend on rung order.
+  - Flagged junk tapes are immaterial (R4s − R4 = −0.003).
+- **Fit check** (open entries, observed / predicted at the point μ̂; flag outside 0.9–1.1):
+  - F1: 0.97 / 0.96 / 0.94 (Initial / Subclone / mice) ⇒ fits;
+  - F0: 1.05 / 1.13 / **1.21** ⇒ F0 misfits the day-24 and day-45 open shares;
+  - ⚠ The check is weak: it uses the same μ̂, so near-1 is partly built in. F0's 1.21 shows it is not automatic.
+- No tape at the grid top under any rung ⇒ no S is a censored lower bound.
+- ⚠⚠ **NEW: under F1 the three mice disagree.**
+  - S₃ is 0.346 [0.329, 0.361] in Mouse1 against 0.506 [0.400, 0.590] in Mouse2 and 0.458 [0.420, 0.492] in Mouse3.
+  - Mouse1's interval excludes the other two. Under F0 the mice agreed to within 0.04.
+  - Their closed-short shares differ (32.8 / 48.2 / 41.0% of edited entries, refined), so the F1 correction is larger where
+    truncation is more common.
+  - **Not interpretable yet**: a host difference, and F1's unsigned error varying by mouse, both fit.
+- ⚠ **Every R4 number is APPROXIMATE.** The mark check failed (Stage 2), so F1's model error is not in these intervals. Its sign is
+  unknown.
+- **Untouched:** depth/recovery artefacts (Legs 1–2) and cell-to-cell rate variation.
+- **Bears on recorded numbers:**
+  - S₂ = 0.45 and S₃ = 0.25 remain the hard-wall numbers.
+  - The own-capacity first estimate is S₂ ≈ 0.54, S₃ ≈ 0.39. Quote it as approximate, with the explained share (~20%).
+  - This MOVES the numbers but does NOT overturn the claim that the editing rate falls.
+
+### PROPOSAL (2026-11-17c): Step C1 — clone-matched S: is part of the "slowdown" a change in WHICH lineages are sampled?
+
+**Feasibility count (probe, 2026-11-17).** Labelled, non-doublet cells; ClonalBC = clone.
+- Mice: 469 ClonalBCs are shared with Initial. They hold **99% of labelled day-45 cells** (13,727) but only **39% of labelled day-10
+  cells** (11,796 of 30,312). 208 shared clones have ≥ 5 cells in both arms, 69 have ≥ 20.
+- Subclone: 11 shared clones hold 93% of its cells, but only 410 day-10 cells.
+
+**Question.** Did the lineages harvested at day 45 already edit more slowly at day 10 than the day-10 average?
+- If yes, part of S₃ < 1 is lineage turnover (selection between day 10 and day 45), not a fall in any lineage's write speed.
+  The per-cell clock is then less front-loaded than S₃ says.
+- If no, composition is excluded and S₃ stands.
+
+**Math.** `37`'s per-tape Poisson clock with the Stage 3 terms (F1 primary, F0 alongside; zero-truncated; refined table). Only
+the CELLS feeding the day-10 fit change.
+- Sets:
+  - (a) all cells (= R4 / R3);
+  - (b) labelled cells only;
+  - (c) matched: day-10 cells from clones seen in the later arm;
+  - (d) **matched + reweighted**: each day-10 cell of clone C gets weight w_C = q_C / p_C, where q_C and p_C are C's shares of the
+    later arm's and of day 10's matched labelled cells. The day-10 fit then describes the population that is harvested at
+    day 45.
+- Weighted log-likelihood per tape: ℓ_z(μ) = Σ_cells w_C · log term(c, z; μ). Effective number of day-10 cells:
+  ESS = (Σw)² / Σw².
+- S₃ = median_z R₃/R₁ as before (null 1).
+- **Composition effect Δ_comp = S₃(d) − S₃(b)** (no-effect 0; > 0 ⇒ the day-45 lineages were slow already at day 10).
+- **Paired clone bootstrap ×1,000:** resample ClonalBCs once and take each drawn clone's cells in both arms. Δ_comp and its CI come
+  from the same draws.
+- Mice pooled (q from pooled mice) and per mouse; S₂ (Subclone) secondary.
+- **Descriptive panel first.**
+  - Per shared clone with ≥ 5 day-10 cells: day-10 tape-centred depth (mean over the clone's edited entries of d − that tape's
+    day-10 mean, edits/tape).
+  - Against log₁₀ of the clone's share of day-45 cells, with clones absent from mice drawn at the floor.
+
+**What could make it wrong.**
+- *Defeated:*
+  - lineage-level composition: fixed traits of a ClonalBC (integration sites, copy number, editor expression, fitness);
+  - circularity: clone identity comes from ClonalBC, not from tape edits.
+- *NOT defeated:*
+  - (i) selection WITHIN a ClonalBC after day 0 (sub-lineages; e.g. a clone's editor-silenced cells expanding);
+  - (ii) a few clones dominating day 45 ⇒ large weights, low ESS;
+  - (iii) labelling itself may track cell output, and about half of mouse cells are unlabelled ⇒ (b) is the reference, not (a);
+  - (iv) F1's unsigned error, depth artefacts and between-cell rate variation, unchanged.
+- *Uninformative (report, don't interpret)* if the day-10 ESS under (d) is < 500 cells, or the shared clones with ≥ 5 day-10 cells
+  cover < 50% of day-45 labelled cells.
+
+**Output (mock).**
+```
+set                              clones   day-10 cells (ESS)   day-45 cells   median μ̂ d10 / d45   S₃ F1 [95% CI]   S₃ F0 [95% CI]
+(a) all cells                      —       42,xxx               2x,xxx         3.10 / 7.33          0.39 [ , ]       0.24 [ , ]
+(b) labelled only                 x,xxx    30,312               14,xxx         x.xx / x.xx          …                …
+(c) matched                       469      11,796               13,727         …                    …                …
+(d) matched + reweighted          469      11,796 (ESS x,xxx)   13,727         …                    …                …
+Δ_comp = (d) − (b): F1 +0.xx [ , ], F0 +0.xx [ , ];  per mouse (d) − (b): M1 / M2 / M3;  S₂ (Subclone) rows likewise
+```
+Figure: (A) the descriptive scatter; (B) per-tape R₃/R₁ under (b) vs (d), with the identity line.
+
+**Reading rule.**
+- |Δ_comp| < 0.05 ⇒ composition is not a contributor.
+- Δ_comp ≥ 0.10 with the paired CI excluding 0 ⇒ material: report the share of the gap to 1 that it closes.
+- S₃(d)'s CI reaching ≥ 0.9 ⇒ composition explains the slowdown.
+- Δ_comp < 0 ⇒ the day-45 lineages were FAST at day 10, so the per-cell slowdown is larger than measured.
+
+**Cost.** `src/64_clone_matched.py` reads the refined tables and reuses `src/63`'s fit and bootstrap. Minutes on `-p cpu`.
+JSON + figure committed; per-clone tables gitignored.
+
+### RESULT (2026-11-17): Step C1 — clone-matched S. Lineage turnover does NOT create the slowdown; if anything the day-45 lineages were slightly FAST at day 10
+
+`src/64_clone_matched.py` (2 min 13 s, 1.9 GB) → `results/clone_matched_summary.json`, `results/clone_matched_clones.tsv.gz`
+(gitignored), `figures/q0_C1_clone_matched.png`. Run as proposed.
+- **Gate:** set (a) reproduces `src/63` R4 and R3 point estimates exactly (deviation 0).
+- ⚠ **Process note (my error, no number moves).** My job-wait loop exited on a misleading `sacct` line, so two "byte-identical"
+  re-render checks ran early: Stage 2's (`src/62`) and this one's. Both were re-verified after the jobs had genuinely ended:
+  identical.
+
+**Reading rule.**
+- Δ_comp = S₃(d) − S₃(b); no-effect value 0.
+- |Δ| < 0.05 ⇒ not a contributor; ≥ +0.10 with CI excluding 0 ⇒ material; < 0 ⇒ the day-45 lineages were fast at day 10.
+- Uninformative if the day-10 ESS of set (d) is < 500 or coverage < 50%.
+
+**Mice pooled (informative: ESS 646 day-10 cells, coverage 95%).**
+- Own capacity (F1):
+  - (a) all cells 0.391; (b) labelled 0.412 [0.367, 0.484]; (c) matched 0.418 [0.368, 0.485];
+  - (d) matched + reweighted **0.359 [0.337, 0.391]**;
+  - **Δ_comp −0.052 [−0.111, −0.002]**.
+- Hard wall (F0): (b) 0.249 → (d) 0.213; Δ_comp −0.036 [−0.048, +0.005] (immaterial).
+- ⇒ **Composition cannot be what makes S₃ < 1.** Re-measuring the day-10 speed on the lineages actually harvested at day 45
+  LOWERS S₃ slightly. The magnitude is borderline: −0.052 sits on the 0.05 line under F1 and inside it under F0. The direction
+  is negative under both models.
+- Per mouse: ESS 382 / 189 / 434 ⇒ **UNINFORMATIVE by the pre-set rule**. Point Δ (F1) −0.019 / −0.131 / −0.041, all the same sign;
+  not interpreted.
+- Subclone (S₂): 11 shared clones, ESS 186 ⇒ **UNINFORMATIVE**; Δ +0.17 not interpreted.
+
+**Descriptive panel (clones with ≥ 5 day-10 cells: 1,607, of which 412 reach a mouse).**
+- Mean day-10 tape-centred depth is +0.026 edits/tape for clones that reach a mouse and −0.018 for those that do not ⇒ there is
+  **no selection on day-10 editing speed at the lineage level**.
+- Among present clones, Spearman(depth, log day-45 share) = 0.01.
+- Weighted by day-45 share, the depth is +0.19 edits/tape (~6% of μ̂(10) ≈ 3). So Δ_comp is carried by a few dominant clones
+  that happened to be slightly deep, not by a trend. That also explains the wide paired CI.
+
+**Labelled vs all cells.** (a) 0.391 → (b) 0.412: restricting to ClonalBC-labelled cells raises S₃ by 0.02. Small; recorded.
+
+**NOT defeated.** Selection WITHIN a ClonalBC after day 0 (sub-lineages); F1's unsigned error; depth artefacts; between-cell rate
+variation.
+
+**Bears on recorded numbers.** None move. The first-estimate S₃ ≈ 0.39 stands. Test 4 of the "illusion" list (lineage turnover) is
+answered NO at the lineage level. The remaining candidates are: silent dead ends, site 6, a non-editing cell subpopulation, the
+time origin, depth recovery.
+
+### PROPOSAL (2026-11-18): Step 6C — capacity capped at 5: does what happens at site 6 drive the measured slowdown?
+
+**Question.** If site 6 carries no information, i.e. every tape is read as if it had at most 5 usable sites, how far do S₂ and S₃ move?
+- Site 6 is already known to be anomalous: on Mouse3 the per-tape fit sees 2.09× the expected tapes stopping at depth 5 and 0.82× at 6,
+  and q is elevated at site 6 in 5/5 arms.
+- If the 6th write is slow, fails, or is mis-read, tapes at depth 5 with a 6th site (d = 5, m = 6) are counted as OPEN and pull the
+  day-45 clock down.
+- Big move ⇒ part of the "slowdown" is a site-6 effect ⇒ next, a site-specific write-rate check (outline below).
+- No move ⇒ site 6 is excluded as an explanation.
+
+**Math.** `37`'s per-tape Poisson clock on the refined table, exactly as Stage 3, with the capacity cut to c = min(m, 5) (own capacity)
+or c = 5 (hard wall). Write-attempt count X ~ Pois(μ_z) by harvest; zero-truncated.
+- Per-entry terms, in `37`'s categories:
+  - open below the cap (d < c) ⇒ Pr(X = d);
+  - at the cap (d ≥ c, including every d = 5 or 6 entry with m ≥ 5) ⇒ Pr(X ≥ c);
+  - closed short below 5 (m = d ≤ 4): own capacity ⇒ Pr(X ≥ d), hard wall ⇒ Pr(X = d);
+  - junk ⇒ Pr(X ≥ min(d+1, 5)); read-through ⇒ Pr(X ≥ min(d, 5)); m ≥ 7 ⇒ as an m = 6 tape.
+- ⇒ The only information removed is whether a tape that reached 5 went on to 6.
+- S₂ = median_z R₂/R₁, S₃ = median_z R₃/R₁, with R₁ = μ(10)/10, R₂ = [μ(24) − μ(10)]/14, R₃ = [μ(45) − μ(10)]/35 (edits·tape⁻¹·day⁻¹).
+  Null 1 = constant speed.
+- **Δ₆ = S(cap 5) − S(cap 6)**, per model: no-effect 0; > 0 ⇒ site 6 makes the slowdown look larger.
+  CI from a **paired** clone bootstrap ×1,000: the same draws feed cap 6 and cap 5.
+- **Null calibration.** Capping throws information away, so under a correct model it should only add noise, not shift S.
+  - Simulate each arm's entries from the hard-wall cap-6 fit: Poisson at each tape's μ̂, the observed number of entries per tape,
+    and the same zero truncation.
+  - Refit at cap 6 and cap 5; repeat ×100.
+  - ⇒ The spread of Δ₆ when site 6 behaves like every other site.
+- **Gate:** the cap-6 fits reproduce Stage 3's point S and median μ̂ exactly.
+
+**What could make it wrong.**
+- *Defeated:*
+  - anything specific to site 6 (slow, failing, or mis-parsed 6th writes; the "6th-ins" processing);
+  - the extra estimator noise of capping (null calibration).
+- *NOT defeated:*
+  - (i) an impairment that starts at site 5 or earlier (a cap at 5 hides only site 6);
+  - (ii) at day 45, cap-5 entries are mostly "≥ 5", so a tape's μ̂ rests on few exact entries. Grid-top fits are counted, and S is a
+    lower bound if > 50% of tapes hit the top;
+  - (iii) the failed mark check (own capacity stays approximate);
+  - (iv) between-cell rate variation; depth artefacts.
+
+**Output (mock).**
+```
+fit (refined table)        capacity   median μ̂ d10 / d24 / d45   S₂ [95% CI]      S₃ [95% CI]      S₃ M1 / M2 / M3     tapes at grid top d45
+hard wall                  6           2.95 / 4.75 / 5.49        0.44 [ , ]       0.24 [ , ]       0.23/0.24/0.27      0
+hard wall                  5           x.xx / x.xx / x.xx        …                …                …                   n
+own capacity               6           3.10 / 5.45 / 7.33        0.54 [ , ]       0.39 [ , ]       0.35/0.51/0.46      0
+own capacity               5           …                         …                …                …                   n
+Δ₆ = cap 5 − cap 6 (paired CI): hard wall S₃ +0.xx [ , ], own capacity S₃ +0.xx [ , ]; S₂ likewise; null Δ₆ (S₃, 2.5–97.5%): [ , ]
+```
+Figure: T2 style (as `src/65`), own capacity at cap 6 vs cap 5. (a) speed schedules with S₂ / S₃ bands; (b) clock readings with the
+fitted medians. Hard-wall rows in the table only.
+
+**Reading rule** (null 1 = no slowdown; Δ₆ no-effect 0):
+- Δ₆ inside the null band, or |Δ₆| < 0.05 ⇒ site 6 is not a driver.
+- Δ₆ ≥ 0.10 with the paired CI excluding 0 and outside the null band ⇒ material ⇒ propose the site-6 rate check.
+- S₃ at cap 5 with a CI reaching 0.9 ⇒ the measured slowdown is largely a site-6 effect.
+- > 50% of tapes at the grid top ⇒ S₃ at cap 5 is a lower bound: report it, do not interpret.
+
+**Follow-up only if material (outline, NOT proposed).** A per-site write-rate check.
+- For each step k → k+1 (k = 1..5), among entries with room for a (k+1)-th write: the observed share that advanced, against the
+  Poisson prediction at the tape's μ̂.
+- That gives a site-specific rate ratio h_{k+1} (1 = the site writes like the others), per day.
+- Is h₆ < 1, and is it lower at day 45 than at day 10?
+
+**Cost.** `src/66_cap5.py` reuses `src/63`/`37`'s fit (≈ 5 min) + the null simulation (≈ 100 small refits). `-p cpu`. JSON + figure
+committed; per-tape table gitignored.
+
+### RESULT (2026-11-18): Step 6C — capacity capped at 5. Site 6 is NOT a driver of the slowdown (own capacity: Δ₆ = −0.009)
+
+`src/66_cap5.py` (1 min 4 s, 2.4 GB) → `results/cap5_summary.json`, `results/cap5_pertape.tsv.gz` (gitignored),
+`figures/q0_6C_cap5.png` (labels offset in a `--fig-only` redraw from the saved JSON; no number changed). Run as proposed.
+- **Gate:** cap-6 point estimates reproduce Stage 3 (R3, R4) exactly (deviation 0).
+- ⚠ Disclosed design detail: the pooled-mice bootstrap draws each mouse's units separately (stratified), whereas `src/63` drew
+  once over the stacked units. The cap-6 CIs therefore differ slightly from Stage 3's (e.g. own-capacity S₃ [0.360, 0.433] in
+  both; S₂ [0.433, 0.745] vs [0.435, 0.707]). Point estimates are identical.
+
+**Reading rule.**
+- Δ₆ = S(cap 5) − S(cap 6); no-effect 0; > 0 ⇒ site 6 makes the slowdown look larger.
+- |Δ₆| < 0.05 or inside the null band ⇒ not a driver; ≥ 0.10 with paired CI excluding 0 ⇒ material.
+
+**Null band** (hard-wall cap-6 fit simulated ×100, refit at both caps): Δ₆(S₃) −0.002 [−0.004, −0.000];
+Δ₆(S₂) 0.000 [−0.002, +0.003].
+
+**Own capacity (primary):**
+- S₃ 0.391 → 0.382 [0.350, 0.425], **Δ₆ −0.009 [−0.015, −0.002]**.
+- S₂ 0.537 → 0.528 [0.427, 0.727], Δ₆ −0.009 [−0.027, +0.007].
+- Per mouse, Δ₆(S₃) −0.009 / −0.015 / −0.017.
+- No tape at the grid top.
+- ⇒ **Not a driver by the rule** (|Δ₆| < 0.05). The shift is just outside the null band but tiny, and NEGATIVE: if anything, site 6
+  makes the slowdown look very slightly SMALLER.
+- **The site-6 write-rate follow-up is not triggered.**
+
+**Hard wall (for comparison):**
+- S₃ 0.243 → 0.297 [0.286, 0.332], Δ₆ +0.054 [+0.045, +0.091].
+- S₂ 0.437 → 0.484, Δ₆ +0.047 [+0.018, +0.120].
+- Per mouse, Δ₆(S₃) +0.055 / +0.145 / +0.063.
+- ⇒ On the 0.05 line, not material.
+- **Why the hard wall moves and own capacity does not.** Capping at 5 re-scores every 5-site closed-short tape (m = d = 5), the most
+  common truncated length, from "stopped at 5" to "full". That is part of the own-capacity correction leaking in through the cap,
+  not a site-6 effect. Once truncation is handled (own capacity), removing site 6 changes nothing. Mouse2, the mouse with the most
+  closed-short tapes (48%), moves most under the hard wall (+0.145).
+
+**Interpretation, NOT tested.** The earlier "site 6 is anomalous" signal (Mouse3 per-tape fit: 2.09× the expected tapes stopping at
+depth 5, 2026-09-15) was read under a 6-site hard wall. It is plausibly the 5-site closed arrays rather than a slow 6th write. Site
+6's elevated q (insert composition) is a separate matter and is untouched.
+
+**Bears on recorded numbers.** None move. The first-estimate S₃ ≈ 0.39 stands. The "illusion" list loses site 6. Remaining: silent
+dead ends, a non-editing cell subpopulation (Step D), the time origin, depth recovery.

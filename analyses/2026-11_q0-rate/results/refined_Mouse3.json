@@ -1,0 +1,119 @@
+{
+ "group": "Mouse3",
+ "G1": {
+  "pass": true,
+  "mine": {
+   "parsed_entries": 270596,
+   "kept_nonrt_junkfree": 240219,
+   "state_counts": {
+    "U": 1238,
+    "O": 23651,
+    "F": 94845,
+    "C": 110073,
+    "P": 4961,
+    "X": 5451
+   },
+   "unclassified_kept": 0
+  },
+  "recorded": {
+   "parsed_entries": 270596,
+   "kept_nonrt_junkfree": 240219,
+   "state_counts": {
+    "U": 1238,
+    "O": 23651,
+    "F": 94845,
+    "C": 110073,
+    "P": 4961,
+    "X": 5451
+   },
+   "unclassified_kept": 0
+  }
+ },
+ "G2": {
+  "pass": true,
+  "mine": {
+   "doublets_removed": 6,
+   "entries_all": 161511,
+   "changed": 1652,
+   "missing_added": 451,
+   "changed_pct": 1.0228405495600918,
+   "missing_pct": 0.2792379466414052
+  },
+  "recorded": {
+   "doublets_removed": 6,
+   "entries_all": 161511,
+   "changed_pct": 1.0228405495600918,
+   "missing_pct": 0.2792379466414052
+  }
+ },
+ "entries": 270861,
+ "cells_park": 2904,
+ "doublet_cells": 6,
+ "cells_nondoublet": 2898,
+ "cells_with_edited_refined": 2898,
+ "cell_retention_pct": 100.0,
+ "r_src": {
+  "k6": 161060,
+  "nounit": 73352,
+  "junk": 29428,
+  "none": 5641,
+  "doublet": 774,
+  "k6_missing": 412,
+  "junk_B": 194
+ },
+ "p_state": {
+  "C": 110073,
+  "F": 94845,
+  "J": 26341,
+  "O": 23653,
+  "X": 5455,
+  "P": 4961,
+  "R": 4030,
+  "U": 1238,
+  "NA": 265
+ },
+ "r_state": {
+  "C": 108106,
+  "F": 93036,
+  "J": 25617,
+  "O": 23085,
+  "X": 5376,
+  "P": 4815,
+  "R": 3805
+ },
+ "p_cen": {
+  "": 240484,
+  "J": 26341,
+  "R": 4030,
+  "H": 6
+ },
+ "r_cen": {
+  "": 234412,
+  "J": 25617,
+  "R": 3805,
+  "H": 6
+ },
+ "junk_fallback": {
+  "candidates": 29622,
+  "placement": {
+   "C1": 17058,
+   "C2": 6244,
+   "A": 6105,
+   "B": 194,
+   "D": 21
+  },
+  "added_back": 29428,
+  "by_censor": {
+   "J": 25778,
+   "R": 3838,
+   "H": 6
+  },
+  "site1_junk_added": 4271,
+  "hole_added": 6
+ },
+ "rare7_reported": 371,
+ "D1_entries": 23,
+ "D2_entries": 230,
+ "D2_junkwinner_entries_with_clean": 749,
+ "runtime_s": 39
+}
