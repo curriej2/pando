@@ -1,0 +1,94 @@
+{
+ "2": {
+  "rw": {
+   "draws_per_run": 10000,
+   "step": 1.6829141392239828,
+   "accept": 0.356123,
+   "worth_mean": 1104.4787303933513,
+   "worth_sd": 1430.3952959949843
+  },
+  "nuts": {
+   "draws_per_run": 996.24,
+   "steps_per_draw": 4.386666666666667,
+   "step_size": 0.8064794725758831,
+   "accept_stat": 0.9221928783817424,
+   "divergences": 0,
+   "worth_mean": 1139.6755429027353,
+   "worth_sd": 523.4832342039032
+  },
+  "ref": {
+   "draws_per_run": 100,
+   "worth_mean": 101.79999102146111,
+   "worth_sd": 90.47786060252183
+  }
+ },
+ "10": {
+  "rw": {
+   "draws_per_run": 10000,
+   "step": 0.7526220831200742,
+   "accept": 0.261823,
+   "worth_mean": 299.792825950446,
+   "worth_sd": 562.7198064606467
+  },
+  "nuts": {
+   "draws_per_run": 637.89,
+   "steps_per_draw": 6.44,
+   "step_size": 0.71110736383697,
+   "accept_stat": 0.8822236318892278,
+   "divergences": 0,
+   "worth_mean": 1426.46271461183,
+   "worth_sd": 237.5004348418686
+  },
+  "ref": {
+   "draws_per_run": 100,
+   "worth_mean": 102.42745975170173,
+   "worth_sd": 108.81672886233602
+  }
+ },
+ "100": {
+  "rw": {
+   "draws_per_run": 10000,
+   "step": 0.238,
+   "accept": 0.237122,
+   "worth_mean": 26.194670440223227,
+   "worth_sd": 60.12647577052233
+  },
+  "nuts": {
+   "draws_per_run": 282.57,
+   "steps_per_draw": 14.813333333333333,
+   "step_size": 0.38913715754700307,
+   "accept_stat": 0.8951870483821572,
+   "divergences": 0,
+   "worth_mean": 421.20537655200087,
+   "worth_sd": 98.71101028439107
+  },
+  "ref": {
+   "draws_per_run": 100,
+   "worth_mean": 154.4904427201383,
+   "worth_sd": 108.70891473519289
+  }
+ },
+ "500": {
+  "rw": {
+   "draws_per_run": 10000,
+   "step": 0.10643683572898997,
+   "accept": 0.235064,
+   "worth_mean": 8.734899712980493,
+   "worth_sd": 19.291143117389076
+  },
+  "nuts": {
+   "draws_per_run": 277.0,
+   "steps_per_draw": 15.0,
+   "step_size": 0.2953892603082765,
+   "accept_stat": 0.8707422612138931,
+   "divergences": 0,
+   "worth_mean": 845.5899413823083,
+   "worth_sd": 100.7924269420873
+  },
+  "ref": {
+   "draws_per_run": 100,
+   "worth_mean": 110.36167466582806,
+   "worth_sd": 102.30908075995961
+  }
+ }
+}

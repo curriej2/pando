@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+\title{Detecting heritable tape dropout:\\ a within-clone logistic model and an exact clade $\times$ tape test}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent Scripts: \texttt{src/62\_percombo\_soft.py} (clade scan), \texttt{src/67\_exact\_merge.py} (model fit, test,
+events). Full record and every correction: \texttt{README.md}, sections ``The fix: a nested one-parameter family'' and
+``Exact permutation moments and analytic p-values''.
+
+\section{The question}
+
+A DNA Typewriter tape is read from RNA, and the pegRNA that writes the tape's insert is integrated in the same cassette.
+If an integration is epigenetically silenced in a cell, that tape disappears from the readout in the cell \emph{and in all
+of its descendants}. Technical dropout (capture, amplification) does not have this property: it strikes cells
+independently. The test below asks, for a group of closely related cells and one tape, whether the tape is missing in
+more of those cells than their individual capture quality and the tape's own recovery rate predict.
+
+\section{Data and notation}
+
+\begin{itemize}
+  \item Cells $c$, tapes $z=1,\dots,k$ with $k=166$; each cell belongs to one clone $C$ (from the clonal barcode) of
+        $n_C$ cells. Park's cell filter is applied first ($\ge100$ recovered tapes for Initial/Subclone, $\ge20$ for the
+        mice).
+  \item $X_{cz}=1$ if tape $z$ is \emph{missing} in cell $c$ (no site read), $0$ if read. An unedited tape is coded
+        missing by Park's pipeline, so it counts as missing here (see \S\ref{sec:caveats}).
+\end{itemize}
+
+\section{The background model: logistic regression with three margins}
+
+The expected probability that tape $z$ is missing in cell $c$, before any lineage structure, is
+\begin{equation}
+  \tilde p_{cz} \;=\; \sigma\!\left(\alpha_c + \beta_z + \gamma_{C(c),z}\right),\qquad
+  \sigma(x)=\frac{1}{1+e^{-x}} .
+  \label{eq:model}
+\end{equation}
+\begin{itemize}
+  \item $\alpha_c$ (log-odds): how poorly cell $c$ was captured. Large $\alpha_c$ = a cell that loses many tapes.
+  \item $\beta_z$ (log-odds): how poorly tape $z$ is recovered in general. Large $\beta_z$ = a tape that is often missing.
+  \item $\gamma_{C,z}$ (log-odds): an extra offset for tape $z$ in clone $C$. It absorbs a tape lost from a whole clone
+        (silencing before the clone's founder, or anything else clone-wide), so that the test below only sees
+        losses \emph{within} a clone.
+\end{itemize}
+The additive log-odds form means a poorly captured cell multiplies the odds of missingness by the same factor on every
+tape, which is what a capture failure does.\\
+
+$\alpha_c$: how poorly cell $c$ was captured\\
+$\beta_z$: how poorly cell $c$ was captured\\
+$\gamma_{C,z}$ an extra offset for tape $z$ in clone $C$
+
+
+\paragraph{Fitting.} $\alpha$ and $\beta$ are fitted by maximum likelihood on each arm (alternating one-dimensional Newton
+steps; $\sum_c\alpha_c=0$ fixes the one free constant). The score equations are
+\[
+  \sum_z\bigl(X_{cz}-\tilde p_{cz}\bigr)=0\ \ \forall c,\qquad \sum_c\bigl(X_{cz}-\tilde p_{cz}\bigr)=0\ \ \forall z,
+\]
+so the fit reproduces every cell's and every tape's missing count exactly. $\gamma_{C,z}$ is then fitted with $\alpha,\beta$
+held fixed, so that
+\begin{equation}
+  \sum_{c\in C}\bigl(X_{cz}-\tilde p_{cz}\bigr)=0\qquad\text{for every clone $C$ and tape $z$.}
+  \label{eq:gamma}
+\end{equation}
+After the fit, any purely per-cell, per-tape or per-(clone, tape) structure is gone. What remains in the residuals
+$r_{cz}=X_{cz}-\tilde p_{cz}$ is \emph{which} cells of a clone lack a tape, which is exactly the quantity a heritable
+loss would shape.
+
+\section{Candidate clades}
+
+Relatedness is read from the tapes themselves, using the fact that edits are appended in order and never removed:
+cells that share their first $d$ inserts on a tape share an ancestor that carried them.
+\begin{itemize}
+  \item Choose an \emph{anchor} tape $a$ and a depth $d\in\{1,\dots,6\}$.
+  \item The \emph{block population} $B$ is the set of cells of one clone whose anchor tape was read to depth $\ge d$;
+        $n=|B|$.
+  \item A \emph{clade} $S\subset B$ is a set of cells in $B$ that share the same first $d$ symbols on tape $a$; $m=|S|\ge4$.
+  \item Each clade is tested against every tape $z\neq a$ (the anchor is never scored against itself).
+\end{itemize}
+A prefix defines a clade only partially: two clades built from different anchors can overlap without either containing
+the other. Only clades that some anchor resolves are visible, so everything below is a lower bound on what exists.
+
+\section{The test statistic}
+
+For one clade $S$ and one tape $z$, let $K_S=\sum_{c\in S}X_{cz}$ be the number of cells in the clade missing the tape and
+$E_S=\sum_{c\in S}\tilde p_{cz}$ the number expected under the background model. The alternative is a single extra term in
+the same logistic regression, shared by every cell of the clade:
+\begin{equation}
+  H_1(\delta):\ X_{cz}\sim\mathrm{Bernoulli}\!\left(\sigma\!\left(\alpha_c+\beta_z+\gamma_{C,z}+\delta\right)\right),
+  \quad c\in S .
+\end{equation}
+$\delta=0$ is the background model itself; $\delta\to+\infty$ is a complete loss in the clade. Because each cell keeps its
+own $\alpha_c$ in both hypotheses, a clade cannot look anomalous merely because its cells are more alike in capture
+quality than a random set of clone-mates. The score (the slope of the log-likelihood in $\delta$ at $\delta=0$) is
+\begin{equation}
+  T_S \;=\; \left.\frac{\partial\ell}{\partial\delta}\right|_{\delta=0} \;=\; \sum_{c\in S}\bigl(X_{cz}-\tilde p_{cz}\bigr)
+  \;=\; K_S-E_S ,
+\end{equation}
+\begin{equation}
+  T_S \;=\; \sum_{c\in S}\bigl(X_{cz}-\tilde p_{cz}\bigr)
+  \;=\; K_S-E_S ,
+\end{equation}
+the observed minus the expected number of missing cells. It needs no fitting per clade. Large positive $T_S$ means the
+tape is missing in more clade cells than their capture and the tape's recovery predict.
+
+\section{The null distribution, exactly}
+
+\paragraph{The null.} Within a clone, missingness of tape $z$ is exchangeable among the block's cells: after accounting for
+each cell's capture, it does not matter which cells form the clade. The reference distribution is a random relabelling of
+which $m$ of the $n$ block cells are ``the clade''.
+
+\paragraph{Exact moments.} Under that relabelling the clade's residuals are a simple random sample, without replacement, of
+size $m$ from the block's $n$ residuals. With $\bar r$ and $s^2$ the mean and variance of the residuals of tape $z$ over
+the block,
+\begin{equation}
+  \mathbb{E}_{\rm perm}[T_S]=m\,\bar r,\qquad
+  \mathrm{Var}_{\rm perm}[T_S]=m\,\frac{n-m}{n-1}\,s^2 .
+\end{equation}
+The factor $(n-m)/(n-1)$ is the finite-population correction: a clade that is the whole block ($m=n$) has no freedom, and
+its variance is correctly zero. (Using the model variance $\sum_{c\in S}\tilde p_{cz}(1-\tilde p_{cz})$ instead was
+measured to be wrong by about $2\times$ under this null; that error was corrected before the results below.)
+
+\paragraph{Two p-values; the larger is used.}
+\begin{enumerate}
+  \item \textbf{Normal:} $p_{\rm norm}=1-\Phi(Z)$, with $Z=\bigl(T_S-m\bar r\bigr)\big/\sqrt{\mathrm{Var}_{\rm perm}[T_S]}$. It uses
+        each cell's own capture through $\tilde p_{cz}$.
+  \item \textbf{Hypergeometric (Fisher's exact test):} if the block holds $K_B$ cells missing tape $z$, the chance that a
+        random $m$-cell subset contains at least $K_S$ of them is
+        \begin{equation}
+          p_{\rm hyp}=\Pr\!\left[\mathrm{Hypergeometric}(n,K_B,m)\ge K_S\right].
+        \end{equation}
+        This is exact when every cell in the block has the same capture, and it stays accurate in the far tail where the
+        normal approximation is least trustworthy.
+\end{enumerate}
+The test uses $p=\max(p_{\rm norm},p_{\rm hyp})$. A clade $\times$ tape combination is \emph{testable} only if
+$s^2>0$ and $m<n$; otherwise $T_S$ is fixed and no test exists. This is the structural reason very small clones contribute
+almost nothing.
+
+\paragraph{Multiplicity.} With $N_{\rm test}$ testable combinations in an arm, a combination is called if
+\begin{equation}
+  p\le \mathcal{E}/N_{\rm test},\qquad \mathcal{E}=1,
+\end{equation}
+a Bonferroni cut that bounds the expected number of false calls per arm by $\mathcal{E}$.
+
+\section{From combinations to events}
+
+One loss is typically detected by many overlapping clades. For each (clone, tape), passing combinations are ordered by
+\[
+  \Lambda_{\rm hard}(S,z)=\sum_{c\in S,\;X_{cz}=1}\log\frac{1-\varepsilon}{\tilde p_{cz}}
+  +\sum_{c\in S,\;X_{cz}=0}\log\frac{\varepsilon}{1-\tilde p_{cz}},\qquad \varepsilon=0.01,
+\]
+the log-likelihood ratio (nats) of ``every cell in $S$ lost the tape'' against the background model, which is largest for
+the largest clade that is still complete. A combination is kept as an \emph{event} only if it shares no cells with an event
+already kept for that (clone, tape). Merging only removes combinations, so the bound of $\mathcal{E}$ expected false
+calls carries over to events. Each event reports its completeness $\hat\pi_S=K_S/m$ (1 = every cell of the clade lacks the
+tape), measured rather than assumed.
+
+\section{Worked example}
+
+Mouse 2, the 3,387-cell clone (clone index 76). Anchor tape 122 at depth 5 defines a 38-cell clade in a block of 2,702 cells.
+\begin{itemize}
+  \item \textbf{Tape 40:} missing in all 38 clade cells, against 7\% of the block, so about 2.7 expected:
+        $p=3.0\times10^{-46}$, far below the arm's Bonferroni cut of $1.7\times10^{-7}$. \emph{Called.}
+  \item \textbf{Tape 102:} also missing in all 38, but missing in 92.4\% of the block anyway, so 35.1 expected:
+        $p=0.049$. \emph{Not called.} Its loss is explained by a larger clade in the same clone (anchor 125, depth 3,
+        1,304 cells, $\hat\pi=0.994$, $p=1.4\times10^{-24}$).
+\end{itemize}
+Same clade and the same count, opposite verdicts: the test asks whether the clade is unusual for that tape, not whether
+the tape is missing.
+
+\section{\texorpdfstring{Results (exact route, $\mathcal{E}=1$)}{Results (exact route, E = 1)}}
+
+Reading rule: \emph{cell $\times$ tape} is the number of (cell, tape) entries inside called events; \emph{share of
+missing} is that number divided by all missing entries in the arm (0\% = no heritable dropout detected). Event counts are
+given for completeness but depend on how the clade search carves the tree, so cell $\times$ tape is the quantity to quote.
+$\hat\pi$ median: the typical event's completeness (1.000 = complete loss).
+
+\begin{center}
+\begin{tabular}{lrrrrc}
+\toprule
+arm & events & cell $\times$ tape & \shortstack{share of\\missing (\%)} & \shortstack{median\\$\hat\pi$} & \shortstack{smallest\\clade (cells)}\\
+\midrule
+Subclone (day 24, in vitro) & 5,863 & 355,849 & 25.48 & 0.969 & 4\\
+Initial (day 10, in vitro)  &   821 &  17,477 &  1.33 & 1.000 & 6\\
+Mouse 1 (day 45)            &   343 &  27,366 &  6.74 & 1.000 & 5\\
+Mouse 2 (day 45)            &   326 &  25,493 &  7.70 & 1.000 & 6\\
+Mouse 3 (day 45)            &    92 &   3,806 &  2.97 & 1.000 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Checks and caveats}
+\label{sec:caveats}
+
+\begin{itemize}
+  \item \textbf{Calibration against permutations.} Both p-values were compared with 1,000 stored within-clone permutations
+        wherever those resolve ($p\gtrsim10^{-3}$). The normal p-value was conservative in four arms (median
+        $p_{\rm norm}/p_{\rm perm}=1.32$--$2.31$) but \emph{anti-conservative in Subclone} (0.46), for reasons not yet
+        understood. Taking $\max(p_{\rm norm},p_{\rm hyp})$ guards against this: in Subclone the hypergeometric is the
+        binding p-value for 89.4\% of called events. Beyond $p\approx10^{-3}$ the tails are extrapolated, not validated.
+  \item \textbf{Bonferroni is conservative} here, because each loss is tested many times through overlapping clades; this
+        costs power, not validity.
+  \item \textbf{What is rejected.} The test rejects exchangeability of missingness within a clone. Silencing does this,
+        but so would any lineage-correlated technical effect. Called events are not worse captured than average, which
+        argues against a capture artefact, but the test alone does not prove silencing.
+  \item \textbf{Unedited tapes are coded missing.} Relatives share unedited tapes, so this censoring alone produces
+        heritable \emph{observed} missingness. It is verified in our simulator but unmeasured on Park, and it matters most
+        where tapes are least edited (Initial, day 10). Some of Initial's events may be this rather than silencing.
+  \item \textbf{Fragmentation.} In Subclone one loss is often split across several smaller complete events (4.2 events per
+        (clone, tape) on average), because the larger clade carrying it is only partly missing. Cell $\times$ tape is
+        unaffected, since kept events for one (clone, tape) share no cells.
+  \item \textbf{Lower bound.} Only clades that some anchor tape resolves can be tested.
+\end{itemize}
+
+\end{document}

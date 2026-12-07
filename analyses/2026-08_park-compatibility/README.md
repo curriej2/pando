@@ -1,5 +1,24 @@
 # park-compatibility
 
+## Talk figure — how much of Park survives SciPhy's missing-data rule (2026-10-24, `src/86`, `src/87`)
+
+SciPhy's rule (its validation): keep "the largest complete set of tapes without missing data that includes at least a third of
+all cells", one tree per clone. Clone floor 20 cells, Park's cell filters; `recovered` = any of the 6 sites read (an unedited tape
+is all-None, so it counts as missing — as it would for SciPhy).
+- ⚠⚠ **`86` (greedy) FAILED its own abandon rule and is not used**: against exact enumeration on 42 clones of 12–22 cells it kept a
+  median 20% (max 67%) fewer cells at the operating point and matched m* in only 6/42 (up to 27 tapes short). Its printed per-arm
+  numbers are biased toward more loss and must not be quoted.
+- **`87` (exact MILP, HiGHS via scipy, 600 s per solve)**, re-proposed and approved; Justin cut the scope to 3 clones per arm (nearest
+  the 25th/50th/75th percentile of size among clones ≥ 20 cells). Hard check: MILP = enumeration on all 42 check clones (0 mismatches).
+- Initial and the three mice (12 clones, 23–94 cells): **every solve exact**. At ⅓ of cells SciPhy keeps **52–106 of 166 tapes** and
+  uses **18–32% of the reads actually sequenced** (no loss = 100%). Figures `figures/talk/sciphy_filter_{a_curves,b_used}.png`;
+  numbers `results/sciphy_filter_exact_summary.json`.
+- **Subclone left out of the figures (Justin)**: its clones (735 / 1,273 cells; the 75th-percentile clone's task hit the 2 h wall
+  limit and wrote nothing) hit the 600 s limit at most shares, so g(s) is only bracketed — at ⅓ of cells 56–81 and 45–87 tapes, reads used ≥ 14.5% / ≥ 11.5% (lower bounds from the best solution found).
+  Recorded in the summary JSON.
+- ⚠ The selected clones are small (median clone sizes are 31–44 cells); larger clones may lose a different share (Subclone's
+  lower bounds, 12–15%, hint lower). ⚠ The ⅓ threshold is SciPhy's validation choice; the curve shows every threshold.
+
 **Question.** Does Park's cross-tape character compatibility support the perfect-phylogeny route
 (§D.4), and how big is the gap between the homoplasy prediction and the measurement?
 

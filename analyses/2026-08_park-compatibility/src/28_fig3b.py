@@ -25,6 +25,7 @@ library-specific component, which we convert back to an sd in probability units.
 Output: figures/fig3b_tape_axis.png, results/fig3b_tape_axis.json
 """
 import json
+import sys
 from pathlib import Path
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
@@ -33,6 +34,8 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "figures"
 ARM = "Mouse1"
+# --clean (talk version, 2026-10-24): no equation box; the null keeps only its label, no arrow or tolerance line.
+CLEAN = "--clean" in sys.argv
 OTHER = ["Mouse2", "Mouse3", "Initial", "Subclone"]
 # Categorical slots 1,3,4,5,7 of the dataviz reference palette, in this order.
 # Orange (slot 2) is skipped because it is reserved for the coin-flip null in
@@ -143,10 +146,13 @@ for a in [ARM] + OTHER:
     ax.plot(rank, np.sort(rates[a]), color=SERIES[a], lw=2.2, zorder=4,
             label=LABEL[a])
 
-ax.text(136, 0.475, "coin-flip null (Mouse 1)\nevery tape within $\\pm$1.3 points",
-        color=INK2, fontsize=11, ha="center", va="top")
-ax.annotate("", xy=(136, p - 3 * sd_null - 0.004), xytext=(136, 0.495),
-            arrowprops=dict(arrowstyle="-|>", color=NULLLINE, lw=1.5))
+if CLEAN:
+    ax.text(136, p - 3 * sd_null - 0.015, "coin-flip null", color=INK2, fontsize=11, ha="center", va="top")
+else:
+    ax.text(136, 0.475, "coin-flip null (Mouse 1)\nevery tape within $\\pm$1.3 points",
+            color=INK2, fontsize=11, ha="center", va="top")
+    ax.annotate("", xy=(136, p - 3 * sd_null - 0.004), xytext=(136, 0.495),
+                arrowprops=dict(arrowstyle="-|>", color=NULLLINE, lw=1.5))
 # legend text stays in ink; the coloured handle beside it carries identity
 leg = ax.legend(frameon=False, fontsize=11, loc="upper left",
                 bbox_to_anchor=(0.30, 0.34), handlelength=1.7, borderaxespad=0,
@@ -154,7 +160,8 @@ leg = ax.legend(frameon=False, fontsize=11, loc="upper left",
 for t in leg.get_texts():
     t.set_color(INK)
 
-ax.text(0.985, 0.035,
+if not CLEAN:
+    ax.text(0.985, 0.035,
         "$\\hat\\beta_t = R_t/n$,   null $\\mathrm{Var}=p(1-p)/n$\n"
         f"sd  {sd_obs:.3f}  observed   vs   {sd_null:.4f}  null\n"
         f"$\\rho_{{tape}}={rho:.2f}$   (vs  $\\rho_{{cell}}=0.13$)",
@@ -169,5 +176,6 @@ ax.set_ylabel("fraction of cells recovering the tape   $\\hat\\beta_t$")
 ax.set_title("b   Which tape it is matters more than which cell", loc="left", pad=12)
 
 fig.tight_layout()
-fig.savefig(FIG / "fig3b_tape_axis.png", dpi=200, facecolor=SURF)
-print("\nwrote figures/fig3b_tape_axis.png")
+name = "fig3b_tape_axis_clean.png" if CLEAN else "fig3b_tape_axis.png"
+fig.savefig(FIG / name, dpi=200, facecolor=SURF)
+print(f"\nwrote figures/{name}")

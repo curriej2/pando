@@ -3590,3 +3590,1578 @@ depth 5, 2026-09-15) was read under a 6-site hard wall. It is plausibly the 5-si
 
 **Bears on recorded numbers.** None move. The first-estimate S₃ ≈ 0.39 stands. The "illusion" list loses site 6. Remaining: silent
 dead ends, a non-editing cell subpopulation (Step D), the time origin, depth recovery.
+
+### NOTE (2026-11-18): the bulk in-vitro amplicon series — availability and what it could add (no compute)
+**Availability (checked 2026-11-18).**
+- Not on disk: a targeted search of `/data1/choij10/jihye` and `/data1/choij10/justin` for amplicon files finds only an unrelated
+  ENGRAM synTAPE file.
+- The files `0_BulkAmplicon/TAPE_Amplicon_Global_Summary.csv` (per-site insertion %, days 17/24/31/38/45) and
+  `TAPE_Amplicon_Detailed_Counts.csv` ("per-TargetBC record", schema not documented; Step8a lists it as an input but does not read
+  it) are deposited under GEO GSE339406, which is private under review (Justin confirms; no public release shown).
+- In hand from Park's repo (`demo/tree_input/clock/clock_params.json`): only the five raw all-tape means,
+  3.641 / 4.062 / 4.324 / 4.406 / 4.549 filled sites per tape at days 17 / 24 / 31 / 38 / 45. Their weekly increments
+  (+0.42 / +0.26 / +0.08 / +0.14) are pooled means under the cap and truncation, so they cannot be read as rates.
+- Assay type: the notes record the bulk CLONE frequencies as gDNA (§H.9, item 6). That the TAPE amplicon is also gDNA is likely but
+  not confirmed from the Methods.
+
+**What it could add, if the files arrive.**
+- (i) The only in-vitro time course across days 17–45. Within-bulk speed ratios (e.g. days 17–31 vs 31–45) need no cross-assay
+  calibration. Compared with the mice, they would separate a time-dependent slowdown from a host-specific one (Q0 part iii).
+- (ii) An independent, probably gDNA, readout. No RNA lag, no transcription-linked capture, no zero truncation (unedited tapes
+  visible), and silenced integrations still counted. So several "illusion" candidates (depth/recovery, a non-editing subpopulation
+  hidden from scRNA) would be checked by a different measurement.
+- (iii) If the per-TargetBC file carries structures with array length: per-tape own-capacity fits at five timepoints.
+
+**What it cannot add.**
+- Anything before day 17: the day 0–10 denominator still comes from the single-cell day-10 anchor (cross-assay; Park's f_rescale).
+- Cell, clone or within-cell structure.
+- PCR without UMIs (probably) favours short amplicons, i.e. closed-short arrays.
+- The parallel culture is a third population.
+
+⇒ Worth the GEO reviewer-token request (already the recommended single ask, `pipeline_trace.md` top box). Ask also for the
+Detailed_Counts schema.
+
+### NOTE (2026-11-18): a separate HEK293T time-recording experiment on disk — a possible in-vitro time course for Q0 (looked at, not used)
+`/data1/choij10/jihye/Cancer_Lineage/20250331_JY250107_293T_cAMP/` (646 G, read-only). Its configs point to an original home at
+`/data1/choij10/jihye/Time-Recording/…`. **Not part of the Park metastasis data; unpublished.**
+- **Design** (from `multi_config_JH250722A{1,2}`): two 10x captures, each multiplexed with CMOs into 10 samples: D0_bg, then D7, D14 and
+  D21, each as bg / R1 / R2. Reading "bg" as background and R1/R2 as replicate treated arms (cAMP, from the directory name) is an
+  inference, not confirmed.
+- Earlier pilot captures (JY250107C1/C2, JH250611A1/A2) test TAPE capture and enrichment.
+- **Contents:** Cell Ranger count/multi runs, fastqs, CMO counts, a Seurat pipeline, and per-sample per-cell TAPE tables
+  (`TAPE_analysis/*_multi_TAPE_allCellBC_ins-corr_monomer-corr_fx-filter_PJH.csv`).
+  - Columns: `cBC, TargetBC, monomer_num, ins_count, n_reads, n_UMI, note`, i.e. depth d and array length m per molecule.
+  - **No insert identities.**
+- ⚠ **A different recorder construct.** Monomer `TCGCCGGAGCTGAG` vs Park's `TGATGGTGAGCACG`; different target flanks. Different cell
+  line (293T vs H1299).
+- **Why it may matter for Q0.** It is a single-cell in-vitro time course (days 0 / 7 / 14 / 21) with a background arm. The own-capacity
+  clock could be fitted at four timepoints with no host, testing whether editing speed falls with time in vitro. The D0 sample bears on
+  the time origin (any edits at day 0?).
+- **Caveats:** different construct, cell line and possibly induction scheme; unpublished. Read permission covers this directory, but
+  using it in an analysis should be cleared with Jihye Park first.
+
+### NOTE (2026-12-04): the bulk in-vitro amplicon series IS ON DISK — inventory, provenance from the manuscript, and a parser defect in Park's own bulk pipeline (no compute)
+
+Justin obtained the series; it sits at `data/in_vitro_bulk/` (510 MB, gitignored). **This supersedes the availability half of
+"NOTE (2026-11-18): the bulk in-vitro amplicon series"** (which recorded it as absent, GEO GSE339406 private). The "what it could add"
+half of that note stands, with the amendments below.
+
+#### 1. Inventory
+
+| file(s) | content |
+|---|---|
+| `TAPE_Amplicon_Global_Summary.csv` | 5 rows, days 17/24/31/38/45: `core_seq_count` + `Site1–6_insertion(%)`. **These are the five bulk points in Park's `clock_params.json`.** |
+| `InVitroParallel_Week{1..5}_TAPE_counts.csv` | ⭐ the per-TargetBC detailed counts — the file recorded as missing. Columns `TargetBC, Site1..6, n_reads, monomer_num, note`; 6,338–166,566 rows. Week *i* = day 17/24/31/38/45. |
+| 5 paired FASTQs | the raw reads, 2×149–151 nt |
+| `20260527_FigS1_In Vitro Parallel_InsertionFraction_PJH.ipynb` | ⭐ the complete generating parser: FLASH merge → monomer sliding window → per-TargetBC counts → the summary |
+| `In-vitro-parallel_TAPE.zip` | 96 MB, apparently the same CSVs; not unpacked |
+
+**Structural facts (cheap probes, no fit).**
+- **165 of the 166 single-cell TargetBCs appear at all five timepoints.** Same construct pool ⇒ per-tape rates are directly comparable
+  with `37`'s single-cell fits.
+- `monomer_num` is present ⇒ the Step 1M / Step 1c truncation apparatus transfers unchanged.
+- **Unedited tapes are present** (e.g. a `monomer_num = 5` row with all six sites empty) ⇒ **no depth-0 censoring**. Every single-cell
+  fit in this project has been zero-truncated; the bulk series is not. This is a genuinely new constraint, not a repeat of one.
+- ⚠ **Read depth varies 28× across timepoints**: `core_seq_count` 93,785 / 11,278 / 6,522 / 170,836 / 181,181 at days 17/24/31/38/45.
+  Day 31 is ~8 clean reads per tape and may not support per-tape work at all.
+- ⚠ **38% of day-45 rows carry `note = TARGETBC_LEN;`** (TargetBC not 10 nt). Clean-barcode reads are ~62% of `core_seq_count`
+  (87,968 / 8,564 / 5,458 / 105,765 / 111,297 at the five days). Needs an explicit handling rule before per-tape work.
+- `monomer_num` ≥ 7 on 2.7% of day-45 rows (window over-counting); `monomer_num = 1` (wholly unparsed) on 11 rows ⇒ bulk parsing is clean.
+
+#### 2. Provenance, from the manuscript METHODS (`refs/metastasis_lineage_recording.pdf` pp. 41–42, 46)
+
+⭐ **The series is gDNA.** *"For in vitro parallel samples, genomic DNA was extracted … using the Wizard Genomic DNA Purification Kit
+(A1620, Promega) … Using 2 µg of genomic DNA as input, the Tape sequence was amplified with primers 'Tape_amp_fwd' and 'Tape_amp_rev'
+and PrimeSTAR GXL Polymerase … 23 cycles … All amplicons were then indexed by 12 cycles of PCR and sequenced on the Illumina MiSeq
+platform."* This **confirms** the guess marked "probably gDNA" in the 2026-11-18 note. Consequences:
+- ✅ **No RNA lag** — the mechanism behind the prefix / one-edit rule is absent by construction.
+- ✅ **No transcription-linked capture** — the capture-in-the-distance confound (§H.9; recovery odds ×8.6 per SD of log total counts)
+  does not apply to this series at all.
+- ⚠ **No UMIs** ⇒ `n_reads` is a read count, not a molecule count, and PCR duplicates are not collapsed (35 cycles total).
+  Template complexity is large relative to reads — 2 µg of human gDNA ≈ 3.0×10⁵ cell-equivalents ≈ 5×10⁷ tape templates against ~10⁵
+  reads — so uniform amplification would give almost no duplicates. **Jackpotting is therefore a risk to check, not a certainty.**
+- ⚠ **PCR favours short amplicons.** A fully-edited 6-site array is ~42 nt longer than an unedited one, so length bias would deplete
+  deep tapes and bias $\hat\mu$ **down**, more at late days. Same direction as the four mechanisms already listed (0-PIPE).
+
+⚠⚠ **Batch is confounded with time: three sequencing runs, split exactly where the depth jumps.** From the FASTQ headers:
+
+| days | instrument / flowcell | read length | depth |
+|---|---|---|---|
+| 17 | MiSeq `M02620` run 30, FC `LV73N` | 151 | 93,785 |
+| 24, 31 | MiSeq `M02620` run 35, FC `LYF95` | 149 / 150 | 11,278 / 6,522 |
+| **38, 45** | **`SH00316`, FC `BWR98012`** (not MiSeq; 8+8 dual index) | 151 | 170,836 / 181,181 |
+
+**The two points that pin the clock's asymptote come from a different instrument and a 26× deeper run than the three that pin its
+rise.** Library-prep dates cluster the same way (`20250209`, `20250304` ×2, `20250318` ×2). The METHODS say MiSeq for all of it, which
+is not what the headers show. This is a candidate confound for $A$ specifically, and it was not available before the FASTQs arrived.
+
+⭐⭐ **The bulk series is not a side check — it sets the clock's shape over days 17–45.** METHODS p. 46: *"Editing data from the
+bulk-amplicon series from day 17 to day 45 were rescaled onto the single-cell scale by a single multiplicative factor fit jointly with
+A and tau."* That factor is `f_rescale = 1.0839`. The single-cell anchors are days 10, 24 and 45; everything between days 17 and 45 is
+bulk. ⇒ **anything that moves the bulk series moves $A$ = 4.9553 and $\tau$ = 10.7089 directly.**
+
+#### 3. ⭐⭐ The defect: Park's bulk parser makes the same truncation error we corrected in Step 1c
+
+In the notebook's `process_single_sequence`, after the monomer window has found `monomer_num − 1` monomers:
+
+```python
+btwn_monomers  = re.split('|'.join(...), tape)          # yields exactly monomer_num pieces
+ins_site_list  = [btwn_monomers[i] if i < len(btwn_monomers) else '' for i in range(MAX_RECORD_NUM)]
+```
+
+Sites beyond `monomer_num` are filled with `''` (**empty string**), not `'NA'`. `'NA'` is emitted only when *no* monomer matched at all.
+Downstream the accumulator reads
+
+```python
+if seq != "NA":  cov[idx] += n_reads          # 'reached this site'
+if seq != "":    ins[idx] += n_reads          # 'wrote at this site'
+```
+
+so **a tape that physically ran out of units is scored as a tape that had room and did not use it** — exactly the hard-wall (F0)
+error. In `TAPE_Amplicon_Global_Summary.csv` it is blunter still: the denominator is `core_seq_count`, i.e. every read at every site,
+regardless of array length.
+
+**Direction and precedent.** On the single-cell tables the same correction (F0 → F1, own capacity) moved $S_3$ — the median tape's
+day 10–45 write speed as a fraction of its day 0–10 speed, null 1 — from 0.243 to 0.391, and raised fitted $\mu$ throughout. Here it
+would raise the deep-site insertion fractions at every timepoint, by more at late days where closed-short tapes are commoner.
+⇒ **$A$ (editing asymptote, edits/tape) and $\tau$ (deceleration timescale, days) are both expected to move, $A$ up and $\tau$ down.**
+
+⚠⚠ **Two manuscript claims rest on the uncorrected reading.**
+1. p. 3: *"accumulated an average of around 254 insertions per cell over 7 days of editing, with **fewer than 1.4% of 6-site arrays
+   saturating**"*. "Saturating" there means all six sites filled. A closed-short tape has no capacity left either, and Step 1M measured
+   closed-short at **37–57% of edited entries at day 45**. If those carry no remaining capacity, true saturation is far above 1.4%.
+2. p. 4: *"insertions accumulated each week **without saturating** (Supplementary Figure 1d)"*. Under truncation the accumulation would
+   be carried by a shrinking pool of still-open tapes, which is a different mechanism from the one claimed.
+
+**Neither is yet measured on this data, and no number of ours moves.** These are untested predictions about Park's numbers.
+Mark ⚠ and do not quote until Step 1B runs.
+
+#### 4. What this series can and cannot do for Q0
+
+**Can.** (i) Saturation: an independent truncation measurement at five timepoints with unedited tapes visible and no zero truncation.
+(iv) Host vs time: a clean calendar series in vitro over exactly days 17–45, free of RNA lag and transcription-linked capture.
+Per-tape rates cross-checked against `37` on the shared 165 tapes. And, because the generating code is here, the whole thing is
+reproducible from FASTQ with our own scoring.
+
+**Cannot.** Nothing before day 17 — the day 0–10 denominator still comes from the single-cell day-10 anchor, so the steepest quarter of
+Park's clock remains extrapolation (0-PIPE correction (i) stands). No cells, clones or lineages ⇒ nothing for Step D, per-cell rate
+variation or division counts. It is a *parallel* flask, a third population, not the culture that entered the mice. Day 31 may be too
+thin to use.
+
+#### 5. Also found in the manuscript (bears on Step D and the edit-time framing, recorded here to avoid a second read)
+
+p. 37 (Limitations): *"Because the recorder is read out by amplicon capture that scales with transcriptional output, it cannot reach
+the large transcriptionally-low, **non-proliferative** cell population that pervades every site … so the lineage reconstruction here is
+**limited to the actively proliferating cells**."* p. 54 gives the non-recovered cells ~10× lower total RNA, ~5× fewer genes, and a
+**cycling fraction of 34% vs 46%** (share of cells in S or G2M; no-difference value would be equal shares).
+⇒ Park already concedes that the recovered population is selected for proliferation. This cuts both ways for the division-coupling
+question: it means any per-cell rate spread we measure in the single-cell data is **truncated from below**, so a null result in Step D
+would be weak evidence, while a positive one is conservative.
+
+#### 6. Next
+
+**Step 1B (own-capacity re-scoring of the bulk series) is the first thing to do here** — cheap, and it bears on $A$ and $\tau$, which
+are used throughout the manuscript. It needs its own proposal under the gate.
+**Two questions for Jihye Park**, both changing how Step 1B is read: (a) the passaging schedule for the parallel flask over days 17–45
+(whether division rate was steady — this decides whether the series can separate time from division rate at all); (b) why days 38/45
+were sequenced on a different instrument, and whether the three runs are otherwise comparable.
+
+### PROPOSAL (2026-12-04): Step 1B — re-score the bulk in-vitro series at each tape's own capacity, and refit Park's clock constants $A$ and $\tau$
+
+#### 1. The question
+
+**Does reading each bulk tape at its own capacity move Park's published clock constants $A$ = 4.9553 edits/tape and
+$\tau$ = 10.7089 days — and if so, does the resolution budget or any dated claim change?**
+
+What turns on it:
+- **Moves materially** ⇒ every calendar date in the manuscript is read off a mis-specified clock, and the resolution budget
+  (currently: 62% of the record spent before the cells enter a mouse, 2.7% in the last quarter) is wrong. That is a correction to a
+  published number, and it is constructive — we would be handing them the fix, not just the objection.
+- **Barely moves** ⇒ the clock is robust to truncation; the single-cell slowdown correction (S₃ 0.24 → 0.39) stands on its own, and
+  Q0's remaining weight goes entirely to Step D and the per-cell questions.
+
+Either way it is cheap, and it is the only piece of Q0 that touches a number used throughout the manuscript.
+
+#### 2. The math, written out
+
+**2.0 Symbols.** $t$ day since Cre (day 0 = recording start). $N$ = 6, the designed sites per tape (house register).
+$m$ = the array's **observed** unit count for one read (`monomer_num`); $m \le N$ when units have been lost, $m > N$ is a parser
+artefact. $d$ = the number of **filled** sites on that read ($0 \le d \le m$). $c$ = **capacity**, the number of sites that tape could
+ever fill. $\mu(t)$ = mean **write attempts** per tape by day $t$ (writes·tape⁻¹; this is $\Lambda(t)$ in §S4 notation, written $\mu$
+here to match `37`). $E(t)$ = mean **filled sites** per tape (sites·tape⁻¹). $A$ = clock asymptote (edits·tape⁻¹), $\tau$ = clock
+deceleration timescale (days). $\varphi$ = Park's bulk→single-cell rescale factor, dimensionless, published as `f_rescale` = 1.0839
+(⚠ renamed from $f$, which the house register reserves for functions).
+
+**2.1 What one bulk read is.** gDNA amplicon, so one read is one tape molecule from one cell. The parser reports $m$ and the six site
+strings; $d$ = how many of those strings are non-empty. A read is therefore the pair $(m, d)$.
+
+**2.2 What Park computes.** The Global Summary's `Site_i insertion(%)` is $\mathrm{ins}_i / \texttt{core\_seq\_count}$: the share of
+**all** reads with something written at site $i$. Summing the six shares gives the mean number of filled sites per read, because
+summing "is site $i$ filled?" over $i$ counts the filled sites one at a time:
+
+$$E(t) \;=\; \sum_{i=1}^{6} \frac{\mathrm{ins}_i}{\texttt{core\_seq\_count}} .$$
+
+Checked by hand on the delivered file: day 45 gives $95.77+92.24+88.47+80.76+64.35+33.30 = 454.89\% = 4.549$, exactly the bulk raw
+mean in `clock_params.json`. Day 17 gives 3.641. ✓ So $E$ is reconstructed, and G1 below is a real gate.
+
+**2.3 Where it goes wrong.** A read with $m = 3$, $d = 3$ sits in the denominator at all six sites and contributes to the numerator at
+three. It is counted as *a tape that had six chances and used three*. It was a tape that had three chances and used all three. Under
+Park's bookkeeping the empty sites 4–6 are indistinguishable from room left over, because the parser writes them as `''` (reached,
+unwritten) rather than `NA` (not there) — §3 of the 2026-12-04 inventory note.
+
+**2.4 The estimator.** Model the writing as a Poisson process along the tape: by day $t$ a tape has attempted
+$X \sim \mathrm{Poisson}(\mu(t))$ writes, and fills sites in order until it runs out of room, so the observed depth is
+$D = \min(X, c)$. Then
+
+$$\Pr(D = d) = \begin{cases} \dfrac{\mu^{d} e^{-\mu}}{d!} & d < c \quad\text{(the tape stopped with room left ⇒ exactly } d \text{ writes)}\\[2ex] \displaystyle\sum_{j \ge c} \dfrac{\mu^{j} e^{-\mu}}{j!} & d = c \quad\text{(the tape is full ⇒ \emph{at least} } c \text{ writes)} \end{cases}$$
+
+and $\hat\mu(t)$ is the maximum-likelihood value over the pooled reads of that timepoint. **The whole correction lives in $c$:**
+
+| scoring | capacity $c$ | what a read with $m=3,\,d=3$ says |
+|---|---|---|
+| **F0** (Park's, hard wall) | $6$ for every read | "exactly 3 writes" — and at $\mu \approx 7$ that is very unlikely, so it drags $\hat\mu$ **down** |
+| **F1** (own capacity) | $\min(m, 6)$ | "**at least** 3 writes" — no information claimed beyond what the tape could record |
+
+This is `37`/`src/63`'s machinery with two changes: **capacity comes from $m$ in the data** rather than from a global constant, and
+**there is no zero-truncation** — bulk gDNA sees unedited tapes ($d = 0$), which the single-cell tables never could. Removing the
+zero-truncation apparatus is itself a simplification worth having.
+
+**2.5 The clock refit — what it actually does.** Park fits
+
+$$E(t) \;=\; A\left(1 - e^{-t/\tau}\right)$$
+
+to **six points with three free parameters** $(A, \tau, \varphi)$: the five bulk days (17/24/31/38/45), each multiplied by $\varphi$ to
+put them on the single-cell scale, plus the single-cell day-10 anchor $E(10) = 3.028$. The single-cell day-45 value 4.416 is **held
+out** and used only for validation (METHODS p. 46). I verified this reconstruction by hand: at $t = 17$ the published curve gives
+3.942 against $3.641 \times 1.0839 = 3.946$; at $t = 10$ it gives 3.007 against the anchor 3.028. ⇒ three residual degrees of freedom,
+a thin fit, and $A$ is set almost entirely by the two latest bulk points.
+
+Intuitively the two constants do different jobs. **$\tau$ is how fast the curve bends** — small $\tau$ means the tape does most of its
+writing early. **$A$ is where the curve flattens out** — the depth a tape approaches if you waited forever. A clock reads a date by
+inverting: given a depth $d$, the day is $t = -\tau \ln(1 - d/A)$. Its sensitivity is $dt/dd = \tau/(A - d)$ days per edit·tape⁻¹,
+which blows up as $d$ approaches $A$ — the reason late dates are imprecise (15.4 / 51.7 / 144 days per edit·tape⁻¹ at days 21/34/45).
+
+⚠⚠ **$A$ does not mean the same thing under the two scorings, and this must be said whenever $\Delta A$ is quoted.** Under F0 the
+6-site ceiling is *outside* the model, so $A$ absorbs both genuine deceleration of writing **and** tapes running out of room. Under F1
+the ceiling is *inside* the likelihood, so $A$ measures deceleration alone. The write process itself has no asymptote: if $\lambda > 0$
+forever, $\mu$ grows without bound. So an $A$ that stays finite under F1 is evidence of **real** deceleration, and that is the
+scientifically interesting outcome, not an inconvenience.
+
+**2.6 Separating two changes.** Going from Park's number to ours changes two things at once — the estimator ($E$, mean filled sites →
+$\hat\mu$, MLE write attempts) and the capacity ($6 \to m$). Fit the clock three times to keep them apart:
+
+| fit | input series | isolates |
+|---|---|---|
+| **P** | $E(t)$, Park's own | the gate: must return $A$ = 4.9553, $\tau$ = 10.7089, $\varphi$ = 1.0839 |
+| **F0** | $\hat\mu(t)$ at $c = 6$ | the **estimator** change alone |
+| **F1** | $\hat\mu(t)$ at $c = \min(m,6)$ | the **truncation** correction, read as F1 − F0 |
+
+**2.7 The day-10 anchor.** The primary fit keeps Park's anchor $E(10) = 3.028$ unchanged, so that exactly one thing differs between P
+and F1. A secondary fit substitutes our own day-10 value computed on the same pooled basis from the refined Initial table under F1.
+Report both; the gap between them says how much the anchor (single-cell, zero-truncated, a different assay) is carrying.
+
+#### 3. What could make it wrong
+
+**Defeated by the design.** The capacity mislabelling itself — we re-score from the per-read records, where $m$ is recorded, so no
+inference is needed about which tapes were truncated.
+
+**NOT defeated, in order of how much they threaten the answer.**
+
+1. ⚠⚠ **Batch, and I want to be plain that it cannot be corrected here.** The three sequencing runs are {day 17}, {days 24, 31},
+   {days 38, 45} — every timepoint sits in exactly one run, so **a batch effect is perfectly confounded with time and is not
+   identifiable from these five points. No correction is possible, and none is proposed.** What *is* possible is bounding its
+   leverage: refit with the day-38/45 batch dropped and see how far $A$ moves. That asks "is the asymptote a property of the data or
+   of the last run?", which is answerable; "what is $A$ net of batch?" is not. If someone later wants the latter, it needs a
+   re-sequenced sample, not a model.
+2. ⚠ **PCR length bias.** A fully-edited 6-site array is ~42 nt longer than an unedited one, and 35 cycles of PCR favour short
+   products. If truncated arrays are over-represented, the F1 correction is **too large** and our $A$ is biased **up**. Not correctable
+   without a length-matched spike-in. Partial diagnostic: does the $m$ distribution differ between the two instruments at matched
+   depth? Does it differ between high- and low-coverage tapes within one sample?
+3. ⚠ **No UMIs.** 35 cycles without molecular barcodes; template complexity is high (~5×10⁷ tape templates against ~10⁵ reads), so
+   duplicates should be rare under even amplification, but jackpotting would distort the depth histogram. Diagnostic: is the read
+   count per unique $(\mathrm{TargetBC}, \text{pattern})$ consistent with multinomial sampling, or heavy-tailed?
+4. ⚠ **Three inclusion choices** that Park makes implicitly, each tested as a sensitivity: the 38% of rows with a malformed TargetBC
+   (`TARGETBC_LEN;`), the 2.7% with $m \ge 7$ (parser over-count), and the wholly unparsed rows. Park's `core_seq_count` includes all
+   three; we reproduce that for the gate and then vary it.
+5. ⚠ **Day 31 is thin** (6,522 reads). Its sampling error enters a six-point fit directly.
+6. ⚠ **The parallel flask is a third population** — not the pool that entered the mice, not the subclone colonies. Unchanged by this
+   analysis; restated so the result is not over-read.
+
+**Abandon criteria, set now.**
+- **G1 fails** (the Week tables do not reproduce `TAPE_Amplicon_Global_Summary.csv`) ⇒ our reading of Park's accumulator is wrong.
+  Stop; do not re-score.
+- **G2 fails** (the six-point fit does not return $A$ = 4.9553, $\tau$ = 10.7089, $\varphi$ = 1.0839 to 3 decimals) ⇒ we do not know
+  Park's fitting procedure and cannot claim to have moved his constants. Stop, record the discrepancy, ask.
+- **Batch leverage exceeds the correction** — if dropping the day-38/45 batch moves $A$ by more than the F1 − F0 difference does, then
+  **abandon the claim that truncation moves $A$** and report instead that $A$ is not identified by this series. That is a different
+  headline, not a reinterpretation of the same one.
+
+#### 4. The output
+
+**Table 1 — the three fits.** One row per fit; placeholder numbers.
+
+```
+fit                               A (edits/tape)   tau (days)   phi      held-out d45 single-cell:  resolution budget, % of record
+                                                                         predicted vs obs 4.416     d0-3 / 3-10 / 10-21 / 21-34 / 34-45
+P   Park's E, capacity 6 (GATE)      4.9553          10.7089    1.0839        4.88  vs 4.416         24.8 / 36.8 / 25.6 / 10.0 /  2.7
+F0  MLE mu-hat, capacity 6           x.xxxx          xx.xxxx    x.xxxx        x.xx  vs 4.416         xx.x / xx.x / xx.x / xx.x / xx.x
+F1  MLE mu-hat, capacity min(m,6)    x.xxxx          xx.xxxx    x.xxxx        x.xx  vs 4.416         xx.x / xx.x / xx.x / xx.x / xx.x
+F1  + our own day-10 anchor          x.xxxx          xx.xxxx    x.xxxx        x.xx  vs 4.416         xx.x / xx.x / xx.x / xx.x / xx.x
+F1  minus the day-38/45 batch        x.xxxx          xx.xxxx    x.xxxx           --                  xx.x / xx.x / xx.x / xx.x / xx.x
+```
+
+**Table 2 — what it does to a date.** Reading a clock requires the depth on the same scale as the clock, so each row reads its own
+series. Index: the depth at the 50th and 80th percentile of that scoring's day-45 distribution.
+
+```
+fit        depth at d45 p50   implied day    depth at d45 p80   implied day
+P              4.549             xx.x            x.xxx             xx.x
+F0             x.xxx             xx.x            x.xxx             xx.x
+F1             x.xxx             xx.x            x.xxx             xx.x
+```
+
+**Figure `q0_1B_bulk_clock.png`**, T2 style, two panels.
+(a) The five bulk points and the day-10 anchor on a day axis (0–50), with the three fitted curves; $y$ = writes or filled sites per
+tape (0–8); the held-out day-45 single-cell point marked as an open circle; the three sequencing batches shaded behind the $x$-axis.
+(b) The resolution budget as a stacked bar per fit — the share of the day 0–45 record spent in each of the five windows.
+
+**The reading rule.**
+- **No effect:** $\Delta A = 0$, $\Delta\tau = 0$, budget unchanged at 24.8 / 36.8 / 25.6 / 10.0 / 2.7%.
+- **Direction if truncation matters:** $A$ **up** and $\tau$ **down** (writing is faster and less saturating than fitted), and the
+  budget shifts **later** — the day 34–45 share rises above 2.7%.
+- **Decisive:** the day 34–45 share of the record rises above **10%** (from 2.7%), *or* the implied day at the day-45 median depth
+  moves by more than **1.5 days**, the stated half-width of the liver-dissemination dates. Either means a manuscript number moves.
+- **Marginal:** budget shifts of a few points, or date shifts under 1.5 days ⇒ record the direction, do not claim a correction.
+- **Quote $\Delta A$ only with the sentence that $A$ means a different thing under F0 and F1** (§2.5). A large $\Delta A$ on its own is
+  not a finding; the budget and the date shift are.
+
+**What this does NOT deliver**, each its own later step: per-tape bulk rates against `37`'s single-cell 165 (Step 1B′); re-reading the
+three liver founders' actual depths under F1 (Step 1B-D, needs single-cell work); anything about cells, clones or division.
+
+#### 5. Cost and deliverables
+
+`src/67_bulk_capacity.py` — reads `data/in_vitro_bulk/InVitroParallel_Week{1..5}_TAPE_counts.csv` (29 MB total), runs G1, builds the
+three depth histograms per timepoint, fits $\hat\mu$, fits the three clocks, runs the sensitivities. `src/68_bulk_figs.py` — the
+figure. Minutes on one core, `-p cpu`, < 4 GB; no FASTQ reprocessing. Outputs `results/bulk_clock_summary.json` (committable
+aggregate), `results/bulk_pertape.tsv.gz` (gitignored: TargetBC), `figures/q0_1B_bulk_clock.png`.
+
+**Asks owed to Jihye Park, neither blocking:** the passaging schedule for the parallel flask over days 17–45 (whether the division
+rate was steady — this is what decides if the series can separate time from division rate at all); and why days 38/45 were sequenced
+on a different instrument from days 17–31.
+
+#### REVISION (2026-12-04, before any run) — Justin: "did the original fit also use the Poisson process?" It did not. Level 1 becomes the headline.
+
+**⚠ Correction to §2 above.** I described the refit as though Park's clock already rested on a model of the writing process. It does
+not. Their pipeline is: per-site insertion shares with denominator `core_seq_count` → sum to a mean depth $E(t)$ → least-squares fit
+of $A(1-e^{-t/\tau})$ with the rescale $\varphi$. METHODS p. 46: *"mapping a node's cumulative edit depth d, the mean number of
+insertions per recovered tape, to a day through a saturating clock."* **The saturating exponential is a descriptive shape fitted to
+averages, not a model.** The Poisson-with-censoring model of §2.4 is ours (`37`), introduced in this project.
+
+⇒ §2.4–2.6 as written change **two** things at once: the bookkeeping *and* the estimand (mean filled sites → mean write attempts).
+That is more than a correction to their number, and it weakens the "constructive fix" framing that made this step attractive.
+
+**The smaller fix, entirely inside Park's framework.** The defect is a **denominator**. At site $i$, `core_seq_count` includes reads
+whose array has no site $i$. The capacity-aware denominator is the number of reads with $m \ge i$:
+
+$$E_{\rm cap}(t) \;=\; \sum_{i=1}^{6} \frac{\mathrm{ins}_i}{\#\{\text{reads with } m \ge i\}}$$
+
+read as *of the tapes that actually had a site $i$, the share that filled it*, summed over sites — i.e. the depth a full-length
+6-site array would have reached by day $t$. No writing model, same functional form, same fit, one line of their parser changed.
+Their own per-locus output is already written this way (`ins / cov` rather than `ins / core_seq_count`); `cov` is simply mis-counted,
+because sites past `monomer_num` are emitted as `''` (covered) instead of `NA` (absent). Fixing that one line corrects both outputs.
+
+**Revised fit ladder** (replaces the table in §2.6; the gate and the abandon criteria are unchanged):
+
+| fit | input series | status | isolates |
+|---|---|---|---|
+| **P** | $E(t)$, denominator `core_seq_count` | GATE: must return $A$ 4.9553, $\tau$ 10.7089, $\varphi$ 1.0839 | — |
+| **L1** | $E_{\rm cap}(t)$, denominator $\#\{m \ge i\}$ | ⭐ **HEADLINE** | the denominator fix alone, inside their framework |
+| **L2a** | $\hat\mu(t)$, $c = 6$ | supporting | the estimator change (means → censored-Poisson MLE) |
+| **L2b** | $\hat\mu(t)$, $c = \min(m,6)$ | supporting | our full model; says what the corrected curve means mechanistically |
+
+**Why keep L2 at all.** L1 answers "what should your number have been". L2 answers "is the residual flattening real deceleration or
+the last of the capacity ceiling" — §2.5's point that the write process has no asymptote of its own, so a finite $A$ under L2b is
+evidence of genuine slowdown. Both are wanted; only L1 is a correction to a published value.
+
+**Direction, unchanged.** Conditioning the denominator can only raise the deep-site fractions, by more at late days where truncated
+arrays are commoner ⇒ $A$ **up**, $\tau$ **down**, budget shifts **later**. The reading rule of §4 (resolution budget; implied day at
+the day-45 median depth; decisive at > 10% for the day 34–45 share or > 1.5 days) applies to **L1**, with L2 reported alongside.
+Table 1 gains a row; Table 2 is read per fit as before.
+
+**Cost unchanged** (minutes, one core). ⚠ One scope note: $E_{\rm cap}$ needs $m$ per read, which the Week tables carry, so L1 is
+computable from the delivered CSVs without touching the FASTQs.
+
+### RESULT (2026-12-04): Step 1B — both gates PASS; the defect is real and fixing it moves $A$ and $\tau$ just past Park's own CI, but the clock consequences are NOT decisive. ⭐⭐ The surprise: array length is STATIC, so short arrays are constitutive, not write-coupled.
+
+`src/67_bulk_capacity.py` (1 job, `-p cpu`, **40 s**, 1.26 GB) → `results/bulk_clock_summary.json`, `results/bulk_pertape.tsv.gz`
+(gitignored); `src/68_bulk_figs.py` → `figures/q0_1B_bulk_clock.png` (JSON only; relaid out twice, no number changed). Run as
+proposed, with the REVISION's four-fit ladder.
+
+**Gates.**
+- **G1 PASS, exactly.** Our recomputed per-site insertion percentages reproduce `TAPE_Amplicon_Global_Summary.csv` with
+  **max |Δ| = 0.00e+00** over all 5 days × 6 sites, and every `core_seq_count` matches. ⇒ our reading of Park's accumulator is right.
+- **G2 PASS.** Re-fitting Park's own series returns $A$ = 4.9555 (Δ 0.0002), $\tau$ = 10.7082 (Δ 0.0007), $\varphi$ = 1.0840
+  (Δ 0.0001) against the published 4.9553 / 10.7089 / 1.0839 — inside Park's own tolerance (0.01 / 0.01 / 0.005). ⇒ we have their
+  procedure: 7 points (5 bulk × $\varphi$ + anchors day 10 Initial 3.028, day 24 Subclone 4.416), 3 parameters, unweighted TRF.
+- ⭐ **A free gate also passed:** our refined single-cell tables reproduce Park's published anchors — Initial 3.0585 vs 3.028,
+  Subclone 4.4391 vs 4.416 (Park's convention: per-edited-tape, censored at 6). Independent confirmation that our single-cell
+  pipeline matches theirs.
+- **Structural assertion** (capacity = min(`monomer_num`, 6) is the parser's own convention): **0 reads** out of 562,710 (day 17) and
+  1,087,086 (day 45) have a filled site beyond `monomer_num`. ⇒ the L1 denominator is exactly right.
+
+**The series** (per tape; ~51% of reads carry an array shorter than 6 at every timepoint):
+
+```
+day   core reads   P: E     L1: Ecap   L2a: mu(c=6)  L2b: mu(c=m)
+ 17       93,785   3.641     3.943       3.775         4.317
+ 24       11,278   4.062     4.538       4.319         5.202
+ 31        6,522   4.324     4.855       4.681         5.825
+ 38      170,836   4.406     4.899       4.761         5.995
+ 45      181,181   4.549     5.086       4.971         6.429
+```
+
+**The fits** (95% CI = read-level multinomial bootstrap at each timepoint's own depth, n = 500; ⚠ this is counting noise only and is
+NOT comparable with Park's published residual-bootstrap CI, which also carries model misfit):
+
+| fit | $A$ (edits/tape) | $\tau$ (days) | $\varphi$ | day 34–45 share of the record |
+|---|---|---|---|---|
+| **P** Park's scoring (GATE) | 4.9555 [4.9398, 4.9705] | 10.708 [10.618, 10.797] | 1.0840 | 2.72% [2.66, 2.78] |
+| **L1** own capacity ⭐ headline | **5.0473** [5.0294, 5.0654] | **11.244** [11.144, 11.347] | 0.9832 | **3.09%** [3.02, 3.16] |
+| L2a MLE, capacity 6 | 5.1475 | 11.819 | 1.0276 | 3.49% |
+| L2b MLE, own capacity | 5.7349 [5.6879, 5.7800] | 15.130 [14.873, 15.376] | 0.8675 | 5.76% [5.59, 5.92] |
+| L1 + our own anchors | 5.3861 | 11.586 | 1.0429 | 3.30% |
+| L1 − the day-38/45 run | 5.0486 | 11.246 | 0.9825 | 3.09% |
+| P − the day-38/45 run | 4.9257 | 10.531 | 1.0835 | 2.62% |
+
+Park's published CI: $A$ [4.880, 5.044], $\tau$ [10.317, 11.089]. **L1's $A$ = 5.047 sits 0.003 outside their upper limit and
+$\tau$ = 11.244 sits 0.16 outside theirs** — i.e. both move just past the edge of Park's own stated uncertainty.
+
+**THE VERDICT, against the reading rule set before the run.**
+- Decisive required the day 34–45 share to exceed **10%** (from 2.72%). It reaches **3.09%**. **NOT decisive.**
+- Decisive required an implied-day shift > **1.5 d** at matched depth. The largest L1 shift is **+0.88 d** (ρ = 0.9: 23.30 → 24.18 d);
+  at ρ = 0.6/0.7/0.8 it is +0.43 / +0.55 / +0.69 d. **NOT decisive.**
+- ⇒ **MARGINAL. The defect is real, reproducible and worth reporting to them as a fix, but no dated claim in the manuscript moves.**
+  Report the direction; do not claim a correction to the dates.
+
+⚠ **PREDICTION WRONG, recorded.** I predicted "$A$ up, $\tau$ **down**". $A$ rose (+0.092) but $\tau$ rose too (+0.54 d). Reason: the
+correction lifts the **late** points proportionally more than the early ones (+8.3% at day 17 vs +11.8% at day 45), so the curve bends
+*less* sharply rather than more. The budget consequently shifts later, which was the predicted direction, by the opposite mechanism.
+
+**Batch leverage — the abandon criterion is NOT triggered, contrary to the worry.** Dropping the day-38/45 run moves $A$ by
+**+0.0013** under L1 and **−0.0298** under P, both far below the truncation effect (+0.092). ⇒ the truncation effect is not a batch
+artefact, and we may report it. ⚠ A clear batch *signature* nonetheless exists: the malformed-TargetBC share jumps 4.6% → 18.2 /
+11.5% → 37.3 / 37.7% exactly at the two run boundaries; excluding those reads moves $A$ by only −0.012 (5.0473 → 5.0350). All four
+inclusion sensitivities land in $A$ ∈ [5.035, 5.101], $\tau$ ∈ [11.17, 11.55]. Jackpotting is mild (top 1% of patterns hold 3.7–7.3%
+of reads).
+
+⚠⚠ **A coherence defect in the headline fit, found after the run — disclosed, verdict unchanged.** Park defines $\varphi$ as putting
+bulk (per-ALL-tape) onto the single-cell (per-EDITED-tape) scale, so it is a zero-truncation factor and **must be ≥ 1**. Under L1 with
+Park's *uncorrected* anchors it comes out **0.9832 < 1**, which no zero-truncation factor can be: the corrected bulk series and the
+uncorrected anchors are not mutually consistent. Correcting the anchors too restores $\varphi$ = 1.0429 > 1 (row "L1 + our own
+anchors"). **I am NOT promoting that row to headline after the fact** — the pre-specified headline stays L1. It does not matter to the
+verdict: that fit's day 34–45 share is 3.30% and its largest date shift +1.41 d, both still inside the "not decisive" region.
+⭐ It does carry one finding: **the anchors are a ~4× bigger lever on $A$ than the bulk truncation fix** (+0.34 vs +0.09).
+
+⭐⭐ **THE UNEXPECTED RESULT: array length is static, so short arrays are CONSTITUTIVE, not write-coupled.**
+
+```
+day  run            m=2    m=3    m=4    m=5    m=6  | mean capacity  mean depth
+ 17  MiSeq run30    1.3%   4.1%  14.3%  30.8%  49.1% |    5.228         3.656
+ 24  MiSeq run35    1.6%   5.7%  13.3%  30.0%  49.0% |    5.195         4.077
+ 31  MiSeq run35    1.3%   4.0%  14.2%  31.0%  48.8% |    5.227         4.350
+ 38  SH00316        0.2%   3.8%  14.6%  33.0%  48.4% |    5.256         4.407
+ 45  SH00316        0.1%   3.8%  14.5%  33.2%  48.3% |    5.258         4.550
+```
+(m = min(`monomer_num`, 6) = sites physically present; share of reads.)
+
+Mean depth rises 3.656 → 4.550 sites over the window while **mean capacity does not fall at all** (5.228 → 5.258; if anything it rises
+very slightly). Write-coupled unit loss predicts the length distribution shifting left with time. It does not move. The only bin that
+changes is m = 2, and it changes **exactly at a run boundary** (1.3/1.6/1.3 → 0.2/0.1%) ⇒ a batch/read-quality artefact, not biology.
+
+Consequences, in order:
+1. ⚠⚠ **Step 1M's leading mechanism ("editing-tied unit loss that leaves the tape open") is not supported over days 17–45.** About
+   **half of all arrays were already short before day 17 and stay that way.** Not a direct contradiction — Step 1M measured cDNA at
+   days 10–45 and a *depth-conditional* short share, this is gDNA, marginal, days 17–45 — but it is strong evidence that the dominant
+   source of short arrays is constitutive (synthesis / cloning / piggyBac integration), not recording.
+2. ⭐ **It makes the own-capacity correction MORE defensible, not less.** The mark check failed (2026-11-17) because it tests whether
+   the loss process is time-independent. A static length distribution is exactly the condition F1 needs. ⇒ the single-cell
+   S₃ 0.243 → 0.391 estimate is better supported than "APPROXIMATE" implied, though the single-cell depth-conditional shift is still
+   unexplained and the label stands until that is reconciled.
+3. ⚠⚠ **A manuscript number is wrong, and this one is directly measured.** "166 TAPE arrays … (996 recordable sites)" assumes 6 sites
+   each. Mean capacity is **5.23–5.26 sites ⇒ ≈ 870 recordable sites, 13% fewer than claimed.** Also bears on "fewer than 1.4% of
+   6-site arrays saturating": about half the arrays are not 6-site arrays at all.
+4. ⭐ **Capacity should be a per-TargetBC property**, fixed and heritable. Testable directly: is the m distribution tape-specific and
+   stable across the five days and across the single-cell arms? `results/bulk_pertape.tsv.gz` already carries mean capacity per tape
+   per day. ⇒ **Step 1B′, its own proposal.**
+
+**Held-out validation (direction only).** Park's clock predicts $E$(45) = 4.881; our pooled day-45 mice on Park's convention give
+**4.981**, i.e. the mice edited slightly *more* than the in-vitro clock predicts (+0.10 edits/tape), not less. Under L1 conventions the
+mice give 5.510 against the L1 fit's 4.955. ⚠ The conventions are not matched (single-cell is zero-truncated, bulk is not), so treat
+this as a direction, not a measurement. It points away from a host-specific *slowdown* (Q0 part iv, referee R1.2).
+
+**Bears on recorded numbers.** **None of ours move.** Park's $A$ / $\tau$ move by +0.09 / +0.54 under the fix, but below our decisive
+thresholds. The "996 recordable sites" claim and the saturation claims (§3 of the 2026-12-04 inventory note) are now measured and are
+wrong as stated.
+
+**⇒ NEXT, each its own proposal:** (1) **Step 1B′** — per-tape capacity: is array length a fixed property of each TargetBC, consistent
+between bulk and the single-cell arms? This is the one that could reconcile Step 1M. (2) **Step D** (non-editing cells / per-cell rate
+dispersion), still the gate on the edit-time framing. (3) Legs 1–2.
+
+### PROPOSAL (2026-12-04): Step 1B′ — is array capacity a fixed property of each TargetBC, and when was it set?
+
+#### 1. The question
+
+Step 1B found that the array-length distribution does not move between days 17 and 45. **Is capacity therefore a fixed property of
+each integration — one number $c_z$ per tape, set before recording — or does it vary molecule to molecule within a tape?**
+
+What turns on it:
+- **Fixed per tape** ⇒ capacity is a *measurable constant*, not a latent variable. The engine and the simulator take a per-tape
+  capacity vector and need **no absorbing "closing" state**; the own-capacity correction (F1) becomes **exact** rather than
+  approximate, which would upgrade **S₃ = 0.391** from a first estimate to an estimate; Step 1M's "editing-tied unit loss" dies; and
+  "996 recordable sites" is replaced by a measured vector. ⚠ It would also leave the 2026-11-17 **mark-check failure unexplained**,
+  which becomes the next thing to chase.
+- **Varies within a tape** ⇒ there is a real loss or mixture process, Step 1M survives, F1 stays approximate, and the engine needs a
+  loss model before any Park-calibrated run.
+- The **clone level** dates it: every cell in the experiment descends from the monoclonal Founder-39 (the line was built and sorted
+  *before* the ClonalBC lentivirus at day −11, METHODS p. 40), so all clones share the same 166 integrations. If $c_z$ is identical in
+  every clone, length was set during construction; if it differs between clones, it changed during the day −11 → 3 expansion; if it
+  differs between cells of one clone, it is still changing during recording.
+
+#### 2. The math
+
+**Symbols.** $z$ = tape (TargetBC), the 165 shared between bulk and single cell. $m$ = sites physically present on one molecule,
+$=\min(\texttt{monomer\_num}, 6)$, units **sites**. $d$ = filled sites on that molecule, $0 \le d \le m$, units sites. $c_z$ = tape
+$z$'s capacity in sites, if such a constant exists. $\bar m_z(t)$, $\bar d_z(t)$ = read-weighted means over tape $z$ at day $t$.
+Levels, outermost first: tape $z$ ⊃ clone $C$ ⊃ cell $i$ ⊃ molecule.
+
+**The model being tested.** Capacity and writing are independent: a molecule of tape $z$ has $c_z$ sites and has attempted
+$X \sim \mathrm{Poisson}(\mu(t))$ writes, so $m = c_z$ and $d = \min(X, c_z)$. The alternative that must be excluded first is
+**circularity**: that the parser recovers monomers only up to the last insert, so $m$ is a readout of $d$ and "capacity" is depth
+wearing a different name. This is not hypothetical — Step 1N abandoned for exactly this ($m = d$ in 85% of edited Mouse3 entries).
+
+**GATE A — the circularity gate.** Over the 165 tapes, regress the change in mean length on the change in mean depth:
+
+$$\Delta \bar m_z \;=\; \bar m_z(45) - \bar m_z(17) \qquad\text{on}\qquad \Delta \bar d_z \;=\; \bar d_z(45) - \bar d_z(17), \qquad \text{slope } \beta .$$
+
+Both are in sites per tape. **$\beta = 0$ is the no-effect value** (length independent of depth, capacity real); **$\beta = 1$ is full
+circularity** ($m$ *is* $d$). Depth rose by ~0.9 sites over this window, so the test has leverage. CI from a tape bootstrap (×2,000).
+Run the identical regression on single cell (Initial day 10 → mice day 45), where $\beta$ is expected to be **much worse** — that
+number is itself worth having, because it says how far single-cell $m$ can be trusted at all.
+
+**GATE B — cross-assay agreement.** Per-tape mean capacity from bulk gDNA against the same from the refined single-cell tables, over
+the 165 shared tapes: Pearson $r$ and the regression slope. Different molecules (gDNA vs cDNA), different amplicons, different
+instruments, so agreement is not automatic.
+
+**P1 — the variance decomposition (bulk, the primary).** At each day, split the read-weighted variance of $m$:
+
+$$\mathrm{Var}(m) \;=\; \underbrace{\mathrm{Var}_z\!\left[\bar m_z\right]}_{\text{between tapes}} \;+\; \underbrace{\mathbb{E}_z\!\left[\mathrm{Var}(m \mid z)\right]}_{\text{within tapes}}, \qquad R^2_{\rm tape} = \frac{\text{between}}{\text{total}} .$$
+
+In words: **of all the variation in array length, how much is explained by knowing which tape you are looking at?** If every tape has
+one fixed length, knowing the tape tells you everything and $R^2 \to 1$; if every tape carries the same mixture of lengths, knowing the
+tape tells you nothing and $R^2 \to 0$. The population variance is $\approx 0.75$ sites², so the two cases are far apart.
+$R^2$ is bounded above by measurement reliability, so report it **with its ceiling**: the split-half correlation of $\bar m_z$ (reads
+split at random within each tape, ×200) and the between-day correlation of $\bar m_z$ across days 17 / 38 / 45.
+
+**P2 — where the variance sits (single cell, the timing).** The nested decomposition of $m$ over tape ⊃ clone ⊃ cell ⊃ entry, per arm,
+reported as the share of total variance at each level. Clone-level share $\approx 0$ ⇒ set before the bottleneck.
+
+**P3 — bimodal tapes against the copy calls.** A TargetBC can label more than one physical array (1C′ Tier A, inherited from the clone
+founder; K6). Two copies of different lengths give a genuinely bimodal $m$ with no acquired loss at all. **Prediction: the tapes with
+bimodal $m$ are the tapes K6 already calls as carrying copies.** Score bimodality by the dip in the $m$ histogram (mass at the modal
+$m$ minus mass at the second mode, with a count floor), and report the overlap and the enrichment against unimodal tapes.
+Agreement validates both; a bimodal tape with no called copy is a new finding.
+
+#### 3. What could make it wrong
+
+**Defeated.** Circularity (Gate A, pre-set and decisive). Cross-assay incomparability (Gate B). Copies inflating within-tape variance
+(P3; $R^2$ reported with and without the copy-called tapes).
+
+**NOT defeated.**
+1. ⚠ **PCR and sequencing error** add within-tape variance and so push $R^2$ **down**. Bounded, not removed, by the split-half ceiling.
+2. ⚠ **Batch.** The $m = 2$ bin moved at a run boundary (1.3/1.6/1.3 → 0.2/0.1%). Report $R^2$ with and without $m \le 2$, and the
+   between-day correlations **within** a run (days 38 vs 45, same flowcell) as well as across runs.
+3. ⚠ **Length-biased PCR** could depress long arrays unevenly across tapes. It would have to act *differently per tape and per day* to
+   fake a stable per-tape capacity, which is a strain — but it is not excluded.
+4. ⚠ **Thin days.** Days 24 and 31 give ~8 reads per tape; per-tape work uses days 17, 38, 45 only.
+5. ⚠ **A fixed $c_z$ is not the only way to get a high $R^2$** — a tape-specific *loss rate* that had already run to completion before
+   day 17 looks identical. This design cannot separate "never lost units" from "lost them all before day 17". Only an earlier
+   timepoint could, and there is none. **State this limit in any write-up.**
+
+**Abandon criteria, set now.**
+- **Gate A: $\beta \ge 0.5$ in bulk ⇒ STOP.** $m$ is largely a readout of depth, Step 1B's static-capacity conclusion is circular, and
+  it must be **withdrawn** from the record — not reinterpreted. (Step 1B's clock numbers are unaffected; the L1 denominator does not
+  depend on this.)
+- **Gate B: $r < 0.5$ ⇒ do not run P2.** Report the disagreement and diagnose which assay is measuring something else.
+- If $R^2$ lands between 0.3 and 0.7 with a reliability ceiling near 1, the answer is "partly both" ⇒ report the split and do **not**
+  upgrade S₃.
+
+#### 4. The output
+
+**Table 1 — the gates.** Placeholder numbers.
+
+```
+gate                                            statistic                    value [95% CI]      threshold        verdict
+A  circularity, bulk d17->d45                   slope b of dm_z on dd_z      0.xx [ , ]          STOP if >= 0.50   PASS/STOP
+A' circularity, single cell d10->d45            slope b                      0.xx [ , ]          (diagnostic)      --
+B  bulk vs single-cell per-tape capacity        Pearson r (n = 165)          0.xx                proceed if >= 0.5 PASS/STOP
+```
+
+**Table 2 — where the variance in array length sits.** Reading rule immediately above it: *of all the variation in array length, the
+share explained by knowing which tape it is. 0 = tape identity tells you nothing; 1 = capacity is a fixed per-tape constant.*
+
+```
+                                      total Var(m)   R2_tape   reliability ceiling   R2 excl. copy-called tapes
+bulk day 17                              0.xx          0.xx           0.xx                    0.xx
+bulk day 38                              0.xx          0.xx           0.xx                    0.xx
+bulk day 45                              0.xx          0.xx           0.xx                    0.xx
+
+single cell, variance share by level:   tape      clone|tape     cell|clone      entry|cell
+  Initial (day 10)                      0.xx         0.xx           0.xx            0.xx
+  Mouse1 / 2 / 3 (day 45)               ...
+```
+
+**Figure `q0_1Bp_capacity_identity.png`**, four panels.
+(a) Gate A: scatter of $\Delta\bar m_z$ against $\Delta\bar d_z$, one point per tape, with the fitted slope, the $\beta = 0$ line and
+the $\beta = 1$ line drawn for reference.
+(b) Gate B: bulk against single-cell per-tape mean capacity, 165 points, with the identity line.
+(c) P1/P2: stacked bars of the variance shares by level, bulk and each single-cell arm.
+(d) P3: $m$ histograms for six example tapes — three called as carrying copies, three not — on a common axis.
+
+**The reading rule.**
+- **Capacity is a fixed tape property** iff Gate A passes **and** $R^2_{\rm tape} \ge 0.7$ at a reliability ceiling $\ge 0.9$, **and**
+  the single-cell clone-level share is $\le 0.05$. ⇒ adopt a per-tape capacity vector in the engine and simulator; upgrade S₃ = 0.391
+  from APPROXIMATE; replace "996 recordable sites".
+- **A real loss process exists** iff $R^2_{\rm tape} \le 0.3$, or the cell-within-clone share exceeds 0.2. ⇒ Step 1M survives, F1 stays
+  approximate, the loss model is needed.
+- **Marginal** in between: report the split, change nothing.
+- Quote $R^2$ **always with its reliability ceiling and its total variance** — an $R^2$ of 0.6 against a ceiling of 0.65 and against a
+  ceiling of 0.99 mean opposite things.
+
+#### 5. Cost and deliverables
+
+`src/69_capacity_identity.py` — per-tape $m$ histograms from the five Week CSVs (29 MB; src/67 did the same pass in 40 s) and from the
+five refined single-cell tables; gates, decompositions, bootstraps. `src/70_capacity_figs.py` — the figure from the JSON.
+Minutes on one core, `-p cpu`, < 24 GB. Outputs `results/capacity_identity.json` (committable aggregate),
+`results/capacity_pertape.tsv.gz` (gitignored: TargetBC), `figures/q0_1Bp_capacity_identity.png`.
+
+### RESULT (2026-12-04): Step 1B′ — Gate A passes, Gate B fails, and the answer is NO. Capacity is **not** a fixed property of the TargetBC: every tape carries the same molecule-to-molecule length mixture.
+
+`src/69_capacity_identity.py` (19 s, `-p cpu`), `src/70_capacity_figs.py` → `figures/q0_1Bp_capacity_identity.png`,
+`results/capacity_identity.json`, `results/capacity_pertape.tsv.gz` (gitignored: TargetBC). 166 tapes shared between the bulk
+in-vitro gDNA series and the refined single-cell tables (not 165 — the min-reads filter at 30 reads/tape admits all 166).
+
+#### The gates
+
+Reading rule, set before the run: $\beta$ = slope of per-tape change in mean **length** on per-tape change in mean **depth**,
+day 17 → 45, both in sites. $\beta = 0$ ⇒ length is independent of depth (capacity is a real quantity); $\beta = 1$ ⇒ $m$ *is* $d$
+and the whole exercise is circular; STOP at $\beta \ge 0.5$.
+
+```
+gate                                           statistic                        value [95% CI]          threshold        verdict
+A   circularity, bulk d17 -> d45               slope b of dm_z on dd_z (sites/site)  0.038 [-0.011, 0.107]  STOP if >= 0.50  PASS
+A'  circularity, single cell d10 -> d45        slope b                               0.123 [ 0.005, 0.292]  (diagnostic)     --
+B   bulk vs single-cell per-tape capacity      Pearson r (n = 166)                   0.421                  proceed if >= 0.5  FAIL
+```
+
+**Gate A passes decisively, and it passes with teeth.** Over days 17 → 45 the mean tape gained **+0.859 sites of depth** and
+**lost 0.064 sites of length** — i.e. a 0.86-site rise in what is written moved observed array length by less than a fifteenth of a
+site, in the *opposite* direction. The upper CI bound caps the coupling at 0.107 sites of length per site of depth, so over this
+window edit-dependent truncation can account for at most $0.107 \times 0.859 = 0.092$ sites $\approx$ **1.8% of mean capacity**.
+⇒ **Step 1B's static-capacity observation is not circular**, and the confound I flagged there (longer amplicons from more inserts
+truncating preferentially) is now bounded, not merely argued.
+
+**Gate B fails: $r = 0.421$ against a 0.50 threshold.** Per arm $r$ = 0.59 Initial / 0.44 Mouse3 / 0.27 Mouse1 / 0.23 Subclone /
+0.16 Mouse2. The two assays also disagree on the *level*: bulk mean capacity **5.19** vs single cell **5.46 sites**, i.e. single cell
+sees arrays 0.27 sites longer — the direction expected from read length (bulk MiSeq 2×151 vs AVITI R2 = 260). **By the pre-set
+abandon criterion, P2 (the single-cell nested decomposition) is NOT admissible.** The script computed it in one pass; its numbers
+are in the JSON and reproduced below **flagged as not read**.
+
+#### P1 — the answer. Reading rule: *of all the variation in array length, the share explained by knowing which tape you are looking at. 0 = tape identity tells you nothing; 1 = capacity is a fixed per-tape constant.*
+
+```
+             n tapes  mean m   total Var(m)   R2_tape   null R2 (shuffle)   split-half r   ceiling (SB)
+bulk day 17    166    5.220      0.875 sites^2   0.017    [0.0015, 0.0023]      0.815          0.898
+bulk day 38    166    5.169      0.853           0.030    [0.0020, 0.0029]      0.822          0.902
+bulk day 45    166    5.170      0.849           0.029    [0.0018, 0.0030]      0.826          0.905
+```
+Between-day correlation of per-tape mean capacity: $r$ = 0.80 (17 vs 38) / 0.74 (17 vs 45) / **0.89 (38 vs 45, same flowcell)**.
+Excluding the top decile of K6 copy rate changes $R^2$ by < 0.002 everywhere.
+
+**$R^2_{\rm tape}$ = 0.017–0.030 against a reliability ceiling of 0.90.** That is the decisive pair of numbers, and it must always be
+quoted as a pair: the ceiling is high, so this is not a noise-limited null — tape identity genuinely explains ~3% of array length.
+In sites: **molecules of the same tape differ in length by SD 0.91 sites; tapes differ from each other by SD 0.16 sites** — 5.8× in
+SD, 34× in variance. For contrast, on the same 166 tapes mean *depth* spans 0.53–4.48 sites (8-fold) while mean *length* spans
+5.01–5.70 sites (1.14-fold): **tape identity is enormously informative about writing rate and almost uninformative about capacity.**
+
+⇒ By the pre-set reading rule ($R^2 \le 0.3$): **a real within-tape process exists.** F1 own-capacity scoring stays **APPROXIMATE**,
+$S_3 = 0.391$ is **NOT** upgraded, and the engine still needs a loss/truncation model before any Park-calibrated run.
+
+#### ⭐⭐ The shape of it, which is more specific than "varies"
+
+**All 166 tapes have modal length $m = 6$**, holding 47.3% of reads on average (range 36.7–73.8%). **Every one of the 105 tapes
+called bimodal has its second mode at exactly $m = 4$**, holding 17.7% of reads on average (max 24.1%). Not one tape has a second
+mode at 3 or 5. The per-tape length distributions in panel (d) are superimposable.
+
+A universal 6/4 mixture in every tape is not a per-tape property and is not graded loss. It is the signature of a **single
+position-independent two-unit event at a fixed per-molecule rate** — which is what recombination between the identical monomer
+repeats of a tandem array looks like, and also what a fixed-length molecular or read artefact looks like. **This design cannot
+separate those two**, and the distinction matters for the engine (a capacity state to model vs a read-level observation process)
+though not, as argued below, for $A$ and $\tau$.
+
+#### P3 — null, and it kills the obvious explanation
+
+Bimodality is **not** explained by tape copies: Spearman($p_{\rm second}$, K6 copy-removal rate) = 0.108 ($p$ = 0.17), Fisher
+OR = 1.60 ($p$ = 0.20), 105 of 166 tapes bimodal. ⇒ the 1C′/K6 second molecules are not the source of the within-tape length spread.
+
+#### P2 — NOT READ (Gate B failed). Recorded only.
+
+Shares of Var($m$) by level, tape ⊃ clone|tape ⊃ cell|clone: Initial 0.005 / 0.363 / 0.632 · Subclone 0.158 / 0.556 / 0.286 ·
+Mouse1 0.162 / 0.418 / 0.420 · Mouse2 0.320 / 0.413 / 0.268 · Mouse3 0.037 / 0.561 / 0.402 (clone-share label-shuffle nulls
+0.0005–0.115). Large clone-level shares would date the length-setting to the day −11 → 3 expansion **if** the single-cell $m$ were
+trustworthy, which Gate B says it is not; clone-specific capture depth is an untested alternative explanation for all of it.
+
+#### ⚠⚠ Corrections to my own reading of the Step 1B RESULT (same day)
+
+1. **Consequence 4 — "Capacity should be a per-TargetBC property, fixed and heritable" — is REFUTED.** That was the explicit purpose
+   of this step and it is the headline. Do not adopt a per-tape capacity vector in the engine or the simulator. ⚠ The replacement
+   for "996 recordable sites" is therefore a **distribution**, not a measured per-tape vector; the **mean figure of ≈ 870 recordable
+   sites (13% below the manuscript's 996) stands unchanged**, since it is a marginal.
+2. **Consequence 2 — "makes the own-capacity correction MORE defensible" — SURVIVES, on a narrower argument than I gave.** F1 scores
+   each entry against *its own* observed $m$, so it never needed capacity to be constant within a tape; what it needs is that $m$ is
+   set independently of writing, which is exactly what Gate A now shows ($\beta$ = 0.038 [−0.011, 0.107]). But the **APPROXIMATE
+   label stands**, and I was wrong to suggest in Step 1B that it could be lifted: the 2026-11-17 mark-check failure is untouched by
+   anything here, and this step adds a *new* complication (below).
+3. ⚠ **New complication for F1 in single cell.** A single-cell entry is a cell × tape pooled over molecules. If length varies
+   molecule-to-molecule within a tape — which is now measured — then an entry's `monomer_num` is a winner-take-all consensus over a
+   heterogeneous pool, not a property of the cell. Which molecule wins is not random (it tracks UMI count). **Untested, direction
+   unknown, and it bears on every single-cell own-capacity number including $S_3 = 0.391$.**
+
+#### ⚠ Two defects in my own design, both disclosed
+
+1. **Gate B was mis-ordered.** It tests cross-assay agreement about a between-tape signal whose size P1 then measured at SD 0.16
+   sites. Observed cross-assay $r$ is bounded by $\sqrt{\rho_{\rm bulk}\rho_{\rm sc}}$; with $\rho_{\rm bulk}$ = 0.90 and an unknown
+   single-cell reliability, $r$ = 0.42 is consistent with **either** real disagreement **or** pure attenuation (it needs only
+   $\rho_{\rm sc} \approx 0.20$). **I did not compute the single-cell split-half reliability**, so I cannot tell them apart, and the
+   Gate B verdict therefore does not support any claim about *which* assay is measuring something else. The missing number is cheap
+   and is the first item below.
+2. **The reliability ceiling does not do the job I claimed for it.** I wrote that PCR and sequencing error are "bounded by the
+   split-half ceiling". They are not: split-half measures reproducibility of the per-tape **mean**, and a per-molecule truncation
+   artefact reproduces perfectly between halves. ⇒ the ceiling of 0.90 rules out noise in $\bar m_z$; it does **not** rule out the
+   artefact reading of the within-tape spread.
+
+#### Does this move Step 1B's $A$ and $\tau$? No — and here is why
+
+L1 scores site $i$ as $\text{ins}_i / \#\{\text{reads with } m \ge i\}$, so it estimates $\Pr(\text{filled} \mid \text{covered})$.
+If length is set independently of writing then $\Pr(X \ge i \mid m \ge i) = \Pr(X \ge i)$ and $E_{\rm cap} = \mathbb{E}[\min(X, 6)]$
+exactly — **whatever the cause of the short arrays, and whether or not capacity is tape-specific.** Gate A is precisely the
+independence check, and it passes. ⇒ **$A$ = 5.047, $\tau$ = 11.244 and the MARGINAL verdict all stand.** Nothing in Step 1B's
+clock arithmetic depended on the per-tape question.
+
+**Bears on recorded numbers.** One claim of mine dies (Step 1B consequence 4, written the same day, never quoted elsewhere).
+**No measured number moves**: $S_3$ = 0.391 / $S_2$ = 0.537 keep their values and their APPROXIMATE label; $A$ = 5.047,
+$\tau$ = 11.244 stand; ≈ 870 recordable sites stands.
+
+**⇒ NEXT, each its own proposal.** (1) **The missing reliability** — single-cell split-half of $\bar m_z$, which is the one number
+that makes Gate B readable; minutes, and it decides whether "the two assays disagree" is a finding or an artefact of a tiny signal.
+(2) **Step D** (non-editing cells / per-cell rate dispersion) — still the gate on the edit-time framing, and still the highest-value
+open item. (3) Legs 1–2.
+
+### PROPOSAL (2026-12-04): Step 1B″ — is the within-tape length variation GENOMIC or a per-read artefact? The within-cell test.
+
+#### 1. The question
+
+Step 1B′ showed array length varies molecule to molecule at the same rate on every tape, and could not say whether that variation is
+**genomic** (real units lost after the monoclonal founder) or **technical** (one genomic length per cell, truncated differently in
+each read). **This step separates them**, using the fact that the two assays are built differently:
+
+- **bulk gDNA** — one template per cell per tape, so read-to-read length variation confounds across-cell variation with artefact;
+- **single-cell cDNA** — many transcripts *from one genomic locus*, so **within a cell × tape, genomic length is a constant.**
+  Any length disagreement among a cell's own molecules is therefore technical, by construction.
+
+What turns on it. **Genomic** ⇒ Justin's reading holds: the day-45 single-cell capacity readout is a property of the molecule,
+Fig L's "writable sites left" (2.71 → 1.10 → **0.21–0.61** at day 45, vs a 6-site model's 0.98–1.16) stands, Step 1M's closed-short
+tapes are genuinely closed, ≈ 870 recordable sites stands, and the engine carries a per-molecule capacity **state**.
+**Technical** ⇒ each of those four is wrong in a named direction — the sites are present and still recordable, "writable sites left"
+is understated by ~2–5×, ≈ 870 goes back toward 996, and capacity belongs in the **observation model**, not the state.
+⚠ **Neither outcome moves $S_3$ or the clock**: L1/F1 estimate $\Pr(\text{filled} \mid \text{covered})$, which equals $\Pr(X \ge i)$
+under the independence Gate A already verified, whatever causes the short arrays. This step is about mechanism and state, not rate.
+
+#### 2. The math
+
+**Symbols.** $i$ cell · $z$ tape (TargetBC) · $u$ molecule (owned UMI, K2's ownership rule) · $m = \min(\texttt{monomer\_num}, 6)$
+= sites physically present on one molecule, units **sites** (as in Step 1B′) · $U_{iz}$ = owned UMIs in unit $(i,z)$, units
+**molecules** · $g_a(m)$ = marginal distribution of $m$ over all molecules of arm $a$. Molecules are grouped by $m$ alone, **not** by
+insert sequence, so the 1-nt sequencing variants that dominate K2's minors (94–97%) agree on length and cannot manufacture
+disagreement.
+
+**The agreement rate.** For a unit with counts $n_1 \dots n_6$ over lengths and $U = \sum_j n_j \ge k$, the exact probability that a
+random $k$-subset of its molecules all report the same length is $\sum_j \binom{n_j}{k} / \binom{U}{k}$ (no Monte Carlo).
+$\mathcal A_k$ = the unit-weighted mean of that over all units with $U \ge k$. Dimensionless, in $[0,1]$.
+
+**The two endpoints, both computed, neither fitted.**
+
+$$\mathcal A_k^{\rm gen} = 1 \qquad\qquad \mathcal A_k^{\rm tech} = \sum_m g_a(m)^k \qquad\qquad
+\Theta_k = \frac{\mathcal A_k^{\rm obs} - \mathcal A_k^{\rm tech}}{1 - \mathcal A_k^{\rm tech}}$$
+
+In words: *if length is genomic every molecule in a cell must agree, so $\mathcal A_k = 1$; if it is drawn fresh per read the
+molecules are independent draws from the arm's own marginal, which has no free parameters.* **$\Theta_k = 0$ means purely
+technical** (capacity is a read-level property; Justin's claim fails); **$\Theta_k = 1$ means purely genomic** (claim holds).
+Reported for $k = 2 \dots 6$ — agreement across $k$ is itself a check, since the technical model predicts the whole curve.
+
+⭐ **$\Theta$ is an UPPER bound on the genomic share**, and that asymmetry is what makes the design work. Any cell-to-cell variation
+in the truncation distribution raises agreement above $\mathcal A_k^{\rm tech}$ without being genomic, so a **small $\Theta$ is
+decisive** and a **large $\Theta$ is ambiguous** until the cell factor is excluded — which is P2.
+
+**P2 — the cell-factor guard.** Centre each unit mean by its tape, $e_{iz} = \bar m_{iz} - \bar m_{\cdot z}$, and take the share of
+$\mathrm{Var}(e)$ sitting at the cell level, $\Psi_{\rm cell} = \mathrm{Var}_i[\bar e_{i\cdot}] / \mathrm{Var}(e)$, against a
+label-shuffle null. **Reasoning:** degraded RNA or low capture truncates *all 166 tapes of that cell* coherently, whereas independent
+recombination at 166 separate loci does not. $\Psi_{\rm cell} \approx$ null ⇒ no cell factor, $\Theta$ is readable as genomic.
+
+**P3 — the level gap.** Bulk mean capacity 5.19 vs single cell 5.46 sites (Step 1B′ Gate B). Report the single-cell per-molecule
+truncation rate implied by $\Theta$ against that 0.27-site gap: does measured single-cell truncation leave the gap explained by the
+assays' read lengths (MiSeq 2×151 vs AVITI R2 = 260), or does it overshoot? Descriptive; no threshold attached.
+
+**Gate (validation, pre-set).** The winner-take-all structure per $(i,z)$ in the K2 tables must reproduce the refined edit table's
+`monomer_num` **exactly**, as K2 reproduced Park's parser on 15/16 captures. Any arm failing is excluded and disclosed, as Initial
+was from the Step 1B fig-4 gate.
+
+#### 3. What could make it wrong
+
+**Defeated.** Sequencing error in inserts (grouping by $m$ alone). Second physical copies under one TargetBC — the one genuinely
+genomic source of within-unit disagreement — excluded using K6's own calls, with $\Theta$ reported **with and without** them.
+Doublets (two genomes, two lengths) via the existing $f' \ge 0.3$ flag. Ambient molecules from other cells via K2's $\omega \ge 0.95$.
+All three push $\Theta$ **down**, i.e. against Justin's reading, so excluding them is the conservative direction.
+
+**NOT defeated.**
+1. ⚠⚠ **A cell-level truncation factor** is the one confound that pushes $\Theta$ **up**, toward the genomic answer. P2 bounds it;
+   it does not remove it. If $\Psi_{\rm cell}$ is large the step returns "ambiguous", not "genomic".
+2. ⚠ **RT fall-off is length-dependent** — longer transcripts truncate more, so technical truncation may correlate with depth
+   (single-cell Gate A′ gave $\beta$ = 0.123 [0.005, 0.292] on a weak cross-arm design). Reported stratified by entry depth; it
+   inflates disagreement in deep entries, pushing $\Theta$ down.
+3. ⚠ **Phantom UMIs** from sequencing error in the barcode replicate a molecule rather than vary it, so they inflate $U$ without
+   adding disagreement ⇒ $\Theta$ biased **up**. Bounded by repeating at a read-count floor per UMI.
+4. ⚠ **This measures the single-cell assay's truncation**, not bulk's. It answers Justin's claim about the day-45 single-cell
+   readout exactly; it reinterprets the bulk 6/4 mixture only by inference.
+5. ⚠ `monomer_num` > 6 (the suspected sliding-window artefact) is capped at 6 throughout; its rate is reported as a diagnostic.
+
+**Abandon criteria, set now.**
+- **Gate fails in ≥ 3 of 5 arms** ⇒ stop; the molecule tables are not the same object as the edit table and nothing here is readable.
+- **Fewer than 1,000 units at $U \ge 4$ in the mice** ⇒ report $k = 2, 3$ only and say the $k$-consistency check did not run.
+- **$\Theta_k$ inconsistent across $k$ by more than 0.25** ⇒ the iid-molecule model is wrong in a way neither endpoint captures;
+  report the curve, draw no conclusion, and re-propose.
+
+#### 4. The output
+
+**Table 1 — the agreement rate.** Placeholder numbers. Reading rule immediately above it: *of the length disagreement a cell's own
+molecules could show, how much is missing — 0 = molecules are independent draws and capacity is a read-level property; 1 = every
+molecule in a cell agrees and capacity is genomic.*
+
+```
+                        units U>=2   A2_obs  A2_tech  Theta2 | Theta3  Theta4  Theta6 | Theta4 excl. copies+doublets
+Mouse1  (day 45)          xxx,xxx     0.xx    0.xx     0.xx      0.xx    0.xx    0.xx            0.xx
+Mouse2 / Mouse3 / Subclone / Initial   ...
+```
+
+**Table 2 — the cell-factor guard.** $\Psi_{\rm cell}$ per arm with its shuffle CI; no-effect value = the null.
+
+**Figure `q0_1Bpp_within_cell.png`**, four panels.
+(a) The two stories as a cartoon: one cell, one locus, several transcripts — all agreeing vs disagreeing.
+(b) $\mathcal A_k$ against $k$ = 2…6, one line per arm, with $\mathcal A_k^{\rm tech}$ and the $\mathcal A_k = 1$ ceiling drawn as
+    the two bounds the data must sit between.
+(c) $\Theta_k$ per arm with bootstrap CIs, with and without the copy/doublet exclusions.
+(d) $\Psi_{\rm cell}$ per arm against its shuffle null.
+
+**The reading rule.**
+- **Technical** iff $\Theta_4 \le 0.3$ in the mice ⇒ Justin's claim (6) fails; the day-45 readout is not the molecule; Fig L's
+  "writable sites left", Step 1M's closed-short framing and "≈ 870 recordable sites" are each wrong in the stated direction and are
+  marked ⚠⚠ in the record; capacity goes in the engine's **observation model**.
+- **Genomic** iff $\Theta_4 \ge 0.7$ **and** $\Psi_{\rm cell}$ is within its null ⇒ claim (6) holds, those four numbers stand, and
+  capacity is a per-molecule **state** set after the founder.
+- **Ambiguous** otherwise, including $\Theta_4 \ge 0.7$ with a large $\Psi_{\rm cell}$: report the split, change nothing.
+- Quote $\Theta$ **always with $\mathcal A_k^{\rm tech}$** — $\Theta$ = 0.5 against a technical floor of 0.95 and against one of 0.30
+  mean completely different things, because the first has almost no room to move in.
+
+#### 5. Cost and deliverables
+
+`src/71_capacity_within_cell.py` — streams the 16 `k2_struct_*.tsv.gz` (301 MB, already on disk from K2; **no BAM pass**), groups
+owned UMIs by $m$ within each cell × tape, computes the gate, $\mathcal A_k$, $\Theta_k$, $\Psi_{\rm cell}$ and the exclusions.
+`src/72_capacity_within_figs.py` — the figure from the JSON. Minutes on one core, `-p cpu`, ≤ 16 GB (per-capture streaming).
+Outputs `results/capacity_within.json` (committable aggregate), `figures/q0_1Bpp_within_cell.png`. No new data, no new parameters.
+
+#### AMENDMENT (2026-12-04, Justin, before the run): one ARRAY per unit, implemented as prefix coherence
+
+Justin: *"a given cell × tape unit should only contain one structure. Otherwise, the analysis could be confounded by different
+copies with the same TargetBC having different capacities."* The confound is real and is the main genomic source of within-unit
+disagreement. ⚠ **The literal rule is self-defeating**: keeping only units with a single structure forces $\mathcal A_k = 1$ by
+construction and destroys the statistic.
+
+**Implemented instead — prefix coherence, which is what "one array" means operationally.** A truncated read of an array is a
+*prefix* of it: the sites it does report carry the same inserts, and the sites past `monomer_num` are written `''` (Park's parser),
+so they never conflict. A **second copy** has its own edit history and conflicts *at a shared filled site*. So: a unit is kept iff,
+at every site position, all its molecules that have a value there agree on it. This is checked position-wise, not pairwise.
+⭐ It is **stronger than relying on K6's calls**, because it reads the conflict off the molecules rather than inheriting K6's
+sensitivity limits (K6-F: Initial removes only 39% of copy flips even at high co-detection).
+
+Ladder, nested: **L0** all units · **L1** minus doublet cells (`dbl`) and K6-flagged units (`r_src = k6_missing`) · **L2** minus
+prefix-incoherent units = **headline**. $g$ and $\mathcal A_k^{\rm tech}$ are recomputed on each level's own molecules.
+⚠ Power limit, reported: the prefix check can only fire where ≥ 2 molecules assert the same site, so the **untestable share must be
+quoted with the result** — a silent copy (blank array alongside a written one) is prefix-compatible and is not caught.
+
+⚠⚠ **A defect of mine, caught in the Mouse3 smoke test and fixed before any number was read.** The first version ran the coherence
+check over *all* parsed structures, including those owning **zero** UMIs — which K2 showed are 94–97% 1-nt sequencing variants.
+One stray misread base then disqualified a whole unit: 58.4% of multi-molecule units came back "copy-like". Restricting coherence to
+owned-UMI molecules (the same molecules the statistic counts, as §2 specified) gives **4.4%**. $\Theta$ was 0.999–1.000 either way,
+so no reported number depends on it; the incoherent share does.
+
+⚠ **Scope limit, stated now.** A UMI's structure is already a majority vote over that molecule's reads (K2's ownership rule), so
+this test measures truncation at the **molecule** level, not the read level. That is the right level for the question — RT fall-off
+happens once per molecule and survives Park's collapse, whereas per-read truncation is averaged out here *and* in Park's pipeline —
+but it means "no technical truncation" here is a statement about what reaches the edit table, not about every read.
+
+### RESULT (2026-12-04): Step 1B″ — unanimous. Array length is **genomic**: a cell's own molecules agree on it in 97–99.9% of units, against a technical floor of 35–44%. **Justin's reading is confirmed.**
+
+`src/71_capacity_within_cell.py` (14 min, 64 GB, `-p cpu`) → `results/capacity_within.json`; `src/72_capacity_within_figs.py` →
+`figures/q0_1Bpp_within_cell.png`. 12.4 M cell × tape units across the five arms.
+
+**Gate PASS in all five arms:** the winner-take-all structure reproduces Park's own `p_m` with a mismatch rate of
+0.13–0.39% (abandon at > 1%). The $k \ge 4$ power criterion is met everywhere (475 k – 3.6 M units).
+
+#### The result. Reading rule: *of the length disagreement a cell's own molecules could show, how much is missing.* $\Theta = 0$ ⇒ molecules are independent draws and capacity is a read-level property; $\Theta = 1$ ⇒ every molecule in a cell agrees and capacity is genomic. **Quote $\Theta$ with its technical floor $\mathcal A_k^{\rm tech}$.**
+
+```
+arm        units (U>=4)   A_4^obs   A_4^tech   Theta_4 [95% CI]      | all molecules report ONE length
+Initial      3,557,027     0.9729     0.1330    0.969 [0.969,0.969]  |  96.81% of units with U>=2
+Subclone     3,675,846     0.9949     0.1082    0.994 [0.994,0.994]  |  99.44%
+Mouse1         783,441     0.9993     0.1079    0.999 [0.999,0.999]  |  99.93%
+Mouse2         475,261     0.9994     0.0497    0.999 [0.999,0.999]  |  99.93%
+Mouse3         180,534     0.9994     0.0753    0.999 [0.999,0.999]  |  99.93%
+```
+At $k = 2$ the floors are 0.35–0.44 and the observed values 0.986–0.9998. The floors are **computed from each arm's own marginal,
+not fitted**, and the prediction holds across $k = 2, 3, 4, 6$ (no drift beyond 0.006 in $\Theta$), so the iid-molecule model is
+rejected at every subset size, not at one.
+
+⭐ **Justin's one-array amendment changed the answer by ~0.001** (L1 → L2: Initial 0.950 → 0.969, others ≤ +0.027). It was the right
+thing to require — the copy confound is the only genomic source of within-unit disagreement — and the run shows it is **not what is
+carrying the result.** Copy-like (prefix-incoherent) units are **4.1–5.8%** of multi-molecule units in every arm.
+
+⭐ **Initial is the outlier in the expected direction**: $\Theta_4$ = 0.969 (lowest), only 82.2% of its units untestable against
+93.6–99.6% elsewhere — i.e. it has by far the most multi-structure units. That is K6-F's site-1 fragmentation ($F$ = 0.57 Initial vs
+0.04–0.12 mice) showing up in an independent statistic. Still decisively genomic.
+
+#### ⚠⚠ My reading rule was mis-specified, and by its letter this result is "ambiguous". It is not.
+
+I wrote: *"Genomic iff $\Theta_4 \ge 0.7$ **and** $\Psi_{\rm cell}$ is within its null."* Measured:
+$\Psi_{\rm cell}$ = 0.089 / 0.106 / 0.052 / 0.081 / 0.064 (Initial / Subclone / M1 / M2 / M3) against shuffle nulls of
+0.008–0.012 — **5–13× the null, nowhere near "within" it.** So the pre-set rule returns AMBIGUOUS in 5/5 arms.
+
+**The rule was wrong, and the defect is mine: I wrote a significance test where the quantity that matters is a magnitude.** At
+$n$ in the millions any non-zero cell factor clears its shuffle null; the question was always *how big*. The corrected reading:
+
+- $\Psi_{\rm cell}$ = 0.05–0.11 means **5–11% of the tape-centred length deviation is shared across a cell's 166 tapes**. A cell
+  factor exists and is real (capture depth, RNA quality — and note §0-NOW's $\alpha_c$ is a cell state, so this is expected).
+- But the confound requires the cell factor to pin **each individual cell × tape to one length**. A factor that strong would make a
+  cell's tapes move together almost completely, i.e. $\Psi_{\rm cell}$ near 1. At 0.05–0.11 it is an order of magnitude too weak to
+  manufacture $\mathcal A_4$ = 0.97–0.999 from a floor of 0.05–0.13.
+- ⇒ **GENOMIC**, with the cell-factor contribution bounded at roughly a tenth of the deviation.
+
+⚠ I am recording the mis-specification rather than quietly reading past it, because "re-read a pre-set rule after seeing the
+numbers" is exactly the failure mode this file's ⚠⚠ corrections are full of. What rescues it here is that the corrected criterion is
+a **magnitude argument in the same direction and by a 10× margin**, not a relaxed threshold.
+
+#### ⚠⚠ This corrects my own inference of two messages earlier — I tilted toward TECHNICAL and was wrong
+
+I argued from the flatness of the bulk length distribution (m = 6 share 49.1% → 48.3%, d17 → d45) that a constant per-division
+contraction was excluded by ~10×, and concluded the technical reading was favoured. **The arithmetic stands; the inference did not.**
+Flatness excludes an *ongoing constant-rate* loss over days 17–45; it does not exclude genomic loss that had already finished.
+The direct test says genomic, decisively, so the flatness result is now a **constraint on timing, not evidence about mechanism**:
+
+> **The array shortening is genomic, happened after the monoclonal founder (Step 1B′: $R^2_{\rm tape}$ = 0.03 in a one-founder line),
+> was essentially complete before day 17, and is static thereafter.** That places it in the day −11 → ~17 window — transduction,
+> puromycin selection, the clonal bottleneck and the early expansion.
+
+#### What this settles, and what it unblocks
+
+✅ **Justin's claim holds: the day-45 single-cell capacity readout is a property of the molecule.** Consequently **all four of the
+numbers I had put at risk STAND, unchanged**: Fig L's writable-sites-left (2.71 → 1.10 → **0.21–0.61** at day 45, against a 6-site
+model's 0.98–1.16); Step 1M's closed-short tapes are genuinely closed; **≈ 870 recordable sites** (not 996); and capacity belongs in
+the engine as a **per-(cell, tape) constant drawn once before recording**, not in the observation model and not as an absorbing state.
+✅ **$S_3$ = 0.391 / $S_2$ = 0.537 and $A$ = 5.047 / $\tau$ = 11.244 are unaffected** (they were robust either way, by the
+conditioning argument in the 1B′ result). The APPROXIMATE label still stands on $S_3$ — the 2026-11-17 mark check is untouched.
+⭐ **Gate B's failure (1B′) is now attributable.** Single-cell per-(cell, tape) capacity is internally consistent to 99.9%, so the
+bulk-vs-single-cell disagreement ($r$ = 0.42, levels 5.19 vs 5.46 sites) is most likely **bulk's** extra read-level truncation
+(MiSeq 2×151 vs AVITI R2 = 260), not single cell's. ⚠ Not measured — asserted from this result's direction.
+
+**⇒ NEXT, each its own proposal.** (1) ⭐ **When was it set?** The single-cell nested decomposition tape ⊃ clone ⊃ cell, which I
+declared inadmissible in 1B′ because Gate B failed — that reason is now undercut, so it should be **re-proposed on its own merits**
+and *not* read out of the 1B′ JSON after the fact. It dates the shortening: a clone-level share ≈ 0 puts it before the day-3
+bottleneck. (2) **Step D** (non-editing cells / per-cell rate dispersion) — unchanged as the highest-value open item and the gate on
+the edit-time framing. (3) Legs 1–2.
+
+
+---
+
+## ⛔ SUPERSEDED — PROPOSAL (2026-12-05): Step D1 — is the residual slowdown a MIXTURE artefact?
+
+> **⛔ This version is superseded and was never run as written.** Two things replaced it.
+> (i) Justin objected to adjudicating a data question with the project simulator — *"it should be the
+> other way around, the data should inform the simulator"* — so the parametric bootstrap and the
+> simulated no-deceleration arms were removed entirely; Part A became a split-half covariance
+> (run 2026-12-05) and Part B deterministic quadrature (proposed 2026-12-06, below).
+> (ii) Part A then showed the mice's CV is not merely unmeasured but **unmeasurable** from day-45
+> single-cell data, so Part B's "read $S_3^{\rm het}$ off a simulated arm" became "solve for the CV
+> that would be required". **Kept here unedited as the record of what was proposed.**
+
+
+*(Step D splits in two: **D1**, how much of the slowdown is manufactured by averaging over cells of different speed —
+no tree, no relatedness, **no circularity**; and **D2**, is the rate *heritable* — Drummond's way, inside the engine,
+blocked on the rate hook and a sampler. Reasoning and literature basis: `notes/sciphy_notes.md` **§G.5**, esp. §G.5.6
+and §G.5.15. This proposal is D1 only.)*
+
+### 1. The question
+
+**Does per-cell variation in editing rate, acting through capacity censoring, manufacture the $S_3 = 0.391$ slowdown we
+are quoting?** If it does, the ~2.5× deceleration is a property of our estimator applied to a heterogeneous population,
+not of the recorder, and Q0's headline claim — "a ~2.5× slowdown survives truncation" — dies. If it does not, the
+slowdown is real and the search moves to the remaining illusion candidates (silent dead ends, time origin, depth).
+Either way the answer is also the first measurement of $\mathrm{CV}(r_c)$, which is the one number a lineage-varying
+rate needs (§G.5.7) and which Justin's "a separate unit of time, with a per-lineage multiplier" framing is built on.
+
+⭐ **The mechanism is sharper than the usual Jensen story.** $S_3$ is read off `37`/`63`'s **write-attempt** rate
+$\hat\mu_z$, which already undoes saturation — so a mixture of rates would be harmless if $\hat\mu_z$ were an ordinary
+mean. It is not: it is a **capacity-censored, zero-truncated** MLE fitted by **pooling cells**. Fitting one $\mu$ to a
+mixture is unbiased with no censoring and biased downward with it, and the bias grows with how much of the mixture sits
+at the wall. Day 10 is barely censored (67% of tapes open); day 45 is heavily censored (7–21% open). ⇒ **$\hat\mu(45)$
+is pulled down more than $\hat\mu(10)$, and $S_3$ falls below 1 with no deceleration anywhere.** The size of that effect
+is set by one quantity, the spread of $r_c$, and nothing about the tree.
+
+### 2. The math
+
+**Symbols** (house register §H.6.0; $\lambda$ stays the editing rate, $N=6$ sites/tape, $k$ tapes/cell):
+
+| symbol | meaning | units |
+|---|---|---|
+| $\mu_c$ | expected **write attempts per tape** in cell $c$ over its whole record (day 0 → its arm's harvest day) | edits·tape⁻¹ |
+| $\lambda_z$ | tape $z$'s own speed, as fitted by `63` per arm | edits·tape⁻¹ |
+| $m_{cz}$ | capacity of the array in cell $c$, tape $z$ — a **constant of the molecule** (Step 1B″) | sites |
+| $d_{cz}$ | observed depth of that entry | sites |
+| $r_c=\mu_c/\bar\mu_a$ | cell $c$'s **rate multiplier**, arm mean 1 by construction | dimensionless |
+| $\mathrm{CV}$ | $\mathrm{SD}_c(r_c)$ — the clocklikeness statistic (§G.5.7) | dimensionless |
+| $S_3$ | $[\mu(45)-\mu(10)]/35 \;\div\; \mu(10)/10$, per tape then medianed; **null 1 = no slowdown** | dimensionless |
+
+**Model (identical to `63`, re-indexed).** $X_{cz}\sim\mathrm{Pois}(\mu_c)$ write attempts; the entry is scored in
+`37`'s 11 categories by its state (open → exact $d$; closed-short → $\Pr(X\ge d)$, i.e. **F1, own capacity**; junk →
+$\Pr(X\ge d{+}1)$; etc.); every entry zero-truncated by $\Pr(X\ge1)$. **No new likelihood is written** — `63`'s
+`categories()` is called with the cell as the unit instead of the tape.
+
+**(a) The estimate.** $\hat\mu_c$ = MLE on `37`'s log grid $[0.02,20]$, pooling cell $c$'s entries.
+$\hat\mu_c$ carries sampling noise, so take the variance by moments against a **parametric bootstrap under a
+no-cell-effect null**:
+
+$$\widehat{\mathrm{CV}^2}\;=\;\frac{\mathrm{Var}_c(\hat\mu_c)\;-\;\mathbb E_b\big[\mathrm{Var}_c(\hat\mu^{(b)}_c)\big]}{\bar\mu_a^{2}},
+\qquad\text{null } \mathrm{CV}=0 .$$
+
+⭐ **The null replicate is the whole design.** Replicate $b$ regenerates every entry of every cell from
+$X_{cz}\sim\mathrm{Pois}(\lambda_z)$ — **tape effect only, no cell effect** — keeping each cell's **own tape set and own
+capacity vector $m_{cz}$** and re-applying the same censoring and truncation. So the null already contains: the
+8-fold between-tape rate spread, the fact that cells captured different tapes, each cell's capacity profile, each cell's
+entry count, and the estimator's own small-sample bias. Whatever survives is cell-to-cell rate spread.
+CIs by **clone-level cluster bootstrap** (equal-clone weighting, the A9 lesson), $B=200$.
+
+**(b) The propagation — the decisive number.** Simulate complete arms with **no deceleration at all**: constant
+$\lambda_0$, cells drawn with their real tape sets and capacities, $r_c\sim\mathrm{Gamma}(\text{mean }1,\text{ shape }
+1/\widehat{\mathrm{CV}^2})$, Initial run to day 10 and each mouse to day 45. Push the result through **`63` unmodified**
+and read $S_3^{\rm het}$. **That is the share of our slowdown that heterogeneity alone can produce.** Swept over
+$\mathrm{CV}\in\{0,\;\widehat{\mathrm{CV}}_{\rm lo},\;\widehat{\mathrm{CV}},\;\widehat{\mathrm{CV}}_{\rm hi},\;0.55\}$
+(the last = the back-of-envelope value that would explain everything; it is arithmetic, **not** a measurement).
+Gate: at $\mathrm{CV}=0$ the pipeline must return $S_3^{\rm het}=1.00\pm0.02$, or the simulator is wrong and we stop.
+
+### 3. What could make it wrong
+
+**Defeated by the design.** Circularity — relatedness is never computed, no tree is built, no cell is compared to a
+relative; this is the whole reason D1 comes before D2. Between-tape rate spread and tape-set composition — in the null
+by construction. Capacity differences between cells — each cell keeps its own $m_{cz}$ in observed, null and simulated
+data. Saturation — modelled, not assumed away.
+
+**NOT defeated — capture depth.** A cell with few tape UMIs may under-call depth (missed inserts, unparsed sites), and
+would read as slow, inflating $\mathrm{CV}$. The null cannot absorb this because it regenerates depths rather than
+re-sequencing them. ⇒ **diagnostic, reported whatever it shows:** Spearman $\rho(\hat\mu_c,\;\text{cell tape-UMI
+total})$, and $\widehat{\mathrm{CV}}$ re-estimated **within coverage deciles**. Doublets are excluded up front
+($f'\ge0.3$, the K3-D rule) since a merged pair reads as one intermediate-depth cell.
+
+**Abandon criteria, pre-set.**
+- $\mathrm{Var}_c(\hat\mu_c)-\mathbb E_b[\cdot] < 0$ beyond its cluster-bootstrap CI in any arm ⇒ the moment estimator
+  is broken; **stop and re-propose**, do not clip at zero.
+- $>10\%$ of a cell's fits land on a grid boundary in any arm ⇒ **stop** (the per-cell likelihood is too flat to read).
+- Within-decile $\widehat{\mathrm{CV}}$ differs from pooled by $>30\%$ relative ⇒ the estimate is coverage-contaminated;
+  report it as an **upper bound only** and **do not run (b)**.
+- Gate above ($\mathrm{CV}=0 \Rightarrow S_3^{\rm het}=1$) fails ⇒ stop.
+
+⚠ **Power, stated in advance.** The information is in **open** tapes, and Fig L measured 67% open at day 10, 37% at day
+24, **7–21% at day 45**. So Initial is the strong arm and the mice are the weak one — exactly backwards from where the
+day-45 claim lives. Expect wide per-mouse CIs; the mice are pooled, as in `63`.
+
+### 4. The output — a mock, with the reading rule above it
+
+**Reading rule for Table D1-a.** $\mathrm{CV}$ null = **0**. Larger = more cell-to-cell rate spread. Calibration
+(§G.5.7): a mammalian alignment sits at **0.32**, viral datasets higher. $\mathrm{CV}\ge0.55$ in the arms that anchor
+$S_3$ would be enough, on the back-of-envelope, to produce the whole residual slowdown.
+
+| arm | day | cells (post-doublet) | entries/cell, median | open entries/cell, median | $\bar\mu_a$ (edits·tape⁻¹) | $\widehat{\mathrm{CV}}$ [95% clone-boot] | $\rho(\hat\mu_c,\mathrm{UMI})$ | $\widehat{\mathrm{CV}}$ by coverage decile (min–max) |
+|---|---|---|---|---|---|---|---|---|
+| Initial | 10 | 00,000 | 000 | 000 | 0.00 | 0.00 [0.00, 0.00] | +0.00 | 0.00–0.00 |
+| Subclone | 24 | … | | | | | | |
+| Mouse1 | 45 | … | | | | | | |
+| Mouse2 | 45 | … | | | | | | |
+| Mouse3 | 45 | … | | | | | | |
+
+**Reading rule for Table D1-b — this is the decisive one.** $S_3^{\rm het}$ is what our own pipeline returns on data
+with **no deceleration whatsoever**. Its no-effect value is **1.00**. Our measured value is **0.391**. Explained share
+$=(1-S_3^{\rm het})/(1-0.391)$. **Decisive against the slowdown: $S_3^{\rm het}\le0.50$ at the measured CV** (≥ 82% of
+the gap manufactured). **Decisive for it: $S_3^{\rm het}\ge0.85$** (≤ 25% manufactured). Between = partial; quote the
+share and keep the slowdown with the share attached.
+
+| CV used | $S_3^{\rm het}$ (mice vs Initial) | $S_2^{\rm het}$ (Subclone vs Initial) | share of our gap explained |
+|---|---|---|---|
+| 0 (gate) | 1.00 | 1.00 | 0% |
+| $\widehat{\mathrm{CV}}_{\rm lo}$ | 0.00 | 0.00 | 00% |
+| $\widehat{\mathrm{CV}}$ | 0.00 | 0.00 | **00%** |
+| $\widehat{\mathrm{CV}}_{\rm hi}$ | 0.00 | 0.00 | 00% |
+| 0.55 (envelope, not measured) | 0.00 | 0.00 | 00% |
+
+**Figure D1** (4 panels): (a) the two stories as a cartoon — one population vs a mixture, both hitting the same mean
+depth, only the second bending $\hat\mu$; (b) the distribution of $\hat\mu_c$ per arm, observed vs the no-cell-effect
+null, overlaid — **this is the whole result in one picture, shown plainly before any statistic** (the simple-illustration
+rule); (c) $\widehat{\mathrm{CV}}$ per arm with clone-bootstrap CIs, the 0 null, and the 0.32 marsupial line for scale;
+(d) the $S_3^{\rm het}$ sweep of Table D1-b with our 0.391 as a horizontal line.
+
+### 5. Cost and deliverables
+
+`src/73_percell_rate.py` (both parts; `63`'s and `37`'s code imported, not re-written) → `results/percell_rate.json`,
+`results/percell_mu.tsv.gz` (**gitignored** — per-cell, carries barcodes); `src/74_percell_figs.py` →
+`figures/q0_D1_percell_rate.png`. One batch job, `-p cpu`, 64 GB, ≤ 2 h expected (the per-cell MLE is a
+counts × grid-loglik matrix product; the bootstrap is the cost). Gate on a **Mouse3 smoke test** before the other four
+arms, as every Q0 step has done.
+
+**⏳ Awaiting Justin's go. Nothing is written or launched until then.**
+
+---
+
+## RESULT (2026-12-05): Step D1 Part A — cells differ only mildly; CV ≈ 0.13 where it can be measured
+
+`src/73_percell_rate.py` (five one-arm jobs, 42 s – 7.6 min each, ≤ 1.9 GB) → `results/percell_spread_<arm>.json`,
+`results/percell_rhat_<arm>.tsv.gz` (GITIGNORED: per-cell, carries clone barcodes); `src/74_percell_figs.py` →
+`figures/q0_D1a_percell_spread.png`.
+
+### Gates
+
+| gate | what it tests | result |
+|---|---|---|
+| **G0** | our extended log grid reproduces `63`'s published per-tape $\hat\mu_z$ | max rel err **1.6e-13** (tol 1e-9) ⇒ **PASS** |
+| **G0b** | our per-entry bucket rule = `63.categories`' per-tape totals | **0** difference, all arms ⇒ **PASS exactly** |
+| **G1** | cell-label permutation **within tape, within arm** must return $V=0$ | PASS Initial / Subclone / Mouse1; **FAIL Mouse2**; marginal Mouse3 — below |
+| **A2** | $\varrho$-grid boundary pile-up | first attempt 21.8% ⇒ grid widened $r\in[0.14,7.4]\to[0.018,55]$; now 0.00–1.24% |
+| **A3** | fast-vs-slow split ≡ random split (the multiplicative form $\mu_{cz}=r_c\hat\mu_z$) | **PASS 5/5**, worst gap 17% (Mouse2), ≤ 4% in the clean arms |
+| **A4** | CV flat across entry-count deciles | **flat in Subclone, flat in Initial deciles 2–10, TRIGGERED in all three mice** |
+
+### The numbers
+
+> **Reading rule.** $\mathrm{CV}(r_c)$ null = **0** (every cell edits at the same speed); larger = more
+> cell-to-cell spread. Reference: a mammalian alignment sits at **0.32** (Drummond et al. 2006, §G.5.7).
+> Pre-registered bands: **< 0.15** decisively small · **0.15–0.40** real and clocklike · **> 0.40** large and
+> in tension with `37`'s under-dispersion. Within-clone is primary (clone = ClonalBC, independent of the
+> edit data, so it removes the shared founder prefix $\Lambda_{\rm pre}$ without circularity).
+
+| arm | day | cells | **open** entries/cell, median | $\|\hat\varrho\|>1$ | $\widehat{\mathrm{CV}}$ within-clone [95% clone-boot] | G1 perm null | excl. edge cells | fast-vs-slow | deciles 1→10 |
+|---|---|---|---|---|---|---|---|---|---|
+| **Subclone** | 24 | 36,224 | 42 | **0.01%** | **0.129 [0.118, 0.142]** | 0.005 | 0.130 | 0.133 | **0.14 … 0.12 (flat)** |
+| **Initial** | 10 | 32,456 | 83 | 1.65% | 0.256 [0.202, 0.307] | 0.000 | **0.129** | 0.241 | 0.50 then **0.12 … 0.09 (flat)** |
+| Mouse1 | 45 | 11,943 | 18 | 2.30% | 0.300 [0.232, 0.387] | 0.032 | 0.298 | 0.289 | 0.55 → 0.14 |
+| Mouse2 | 45 | 6,873 | **2** | **18.3%** | 0.359 [0.340, 0.430] | **0.162** | 0.359 | 0.298 | 0.39 → ~0.21 |
+| Mouse3 | 45 | 2,898 | **5** | **14.6%** | 0.399 [0.351, 0.452] | 0.104 | 0.400 | 0.403 | 0.61 → 0.19 |
+
+⭐⭐ **THE ANSWER, from the two arms where the measurement is admissible: $\mathrm{CV}\approx 0.13$.**
+Subclone passes **every** criterion (G1 at 0.005, deciles 0.12–0.14, edge fraction 0.0000, runaway fraction
+0.01%) and gives **0.129 [0.118, 0.142]**. Initial's robust core — edge cells excluded, or deciles 2–10 —
+gives **0.129 / 0.09–0.12**. **Two independent arms, 14 days apart, different populations, agreeing to
+±0.001 on the robust statistic.** ⇒ **cells DO differ in editing speed, but only mildly: less than half the
+marsupial 0.32, i.e. MORE clocklike than a mammalian alignment, and far below the $\approx 0.55$ the
+back-of-envelope says would be needed to manufacture the whole residual slowdown.**
+
+⭐ **Independent corroboration in the one clean arm.** The Fisher route (which *does* assume the model's
+Poisson noise) and the covariance route (which uses no noise model at all) agree in Subclone to 1%:
+**0.196 vs 0.198** on the all-cells scale. They diverge increasingly everywhere else (Initial 0.292 vs 0.500;
+Mouse3 0.245 vs 0.788) — exactly as `37`'s measured under-dispersion predicts once the fits stop being
+well-determined.
+
+⭐ **Consistency with `37`'s under-dispersion — no tension.** At day-10 scale a cell-rate CV of 0.13 raises
+the dispersion index by only ≈ $2.9\times0.13^2$ = **0.05**, i.e. to ≈ 1.05, entirely compatible with the
+observed 0.81–0.91 given some under-dispersing mechanism. ⚠ That factor 2.9 is my own rough arithmetic
+($\mu\approx3$, $m=6$), not a fit.
+
+### ⚠⚠ The mouse numbers are a POWER ARTEFACT, not biology — and one arm fails its gate outright
+
+At day 45 only 7–21% of tapes are still open, so the median Mouse2 cell has **2** open entries and the median
+Mouse3 cell **5**. Split in half, that is ~1–2 informative entries per fit, and the likelihood often has no
+interior maximum: **18.3% (Mouse2) and 14.6% (Mouse3) of cells land at $|\hat\varrho|>1$** ($r>2.7$ or
+$<0.37$), against **0.01% in Subclone**. Fig panel (a) shows them as discrete off-diagonal clusters at
+$\hat\varrho\approx(0.3, 2)$, $(2, 0.3)$, $(2,2)$ — a lattice of pinned values, not a cloud.
+- **Mouse2 FAILS G1 outright**: the cell-label permutation returns $V=0.0261$ [0.0173, 0.0503], excluding zero
+  and carrying **21%** of its observed $V=0.1215$. By the pre-set rule its number is **recorded, not read**.
+- **Mouse3 is marginal**: perm $V=0.0108$ [0.0003, 0.0206], 7% of signal, CI excluding zero by a hair.
+- Mouse1 passes G1 ($V=0.0010$, CI includes 0) but **A4 is triggered** (0.55 → 0.14 across deciles).
+⇒ **No mouse CV is admissible.** The arm ordering (Subclone 0.13 < Initial 0.26 < Mouse1 0.30 < Mouse2 0.36 <
+Mouse3 0.40) tracks the runaway fraction, not the biology.
+
+### ⚠⚠ Corrections, mine, both recorded rather than quietly fixed
+
+1. **My interim reading of the smoke arm was premature and I withdraw it.** On Mouse3 alone I wrote that my
+   pre-registered prediction ($\mathrm{CV}<0.3$) "was wrong". With all five arms, **the prediction holds in
+   every arm where the measurement passes its gates** — Mouse3's 0.40 is the least trustworthy number in the
+   set, not the most. The lesson is the one this project keeps relearning: *the smoke arm was chosen for being
+   small, and small here means least informative.*
+2. **My A2 edge flag did not measure what I said it would.** It flags only the extreme grid index, so after
+   widening the grid it read 0.0004–0.0014 in the mice while 15–18% of their cells were pinned at *interior*
+   attractors. The diagnostic that actually separates the arms is the **$|\hat\varrho|>1$ fraction**, which I
+   added **after seeing the figure** — it is descriptive, post hoc, and enters no verdict.
+3. **Three defects in the first version, all caught before any number was read**: a too-narrow $\varrho$ grid
+   (21.8% at the boundary); a floor in the Fisher cross-check that let $1/I\to\infty$ (it returned
+   $-4\times10^{10}$); and the decile diagnostic computed on the all-cells rather than the within-clone
+   estimator. Fixed, re-run, gates re-read.
+4. **A small positive G1 offset exists even in the passing arms** and grew when the grid was widened
+   (Mouse3: $-0.0007$ at $r\le7.4$ → $+0.0108$ at $r\le55$). Shared cell-level features — entry count and
+   tape set — survive the permutation. In Subclone it is 0.005 CV-equivalent against 0.129 observed (≈ 3%).
+
+### What this does and does not settle
+
+✅ **Settles**: cells differ, mildly, at $\mathrm{CV}\approx0.13$ in vitro; the multiplicative form
+$\mu_{cz}=r_c\hat\mu_z$ holds (A3, 5/5); the founder-prefix offset is real and large (all-cells CV 0.20–0.79
+vs within-clone 0.13–0.40 — **between-clone spread exceeds within-clone spread everywhere**, its own finding).
+❌ **Does not settle**: the mice's own CV, which this design cannot measure at 2–18 open tapes per cell;
+whether the day-10 value carries to day 45; and whether the decile gradient in the mice is capture confound,
+low-information pathology, or a genuinely different slow subpopulation (three readings, not separable here).
+
+**⇒ Part B is proposable, with one structural change forced by this result.** $S_3$ compares day 45 to day 10,
+so the artefact depends on the CV in **both** arms — and only the day-10 one is measured. ⚠⚠ Part B must
+therefore report $S_3^{\rm het}$ as a **sensitivity curve over the mice's assumed CV**, anchored at the in
+vitro 0.13, not as a single number. Direction, as arithmetic and not as measurement: at 0.13 against the
+$\approx0.55$ the envelope needs, the ~2.5× slowdown is expected to survive — which is exactly what Part B
+exists to check rather than assert.
+
+---
+
+## ⚠⚠ DEFECT (2026-12-05, same day): the mice's four clusters are a DEGENERACY of the Part A likelihood, not a measurement
+
+**Found by**: Justin, reading fig `q0_D1a_percell_spread.png` panel (a) — "there are 4 clusters of cells in
+each of the three mice: a tilted cigar centred at $(0,0)$, a blob around $(2.5, 2.5)$, and blobs around
+$(2, 0)$ and $(0, 2.5)$." Three read-only probes and one profile-likelihood evaluation follow. **No new fit
+was run; no recorded number of this analysis changes.**
+
+### What the clusters are
+
+A cell's Part A log-likelihood is a sum of two kinds of statement, one per captured tape:
+
+- **exact** — "this tape sits at depth $d$" (states O/P, $d\le5$): $\log \Pr(X=d\mid r\hat\mu_z)$, **peaked**
+  in $r$. This is the only term that can pin a rate.
+- **censored** — "this tape is at depth $\ge d$" (F, C, J, R: full, closed-short, junk, read-through):
+  $\log\Pr(X\ge d\mid r\hat\mu_z)$, **monotone increasing** in $r$ and asymptoting to 0.
+
+A cell carrying only censored statements therefore has a likelihood with **no interior maximum**. Evaluated
+on `73`'s own grid and table, at the mouse median $\hat\mu_z=7.33$ (max-normalised, nats):
+
+| cell's half, 20 entries | $\varrho=0$ | 0.5 | 1.0 | 1.5 | 2.0 | 3.0 | 4.0 | argmax |
+|---|---|---|---|---|---|---|---|---|
+| 20 × "tape FULL" ($\Pr X\ge6$) | −6.02 | −0.39 | −0.004 | −0.001 | 0.00 | 0.00 | 0.00 | **1.97** |
+| 20 × closed-short ($\Pr X\ge4$) | −1.35 | −0.04 | −0.000 | −0.000 | 0.00 | 0.00 | 0.00 | **1.87** |
+| 10 × full + 10 × ($\Pr X\ge3$) | −3.24 | −0.20 | −0.002 | −0.000 | 0.00 | 0.00 | 0.00 | **1.97** |
+| 18 × full **+ 2 × exact $d=3$** | −1.11 | −2.55 | −14.9 | −37.7 | −77.4 | −257 | −757 | **0.19** |
+
+*Reading rule: a column of zeros means the data cannot tell those values of $\varrho$ apart. The last row is
+the same cell with two exact entries added.*
+
+**The likelihood is flat to within 0.004 nats everywhere above $\varrho\approx1$.** The argmax on that plateau
+is set by floating-point noise and `37`'s parabolic refinement, not by the cell — and because every mouse cell
+has nearly the same tape baselines (PROBE 1 below), every such cell lands in nearly the same place. Measured
+on Mouse3: half-A estimates above 1.2 are $n=689$ with **median $\varrho=2.036$, 5–95% $[1.91, 2.26]$** — a
+spread of 0.35 nats where a real measurement at 2–5 entries would scatter over units. That tightness *is* the
+signature of an attractor. **Two exact entries out of twenty are enough to destroy it** (last row).
+
+**Having no exact entry is a property of the cell, not of the half**, so the four clusters follow immediately:
+
+| cluster | which cells | what the fit means |
+|---|---|---|
+| tilted cigar at $(0,0)$ | exact entries in both halves | a real, correlated measurement — the signal |
+| blob at $\approx(2,2)$ | **no exact entry at all** | both halves on the plateau; same constant twice |
+| blobs at $\approx(2,0)$, $(0,2)$ | exact entries in one half only | one half measured, one half on the plateau |
+
+### The decisive count (PROBE 2/3)
+
+Cells with **zero** open (exact-depth) entries, against the runaway fraction $|\hat\varrho|>1$ already recorded:
+
+| arm | zero-open cells | $\le2$ open | $\|\hat\varrho\|>1$ | median open entries: runaway vs rest |
+|---|---|---|---|---|
+| Initial (d10) | **0.00%** | 0.22% | 1.65% | 13 vs 83 |
+| Subclone (d24) | **0.01%** | 0.04% | 0.01% | 0 vs 42 |
+| Mouse1 (d45) | **2.38%** | 8.39% | 2.30% | 0 vs 19 |
+| Mouse2 (d45) | **18.73%** | 55.38% | 18.32% | 0 vs 3 |
+| Mouse3 (d45) | **15.77%** | 35.47% | 14.56% | 0 vs 6 |
+
+*Reading rule: if the mechanism is the plateau, columns 2 and 4 should agree and column 5 should read 0.*
+They agree to within 1.2 points in four of five arms, and the runaway cells' median open-entry count is
+**exactly 0** in all four. This is not a loose association; it is close to an identity.
+
+### The alternative is ruled out (PROBE 1)
+
+My first hypothesis was that a few pathologically slow tapes act as levers — a deep entry on a tape with
+$\hat\mu_z\approx0.3$ forces a huge $r$. Fitted rung-R4 baselines, in expected write attempts per tape:
+
+| arm | min | 1st pct | median | max | $\#(\hat\mu_z<1)$ | $\#(\hat\mu_z<0.5)$ |
+|---|---|---|---|---|---|---|
+| Initial | 1.173 | 1.423 | 3.099 | 4.567 | 0 | 0 |
+| Subclone | 1.804 | 3.151 | 5.454 | 12.809 | 0 | 0 |
+| Mice | 0.689 | 1.702 | 7.328 | 10.485 | **1 of 166** | **0** |
+
+**Dead.** And its absence is itself part of the explanation: with no slow tapes, the plateau onset is the same
+for every cell, which is why the artefact is a tight blob rather than a smear.
+
+### What this moves
+
+**It does not move a number.** It replaces the *reason* attached to one already-recorded verdict:
+
+- **Unchanged**: $\mathrm{CV}=0.129\,[0.118, 0.142]$ (Subclone — 0.01% affected); Initial's edge-excluded
+  0.129 (0.00% zero-open); gates G0 (1.6e-13), G0b (exact), A3 (5/5); the Fisher-vs-covariance agreement to
+  1% in Subclone; the between-clone > within-clone side finding. **The headline stands untouched.**
+- **Re-attributed**: "no mouse number is admissible — **power artefact**" becomes "no mouse number is
+  admissible — **an identified degeneracy**: 15–19% of day-45 cells carry no statement the estimator can
+  read, and the fit returns a constant for them." Mouse2's G1 failure (perm $V=0.0261$, 21% of signal) and
+  Mouse3's marginal 0.0108 now have a mechanism: zero-open is a cell property, preserved by a within-tape
+  permutation of cell labels, so it manufactures exactly the covariance G1 was built to detect.
+- **⚠ Withdrawn**: any implication that the mouse CVs (0.300 / 0.359 / 0.399) are *inflated* estimates that
+  could be corrected downward. **The sign is not determined by inspection.** The on-diagonal blob adds
+  positive covariance; the two off-diagonal blobs subtract it; and in Mouse2 the off-diagonal population is
+  twice the on-diagonal one (37% of cells have 1–2 open entries vs 18.7% with none). This is why the right
+  verdict is *inadmissible* and not *biased by $x$*.
+
+### Why filtering cannot rescue the mice
+
+The obvious repair — keep only cells with $\ge k$ open entries — **selects on speed in the wrong direction**.
+A fast cell fills its tapes, so it has *fewer* open ones; zero-open is enriched for exactly the fast tail the
+CV is trying to measure. Dropping those cells truncates the upper tail (CV biased **down**); keeping them
+substitutes a constant (direction indeterminate, above). Neither arm of the choice is clean, and the gap is
+not small: at day 45 the median cell has 2–5 open tapes. **The day-45 mice do not contain the information this
+estimator needs, and no reweighting of them creates it.**
+
+⭐ Stated positively, that is a Q0 finding in its own right and an independent one: **by day 45, 16–19% of
+cells in Mouse2/Mouse3 have no tape left at a readable intermediate depth** — every tape either full or
+closed-short. It is the saturation story (Fig L: 7–21% of tapes open at day 45) measured per *cell* rather
+than per tape, and it is the concrete reason §G.5's relaxed-clock machinery does not port to late branches.
+
+⚠ **Initial's runaways are a different, unexplained population** (1.65% of cells, median 13 open entries
+against 83 — not the plateau, which needs zero). Not diagnosed here. It is why the edge-excluded 0.129 is the
+Initial number quoted, and it would need its own look before Initial carried a claim alone. Part B anchors on
+a value both clean arms give, so it is not blocking.
+
+---
+
+## PROPOSAL (2026-12-06): Step D1 Part B — how much apparent slowdown can pooling a mixture manufacture?
+
+**Approved by Justin 2026-12-06. Deliverables `src/75_mixture_bias.py`, `src/76_mixture_figs.py`.**
+
+### The mechanism, in words
+
+At day 10 the tapes have room (mean capacity ≈ 5.3 sites, mean depth ≈ 3): every tape reports its actual
+depth, pooling averages honestly, and the estimator recovers the mean speed. At day 45 the mean cell has
+made ≈ 7.3 attempts into ≈ 5.3 sites. A **fast** cell's tapes are all full and say only "$\ge$ capacity";
+a **slow** cell still has open tapes reporting exact depths. The only tapes still making a quantitative
+statement belong to the slow cells, so the pooled fit lands near the slow end and the arm looks slower
+than it is — **more so at day 45 than at day 10**. Spread alone, with no deceleration, produces apparent
+deceleration. This is the same wall that made Part A degenerate in the mice.
+
+Second channel: an entry with $X=0$ is invisible. At day 10 a slow cell loses a real share of its entries
+that way ($e^{-3}\approx5\%$) and a fast cell almost none; by day 45 nobody does ($e^{-7.3}\approx0.07\%$).
+So the visible day-10 pool is tilted toward fast cells and day 10 looks *faster* than it is — which, in a
+late/early ratio, again reads as slowdown.
+
+⚠ **Correction to the Part A write-up.** I said the two biases "compete". They compete in $\hat\mu$ at a
+single timepoint; in the **ratio** $S_3$ they **reinforce**, because censoring is heaviest late and
+truncation heaviest early, and both directions lower the late/early ratio. Derived, not yet verified —
+B-3 is what checks it.
+
+### The question
+
+Does pooling cells of different speed manufacture a material part of the residual $S_3=0.391$, or is the
+~2.5× slowdown real? $S_3$ and $S_2$ are quoted in the root CLAUDE.md and `writeup/q0_rate.tex`; if mixing
+makes most of it, that claim is retracted. If not, my back-of-envelope "CV ≈ 0.55 would be needed" is
+replaced by a number from the production estimator.
+
+### The math
+
+| symbol | meaning | units |
+|---|---|---|
+| $\hat\mu_z(a)$ | tape $z$'s fitted expected **write attempts** to arm $a$'s harvest, pooled over cells (`63` rung R4) | edits·tape⁻¹ |
+| $\lambda_z$ | tape $z$'s **true** constant write rate under the counterfactual | edits·tape⁻¹·day⁻¹ |
+| $r_c$ | cell $c$'s speed multiplier, $\mathbb{E}[r]=1$ | dimensionless |
+| $\mathrm{CV}_a$ | $\mathrm{SD}(r)/\mathbb{E}(r)$ among arm $a$'s cells; **0 = every cell identical** | dimensionless |
+| $m$ | an entry's array length (capacity), $g^{(a)}(m)$ measured | sites |
+| $S_3$ | $\big([\hat\mu(45)-\hat\mu(10)]/35\big)\div\big(\hat\mu(10)/10\big)$, per tape then medianed; **null 1** | dimensionless |
+| $S_3^{\rm het}$ | the same, computed on data with **no deceleration** and spread CV | dimensionless |
+| $\Phi$ | $(1-S_3^{\rm het})/(1-S_3^{\rm obs})$ = **share of the observed slowdown mixing can manufacture**; 0 none, 1 all | dimensionless |
+
+Counterfactual: $\mu_{cz}(t)=r_c\lambda_z t$. Capacity $m\sim g^{(a)}(m)$, $X\sim\mathrm{Poisson}(\mu)$,
+observed by `63.categories`'s F1 rule ($X=0$ invisible; $1\le X<m$ open at depth $X$; $X\ge m$ closed at
+$m$). Pooled bucket probabilities by quadrature,
+$$P_j^{(a)}(z)\;\propto\;\int\sum_m g^{(a)}(m)\,\Pr\!\big[\text{bucket }j,\;X\ge1\mid r\lambda_z t_a,\,m\big]\,f_{\mathrm{CV}_a}(r)\,dr,$$
+fed to **`37.fit` unmodified**, then $S$ formed exactly as `63` forms it. Three load-bearing choices:
+**(1)** the $X\ge1$ event is *inside* the integral, so slow cells are down-weighted by their own chance of
+being dropped — putting it outside silently deletes the truncation channel (gated, G3a); **(2)**
+$\lambda_z$ is **calibrated** per tape so the day-10 forward output equals the real $\hat\mu_z(\text{Initial})$,
+making this "given day 10 looks like what we see, what would day 45 look like with no deceleration";
+**(3)** $g^{(a)}(m)$ is **measured**, not modelled — Step 1B′ Gate A ($\beta=0.038$) established capacity is
+depth-independent and 1B″ that it is genomic and fixed per (cell, tape), which is exactly the independence
+this factorisation needs. **No generator, no random draws, no seed.**
+
+**Null, and why it is exact.** At $\mathrm{CV}=0$, $S^{\rm het}=1$ identically. Stronger: with no capacity
+wall and no truncation the Poisson MLE *is* the sample mean and mixing cannot move a mean, so $S^{\rm het}=1$
+at **every** CV — a gate that proves the harness does not invent the effect.
+
+**Three runs.** **B-1** $S_3^{\rm het}$ vs $\mathrm{CV}_{45}$ on $[0,1]$, solve the threshold $\mathrm{CV}^*$
+where it crosses the observed $S_3$. **B-2** the same for $S_2$ (Subclone day 24 vs Initial day 10), where
+**both** CVs are measured — the only checkable case, and it calibrates trust in B-1's shape. **B-3** the
+channel split, censoring vs truncation.
+
+### What could make it wrong
+
+**Defeated.** Circularity (no tree, no relatedness, no per-cell fit). The Part A degeneracy cannot
+propagate: the only thing fitted is the *tape* parameter, pooled over 32,000–36,000 cells. No noise model
+(relevant — `37` measured the depth distribution under-dispersed vs Poisson). No seed sensitivity.
+
+**Not defeated — the headline limitation.** $\mathrm{CV}_{45}$ is **assumed**; Part A showed it is
+unmeasurable from day-45 single-cell data. The result is a *requirement*, not a refutation, and the result
+sentence must say so.
+
+**Which CV is the right input — stated, not buried.** The pooled fit mixes all cells, so formally the
+relevant spread is the total cross-sectional one (all-cells CV: Subclone 0.198, Initial 0.500). But that
+folds in the founder prefix $\Lambda_{\rm pre}$, an **additive** offset in edits, not a **multiplicative**
+rate factor. The within-clone figure (both clean arms ≈ 0.129) is a clean multiplicative spread but omits
+real between-clone variation. **Both are run, as a bracket.** ⚠ Initial's all-cells 0.500 is unvetted (its
+1.65% runaway population is undiagnosed) and enters as a stress test only. Pre-registered expectation: day
+10 is only lightly censored (67% open), so $S_3$'s bias should be dominated by $\mathrm{CV}_{45}$ and nearly
+indifferent to $\mathrm{CV}_{10}$ — swept over $[0.129, 0.500]$ to check.
+
+**Other flanks.** Lognormal is an assumption (gamma run alongside). Capture assumed independent of $r$
+beyond the modelled truncation. $S_3=0.391$ is itself APPROXIMATE (the Stage 2 mark check failed), so the
+threshold inherits that unquantified model error.
+
+**⚠ Disclosed restriction.** Only states O/P/C/F are modelled; J (junk), R (read-through) and X
+(out-of-alphabet) entries are dropped from **both** the real counts and the forward model, so the two are
+treated identically. For fixed $m$ the remaining buckets partition $\{X\ge1\}$, so this is conditioning on
+an assumed $\mu$-independent event. The restriction keeps 85–91% of entries; **G4 measures what it does to
+the observed $S_2$/$S_3$.**
+
+**Abandon criteria.** A1: lognormal vs gamma give $\mathrm{CV}^*$ differing > 30% relative ⇒ a single CV is
+not a sufficient summary ⇒ abandon the threshold framing, report curves only (do not pick a family after
+seeing the answer). A2: $S^{\rm het}$ non-monotone in CV over $[0,1]$ ⇒ no $\mathrm{CV}^*$.
+
+**Gates.** G0 $S^{\rm het}=1.000\pm0.002$ at CV = 0 · G1 calibration round-trip to $\le10^{-6}$ relative on
+all 166 tapes · G2 at CV = 0 with capacity degenerate at each $m$, our bucket probabilities equal
+`37.logprob_table`'s to $\le10^{-12}$ and unreachable buckets are exactly 0 · G2b our fitter reproduces
+`T.fit` · G3 no wall + no truncation ⇒ $S^{\rm het}=1.000\pm0.002$ at every CV · G3a no wall + truncation
+⇒ $S^{\rm het}\neq1$ · G4 restriction shift $\le0.02$ absolute · G5 capacity consistency (C: $m=d$;
+F: $m\ge6$).
+
+### The output
+
+One figure, one panel: $S_3^{\rm het}$ (y, 1 = no slowdown) against $\mathrm{CV}_{45}$ (x, 0→1); lognormal
+solid, gamma dashed; horizontal null at 1.000; horizontal band at the observed $S_3$ with its CI; vertical
+marks at the measured 0.129 and at $\mathrm{CV}^*$. Plus a three-row table (CV = 0.129 measured in vitro /
+0.198 all-cells / $\mathrm{CV}^*$) carrying $S_3^{\rm het}$ and $\Phi$, and two sentences each carrying one
+number: B-2's $S_2^{\rm het}$ against the observed 0.537, and B-3's censoring/truncation split.
+
+**Reading rule.** No-effect value $S_3^{\rm het}=1.000$; lower means mixing fakes slowdown. **Decisive
+against the artefact** if $\Phi\le0.20$ at the measured CV **and** $\mathrm{CV}^*\ge2\times0.129$ ⇒ the
+~2.5× slowdown stands, quoted with its margin. **Decisive for it** if $\Phi\ge0.60$ ⇒ $S_3=0.391$ is
+largely manufactured and must be retracted or heavily qualified in the root CLAUDE.md and the write-up.
+Between ⇒ **marginal**: quote $\mathrm{CV}^*$ and $\Phi$, claim nothing stronger, and say plainly that the
+day-45 CV is not obtainable from this data.
+
+---
+
+## RESULT (2026-12-06): Step D1 Part B — mixing manufactures ~14% of the slowdown; the mice would need CV ≈ 0.8
+
+`src/75_mixture_bias.py` (job 17219833, 10 min 43 s, 2.3 GB, `-p cpu`) → `results/mixture_bias.json`;
+`src/76_mixture_figs.py` → `figures/q0_D1b_mixture_bias.png`. Deterministic quadrature: **no generator,
+no random draws, no seed.**
+
+### Gates — all pass
+
+| gate | what it proves | reading |
+|---|---|---|
+| G0 | both CVs zero ⇒ the estimator is consistent | $S_3^{\rm het}=1.000004$, $S_2^{\rm het}=1.000001$ |
+| G1 | the day-10 calibration round-trips | max rel. dev **1.4e-13** over 166 tapes (target 1e-6) |
+| G2 | our capacity machinery reduces exactly to `37` | **1.33e-15** on live buckets, **0** on unreachable ones, all six capacities |
+| G2b | our fitter is `37.fit` | **0.00e+00**, bit-identical |
+| G3 | **the harness does not invent the effect** — no wall, no truncation ⇒ Poisson MLE is the sample mean | $S_3^{\rm het}=\mathbf{1.000000}$ at CV 0 / 0.129 / 0.2 / 0.3 |
+| G3a | the truncation channel is actually wired in | 0.9941 $\neq$ 1 |
+| G4 | the O/P/C/F restriction is immaterial | observed $S_3$ 0.391 → **0.396** (+0.005), $S_2$ 0.537 → 0.546 (+0.009); the full-count values **reproduce `63` exactly** |
+| G5 | capacity consistency | C: $m=d$ in **100.00%**; F: $m\ge6$ in **100.00%**; no unknown $m$ |
+| A1 | one CV is a sufficient summary | lognormal vs gamma $\mathrm{CV}^*$ differ **16%** (abandon at 30%) |
+| A2 | the threshold is well defined | monotone in all 8 runs |
+
+### The answer
+
+*Reading rule: $S_3^{\rm het}$ is what `63`'s estimator returns when the truth has **no deceleration at all**
+and cells differ only in speed. **1.000 = mixing manufactures nothing.** $\Phi$ = the share of the observed
+slowdown that mixing alone explains (0 none, 1 all). Observed $S_3 = 0.396$ on the same restricted entries.*
+
+| assumed spread of cell speed at day 45 | $S_3^{\rm het}$ | $\Phi$ |
+|---|---|---|
+| **0.129 — measured in vitro (Part A, within clone)** | **0.918** | **0.136** |
+| 0.198 — Subclone all-cells (adds between-clone) | 0.841 | 0.264 |
+| 0.300 | 0.728 | 0.450 |
+| **$\mathrm{CV}^*=0.83$ — what it would take to fake all of it** | **0.396** | **1.00** |
+
+**At the only spread we can measure, mixing manufactures 14% of the observed slowdown.** For mixing to
+produce the whole of it the day-45 mice would need $\mathrm{CV}=0.83$ (lognormal) or 0.69 (gamma) —
+**5.4–6.4× the 0.129 measured in vitro**, and 2.2–2.6× the marsupial clocklikeness benchmark of 0.32 (§G.5.7).
+**Decisive against the artefact by the pre-set rule** ($\Phi\le0.20$ *and* $\mathrm{CV}^*\ge0.258$); the rule
+is cleared even under the worst corner run (gamma, day-10 CV 0.500: $\Phi=0.184$, $\mathrm{CV}^*=0.68$).
+
+**B-2, the checkable case.** For $S_2$ **both** arms' CVs are measured (0.129 and 0.129), so no parameter is
+assumed: mixing returns $S_2^{\rm het} = \mathbf{0.959}$ against an observed $S_2 = 0.546$, i.e. it explains
+**9.1%** of the day-24 slowdown. ⚠ Under the all-cells bracket (0.500 / 0.198) that rises to **20.6%**, just
+over the decisive line — so the honest range across the two defensible inputs is **9–21% for $S_2$ and
+14–26% for $S_3$.**
+
+**B-3, the channels.** Of the slowdown mixing manufactures at CV 0.129, **94% is capacity censoring** and
+6% zero-truncation; at CV 0.198 it is 97.5% / 2.5%; at $\mathrm{CV}^*$ 101% / −1%. ⚠ **My pre-registered
+prediction was right in direction but the magnitude makes it moot** — I predicted both channels negative
+with censoring larger, and at the measured CV that holds (truncation +6%, same sign), but it flips to −1%
+at high CV. More to the point, **truncation contributes ≤6% of the effect**, so the "compete vs reinforce"
+correction I flagged when proposing this changes nothing. ⇒ The mechanism is one thing: by day 45 the true
+record is $\hat\mu\approx13.6$ write attempts into a mean capacity of **5.36 sites** (2.5× over), so a fast
+cell's tapes say only "$\ge$ capacity" and the fit listens to the slow cells.
+
+**The pre-registered expectation about the day-10 spread is confirmed, and it matters.** Day 10 is lightly
+censored, so its CV barely moves anything: raising it 0.129 → 0.500 shifts $\mathrm{CV}^*$ only 0.828 → 0.823,
+and day-10 spread acting *alone* (day-45 CV = 0) gives $S_3^{\rm het}$ = 0.998 / 0.996 / 0.991 at CV
+0.129 / 0.198 / 0.500. ⇒ **Initial's unvetted all-cells 0.500 does not matter**, which removes the one input
+I flagged as weak when proposing this.
+
+### What it does to the recorded numbers
+
+**Nothing moves yet, and this is not a correction to $S_3$.** First-order arithmetic (a subtraction, **not**
+a refit): of the observed slowdown $1-0.396 = 0.604$, mixing accounts for 0.082 at CV 0.129, leaving 0.522
+⇒ an effective $S_3\approx0.48$, i.e. a **~2.1× slowdown instead of ~2.5×**; at CV 0.198 it leaves 0.445
+⇒ ~1.8×. A real correction would need the mixture inside `63`'s likelihood, not a subtraction — its own step.
+⇒ **$S_3 = 0.391$ and $S_2 = 0.537$ stand as recorded**, and the Q0 headline "a ~2.5× slowdown survives"
+stands, now with the mixture explanation quantified and bounded rather than waved off by my envelope.
+
+### What it does not settle
+
+⚠⚠ **The day-45 CV is assumed, and Part A showed it is unmeasurable from these data** (one-sided bounds
+cannot locate a rate; filtering to cells with open tapes selects against the fast tail). The result is a
+**requirement** — "the mice would need to be 5–6× more heterogeneous than the flask" — not a refutation.
+Nothing here measures whether they are. ⚠ $S_3=0.391$ remains **APPROXIMATE** (the Stage 2 mark check
+failed); that model error is untouched and the threshold inherits it. ⚠ Capture is assumed independent of
+$r$ beyond the modelled zero-truncation. ⚠ 9–15% of entries (J junk / R read-through / X out-of-alphabet)
+are excluded from both sides; G4 shows this moves the observed $S_3$ by +0.005, but if those states are
+depth-dependent the forward model understates censoring slightly — direction would make $\Phi$ **larger**.

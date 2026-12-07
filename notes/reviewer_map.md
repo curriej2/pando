@@ -1,4 +1,4 @@
-# Reviewer comments → routes forward (mapping, 2026-10-30)
+# Reviewer comments → routes forward (mapping, 2026-10-30; **REFRESHED 2026-12-06**)
 
 Source: `refs/CancerLT-Response-v1.pdf` (3 referees), read against `refs/metastasis_lineage_recording.pdf`,
 `notes/sciphy_notes.md` §H.9, and the state of `analyses/2026-10_likelihood-engine` /
@@ -6,6 +6,337 @@ Source: `refs/CancerLT-Response-v1.pdf` (3 referees), read against `refs/metasta
 
 **Nothing here is approved and nothing has been run.** Every entry marked ⏳ needs its own proposal under the
 approval gate. This file is a decision aid, not a plan of record.
+
+---
+
+# ⭐⭐ REFRESH (2026-12-06) — READ THIS BEFORE THE 30 OCTOBER TEXT BELOW
+
+Everything under "Route labels used throughout" was written on **2026-10-30** and has not been touched since.
+This block is the five-week update. **Nothing below has been deleted.** Where a recommendation no longer holds,
+it is named here and the entry below carries a ⚠⚠ pointer back to this block. House rule: corrections are
+flagged, not silently applied.
+
+## 0. The audit — what the project did between 30 Oct and 6 Dec
+
+**64 of the 66 commits on `main` since 2026-10-30 are prefixed `Q0`** (the editing-rate question). The other two
+are the pipeline trace (2026-11-02/03). Every one of those commits is legitimately aimed at **R1.2 — "direct
+evidence that recording proceeds at the same rate in the host"** — `notes/foundation_questions.md` opens by
+quoting it. But the work recursed: short tapes → second molecules/copies → a refined edit table → the capacity
+(F1) rule → per-cell rate spread. Each layer found a real defect that had to be fixed before the rate number was
+trustworthy, and the number moved by a factor of 1.6 as a result.
+
+**The consequence for this file: one route-(a) answer in one group got much stronger, one starred recommendation
+died, and roughly 22 of the ~25 in-scope referee items stand exactly where they stood on 30 October.**
+
+---
+
+## 1. Items whose answer CHANGED — do not use the 30 October text for these three
+
+### ⚠⚠ R1.1b — "the fitted asymptote $A$ sits below the 6 physical sites; report the effective capacity"
+#### The starred recommendation below is **DEAD**. Replaced by something strictly better.
+
+30 Oct text: *"⭐ Our reading is stronger than theirs: a single-rate saturating curve cannot asymptote below the
+slot count, so the deficit is **per-tape rate heterogeneity** absorbed into the asymptote — which is a mechanism,
+not just a smaller number, and it is the direct argument for $\lambda_z = r_z\Lambda_T\lambda_0(t)$."*
+
+**That argument is not safe to quote.** Two independent findings killed it:
+
+- **Pipeline trace, 2026-11-02 (teaching fig 2).** Park's own `process_chunk`, run unmodified on synthetic reads,
+  never over-counts on a clean 6-site array (exhaustive, 256 symbols × 6 positions). But **short arrays saturate
+  below 6 without any rate heterogeneity at all.** An array that physically ends after 4 units asymptotes at 4.
+- **Q0 Step 1B, 2026-12-04 (`src/67_bulk_capacity.py`).** In the bulk amplicon series, **~51% of reads carry an
+  array shorter than 6 units at every timepoint**, and ⭐⭐ the length distribution **does not move between days 17
+  and 45** ⇒ short arrays are **constitutive, not write-coupled**. Structural assertion: **0 reads** out of
+  562,710 (day 17) and 1,087,086 (day 45) have a filled site beyond `monomer_num`.
+- **Q0 Step 1B′, 2026-12-04.** Capacity is **not** a fixed property of a TargetBC either — every tape carries the
+  same molecule-to-molecule length mixture. So this is molecule-level array truncation, not a per-tape design flaw.
+
+**What to answer instead — and it is literally what the referee asked for.** The referee asked us to *report the
+effective capacity*. We can now report it as a **measured quantity** rather than inferring a mechanism from the
+asymptote:
+
+> Mean usable array capacity, measured per entry on the refined single-cell tables (`results/mixture_bias.json`):
+> **Initial 5.443 · Subclone 5.470 · day-45 mice 5.357 sites** (null/no-truncation value = 6.000; smaller = more
+> arrays physically ending early). Re-scoring each tape at its own capacity moves the fitted asymptote
+> **$A$ = 4.9553 → 5.0473 [5.0294, 5.0654]** and the timescale **$\tau$ = 10.7089 → 11.244 [11.144, 11.347]**.
+
+⭐ **This comes with two free credibility statements for the response letter**, both gates from Step 1B:
+- our recomputed per-site insertion percentages reproduce Park's own `TAPE_Amplicon_Global_Summary.csv` with
+  **max |Δ| = 0.00e+00** over all 5 days × 6 sites;
+- re-fitting Park's own series returns $A$ = 4.9555, $\tau$ = 10.7082, $\varphi$ = 1.0840 against their published
+  4.9553 / 10.7089 / 1.0839 ⇒ **we have reproduced their clock procedure exactly**, and our refined single-cell
+  tables independently reproduce their published anchors (Initial 3.0585 vs 3.028; Subclone 4.4391 vs 4.416).
+
+⚠ **Honest caveat that must travel with the new $A$.** L1's $A$ sits **0.003 outside** Park's published upper CI
+limit and $\tau$ **0.16 outside** theirs — i.e. just past the edge of their own stated uncertainty. The pre-set
+reading rule called this **MARGINAL, not decisive**: no dated claim in the manuscript moves. **Report the defect
+and the direction; do not claim a correction to their dates.**
+
+**Revised recommendation: still (a) in-pipeline, but the content is now a measurement of effective capacity plus a
+reproducible defect report, not a heterogeneity argument.** Strictly stronger than the 30 Oct version. ⏳
+
+---
+
+### ⚠⚠ R1.2 — "direct evidence that recording proceeds at the same rate in the host"
+#### The headline number below is **superseded**, and it moved in the direction that helps.
+
+30 Oct text, route (a): *"report the per-tape in-vivo rate we already measured: **$S_3 = 0.25$ [0.24, 0.26]**…"*
+
+That estimate was **biased down** — it scored every tape against a 6-site wall when about half of the arrays are
+physically shorter. Re-scoring each tape at its own capacity (Q0 Step 1c Stage 3, `results/capacity_refit_summary.json`):
+
+> *Reading rule: $S_3$ = (mean editing speed over days 10–45, in vivo) ÷ (speed over days 0–10, in vitro), median
+> over 166 tapes. **$S_3 = 1$ means no slowdown at all**; smaller means the recorder ran slower in the second
+> window. $S_2$ is the same ratio for the day-24 in-vitro colonies, so it measures a slowdown with no mouse in it.*
+
+| quantity | 30 Oct value (hard wall) | current value (own capacity, F1) |
+|---|---|---|
+| $S_3$ — days 10–45 in vivo vs days 0–10 | 0.2504 [0.2378, 0.2574] | **0.3907 [0.3602, 0.4332]** |
+| $S_2$ — days 10–24 in vitro vs days 0–10 | 0.4482 [0.3800, 0.5052] | **0.5368 [0.4354, 0.7075]** |
+
+**Array truncation explains 19.5% of the $S_3$ slowdown and 17.7% of $S_2$.** The headline for the letter changes
+from "a ~4× slowdown" to **"a ~2.5× slowdown survives"**.
+
+⚠⚠ **A caveat that must be quoted with it.** The own-capacity refit is **approximate**: the pre-set mark check
+FAILED on 2026-11-17 — the short-array share among open tapes at depth 3–4 falls 21–30 points between day 10 and
+day 45 (and by day 24 in vitro), so the F1 loss model is not exact and **its model error is not inside those CIs**.
+The per-mouse spread is also real and unexplained (0.35 / 0.51 / 0.46 under F1).
+
+#### Three new results that strengthen route (a), none of which existed on 30 October
+
+- **Step C1 (2026-11-17) — lineage turnover is NOT the explanation.** The worry that the "slowdown" is really a
+  change in *which* lineages are sampled between day 10 and day 45 is answered. Re-measuring the day-10 speed on
+  the lineages actually harvested at day 45 gives **$\Delta_{\rm comp} = -0.052$ [−0.111, −0.002]** (no-effect
+  value 0; positive would mean composition creates the slowdown). It is **negative**: if anything the day-45
+  lineages were slightly *fast* at day 10. Descriptively, mean day-10 depth is **+0.026 edits/tape** for clones
+  that reach a mouse against **−0.018** for those that do not, and Spearman(depth, log day-45 share) = **0.01**
+  ⇒ **no selection on day-10 editing speed at the lineage level.** ⭐ This is a direct, data-based answer to the
+  referee's proliferation-coupling worry and it was not available on 30 October.
+- **Step 6C (2026-11-18) — site 6 is not a driver.** Capping capacity at 5 sites moves $S_3$ by **−0.009**
+  (no-effect value 0). The "site 6 is mechanistically different" story does not generate the slowdown.
+- **Step D1 Parts A and B (2026-12-05/06) — the mixture artefact is bounded.** See §3 below.
+
+**Revised recommendation: (a) + (a+) + (a+++) as before, but with the corrected $S_3$/$S_2$, the capacity
+measurement, Step C1's composition answer, and D1's mixture bound.** The ask to Jihye Park for
+`TAPE_Amplicon_Detailed_Counts.csv` stands, **plus a new and now higher-priority one: the passaging schedule for
+the parallel flask over days 17–45** (it bears on per-division vs per-time editing — see §4). ⏳
+
+---
+
+### ⚠ R1.1 — "the recorder is at its ceiling; restrict the dating window; one combined interval per clone"
+#### The supporting arithmetic is computed from **superseded clock constants**.
+
+30 Oct text: *"(i) is already arithmetic we hold: days 34–45 carry **2.7%** of the realised record against 24.4%
+of elapsed days, and $dX/dd$ = 15.4 / 51.7 / **144** days per edit·tape⁻¹ at days 21 / 34 / 45."*
+
+Those numbers come from §H.9's budget, evaluated at Park's published $A$ = 4.9553, $\tau$ = 10.7089. Step 1B has
+since refit both. The share is already re-measured:
+
+- **day 34–45 share of the realised record: 2.72% [2.66, 2.78] → 3.09% [3.02, 3.16]** (against 24.4% of elapsed days).
+
+⚠ **The sensitivity triple (15.4 / 51.7 / 144 days per edit·tape⁻¹) has NOT been recomputed under $A$ = 5.0473,
+$\tau$ = 11.244.** It will move in the direction that slightly *helps* (a larger $A$ − $E$ gap at day 45), but it
+is not recomputed here and **should not be quoted from this file until it is.** That is a one-line identity
+evaluation, not a run, but it belongs in the record with its provenance.
+
+**The substance of the recommendation is unchanged and, if anything, firmer: (d) narrow + (c) posterior, with (a)
+as fallback.** The conclusion that the last quarter of the experiment gets ~3% of the record survives the refit.
+⏳
+
+---
+
+## 2. Material the 30 October map did not have at all
+
+### ⭐⭐ §G.5 (notes, 2026-12-05) — the relaxed-clock literature, and it changes how R1.1 should be argued
+
+Three results from Thorne/Kishino/Painter 1998 and Drummond et al. 2006 / Drummond & Suchard 2010 bear directly
+on the referees:
+
+- **§G.5.8 — the cost of the wrong clock is wildly asymmetric.** On simulated data that is *not* clocklike,
+  analysed under a **strict** clock, the true branch rate falls inside the nominal 95% HPD **only 3–11% of the
+  time**. Analysed under a relaxed clock when the data *are* clocklike, coverage is ≈100%. ⇒ **"Using a relaxed
+  clock when the clock is strict costs precision; using a strict clock when it is not is catastrophic."**
+  ⭐⭐ **This is the published explanation for the number we measured ourselves**: on the migration benchmark,
+  given the *true* clock, Park's nominal 95% intervals covered the true seeding day in only **30–90%** of
+  early-seeding clones. Two independent routes to the same conclusion — one simulation of ours, one twenty-year-old
+  literature result — is a much stronger paragraph for **R1.1** than either alone.
+- **§G.5.6 — the non-circular test for rate heritability.** Fit a model that separates rate from time on every
+  branch under a prior assuming **zero** rate inheritance, then read the parent–child rate covariance off the
+  *posterior*. Shared ancestry is already in the model (it is the tree), so any surviving correlation is
+  data-driven and the prior is biased against it. ⭐ This is the design that defeats the circularity objection
+  which §G.5.4 shows Thorne stated explicitly — relevant to **R1.10** and **R3-major-3** below, both of which are
+  heritability questions with the same confound.
+- **§G.5.7 — the field's clocklikeness statistic is $\mathrm{CV}(r_b)$, the CV of branch rates**, and a mammalian
+  (marsupial) alignment sits at **0.32 [0.23, 0.43]**. ⇒ our Q0 per-cell spread and the phylogenetics field's
+  standard diagnostic are **the same number**, which gives every CV we quote a reference scale a referee will
+  recognise.
+
+### ⭐ Q0 Step D1 Parts A and B (2026-12-05/06) — cells differ only mildly, and mixing does not fake the slowdown
+
+> *Reading rule: $\mathrm{CV}(r_c)$ = spread in editing speed across cells. **Null 0** = every cell edits at the
+> same speed. $\Phi$ = the share of the observed slowdown that pooling a mixture of cell speeds can manufacture
+> on its own. **$\Phi = 0$ means mixing explains none of it; $\Phi = 1$ means all of it is an artefact.***
+
+- **Part A:** in the two arms where the measurement is admissible, $\mathrm{CV} \approx$ **0.129** (Subclone
+  [0.118, 0.142]; Initial's robust core 0.129) — **two arms 14 days apart agreeing to ±0.001**, and **less than
+  half** the marsupial 0.32, i.e. *more* clocklike than a mammalian alignment.
+  ⚠⚠ **In the three mice the Part A likelihood is DEGENERATE and its CVs are inadmissible** — cells with no
+  exact-depth entry have no interior maximum and pile onto a shared constant. Do not quote 0.300 / 0.359 / 0.399.
+- **Part B:** at the measured spread, mixing manufactures **$\Phi = 0.136$** of the observed $S_3$ slowdown. For
+  mixing to fake the whole of it the mice would need $\mathrm{CV}^* = 0.83$ (lognormal) / 0.69 (gamma) —
+  **5.4–6.4× the measured value and 2.2–2.6× the marsupial benchmark**. Honest range across defensible inputs:
+  **9–21% for $S_2$, 14–26% for $S_3$.** Mechanism: by day 45 the true record is ≈**13.6 write attempts into a
+  mean capacity of 5.36 sites**, so a fast cell's tapes only say "≥ capacity" and the fit listens to the slow cells.
+- **⚠ Not a correction to $S_3$.** First-order subtraction gives an effective $S_3 \approx 0.48$ (a ~2.1× slowdown
+  instead of ~2.5×), but a real correction needs the mixture inside the likelihood. **$S_3 = 0.391$ stands as
+  recorded.**
+
+### ⭐ The copies finding (Q0 K4–K6, 2026-11-09/17) — a data-quality defect in Park's published tables
+
+Not asked by any referee, but it bears on **R1.19 — "deposit per-cell edit tables, trees with branch lengths,
+frontier/bootstrap intermediates"** and on every robustness item. A cell can carry two molecules of the same tape
+in different edit states, and Park's table keeps one by UMI count. The K6 filter removes **86–97%** of copy flips
+in the mice and Subclone (35% in Initial), at a cost of **0.14–1.31% of entries made missing** in the real tables.
+⇒ if we deposit tables, there is a choice to make about which version, and it should be a deliberate one.
+
+---
+
+## 3. ⭐⭐ The sharpest open question now sits directly under the dating claim
+
+The 30 October text already carries this as a side flag under **R1.2**:
+
+> *"⚠ **Side flag from the same run:** the recorder is **under-dispersed** (dispersion index 0.44–0.76 in the mice
+> against 1 for Poisson) — per-cell edit counts are more regular than Poisson, consistent with editing tied to
+> division. The engine assumes Poisson editing per branch. Unverified; a model-misspecification flag sitting
+> directly under the dating claim."*
+
+**That flag is now sharper, not weaker.** Part A checked whether cell-to-cell rate spread explains it: a CV of
+0.13 raises the dispersion index by only ≈ **0.05** (to ≈1.05), so **rate heterogeneity does not account for the
+under-dispersion**. It remains unexplained, and the mechanism that would explain it — **editing tied to division
+rather than to elapsed time** — is the one assumption under which calendar dating stops being well-posed, because
+the clock would then measure divisions and calendar conversion would need a per-lineage growth model.
+
+⚠⚠ **Why this cannot be settled the way Q0 has been asking things.** Per-division and per-time editing are
+**exactly unidentifiable from a mean depth-versus-calendar-time curve**: $\Lambda(t) = \lambda_{\rm div}D(t)$ is
+reproduced by $\lambda(s) = \lambda_{\rm div}D'(s)$ for any division trajectory $D$. ⇒ *"editing slows in vivo"*
+and *"editing is per-division and tumour cells divide more slowly than flask cells"* are **the same claim written
+two ways**, and the whole $S_2$/$S_3$ apparatus is degenerate with respect to it. Discriminators that are **not**
+on the mean curve, in order of how much we already hold:
+
+1. **Cross-cell depth scatter at fixed harvest time**, against the division-count scatter a growth model implies —
+   per-division adds variance with no free parameter. Part A's 0.129 is the hard half, already measured.
+2. **Depth versus clone size within one arm at the least-saturated timepoint** (Initial, day 10,
+   $\hat\mu \approx 3.0$ against capacity ~5.4). ClonalBC is an independent barcode, so this escapes the
+   circularity. Per-division predicts a positive slope; per-time predicts flat.
+3. **The flask passaging schedule, days 17–45** — the ask already owed to Jihye Park. It is what makes the bulk
+   series readable as a weak test.
+4. **A sensitivity bound rather than an identification**: how far do dates move under the most adversarial
+   per-division model? That always terminates, and if the shift is inside the posterior width the question does
+   not matter for anything we would claim.
+
+**None of these is approved.** Each needs its own proposal. ⏳
+
+---
+
+## 4. Items UNTOUCHED since 30 October — the state below is current for all of these
+
+Listed by name and description so no item hides behind a group label.
+
+**Not started, and recommended routes unchanged:**
+
+| item | what the referee asks | 30 Oct route |
+|---|---|---|
+| **R1.3** — the single-founder topology comes from a search that penalises crossings | report the frontier $P(\le k)$, the penalty weight, the paired $\delta_k$ with CIs, and the unpenalised topology | (a) + (b) |
+| **R1.4** — barcode non-recovery biases founder identity and dates | power to detect a minor second founder; direction and size of the late bias | (b) for both |
+| **R1.6** — validation is not demanding enough; benchmark the reconstruction and compare solvers | simulation benchmark with topological accuracy *and* founder-depth error; compare against established solvers | (b) + (b+) — **the anchor; nothing since the Park half finished 2026-10-24, and the Cassiopeia/NJ/LAML arm is not started** |
+| **R1.7** — homoplasy argued away rather than quantified | expected independent identical insertions given prefix-sharing, and the effect on branch lengths and founder depth | (a) now, (b) for the depth half |
+| **R1.5** — the colonisation outcome may be measuring transcriptional output | refit every Fig 6d model and Fig 6e gene test with pre-TX transcriptional output as a covariate; glycolysis-vs-output correlation; bulk gDNA scoring | (a) ×2 + (x) — ⚠⚠ **flagged below as "should outrank the entire tree programme on priority"; zero work in five weeks** |
+| **R1.8** — the lymph-node hub and reseeding may follow from tip imbalance | Metient after downsampling LN tips; results without the pseudo-root; weighting sweep | (a) + (d) |
+| **R3-tech-5 / R3-major-4** — robustness of signatures to non-random recovery; resolve outcomes by site | re-cut or restrict the conclusions | (a) + (d) |
+| **R1.9** — spatial confound in adherent colonies | dissociate-and-replate, **or** report the PATH-estimated persistence timescale vs generations spanned | (a) via PATH |
+| **R1.10** — correlation of per-cell edit depth with the fitness index | within each clone and inside the pre-TX colonies | (a) — ⚠ we have independent evidence it will **not** come back null |
+| **R3-major-3** — decay of expression similarity with phylogenetic distance; generations of persistence | quantify it; compare within-colony to the pre-injection pool | (a) — ⭐ structurally the variogram we already built (`73`), different readout |
+| **R1.12** — human cohort support for glycolysis / ENO1 | TCGA or another LUAD cohort, association-only | (x)-ish, cheap, high rhetorical return |
+| **R1.13** — are trees, dates and gene modules stable if the in-vivo cell threshold is raised | plus the fraction of cells near the minimum | (a) |
+| **R1.14** — ClonalBC collision rate and cells with >1 barcode | report both | (a) — ⭐ validated fix (merge ClonalBCs whose tape consensus matches) still never applied to the mouse/Pre-TX arms |
+| **R1.15** — justify the doublet rate, or show results unchanged at a higher one | — | (a), not ours, cheap |
+| **R1.16** — cells removed by the cross-clone collision screen, per clone | confirm it does not use tissue of origin | (a), pure reporting |
+| **R1.17** — motivate the starting-tree distance formula | — | (a) writing — ⚠⚠ leads straight into the R1.5 confound; still a co-author conversation to have deliberately |
+| **R1.18** — recorder comparison normalised to a common basis | information per cell, or branch points resolved | (a) |
+| **R1.19** — deposit per-cell edit tables, trees with branch lengths, intermediates | — | (x) logistics — ⚠ see the copies finding in §2 |
+| **R3-tech-4** — clone-level reproducibility of the Fig 5g fitness associations | across the three clones | (a) + (d), likely ends in (d) |
+| **R3-minor-6** — "single founder" versus a narrow bottleneck | reword or demonstrate | (d), concede |
+| **R3-tech-2** — extract temporal information from Mouse 1 | heterochronous analysis, or state the limitation | (d) for this revision |
+| **R2 / R3-major-1/2** — novelty, scale, over-claiming | framing | (x) — **the comment most likely to decide the paper's fate; no computation fixes it** |
+
+**Partly advanced by the pipeline trace (2026-11-02/03):**
+
+- **R3-tech-3** — *"why do TargetBC-count distributions have a low-recovery tail while edit-count distributions are
+  tighter, and is processing uniform?"* The trace decomposed the `None` degeneracy into captured-unedited,
+  unparsed and not-captured (**0.32–0.71%** of all-`None` entries in the mice, 2.64% in Subclone), and established
+  that our tables **are** Step5 output (gate exact, 0 mismatches over 61M site entries for Mouse1/2/3 + Subclone).
+  ⚠ Also found: the per-capture **`Custom:` block of `metrics_summary.csv` (cols 21–34) — which is where TAPE
+  recovery depth actually lives — has never been read**, and it is on disk for all 16 captures. That read is the
+  cheapest remaining input to both R3-tech-3 and R1.2. Still its own proposal.
+
+**Posterior-route blockers (gate (c) on Park data) — all five unchanged since 30 October:** $\Lambda_{\rm pre}$
+fixed at 0 in the engine against a founder carrying ≈1.21 edits/tape; the three dated clones' cell sets
+unreconciled (194–249 vs 153–229 vs 153/208/229 vs Park's own Step7a 154/210/177); mouse $\rho$ unknown; the joint
+editing/dropout fit; cost at $k$ = 166.
+
+⏳ **The gate probe proposed 2026-10-29 is now partly answered by other means.** It asked for expected slots filled
+per cell in days 34–45 counting only tapes with room. Step 1B supplies the record share (**3.09%**) and Part B the
+mean capacity (**5.36 sites**) and the day-45 attempt count (**≈13.6**). The probe as written may no longer be the
+cheapest route to that decision — worth re-reading before proposing it.
+
+---
+
+## 5. Priority, restated after the audit
+
+> ⭐⭐ **SUPERSEDED IN PART, 2026-12-07 — Justin set the direction: the foundation is HERITABILITY, not the clock.**
+> New analysis `analyses/2026-12_heritability/` (its CLAUDE.md is the complete handoff); root `CLAUDE.md` thread
+> **0-HERIT**. The ordering below stands for the *breadth* items, but the headline investment is now **R1.5 / R1.17 /
+> R1.9 / R3-major-3 / R1.10 / R3-tech-5** — the Figure 6 cluster — on the reasoning that `claim_audit.md` §8.1 makes
+> the calendar claims four numbers the title survives without, while F5 makes Figure 6 **clock-free** and §8.4 (written
+> 2026-11-02, then not acted on) says its threats are *"not helped by better rate estimates"*. **Q0 is parked**
+> (root `CLAUDE.md` 0-RATE-PARKED); its surviving product is the observation model, not $S_3$.
+
+
+The 30 October summary said **"(a) in-pipeline carries most of the response by count"**, that **R1.5 "should
+outrank the entire tree programme on priority"**, and that the reporting and QC items are **"owed regardless of
+method"**. Five weeks later, all of R1.5, all of the reporting and QC items, and all three heritability items are
+at zero, while one route-(a) answer under R1.2 has been rebuilt three times.
+
+**Nothing in the Q0 work was wasted** — $S_3$ moved from 0.250 to 0.391 and would otherwise have gone into the
+letter wrong, and R1.1b's planned answer would have gone in indefensible. But the response is graded on breadth
+across ~25 items and we currently have depth on one.
+
+**Recommended ordering from here, each item still its own proposal:**
+
+1. **The reporting and QC items** (R1.13 threshold stability · R1.14 ClonalBC collisions · R1.15 doublets ·
+   R1.16 collision screen · R1.18 common-basis recorder comparison · R3-tech-3 recovery tails). Days each, not
+   weeks, and owed whatever method the revision settles on.
+2. **R1.5 — the transcriptional-output confound**, if it is ours (see §6). The 30 October note that it outranks
+   the tree programme has not been revisited and I still believe it.
+3. **R1.6 — the benchmark**, specifically reading out **our own 48 dating chains**, which finished 2026-10-26 and
+   have never been scored against the benchmark's known truth. The report script is the "NEXT" that Q0 overtook.
+4. Only then back to the rate.
+
+---
+
+## 6. Non-analysis blockers, none of which has moved
+
+- **Ownership of R1.5(i) and (ii).** The 30 October text says this *"should be confirmed explicitly rather than
+  assumed"*. Five weeks on it is still assumed. One email.
+- **The revision deadline.** It does not appear anywhere in `notes/`, `CLAUDE.md` or this file. Everything above
+  about priority is unreadable without it.
+- **Standing asks to Jihye Park:** mouse $\rho$ (total viable cells or tumour mass per organ at day 45);
+  `TAPE_Amplicon_Detailed_Counts.csv`; the GEO GSE339406 reviewer token for `TAPE_filtered` + bulk amplicon;
+  **the flask passaging schedule days 17–45** (new, raised in priority by §3); why days 38/45 were sequenced on a
+  different instrument.
+
+---
+
 
 ## Route labels used throughout
 
@@ -28,6 +359,10 @@ not two — which is the main reason (c) is cheaper than it looks.
 
 ### R1.1 — recorder at its ceiling; restrict the dating window; one combined interval per clone
 
+> ⚠⚠ **This entry is from 2026-10-30 and is OUT OF DATE — see the REFRESH block at the top of this file before using it.** Kept unedited as the record of what was recommended.
+> *(What changed: the day 34–45 record share is re-measured at 3.09%; the $dX/dd$ sensitivity triple is
+> computed from superseded clock constants and must be recomputed. The recommendation itself stands.)*
+
 *What is really asked:* (i) state the latest day at which the recorder resolves; (ii) stop calling the two late
 clones "dated"; (iii) replace the separate horizontal/vertical bars in Fig 3e with one interval that propagates
 clock, tape resampling and consensus threshold together.
@@ -44,6 +379,11 @@ and $dX/dd$ = 15.4 / 51.7 / 144 days per edit·tape⁻¹ at days 21 / 34 / 45.
 **Recommended: (d) + (c), with (a) as the fallback if (c) cannot be Park-calibrated in time.** ⏳
 
 ### R1.1b — fitted asymptote $A$ < 6 sites; report effective capacity
+
+> ⚠⚠ **This entry is from 2026-10-30 and is OUT OF DATE — see the REFRESH block at the top of this file before using it.** Kept unedited as the record of what was recommended.
+> *(What changed: the ⭐ per-tape-rate-heterogeneity argument below is **DEAD**. ~51% of arrays are
+> physically shorter than 6 units and the length distribution is static, so the asymptote deficit is
+> constitutive array truncation. Report measured effective capacity instead.)*
 
 (a) only. $A$ = 4.9553 against $N$ = 6. ⭐ Our reading is stronger than theirs: a single-rate saturating curve
 *cannot* asymptote below the slot count, so the deficit is per-tape rate heterogeneity absorbed into the asymptote —
@@ -145,6 +485,11 @@ the newest, least-validated part of the engine on the critical path.
 ---
 
 # GROUP B — the clock (R1.2, Referee 2's clock paragraph)
+
+> ⚠⚠ **This entry is from 2026-10-30 and is OUT OF DATE — see the REFRESH block at the top of this file before using it.** Kept unedited as the record of what was recommended.
+> *(What changed: $S_3$ = 0.25 below is superseded by 0.3907 [0.3602, 0.4332] and $S_2$ = 0.45 by 0.5368;
+> three new supporting results exist (Step C1, Step 6C, D1 Parts A/B); the under-dispersion side flag is
+> now the sharpest open question — REFRESH §3.)*
 
 *What is asked:* direct evidence that recording proceeds at the same rate in the host; failing that, a mid-window
 cohort, or the IVIS series as a consistency check.

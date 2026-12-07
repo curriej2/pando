@@ -1,0 +1,91 @@
+{
+ "task": 13,
+ "arm": "Mouse3",
+ "quantile": 50,
+ "n": 31,
+ "reads": 3138,
+ "patterns": 31,
+ "tapes_complete_in_all": 0,
+ "solves": [
+  {
+   "s": 0.1,
+   "need": 4,
+   "value": 114,
+   "bound": 114,
+   "exact": true,
+   "complete_cells": 4,
+   "status": 0,
+   "seconds": 1.054072380065918
+  },
+  {
+   "s": 0.2,
+   "need": 7,
+   "value": 101,
+   "bound": 101,
+   "exact": true,
+   "complete_cells": 7,
+   "status": 0,
+   "seconds": 0.915534257888794
+  },
+  {
+   "s": 0.3333333333333333,
+   "need": 11,
+   "value": 81,
+   "bound": 81,
+   "exact": true,
+   "complete_cells": 11,
+   "status": 0,
+   "seconds": 0.7660937309265137
+  },
+  {
+   "s": 0.5,
+   "need": 16,
+   "value": 52,
+   "bound": 52,
+   "exact": true,
+   "complete_cells": 16,
+   "status": 0,
+   "seconds": 2.255326747894287
+  },
+  {
+   "s": 0.67,
+   "need": 21,
+   "value": 32,
+   "bound": 32,
+   "exact": true,
+   "complete_cells": 21,
+   "status": 0,
+   "seconds": 0.6322405338287354
+  },
+  {
+   "s": 0.8,
+   "need": 25,
+   "value": 15,
+   "bound": 15,
+   "exact": true,
+   "complete_cells": 25,
+   "status": 0,
+   "seconds": 0.04152512550354004
+  },
+  {
+   "s": 0.9,
+   "need": 28,
+   "value": 3,
+   "bound": 3,
+   "exact": true,
+   "complete_cells": 28,
+   "status": 0,
+   "seconds": 0.022144556045532227
+  },
+  {
+   "s": 1.0,
+   "need": 31,
+   "value": 0,
+   "bound": 0,
+   "exact": true,
+   "complete_cells": 31,
+   "status": 0,
+   "seconds": 0.005494594573974609
+  }
+ ]
+}

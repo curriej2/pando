@@ -4502,6 +4502,281 @@ they didn't go there before assuming they overlooked it.
 
 ---
 
+# §G.5 Relaxed molecular clocks — close read (2026-12-05)
+
+**Why this section exists.** Q0 forced the question of whether the editing rate varies from lineage
+to lineage, and Justin's framing — *each lineage carries a multiplier relative to the population
+mean, so we measure the experiment in a time unit that is neither calendar time nor edit time* — is
+the relaxed molecular clock, exactly. Three papers read front to back from `refs/`:
+`thorne_kishino_painter_1998.pdf` (MBE 15:1647–1657), `drummond_2006.pdf` (PLoS Biol 4:e88),
+`drummond_and_suchard_2010.pdf` (BMC Biol 8:114). These are SciPhy's own refs 23 and 24 plus the
+paper both of them build on. Companion: §G.4 (HMC), §1c.5½ and §H.8.9 (where lineage latents go).
+
+## §G.5.0 Register — colliding symbols get subscripts (as §G.4.1 did for Betancourt)
+
+| paper | meaning | written here |
+|---|---|---|
+| $R_i$, $r_k$ | rate on a branch | $r_b$ — **house $r_z$ stays the per-TAPE multiplier**, $\lambda$ stays the editing rate |
+| $\nu$ | variance of $\log$ rate per unit time ("rate of evolution of the rate") | $\nu$ — no house collision |
+| $K$ | number of rate changes on the tree | $K_{\rm rlc}$ — **house $k$ is tapes/cell** |
+| $\phi_k$ | branch rate multiplier (RLC) | $\psi_b$ — **house $\varphi$ is Q0's bulk rescale** |
+| $\delta_k$ | 0/1 indicator of a rate change | $\chi_b$ — **house $\delta$ is the death rate** |
+| $\tau$ | the tree | $\mathcal T$ — **house $\tau$ is Park's clock timescale / $\Lambda$-time** |
+| $\sigma^2$ | lognormal variance of branch rates | $\sigma_b^2$ — **house $\sigma_r$ is the tape-speed spread** |
+
+Model acronyms, used throughout: **CLOC** strict clock · **ACLN/ACED** autocorrelated lognormal /
+exponential · **UCLN/UCED** uncorrelated lognormal / exponential · **UF** unrooted Felsenstein ·
+**RLC** random local clocks.
+
+## §G.5.1 Thorne, Kishino & Painter 1998 — the model, and what $\nu$ is
+
+Rate is constant *on* a branch and changes *between* branches:
+
+$$\log r_b \;\sim\; \mathcal N\!\left(\log r_{{\rm pa}(b)},\; \nu \,\Delta t_b\right)$$
+
+with $\Delta t_b$ the time between the **midpoints** of the ancestral and descendant branches.
+$\nu$ has units of log-rate variance per unit time — a diffusion coefficient on $\log$ rate.
+**$\nu = 0$ is the strict clock; large $\nu$ is no inheritance at all.** So the whole "is the rate
+heritable, and on what timescale" question is one number, and it is estimable: they put an
+exponential hyperprior on it and sample it.
+
+⚠ The process is **geometric Brownian motion, hence non-stationary** — they say so and flag it as
+possibly a defect. Their Fig. 4 lays out the three regimes: (A) no autocorrelation, (B) stationary
+autocorrelation (OU-like), (C) non-stationary Brownian — theirs. Choosing among them is left open as
+a Bayesian model comparison. **This is the same menu as §1c.5½'s table (a)/(b)/(c)**, reached
+independently.
+
+## §G.5.2 ⭐⭐ The identifiability result — and why our experiment escapes it
+
+They hit our exact computational wall in 1998:
+
+> *"When it is necessary to integrate over rate trajectories that are shared by all sites, the
+> pruning algorithm in its usual form is no longer sufficient... because **the likelihood becomes an
+> integral of a product.**"*
+
+That is verbatim §1c.5½ — a shared lineage latent couples the tapes and destroys the factorisation.
+Their fix is the one §H.8.9 chose: **augment, do not marginalise.**
+
+Their headline numerical result (Tables 1–2), under two priors on root depth $2T_0$:
+
+| quantity | prior $E(2T_0)=6$ | prior $E(2T_0)=18$ |
+|---|---|---|
+| root depth $2T_0$ (replacements/100 sites) | **4.98** | **14.14** |
+| conifer node, as a **fraction** of root depth | 0.39 | 0.39 |
+| eudicot node, as a **fraction** of root depth | 0.37 | 0.37 |
+
+**Absolute times follow the prior almost exactly; relative times are completely robust.** Their own
+words: *"there is some ability to separately estimate rates of molecular evolution and node times,
+but our experience is that this ability is rather limited if the prior distribution for node times is
+relatively diffuse."*
+
+⭐ **This is the central reason our problem is easier than theirs, and it should be said out loud in
+any referee response.** Their failure mode is an unknown root depth under a diffuse prior. Ours is
+**known by construction**: every tip is at day 45, the root is at day 0–3, and the in vitro series
+calibrates the mean rate externally. They note that fossil *constraints* "may greatly reduce the
+sensitivity of the posterior distributions of $2T_0$ and $\nu$ to their priors" — we have the densest
+constraint set such a design can have. ⚠ The flip side: our dating inherits whatever is wrong with
+that calibration, which is exactly the $A$/$\tau$ work of Step 1B.
+
+## §G.5.3 ⭐ The rate–time rescaling proposal — steal this for the sampler
+
+Appendix. When proposing a new time for internal node $i$, they rescale the rates on every incident
+branch so that all branch **lengths** are unchanged:
+
+$$r'_i = \frac{r_i\,(T_i - T_p)}{T'_i - T'_p},\qquad
+r'_e = \frac{r_e\,(T_e - T_i)}{T'_e - T'_i},\qquad
+r'_y = \frac{r_y\,(T_y - T_i)}{T'_y - T'_i}$$
+
+Then $p(X \mid B') = p(X \mid B)$ exactly, the likelihood never needs recomputing, and the acceptance
+ratio involves only priors and the Jacobian. ⭐ **That move travels along the exact ridge of the
+rate–time confound** — the pinch §G.4.14 was looking for candidates on. It drops into our
+HMC-within-Gibbs design as a cheap Gibbs block costing no likelihood evaluations. Untested here.
+
+⚠ They also replace $p(X\mid B)$ with a multivariate normal fitted around the ML branch lengths
+(Taylor expansion, covariance from the inverse information matrix) purely for speed. **We skip
+this** — our engine has the exact likelihood and its gradient.
+
+## §G.5.4 ⭐⭐ Thorne states our circularity confound explicitly
+
+> *"Even in the absence of rate autocorrelation, branch lengths will be correlated due to this time
+> structure. For instance... the branch with rate $R_4$ and the branch with rate $R_5$ evolved for
+> identical amounts of time. If the rates experienced by these branches were independent, the branch
+> lengths would be correlated due to their existence for a common amount of time."*
+
+This is Justin's objection of 2026-12-05 — *two closely related cells will be found to have similar
+editing rates almost by construction* — stated in 1998 as a known property. ⇒ **It is real, it is
+standard, and it is not something a cleverer descriptive statistic fixes.** See §G.5.6.
+
+## §G.5.5 Drummond, Ho, Phillips & Rambaut 2006 — the uncorrelated clock
+
+Drop the inheritance entirely: each branch's rate is drawn iid,
+
+$$r_b \sim \mathrm{LogNormal}(\mu_b, \sigma_b^2) \quad (\text{UCLN}) \qquad\text{or}\qquad
+r_b \sim \mathrm{Exp}(\kappa) \quad (\text{UCED}).$$
+
+⚠ In UCED the hyperparameter $\kappa$ is **fixed, not estimated**, and sets mean and variance
+together; UCLN's $\sigma_b^2$ is free, which is why UCLN "can better accommodate data that are close
+to being clocklike". They also co-estimate the topology, unlike Thorne who fixes it — and warn that
+*"the best tree under a relaxed-clock model may differ from the best tree under an unrooted or strict
+molecular clock model"*, which is the same warning §H.8.9 gives about fixing topology before a latent.
+
+## §G.5.6 ⭐⭐ THE NON-CIRCULAR TEST FOR RATE HERITABILITY — use the prior, not a statistic
+
+> *"Notice that the posterior distribution of rates among branches need not be the same as the prior
+> in this setup and that **autocorrelation may exist in the posterior, even though it is not
+> specified in the prior.**"*
+
+**The design.** Fit a model that explicitly separates rate from time on every branch, under a prior
+that assumes **zero** rate inheritance (UCLN). Then read the **parent–child rate covariance off the
+posterior**. Shared ancestry is already in the model — it is the tree — so any parent–child rate
+correlation that survives is data-driven, and the prior is biased *against* the hypothesis.
+
+Their measurements, all including zero:
+
+| dataset | cov($r_{\rm parent}$, $r_{\rm child}$), 95% HPD |
+|---|---|
+| influenza A (69 seq) | $[-0.17,\,0.15]$ lognormal; $[-0.20,\,0.13]$ exponential |
+| dengue-4 (69 seq) | $[-0.18,\,0.15]$ lognormal; $[-0.19,\,0.13]$ exponential |
+| marsupials (24 seq) | mean 0.07, $[-0.256,\,0.40]$ |
+
+⇒ **no significant rate autocorrelation in any of the three.** They expect it only for *"diverse
+organisms that vary considerably in life-history traits or proofreading mechanisms."*
+⚠ Their own intuition cuts against finding it at short timescales: *"As one looks over smaller and
+smaller timescales, the differences in such inherited factors become smaller relative to the variance
+caused by stochastic and uninherited factors."* Our whole experiment is 45 days and ~20–30 divisions.
+
+## §G.5.7 ⭐ The clocklikeness statistic is the CV of branch rates — and it calibrates our Q0 target
+
+Their summary of "how relaxed is this clock" is $\mathrm{CV}(r_b)$. Marsupials:
+**CV $=0.32$ [0.23, 0.43]**, described as *more* clocklike than either virus dataset.
+
+⭐ Our Q0 arithmetic (q0_draft, 2026-12-04) says a per-cell CV of **≈ 0.55** would generate the entire
+residual $S_3 = 0.391$ slowdown with no real deceleration anywhere. Against this scale that is
+**above a mammalian dataset and in the viral range** — a real, observed regime, neither negligible
+nor fantastical. **The field's standard diagnostic and our Q0 quantity are the same number.**
+
+## §G.5.8 ⭐⭐ The cost of the wrong clock is wildly asymmetric
+
+50 simulated alignments under each of five generating models; coverage of the true branch rate by the
+95% HPD:
+
+- data clocklike, analysed UCLN ⇒ fine (≈100%);
+- data **not** clocklike, analysed CLOC ⇒ true rate inside the 95% HPD **3%–11% of the time**.
+
+UCLN beat UCED everywhere: comparable coverage, HPDs **half the size**. Across 871 real alignments
+UCLN was the most accurate of CLOC/UCLN/UF, though CLOC was always the most *precise*.
+⇒ **Default to the relaxed clock. Using it when the clock is strict costs precision; using a strict
+clock when it is not is catastrophic.**
+
+## §G.5.9 The rate-category discretisation (implementation note)
+
+Rather than $2n-2$ continuous rate parameters, they discretise: branch $b$ gets a category
+$c \in \{1,\dots,2n-2\}$ with $r_c = D^{-1}\!\big((c-\tfrac12)/(2n-2)\big)$, $D$ the rate CDF, and the
+**assignment** of branches to categories is sampled by MCMC. Same device as discrete-$\Gamma$
+rates-across-sites. Worth keeping as a cheap option for our engine.
+⚠ Model selection is the acknowledged weak point: they punt to "comparison of average log posterior
+probabilities" because their models differ by $\le 1$ parameter. **We can do better** — bridge
+sampling and PSIS-LOO are already in the §G.4 complement list.
+
+## §G.5.10 Drummond & Suchard 2010 — random local clocks
+
+A multiplicative hierarchy down the tree, with $r_{\rm MRCA}=1$:
+
+$$r_b \;=\; r_{{\rm pa}(b)} \times \psi_b \times c(\boldsymbol\psi),$$
+
+where $c(\cdot)$ normalises so that $r_b$ stays in expected substitutions per unit time, and a
+spike-and-slab (BSSVS) prior puts most $\psi_b$ exactly at 1. Only $K_{\rm rlc}$ branches start a new
+local clock, and that clock is then **inherited by the whole subtree below it**. A truncated-Poisson
+prior on $K_{\rm rlc}$ with non-negligible mass at $K_{\rm rlc}=0$ nests the strict clock.
+⚠ Their transition kernel on $\boldsymbol\chi$ is **not symmetric** in $K_{\rm rlc}$ — assuming it is
+biases $K_{\rm rlc}$ upward below $\lfloor n-1\rfloor$; the Hastings ratio is
+$(2n-2-K_{\rm rlc})/(K_{\rm rlc}+1)$ for an up-move. A real trap if we implement it.
+
+## §G.5.11 ⭐⭐ Why RLC is almost certainly OUR model class
+
+> *"Allowing all elements in $\phi$ to vary independently leads to a completely non-clock-like model
+> with, even worse, **far too many free parameters for identifiability with the divergence times**."*
+
+> *"This alternative model may be especially important for gene trees that have **dense taxon
+> sampling**, in which case there are potentially **many short closely related lineages amongst which
+> there is not reason a priori to assume differences** in the underlying rate."*
+
+Park clones run to 11,000 cells with branches of a few divisions. UCLN would hand an independent rate
+to every one of thousands of short branches — unidentifiable, and biologically silly. RLC says: a
+handful of changes, each inherited by a clade. **That is simultaneously Justin's mental model (a
+per-lineage multiplier), the biology (a cell-state switch that persists), and §1c.5½ table row (a).**
+⚠ §1c.5½ rated (a) "poor" for gradient inference because it is discrete — that stands, and is the
+real cost of choosing it.
+
+## §G.5.12 The strict-clock test, done properly
+
+They set the truncated-Poisson prior so $P(K_{\rm rlc}=0) = 50\%$, then read a Bayes factor off the
+posterior mass at zero:
+
+| data | $n$ | result |
+|---|---|---|
+| anthropoid primates, mtDNA | 7 | mass piles at $K_{\rm rlc}=0$; **BF 3.3 FOR** a global clock |
+| mammals, 3 nuclear genes | 42 | global clock **strongly rejected** |
+| influenza A, hemagglutinin, serial 1981–1998 | 69 | modal $K_{\rm rlc}=\mathbf{2}$; **BF ≈ 45 AGAINST** |
+
+⭐ 69 taxa, 136 branches, and the answer is **two** rate changes. Their conclusion: *"large sequence
+datasets may only require a small number of local molecular clocks."*
+⚠ They also warn that univariate marginal CIs on branch rates covering 1 is **not** a test — "multiple
+marginal assessments can lead to spurious conclusions"; the Bayes factor on $K_{\rm rlc}$ is the test.
+
+## §G.5.13 ⭐⭐ The influenza case is structurally our Q0 question
+
+They find an apparent **temporal** rate trend — three epochs, rate rising toward the present — and
+cross-check it against an explicitly temporal fixed-epoch model, which agrees. **That is exactly the
+Q0 adjudication: is an apparent rate change temporal, or lineage-structured?** RLC versus an epoch
+model on the same data is a direct way to ask it, and it is the structure of our $\lambda_0(t)$ vs
+$r_b$ question.
+⚠ Their caution transfers too: *"the relative sharpness may be the result of the sampling pattern in
+this data set"* — temporally uneven sampling manufactures apparent epochs. Ours is all at day 45 plus
+the day-10 / day-24 arms, which is a different but equally structured sampling pattern.
+
+## §G.5.14 What ports to our recorder, and what does not
+
+**Ports cleanly.** In $\Lambda$-time the recorder is exactly SciPhy's model (§S4), so a per-lineage
+multiplier is exactly a branch-rate multiplier and the entire relaxed-clock apparatus applies
+unchanged. $k=166$ tapes share one lineage rate, so each branch carries far more data than a single
+gene alignment gives — we are data-rich where they are data-poor.
+
+**Does not port.** ⚠⚠ **Our process saturates.** Mean depth 4.9 against mean capacity 5.2 at day 45,
+and only **7–21% of tapes are open** at day 45 versus 67% at day 10 (Fig L). In phylogenetic terms
+that is extreme multiple-hit saturation: *late branches carry almost no rate information at all*.
+None of these three papers faces an alignment that runs out of sites. **This is the binding
+constraint on everything in this section and on Step D's power.**
+
+⚠ Also absent from their setting: capacity varying per molecule (§1B″), dropout that is heritable
+(row A9), and a hard irreversibility constraint.
+
+## §G.5.15 ⭐⭐ Consequences for this project
+
+1. ⭐⭐ **Step D splits in two, and only one half is blocked.** The Q0 question — how much of the
+   slowdown is a mixture artefact — depends only on the **marginal** spread of rates
+   ($\mathbb E_r[e^{-r\lambda t}] \ge e^{-\lambda t}$, Jensen; Gamma gives apparent rate
+   $\lambda/(1+\mathrm{CV}^2\lambda t)$), **not on how rate is distributed over the tree**. So it needs
+   no relatedness and has no circularity: **D1**. Whether the rate is *heritable* is the modelling
+   question and should be done Drummond's way inside the engine: **D2**.
+2. ⚠ **My two descriptive designs for heritability are withdrawn** (the increment correlation of
+   2026-12-04 and the $\Lambda(t_s)/\Lambda(T)$ closed-form null of 2026-12-05). The first manufactures
+   positive correlation by subtracting a commonly-estimated $\hat S$; the second is sound in principle
+   but needs a Poisson variance identity that saturation breaks at exactly the timepoint we care about.
+   **Neither should be built. §G.5.6 replaces both.**
+3. ⚠ **§H.8.9's "composition latents before rate latents" deserves revisiting.** That ordering was set
+   on identifiability grounds for the ENGRAM signalling goal. Q0 has since made the *rate* the blocking
+   question, and §G.5.2/§G.5.3 show the rate–time confound has a known shrinkage-prior answer and a known
+   sampler move. Justin's call.
+4. ⭐ **Three concrete things to build when the engine's rate hook is switched on:** the Thorne
+   rescaling Gibbs block (§G.5.3); an RLC prior with $P(K_{\rm rlc}=0)$ set deliberately (§G.5.12),
+   with the asymmetric Hastings ratio; and the parent–child rate covariance as a standard reported
+   summary (§G.5.6), alongside $\mathrm{CV}(r_b)$ (§G.5.7).
+5. ⚠ **Do not quote** the CV ≈ 0.55 target as measured — it is arithmetic on Park's $A$, $\tau$ and our
+   $S_3$, with the window definition not yet pinned. D1 measures it.
+
+---
+
 # Literature deep-dive: Mulberry, Zwaans, Schiffman
 
 ## H.1 ⚑⚑ Mulberry & Stadler 2026 (Theor Popul Biol 168:32–43) — the foundation
@@ -8164,6 +8439,14 @@ Supp Note 1's own "*recovery is itself largely a readout of that output*" — it
 with a biological cause, and both halves matter.
 
 ## H.9.11 ⚠ Candidate confound: capture sits INSIDE the distance that builds the tree
+
+⭐⭐ **2026-12-07: this section is now the centre of the project's direction.** Justin opened
+`analyses/2026-12_heritability/` (root `CLAUDE.md` thread **0-HERIT**) around it; its CLAUDE.md is the complete
+handoff, and the "well-posed test" at the end of this section is rung 1 of its ladder, quoted verbatim.
+⭐ Since this was written we have measured that the confound's premise fails: the normalisation is defensible only
+under *random* dropout, and `77_ladder.py` finds lineage-structured dropout in **5/5 arms, strongest in Subclone**
+(+8.31 nats/cell, $Q$ = 15.9%) — **the very arm the 349-gene set is defined on**. ⚠ The net sign is still unknown:
+PATH's own incomplete-sampling bias runs the other way (§H.3).
 
 Stated as a hypothesis; **untested**, and the natural first use of the simulator libraries.
 

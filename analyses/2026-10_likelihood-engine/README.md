@@ -1,5 +1,93 @@
 # likelihood engine — findings
 
+## Talk figures — HMC vs random walk (2026-10-25, `src/45_talk_hmc.py`, `figures/talk/hmc_{1_zigzag,2_dimensions}.png`)
+
+Textbook Gaussian targets, no data; a gradient counted as 2.4 likelihoods (engine's measured ratio). Numbers `results/talk_hmc.json`.
+Independent draws = conservative ESS, min(ESS(x), ESS(x²)), batch means, so read as rough.
+- (1) 2-D valley, SDs 1 and 0.05, same 3,000 evaluations, each sampler's settings the best of a scan: random walk small steps ≈5
+  draws, random walk best step (1.0, 95% rejected) ≈30, HMC ≈42. ⚠⚠ **In 2-D the tuned random walk nearly keeps up (≈1.4×)**;
+  its big-step trick is what fails in high D, so the figure is framed that way. ⚠ Three earlier versions were discarded during
+  building, each for a stated reason: a start at the valley's end (drift counted as exploration), an untuned RW step, and plain
+  ESS(x), which HMC's anti-correlated draws on a Gaussian inflate (93 "independent" draws from 33 moves).
+- (3) `hmc_3_recovery.png` (`src/46_talk_recovery.py`, Justin: compare to true independent draws, use NUTS): standard Gaussian, D =
+  2/10/100/500, 10,000 likelihood evaluations per run (gradient = 2.4), 100 runs each, BlackJAX NUTS (tuned once per D, not charged)
+  vs random walk 2.38/√D, all started from exact draws; reference = 100 sets of 100 independent draws. "Worth ≈K independent draws"
+  from the scatter of the runs' estimates (K = 1/Var for the centre, 1/(2Var) for the SD; ±14%, reference checks 90–110 in 7/8, one
+  154). Spread row: RW ≈1,430 / 563 / 60 / **19**, NUTS ≈523 / 238 / 99 / **101**; centre row RW ≈1,104 / 300 / 26 / 9, NUTS ≈1,140 /
+  1,426 / 421 / 846 (NUTS > its 277 draws at D=500: anti-correlated draws on a Gaussian — footnoted). 0 divergences. At D = 500
+  the random walk's SD estimates are also biased LOW (stuck chains under-spread), not just noisy.
+  ⇒ Figure simplified at Justin's request: the reference strip and the ≈K labels are dropped (they confused more than they
+  explained); the truth line carries the point. Both stay in `results/talk_recovery.json`.
+- (4) `hmc_4_lag1.png` (`src/47_talk_lag1.py`, Justin): each draw of unknown 1 against the next, 2,000 consecutive draws (all
+  kept), same target and samplers as (3), D = 10 / 100 / 500. Lag-1 correlation: random walk 0.93 / 1.00 / 0.98 (73–77% of steps
+  rejected = repeats on the diagonal); NUTS −0.28 / −0.30 / −0.44 (anti-correlated: lands on the other side, a bell-curve effect).
+  ⚠ At D = 500 the random walk's 2,000 steps span only about −0.7 to +0.8, so its r is computed on a narrow slice. Per draw, not
+  per compute (NUTS ≈7 / 7 / 15 gradients per draw).
+- (2a) the 2-D-optimal random step (2.38/√2 per coordinate) from a typical point is accepted 36% (D=2), 2% (10), ~10⁻²⁹ (100),
+  ~10⁻²²⁴ (500). (2b) tuned costs per independent draw: RW ≈2.1–3.2 × D (matches §G.4.15's ≈2.5 × D); HMC 8–31 evaluations;
+  HMC is no better at D = 2 (0.7×), ≈3× at 10, ≈12× at 100, **≈62× at 500** (cf. §G.4.15: 117× evaluations / ≈50× wall-clock at 400).
+
+## Talk figures — the likelihood (2026-10-25, `src/44_talk_likelihood.py`, `figures/talk/likelihood_{1_kernel,2_stories,3_pruning,4_missing}.png`)
+
+Cartoon (illustration only): 4 cells, one tape, N = 3 slots, ξ = (0.5, 0.3, 0.2), Λ_T = 2.5, Γ_T = 0.2, π = 0.15; reads ABC / AB /
+AC / ACB. All numbers from the reference twin (`01`); numbers in `results/talk_likelihood.json`.
+- (1) branch kernel, floating child: 0.3 vs 2.0 expected edits.
+- (2) ancestors limited to prefixes of the lcp below them: **13** complete stories with nonzero probability (literal enumeration
+  on the full 41-state space) against 41³ = 68,921.
+- (3) unscaled pruning, node by node: L = 2.06e-6, equal to the engine's `loglik_tape`, brute-force enumeration and the dense
+  full-state calculation (asserted, relative 1e-10).
+- (3′) `likelihood_3_messages.png` (Justin, for pairing with the message equations): the same pruning as messages — each branch
+  carries M(child → parent) = K·L_child on the parent's possible states; L_node = product of incoming M (asserted); stem sum at the end.
+- (1b) `likelihood_1b_anchored_floating.png` (Justin): cells 3, 4 missing ⇒ X and root ANCHORED (lcp AB: blank / A / AB, never
+  silenced), Y FLOATING (depth 0–3 or silenced). Kernels root→X (anchored: survive × count × ξ of the specific symbols; rows < 1) and
+  root→Y (floating: symbols summed to 1, silenced column 1 − e^{−G}; rows = 1); one entry of each decomposed and asserted.
+- (3″) `likelihood_3b_network.png` (Justin): the same messages as a network — every possible child state joined to every possible
+  parent state by a line K[parent→child] (label) × L_child (width, log scale); one daughter's lines into a parent state sum to its M,
+  the two daughters' M multiply to L (both asserted against the pruning). Dashed = K = 0 (a parent can't be deeper than its child).
+  Suggested order in the talk: 2 (stories) → 1 (kernel) → 3′ (messages) → 4 (missing).
+- (4) cell 4's tape missing: posterior of its true state on the full state space → technical loss 66% / never edited 7% /
+  silenced 27%; with its sister also missing → 20% / 15% / 65% (silencing shared through the common ancestor).
+
+## Talk figures — the rings argument (2026-10-24, `src/43_talk_rings.py`, `figures/talk/rings_{a_2d,b_unknowns,c_trees}.png`)
+
+Numbers: `results/talk_rings.json`.
+- (a) plain-language restyle of `08`'s 2-D rings (width 0.5 SD): the best explanation's ring holds 11.8% of the probability;
+  rings 2–3 hold 27.6% / 28.2%.
+- (b) share of the probability within 0.5 SD (Euclidean) of the best point, Gaussian, exact (lower-incomplete-gamma series in log
+  space; checked against scipy where scipy is finite): 2 unknowns 11.8% · 10: 2.3e-7 (1 in 4.4 million) · 100: 10^-109.7 ·
+  500: 10^-718.3 (2026-10-24: changed from 485 → 500 at Justin's request; 485 gave 10^-693.6). ⚠ 500 ≈ the test clone's 485
+  stage-D unknowns, rounded; its posterior is not Gaussian, so (b) is the Gaussian case.
+- (b′) `rings_b_shells.png` (Justin prefers it to (b)): (a)'s three rows at 2 / 10 / 100 / 500 unknowns on one distance axis
+  (0–26 SD, rings 0.5 SD; each row scaled to its own max). The ring holding the most probability sits at 1.25 / 3.25 / 9.75 /
+  22.25 SD (≈ √(D − 1)); the nearest ring's share is (b)'s numbers. No clone label or shading (Justin). ⚠ At 500 the blue and orange rows both look like zero where
+  the green peaks — each is off by hundreds of powers of ten there; only the product is on a readable scale.
+- (c) the 1,500 toy posterior trees are ALL distinct topologies; the MCC tree matches only itself (it is one of the draws, so
+  "1 of 1,500" is by construction, and the figure says so). Number of the MCC tree's 208 clades absent from a draw: median 12,
+  range 0–20, mean 11.78 = Σ(1 − p_C) over the MCC clades (an identity — consistency check passed).
+
+## Talk figures — the clock-shape ridge (2026-10-24, `src/42_talk_clock_ridge.py`, `figures/talk/clock_ridge_{a,b,c,d}.png`)
+
+Cartoon only (hand-made 8-cell tree, no data, no fitting). Two-level clock, switch at t = 0.5, early/late speed ratio ρ
+(the engine profile's `sym_W`). The tree is defined in editing time u = W(t); dates t = W⁻¹(u). Every branch carries the same
+expected edits under every clock (asserted), so the three trees are exactly equally likely (no silencing, fixed composition).
+- Node X (u = 0.5): date 0.500 (steady, ρ = 1) / 0.3125 (fast early, ρ = 4) / 0.6875 (fast late, ρ = 1/4); over ρ ∈ [1/20, 20] it
+  runs 0.74 → 0.26 of the experiment.
+- Panel D: an ILLUSTRATIVE outside measurement ρ ∈ [2.5, 6.5] maps to a date of 0.29–0.35. Ignores the tree prior and silencing,
+  both of which tilt the real ridge slightly (engine: ≤ 4.3 nats over the whole range at H̄ = 0.10).
+- The kink in C/D at ρ = 1 is real: under the steady clock X sits exactly at the switch time, so the date formula changes branch there.
+
+## Talk figures — "why posteriors" (2026-10-24, `src/41_talk_why_posterior.py`, `figures/talk/why_posterior_{a,b,c,d}.png`)
+
+Lab-meeting re-plot of the k = 30 topology toy (1,500 draws, tasks 4–9); no new sampling. Numbers: `results/talk_why_posterior.json`.
+Tree = the MCC tree (the posterior's own best single tree), dated at posterior-median clade heights.
+- (b) 176 of 208 MCC groups at posterior probability > 0.95, 9 below 0.5 (no-information baseline: prior support of a true clade ≤ 0.013).
+- (c) the consensus polytomy of three groups (4 / 6 / 7 cells): pairings A+B 31.0%, A+C 34.5%, B+C 34.5% of draws (uniform = 33.3%).
+  ⚠ The MCC tree shows A+B — the LEAST frequent of the three; the truth is B+C. Not a cherry-pick in the sense of a rule chosen to
+  make it so (MCC picks a whole sampled tree, and where three arrangements are equal its local choice is arbitrary), but say so on the slide.
+- (d) support vs expected stem-branch edits (30 tapes, no dropout), MCC clades: Spearman 0.74; binned mean support 0.66 at ≈1.6
+  expected edits, 0.91 at ≈3.5, ≥ 0.98 from ≈5. ⚠ Uses the TRUE per-tape rates (not stored per draw), as in `40`. Differs from `39`'s
+  0.51 / 0.87 / 1.00 because that used the TRUE clades, not the MCC clades.
+
 ## Session 27 (cont., 2026-10-22/23) — the toy: fixed-topology NUTS on a clone with known truth (`src/28`–`32`)
 
 Approved proposal: `CLAUDE.md` §10. Array `1957049` (56 one-chain tasks, `-p cpu`, 2 cores, 8 G). One simulated clone ($n$=210,

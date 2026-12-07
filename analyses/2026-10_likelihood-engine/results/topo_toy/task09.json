@@ -1,0 +1,19 @@
+{
+ "task": 9,
+ "smoke": false,
+ "n": 210,
+ "k": 30,
+ "kind": "TD",
+ "start": "random",
+ "chain": 1,
+ "n_warm": 1000,
+ "K_moves": 20,
+ "start_attempts": 1,
+ "rf_start": 416,
+ "rf_max": 416,
+ "root_min_true": 4,
+ "step_size": 0.11316300700597653,
+ "warm_seconds": 7018.5,
+ "n_iter": 9050,
+ "seconds": 39602.9
+}

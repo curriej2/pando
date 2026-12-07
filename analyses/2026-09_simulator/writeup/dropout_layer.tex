@@ -145,7 +145,7 @@ split into $s_\alpha a_c$:
         put in the tapes, as $\mu_\beta$ (\S\ref{sec:pbar}), and $\alpha_c$ averages $0$.
 \end{itemize}
 
-\paragraph{Drawing the mask.} $X_{cz}=\mathbb 1[V_{cz}<\pi_{cz}]$, with $V_{cz}\sim\Uniform(0,1)$
+\paragraph{Drawing the mask.} $X_{cz}=\mathbf{1}[V_{cz}<\pi_{cz}]$, with $V_{cz}\sim\Uniform(0,1)$
 drawn once per entry. That is a Bernoulli draw with probability $\pi_{cz}$, written so that raising
 $\pi_{cz}$ can only \emph{add} missing entries, never move them: masks at a higher dropout level
 contain the masks at a lower one. Given $(\alpha,\beta)$, every $X_{cz}$ is independent of every other
@@ -166,10 +166,10 @@ in every cell and every clone alike; what varies between cells is $\alpha_c$ and
 Park's pipeline, from a tape that was not captured: \texttt{23\_dropout\_matrix.py} codes any tape whose
 first site is empty as \texttt{ABSENT}. The simulator applies the same rule:
 \begin{equation}
-  Y_{cz}=(1-X_{cz})\,\mathbb 1[D_{cz}\ge1],\qquad O_{cz}=1-Y_{cz}.
+  Y_{cz}=(1-X_{cz})\,\mathbf{1}[D_{cz}\ge1],\qquad O_{cz}=1-Y_{cz}.
   \label{eq:observe1}
 \end{equation}
-$\mathbb 1[\cdot]$ is $1$ when the condition holds and $0$ otherwise, and $1-X_{cz}$ is $1$ when the tape
+$\mathbf{1}[\cdot]$ is $1$ when the condition holds and $0$ otherwise, and $1-X_{cz}$ is $1$ when the tape
 was captured. The product of two $0/1$ factors is $1$ only if both are, so it is a logical AND: a tape
 is \emph{read} ($Y=1$) only if it was captured \emph{and} edited at least once. The four cases:
 \begin{center}\small
@@ -198,7 +198,7 @@ be the number of tapes read in cell $c$. Two filters act on it:
         function given as a table: $\psi(R)=p_j$ for $\ell_j\le R<\ell_{j+1}$. In the \textsc{filter}
         fixture of \S\ref{sec:drop1val} it is $0.3$ below $12$ tapes, $0.5$ from $12$, $0.8$ from $20$
         and $0.95$ from $25$; on Park's Mouse1 it runs from $36\%$ at $20$--$40$ tapes to $83\%$ at
-        $140$ or more. The draw is $\mathbb 1[W_c<\psi(R_c)]$ with $W_c$ uniform, and a cell that
+        $140$ or more. The draw is $\mathbf{1}[W_c<\psi(R_c)]$ with $W_c$ uniform, and a cell that
         fails gets clone label $-1$, which is how \texttt{23}, \texttt{44} and \texttt{77} already
         exclude it.
 \end{itemize}
@@ -224,7 +224,7 @@ the ones most often left unedited.
 
 \paragraph{The construction.} One hidden switch per tape drives both quantities:
 \begin{equation}
-  u_z=\mathbb 1[U_z<\phi],\qquad
+  u_z=\mathbf 1 [U_z<\phi],\qquad
   \beta_z=\mu_\beta+\Delta_\beta u_z+s_\beta\varepsilon_z,\qquad
   r_z=\bar r_0\,r_{\rm cl}^{\,u_z}\,e^{s_rv_z-s_r^2/2},\qquad
   \bar r_0=\frac{1}{1-\phi+\phi\,r_{\rm cl}} .
@@ -254,7 +254,7 @@ $v_z$           & $s_r$           & scatter in speed among tapes of one class   
 With every parameter at its ``off'' value, all tapes are identical: equally readable, all at speed
 $1$. Each line of eq.~\eqref{eq:panel} now in turn.
 
-\paragraph{The class.} $u_z=\mathbb 1[U_z<\phi]$ is $1$ (closed) with probability $\phi$. Drawing it
+\paragraph{The class.} $u_z=\mathbf{1}[U_z<\phi]$ is $1$ (closed) with probability $\phi$. Drawing it
 through a uniform rather than as a fresh coin flip makes the closed set \emph{nested}: a tape closed at
 $\phi=0.15$ is still closed at $\phi=0.3$, so comparisons across $\phi$ are not Monte Carlo noise.
 
@@ -269,6 +269,7 @@ $\phi=0.15$ is still closed at $\phi=0.3$, so comparisons across $\phi$ are not 
         typical value, and $s_\beta$ is that standard deviation in logits. At $s_\beta=1$, among open
         tapes whose typical missingness is $30\%$, a tape one standard deviation worse is missing $54\%$
         of the time and one a standard deviation better $14\%$.
+  \item Simpler version: $\beta_z=\mu_\beta+s_\beta\varepsilon_z$
 \end{itemize}
 Together: given its class, a tape's recovery offset is normal,
 $\beta_z\mid u_z\sim\mathcal N(\mu_\beta+\Delta_\beta u_z,\;s_\beta^2)$ --- two bell curves, the closed
@@ -495,7 +496,7 @@ generator writes the two cache files the heritable-silencing scripts read, in th
         time, conditional on the realised $\alpha$.
   \item[F4o --- inherited censoring:] the pair form of eq.~\eqref{eq:censorcov}, conditional on the
         realised $\alpha$ (step 5 before averaging).
-  \item[F5 --- retention:] $\Prob(\text{kept}\mid R_c)=\mathbb 1[R_c\ge R_{\min}]\,\psi(R_c)$.
+  \item[F5 --- retention:] $\Prob(\text{kept}\mid R_c)=\mathbf{1}[R_c\ge R_{\min}]\,\psi(R_c)$.
 \end{description}
 F1--F4 are scored \emph{before} the filters. After them the marginals are no longer
 $\sigma(\eta)$, because keeping a cell conditions on $R_c$ and $R_c$ depends on $X$. That selection is
@@ -554,7 +555,7 @@ F3  & depth given read, by locus class                                          
 F4t & both relatives technically missing, one pooled cell per fixture                           & 4   & 0.91 \\
 F4o & both relatives observed missing, pooled, \textsc{cis} and \textsc{slow} only              & 2   & 1.17 \\
 F5  & retention by $R_c$                                                                        & 4   & 1.87 \\
-H   & $Y=(1-X)\mathbb 1[D\ge1]$ exactly; $Y=0$ wherever $D=0$; term codes, depths, $R_c$ and clone
+H   & $Y=(1-X)\mathbf{1}[D\ge1]$ exactly; $Y=0$ wherever $D=0$; term codes, depths, $R_c$ and clone
       labels in the export; prefix codes determined by the symbols and in bijection with them;
       the solve for $\mu_\beta$; replay bit-identical
       & --- & $0$ of $2.7{\times}10^{7}$ \\
@@ -764,7 +765,7 @@ what the downstream statistics read.
 The editing sampler of \S\ref{sec:sampler} with one slot instead of $N$. Per branch and tape, draw
 $E_{e,z}\sim\Exp(1)$, then
 \begin{equation}
-  L_{e,z}=\mathbb 1\big[E_{e,z}\le\Gamma_e\big],\qquad
+  L_{e,z}=\mathbf{1}\big[E_{e,z}\le\Gamma_e\big],\qquad
   t^*_{e,z}=W_\zeta^{-1}\!\Big(W_\zeta(t_e^0)+\frac{E_{e,z}}{\GamT}\Big)\quad\text{if }L_{e,z}=1 .
   \label{eq:losssampler}
 \end{equation}
@@ -797,7 +798,7 @@ even when they share a rung-1 panel.
 \subsection{Observation: three independent causes}\label{sec:observe2}
 
 \begin{equation}
-  Y_{cz}=(1-X_{cz})\,(1-H_{cz})\,\mathbb 1[D_{cz}\ge1],\qquad O_{cz}=1-Y_{cz}.
+  Y_{cz}=(1-X_{cz})\,(1-H_{cz})\,\mathbf{1}[D_{cz}\ge1],\qquad O_{cz}=1-Y_{cz}.
   \label{eq:observe2}
 \end{equation}
 A tape is read only if it was technically captured, \emph{and} not silenced, \emph{and} edited at least

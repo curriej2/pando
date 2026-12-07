@@ -1,0 +1,30 @@
+{
+ "task": 20,
+ "smoke": false,
+ "n": 210,
+ "k": 30,
+ "kind": "TD",
+ "start": "truth",
+ "chain": 0,
+ "start_task": 4,
+ "version": "v2b",
+ "schedule": [
+  "narrow",
+  "slide"
+ ],
+ "retune_at": 1000,
+ "n_warm": 1000,
+ "K_moves": 20,
+ "slide_size": 0.05,
+ "start_attempts": 1,
+ "rf_start": 0,
+ "rf_max": 416,
+ "root_min_true": 4,
+ "step_size": 0.15031280199471245,
+ "warm_seconds": 4399.7,
+ "n_iter": 7947,
+ "seconds": 39602.4,
+ "retune_iteration": 1000,
+ "retune_seconds": 4856.1,
+ "step_size_retuned": 0.12029199561743101
+}

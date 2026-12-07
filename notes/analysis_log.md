@@ -2568,3 +2568,94 @@ Full record: `notes/q0_draft.md` (K5d → K6-F); write-up `analyses/2026-11_q0-r
 - `src/66` (Justin's go): own-capacity S₃ 0.391 → 0.382 (Δ₆ −0.009 [−0.015, −0.002]; null −0.002) ⇒ site 6 is not a driver.
 - Under the hard wall, the cap raises S₃ by +0.054. That is the 5-site closed-short tapes re-scored, not site 6.
 - The site-6 rate check is not triggered. ⚠ The mice bootstrap is stratified per mouse here (disclosed).
+
+## 2026-12-04/05 — Q0 Step 1B / 1B′ (bulk clock) and Step D1 Part A (per-cell rate spread)
+- **Step 1B** (`src/67`, `src/68`): re-scored Park's own bulk amplicon series at each tape's own capacity.
+  Gates: our per-site percentages reproduce their `TAPE_Amplicon_Global_Summary.csv` at **max |Δ| = 0.00e+00**;
+  re-fitting their series returns $A$ = 4.9555, $\tau$ = 10.7082, $\varphi$ = 1.0840 vs published 4.9553 / 10.7089 /
+  1.0839 ⇒ **we have their clock procedure**. Free gate: our refined tables reproduce their published anchors.
+- Own-capacity refit: $A$ **4.9553 → 5.0473** [5.0294, 5.0654], $\tau$ **10.7089 → 11.244**, day 34–45 record share
+  **2.72% → 3.09%**. Both sit just outside Park's own published CI. **MARGINAL by the pre-set rule** (decisive needed
+  >10% share or >1.5 d implied shift; got 3.09% and +0.88 d max) ⇒ report the defect, **do not claim a date correction**.
+- ⭐⭐ **The surprise: array length is STATIC** across days 17–45 (~51% of reads shorter than 6 units at every
+  timepoint) ⇒ short arrays are **constitutive, not write-coupled**. **Step 1B′** then showed capacity is *not* a
+  fixed property of a TargetBC either — every tape carries the same molecule-to-molecule length mixture.
+- ⚠⚠ **This kills the planned R1.1b answer**: *"A = 4.96 < N = 6 ⇒ per-tape rate heterogeneity absorbed into the
+  asymptote"* is **not safe to quote**. Report **measured effective capacity** instead.
+- ⚠ **Prediction wrong, recorded:** I predicted $A$ up, $\tau$ **down**. Both rose — the correction lifts late points
+  proportionally more (+8.3% at day 17 vs +11.8% at day 45), so the curve bends *less*.
+- **Step D1 Part A** (`src/73`, `src/74`): per-cell editing-rate spread. **CV ≈ 0.129** in the two arms where the
+  measurement is admissible (Subclone 0.129 [0.118, 0.142]; Initial's robust core 0.129) — **two arms 14 days apart
+  agreeing to ±0.001**, and less than half the marsupial $\mathrm{CV}(r_b)$ = 0.32 benchmark (§G.5.7).
+- ⚠⚠ **DEFECT found the same day:** in the three mice the Part A likelihood is **DEGENERATE**. A cell with no
+  exact-depth entry has no interior maximum — its profile is flat to 0.004 nats — so the argmax is set by float noise
+  plus parabolic refinement and lands on a shared constant. Zero-open is a **cell** property ⇒ the same constant in
+  both halves ⇒ manufactured covariance surviving the within-tape permutation (explains the four clusters Justin spotted
+  and the G1 failures). ⇒ **the mouse CVs (0.300 / 0.359 / 0.399) are inadmissible — do not quote.** Net sign of the
+  bias is **not** determined by inspection, so the verdict is *inadmissible*, not *biased by x*. No headline number moves.
+
+## 2026-12-06 — Q0 Step D1 Part B: mixing manufactures ~14% of the slowdown
+- `src/75`, `src/76` (job 17219833, 10 min 43 s, 2.28 GB, `-p cpu`). **Deterministic quadrature — no generator, no
+  seed** (Justin's standing objection: the data should inform the simulator, not adjudicate it).
+- All gates pass: G0 $S_3^{\rm het}$ = 1.000004 · G1 calibration 1.4e-13 over 166 tapes · G2 reduces to `37` at
+  1.33e-15 live / 0 unreachable · G2b fitter bit-identical to `37.fit` · **G3 $S_3^{\rm het}$ = 1.000000 exactly at
+  every CV** (the harness cannot invent the effect) · G4 restriction shifts observed $S_3$ 0.391 → 0.396 · G5 100.00%.
+- **Answer:** at the measured CV 0.129, mixing manufactures **$\Phi$ = 0.136** of the observed slowdown; faking all of
+  it needs **CV\* = 0.83 (lognormal) / 0.69 (gamma)**, 5.4–6.4× measured and 2.2–2.6× the marsupial 0.32.
+  **Decisive against the artefact** by the pre-set rule, cleared even in the worst corner.
+- Honest range across defensible inputs: **9–21% for $S_2$, 14–26% for $S_3$.** Mechanism: by day 45 the true record
+  is ≈**13.6 write attempts into a mean capacity of 5.36 sites**, so a fast cell's tapes only say "≥ capacity".
+- ⚠ **Not a correction.** First-order subtraction gives effective $S_3 \approx 0.48$ (~2.1× instead of ~2.5×), but a
+  real correction needs the mixture inside `63`'s likelihood. **$S_3$ = 0.391 stands as recorded.**
+
+## 2026-12-06 — the reviewer map refreshed; two stale CLAUDE.md lines corrected. NO COMPUTE
+- ⚠⚠ Root `CLAUDE.md` claimed in **two** places that the referee comments had **not been seen**. They had:
+  `refs/CancerLT-Response-v1.pdf` (3 referees) arrived **2026-10-29** and was mapped **2026-10-30**. The wording dated
+  from 2026-10-11 and was never updated. Both corrected in place, flagged not silently overwritten.
+- **`notes/reviewer_map.md` refreshed** (287 → 623 lines), nothing deleted; a dated REFRESH block prepended and ⚠⚠
+  stale-entry pointers added to the three entries whose content moved.
+- **The audit that prompted it: 64 of the 66 commits since 2026-10-30 are Q0.** Against ~25 in-scope referee items,
+  one (R1.2) was substantially advanced, one (R1.1b) had its planned answer killed, one (R3-tech-3) partly advanced.
+  **All of R1.5, all nine reporting/QC items, all three heritability items and R1.6's remaining half are at zero.**
+- Recorded in the refresh: the §G.5 relaxed-clock results (⭐⭐ **§G.5.8 — a strict clock on non-clocklike data puts
+  the true branch rate in the 95% HPD only 3–11% of the time**, which is the published explanation for our benchmark's
+  measured 30–90% coverage of Park's intervals); Step C1 (lineage turnover does **not** create the slowdown,
+  $\Delta_{\rm comp}$ = −0.052); Step 6C; D1 A/B; and the copies finding as it bears on R1.19.
+- ⚠⚠ **Per-division vs per-time editing named as the sharpest open question under any dating claim**, with the
+  identifiability result: the two are **exactly unidentifiable from a mean depth-vs-calendar-time curve**, so
+  *"editing slows in vivo"* and *"editing is per-division and tumour cells divide slower"* are the same claim and the
+  whole $S_2$/$S_3$ apparatus is degenerate with respect to it. `37`'s under-dispersion (0.44–0.91 vs 1) remains
+  unexplained — a cell-rate CV of 0.13 raises the index by only ≈0.05.
+
+## 2026-12-07 — ⭐⭐⭐ DIRECTION SET (Justin): the foundation is HERITABILITY, not the clock. NO COMPUTE
+- Justin's question: are the comments so critical of the computational approach that we need a new foundation, and is
+  dating the wrong chase? **My answer: a new foundation yes, a new framework no** — the critique is *evidence*, not
+  architecture. And **dating is the wrong chase**, which our own `claim_audit.md` had already established.
+- Three findings from the record decided it, all written **2026-11-02** and then not acted on for five weeks:
+  §8.1 *"the calendar-tier claims are four numbers, not a paper"* and **the title survives withdrawal of every date**;
+  F5 *"Figure 6 has no clock dependency whatsoever… the entire rate/capacity programme cannot touch it"*; and §8.4
+  *"two threats are outside the rate/capacity programme entirely… **neither is helped by better rate estimates**."*
+- **New analysis opened: `analyses/2026-12_heritability/`.** Its CLAUDE.md (297 lines) is the complete handoff —
+  the claim under attack (Figure 6 / H1), the confound in three steps, what we already measured, the six referee
+  items, the novelty argument, a four-rung ladder, the machinery inventory with paths, risks, and first actions.
+  **`src/` is deliberately empty; nothing is approved.**
+- **The confound, stated:** the colony trees use $d = 1-\mathrm{shared}/\sqrt{L_iL_j}$ with $L_i$ = total observed
+  edits (a **capture** property); recovery odds rise **8.6× per SD of log total counts** ⇒ (A) output is inside the
+  tree, (B) any output-correlated gene is "heritable" by construction, and ⭐⭐ (C) **colonisation is *defined* as
+  recovery**, so the out-of-sample validation in three mice **shares the confound rather than breaking it**.
+- ⭐ **We have already measured that its premise fails:** the normalisation needs *random* dropout, and `77_ladder.py`
+  found lineage-structured dropout in **5/5 arms, strongest in Subclone (+8.31 nats/cell, $Q$ = 15.9%)** — the arm the
+  349-gene set is defined on. ⚠ Net sign still unknown: PATH's incomplete-sampling bias runs the other way.
+- ⭐⭐ **Why it is the novelty answer:** a barcode gives *membership* (one binary contrast); the typewriter gives
+  *within-clone* structure, hence a **decay curve** of similarity against phylogenetic distance whose reciprocal is a
+  **timescale in generations**. *"This state persists for ~N generations"* is what **two referees independently asked
+  for** (R1.9, R3-major-3) and is only measurable with sub-clonal resolution.
+- ⚠⚠ **Discipline recorded: do not rebuild PATH** (§H.3 — *"it exists, it's fast, it's in Nature Genetics"*). Ours is
+  non-circular trees + a calibrated negative control + uncertainty.
+- **Q0 parked** (root `CLAUDE.md` 0-RATE-PARKED). Its surviving product is the **observation model**, not $S_3$ —
+  which is precisely what makes the heritability negative control Park-like rather than toy-like.
+- **First actions recorded, none started:** (1) read the **`Seq-Self-count-corrected`** distance variant and its script
+  in the lab copy (free, read-only permission already granted; `claim_audit.md` F5 suggests Park noticed this
+  internally); (2) confirm ownership of R1.5(i)/(ii) and **find the revision deadline, which appears nowhere in the
+  repo**; (3) read out the 96 counting + 48 dating benchmark chains, finished 2026-10-26 and never scored against
+  truth; (4) then rung 1.

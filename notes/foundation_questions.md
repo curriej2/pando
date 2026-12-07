@@ -5,6 +5,15 @@ that will lay the foundation for the rest of the analysis (dating/topology)").**
 Companions: `notes/claim_audit.md` (Q4, complete), `notes/q0_draft.md` (Q0 draft),
 `notes/pipeline_trace.md` (how the data was made), `notes/reviewer_map.md` (referee comments).
 
+⏸ **STATUS 2026-12-07 — Q0 IS PARKED AND THE PROGRAMME'S CENTRE HAS MOVED.** Justin set a new direction:
+the foundation is **heritability**, not the editing rate. See `analyses/2026-12_heritability/CLAUDE.md` (the
+complete handoff) and root `CLAUDE.md` thread **0-HERIT**. Reasoning in one line: `claim_audit.md` §8.1 makes the
+calendar-tier claims **four numbers the title survives without**, F5 makes **Figure 6 clock-free**, and §8.4 — written
+2026-11-02, in this programme — says the two live threats *"are outside the rate/capacity programme entirely… neither
+is helped by better rate estimates."* Q0 ran for five weeks anyway; its surviving product is the **observation model**
+(capacity, array truncation, copies, censoring, per-cell CV ≈ 0.129), **not $S_3$**. Q1–Q5 below are unstarted and
+unchanged.
+
 **⚠ Status as of 2026-11-02: NOTHING HAS BEEN RUN.** Every question below is at the proposal or
 draft stage. The approval gate applies to all of them.
 

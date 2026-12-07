@@ -1,0 +1,27 @@
+{
+ "task": 18,
+ "smoke": false,
+ "n": 210,
+ "k": 30,
+ "kind": "TD",
+ "start": "random",
+ "chain": 0,
+ "start_task": 8,
+ "version": "v2a",
+ "schedule": [
+  "narrow",
+  "slide"
+ ],
+ "retune_at": 0,
+ "n_warm": 1000,
+ "K_moves": 20,
+ "slide_size": 0.05,
+ "start_attempts": 1,
+ "rf_start": 416,
+ "rf_max": 416,
+ "root_min_true": 4,
+ "step_size": 0.10668512095521321,
+ "warm_seconds": 7104.2,
+ "n_iter": 3745,
+ "seconds": 39603.6
+}

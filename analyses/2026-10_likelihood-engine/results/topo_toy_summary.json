@@ -1,0 +1,143 @@
+{
+ "note": "k = 30 topology toy (CLAUDE.md section 11). Partial while chains run.",
+ "TC1": {
+  "chains": 4,
+  "iterations_per_chain": 4000,
+  "dropped": 400,
+  "tests": 438,
+  "worst": [
+   "sorted height 122, 2nd moment",
+   3.074227476461103
+  ],
+  "n_abs_z_gt_3p5": 0,
+  "PASS": true,
+  "root_split_tests": [
+   [
+    "root split min, mean",
+    -0.8631621775470871
+   ],
+   [
+    "root split min, 2nd moment",
+    -1.050491555247124
+   ]
+  ],
+  "divergent": 0,
+  "accept_narrow": 0.99941875,
+  "accept_wide": 0.5013875
+ },
+ "TD": {
+  "chains": {
+   "4": {
+    "start": "truth",
+    "iterations": 5100,
+    "s_per_iter": 3.22,
+    "rf_start": 0,
+    "rf_end_median": 40.0,
+    "burn_in": 86,
+    "accept_narrow": 0.09847058823529412,
+    "accept_wide": 0.0004509803921568627,
+    "valid_wide": 0.5008627450980392,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.8844997993389645,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 40.54003081099905,
+    "step_size": 0.15031280199471245
+   },
+   "5": {
+    "start": "truth",
+    "iterations": 5500,
+    "s_per_iter": 3.0,
+    "rf_start": 0,
+    "rf_end_median": 42.0,
+    "burn_in": 86,
+    "accept_narrow": 0.09861818181818181,
+    "accept_wide": 0.0005090909090909091,
+    "valid_wide": 0.5001636363636364,
+    "divergent": 0,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.898323675869254,
+    "mean_steps": 31.0,
+    "ess_rf_second_half": 25.019275986671396,
+    "step_size": 0.1374832900302756
+   },
+   "6": {
+    "start": "perturbed",
+    "iterations": 4400,
+    "s_per_iter": 3.38,
+    "rf_start": 208,
+    "rf_end_median": 38.0,
+    "burn_in": 1109,
+    "accept_narrow": 0.11368181818181818,
+    "accept_wide": 0.0011136363636363637,
+    "valid_wide": 0.5032045454545454,
+    "divergent": 88,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.6723430016578347,
+    "mean_steps": 32.73590909090909,
+    "ess_rf_second_half": 48.6596163674825,
+    "step_size": 0.11790523751077742
+   },
+   "7": {
+    "start": "perturbed",
+    "iterations": 4600,
+    "s_per_iter": 3.39,
+    "rf_start": 186,
+    "rf_end_median": 38.0,
+    "burn_in": 779,
+    "accept_narrow": 0.11052173913043478,
+    "accept_wide": 0.001217391304347826,
+    "valid_wide": 0.5003043478260869,
+    "divergent": 11,
+    "divergent_second_half": 1,
+    "nuts_accept": 0.5198002191299338,
+    "mean_steps": 30.995652173913044,
+    "ess_rf_second_half": 55.81827655455442,
+    "step_size": 0.12607609111978185
+   },
+   "8": {
+    "start": "random",
+    "iterations": 1300,
+    "s_per_iter": 10.14,
+    "rf_start": 416,
+    "rf_end_median": 34.0,
+    "burn_in": 1123,
+    "accept_narrow": 0.24415384615384617,
+    "accept_wide": 0.014384615384615385,
+    "valid_wide": 0.4980769230769231,
+    "divergent": 14,
+    "divergent_second_half": 1,
+    "nuts_accept": 0.7702238771167591,
+    "mean_steps": 112.36692307692307,
+    "ess_rf_second_half": 1.324228929226461,
+    "step_size": 0.10668512095521321
+   },
+   "9": {
+    "start": "random",
+    "iterations": 3700,
+    "s_per_iter": 3.62,
+    "rf_start": 416,
+    "rf_end_median": 40.0,
+    "burn_in": 1029,
+    "accept_narrow": 0.14810810810810812,
+    "accept_wide": 0.005675675675675676,
+    "valid_wide": 0.4968108108108108,
+    "divergent": 32,
+    "divergent_second_half": 0,
+    "nuts_accept": 0.7322072564760846,
+    "mean_steps": 35.023513513513514,
+    "ess_rf_second_half": 44.3300872784145,
+    "step_size": 0.11316300700597653
+   }
+  },
+  "band_rf": [
+   30.0,
+   48.0
+  ],
+  "asdsf_truth_perturbed": 0.015952503849024552,
+  "asdsf_all": 0.05187803606507055,
+  "true_clades_p_gt_half": 0.9038461538461539,
+  "false_clades_p_gt_half": 11,
+  "n_true_clades": 208
+ }
+}

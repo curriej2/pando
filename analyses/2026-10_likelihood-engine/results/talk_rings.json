@@ -1,0 +1,64 @@
+{
+ "rings": {
+  "ring_share": [
+   0.11750309741540466,
+   0.2759662428719619,
+   0.2818781923542837,
+   0.18931718412173704,
+   0.09139834961320528,
+   0.032827937085165106,
+   0.008921505420059421
+  ],
+  "ring_width_sd": 0.5
+ },
+ "unknowns": {
+  "dims": [
+   2,
+   10,
+   100,
+   500
+  ],
+  "log10_share_within_0p5sd": [
+   -0.9299506851140454,
+   -6.63980240000268,
+   -109.69079532885183,
+   -718.3361536181277
+  ]
+ },
+ "shells": [
+  {
+   "D": 2,
+   "peak_ring_mid_sd": 1.25,
+   "log10_nearest_ring_share": -0.9299506851140454
+  },
+  {
+   "D": 10,
+   "peak_ring_mid_sd": 3.25,
+   "log10_nearest_ring_share": -6.63980240000268
+  },
+  {
+   "D": 100,
+   "peak_ring_mid_sd": 9.75,
+   "log10_nearest_ring_share": -109.69079532885183
+  },
+  {
+   "D": 500,
+   "peak_ring_mid_sd": 22.25,
+   "log10_nearest_ring_share": -718.3361536181277
+  }
+ ],
+ "trees": {
+  "draws": 1500,
+  "distinct_topologies": 1500,
+  "most_common_topology_count": 1,
+  "draws_identical_to_mcc": 1,
+  "mcc_clades": 208,
+  "missing_median": 12.0,
+  "missing_mean": 11.777333333333333,
+  "missing_range": [
+   0,
+   20
+  ],
+  "expected_missing_sum_1_minus_p": 11.777333333333333
+ }
+}

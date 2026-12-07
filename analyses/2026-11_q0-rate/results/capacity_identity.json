@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "n_tapes_edittable": 166,
+  "min_reads": 30,
+  "good_days": [
+   17,
+   38,
+   45
+  ],
+  "stop_beta": 0.5,
+  "gateB_r": 0.5,
+  "seed": 4122095,
+  "n_tapes_bulk_shared": 166
+ },
+ "gateA_bulk": {
+  "n_tapes": 166,
+  "beta": 0.038101335478021754,
+  "intercept": -0.09676584650225693,
+  "beta_ci": [
+   -0.011424710322220888,
+   0.10686588631093451
+  ],
+  "mean_delta_d": 0.8589626617025343,
+  "mean_delta_m": -0.06403822196563415,
+  "corr": 0.09963838532483922,
+  "PASS": true
+ },
+ "gateA_singlecell": {
+  "n_tapes": 166,
+  "beta": 0.12261054081197532,
+  "intercept": -0.27811618162371177,
+  "beta_ci": [
+   0.00468887691869777,
+   0.29247734973822037
+  ],
+  "mean_delta_d": 1.7691614890181862,
+  "mean_delta_m": -0.06119833467147234,
+  "note": "DIAGNOSTIC ONLY (Initial d10 -> mice d45); no stop rule attached"
+ },
+ "gateB": {
+  "per_arm": {
+   "Initial": {
+    "n_tapes": 166,
+    "pearson_r": 0.5930662264063541,
+    "slope": 0.3050976129945526
+   },
+   "Subclone": {
+    "n_tapes": 166,
+    "pearson_r": 0.23140411013643097,
+    "slope": 0.5029819270901893
+   },
+   "Mouse1": {
+    "n_tapes": 166,
+    "pearson_r": 0.2701509888408331,
+    "slope": 0.5938707024513455
+   },
+   "Mouse2": {
+    "n_tapes": 166,
+    "pearson_r": 0.16276531071405456,
+    "slope": 0.5099088009559739
+   },
+   "Mouse3": {
+    "n_tapes": 166,
+    "pearson_r": 0.4364717367660156,
+    "slope": 0.5821653621990046
+   }
+  },
+  "pooled": {
+   "n_tapes": 166,
+   "pearson_r": 0.42143067633738157,
+   "slope": 0.47762471150209734,
+   "bulk_mean_cap": 5.192602146881327,
+   "sc_mean_cap": 5.463438389594439
+  },
+  "PASS": false
+ },
+ "P1_bulk": {
+  "day17": {
+   "n_tapes": 166,
+   "mean_m": 5.220467247544,
+   "total_var": 0.8750701511501159,
+   "R2_tape": 0.016687853766283643,
+   "split_half_r": 0.8150722223103146,
+   "reliability_ceiling_SB": 0.8981154714304976,
+   "R2_null_ci": [
+    0.0015406954849872465,
+    0.002266993320618855
+   ],
+   "R2_excl_top_decile_k6_edited": 0.015385428507335996
+  },
+  "day38": {
+   "n_tapes": 166,
+   "mean_m": 5.169417358124886,
+   "total_var": 0.8527252919256958,
+   "R2_tape": 0.02960584895401242,
+   "split_half_r": 0.8219585890535803,
+   "reliability_ceiling_SB": 0.9022802098707943,
+   "R2_null_ci": [
+    0.001968654530513504,
+    0.002930682633317393
+   ],
+   "R2_excl_top_decile_k6_edited": 0.02774301409081803
+  },
+  "day45": {
+   "n_tapes": 166,
+   "mean_m": 5.169934640522876,
+   "total_var": 0.8490739952309972,
+   "R2_tape": 0.02895707800719524,
+   "split_half_r": 0.8262505402797831,
+   "reliability_ceiling_SB": 0.9048600091345635,
+   "R2_null_ci": [
+    0.0018470301047153633,
+    0.002994328325869497
+   ],
+   "R2_excl_top_decile_k6_edited": 0.028117121917205213
+  },
+  "between_day_corr_of_mean_m": {
+   "17_vs_38": 0.801387391888652,
+   "17_vs_45": 0.7407303415487325,
+   "38_vs_45": 0.8892976581127363
+  }
+ },
+ "P2_singlecell": {
+  "Initial": {
+   "total_SS": 1984903.5275939663,
+   "share_tape": 0.005114609746039547,
+   "share_clone_in_tape": 0.36258505233345384,
+   "share_cell_in_clone": 0.6323003379205067,
+   "n_entries": 3425604,
+   "clone_share_null_ci": [
+    0.11429480832872145,
+    0.11531826024618974
+   ],
+   "day": 10
+  },
+  "Subclone": {
+   "total_SS": 2101345.9627326564,
+   "share_tape": 0.15794766081179687,
+   "share_clone_in_tape": 0.5556251455809056,
+   "share_cell_in_clone": 0.2864271936072976,
+   "n_entries": 3875833,
+   "clone_share_null_ci": [
+    0.00045803360848737767,
+    0.0005193754340950707
+   ],
+   "day": 24
+  },
+  "Mouse1": {
+   "total_SS": 561385.1181594084,
+   "share_tape": 0.1620851759383579,
+   "share_clone_in_tape": 0.41773509759683736,
+   "share_cell_in_clone": 0.4201797264648048,
+   "n_entries": 1028365,
+   "clone_share_null_ci": [
+    0.02876800149849961,
+    0.029590792739324603
+   ],
+   "day": 45
+  },
+  "Mouse2": {
+   "total_SS": 359430.5563595454,
+   "share_tape": 0.31956347231048493,
+   "share_clone_in_tape": 0.41254116262047164,
+   "share_cell_in_clone": 0.2678953650690435,
+   "n_entries": 553766,
+   "clone_share_null_ci": [
+    0.030484103529222543,
+    0.03154839088280284
+   ],
+   "day": 45
+  },
+  "Mouse3": {
+   "total_SS": 139272.3168225176,
+   "share_tape": 0.03657951279553802,
+   "share_clone_in_tape": 0.5614042911159212,
+   "share_cell_in_clone": 0.40201619608854083,
+   "n_entries": 234412,
+   "clone_share_null_ci": [
+    0.06921056872732206,
+    0.07145806273180003
+   ],
+   "day": 45
+  }
+ },
+ "P3_bimodality": {
+  "n_tapes": 166,
+  "n_bimodal": 105,
+  "spearman_p_second_vs_k6_missrate": 0.10784898859227017,
+  "spearman_p": 0.16664195452224714,
+  "fisher_table_[bimodal,hi/lo][uni,hi/lo]": [
+   [
+    57,
+    48
+   ],
+   [
+    26,
+    35
+   ]
+  ],
+  "odds_ratio": 1.5985576923076923,
+  "fisher_p": 0.1975972915476151,
+  "rule": "bimodal = a second mode >= 2 sites from the mode holding >= 15% of reads and >= 20 reads"
+ }
+}

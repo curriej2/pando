@@ -113,7 +113,7 @@ ENGRAM extension can write $\xi_i(t)$, $\xi_i(\text{signal})$. Swept through §0
 
 **Read `notes/sciphy_notes.md` by section — it is long.** Section map: §0 DNA Typewriter molecular
 background · §1a–1c SciPhy model, transition probabilities, likelihood · §2/§D/§G inference
-background (**§G.4 = samplers + the complete Betancourt HMC deep dive, §G.4.1–G.4.36, 2026-10-12/20; §G.4.36 = the run dashboard**) · §D.4/§D.4b perfect-phylogeny route and the Park compatibility protocol · §E–§F design
+background (**§G.4 = samplers + the complete Betancourt HMC deep dive, §G.4.1–G.4.36, 2026-10-12/20; §G.4.36 = the run dashboard**; **§G.5 = relaxed molecular clocks, Thorne 1998 / Drummond 2006 / Drummond & Suchard 2010, 2026-12-05 — the non-circular heritability test and the D1/D2 split**) · §D.4/§D.4b perfect-phylogeny route and the Park compatibility protocol · §E–§F design
 notes · §H literature (§H.6 = full Mulberry & Stadler close read; §H.7 LAML/ConvexML/LAML-Pro;
 **§H.8 the four likelihoods side by side + engine decisions 1–7**; **§H.9 = full Park, Chang et al.
 2026 METHODS close read — prefix parsimony, the $\lambda$-frontier, the recorder clock and its
@@ -134,11 +134,12 @@ already back at $p=1/1001$ in 5/5 arms. ⚠ Two orthogonal follow-ups are specif
 `--lam 4` re-run with a size-stratified null (the floor, not $B$, is what hides weaker events), and
 the **symbol-depletion test** of row A9's untested *trans* limb. |
 
-| `2026-10_likelihood-engine` | Exact, differentiable per-clone likelihood (SciPhy prefix chains + silencing + dropout + censoring) as the core of our own tree reconstruction. | **Design settled (§H.8, decisions 1–7); built 2026-10-06 (`src/01`–`04`, env `envs/pando-jax`); write-up `writeup/likelihood_engine.tex`. Validation FAIL by rule on two check-set issues (V5 FD step at a boundary point — engine gradient correct; V8 one library cell); V1–V4 exact, V7 PASS.** ✅ **2026-10-12 closeout: V8 PASS (2,000 fresh trees; the trip was chance, the old rule miscalibrated), V6 PASS — our engine = SciPhy's own Java likelihood to 1.4e-15 on 1,500 tapes (base model). Only V5′ open (re-proposed: the approved step could not resolve the boundary entry).** ⭐⭐ **DIRECTION SET 2026-10-11 (Justin): likelihood reconstruction with POSTERIOR DATING is the method to invest in** — see "THE PROGRAMME (2026-10-11)" in its CLAUDE.md and the Park methods close read `notes/sciphy_notes.md` **§H.9**. Driver: reviewers want more support for the reconstruction algorithm (comments not yet seen). Tier 1 (support values on the three dated trees — engine can do this NOW at 194–249 tips) and Tier 2 (ground-truth benchmark of *their* pipeline on the simulator) run in parallel. ⭐ **2026-10-20: sampler design + HMC deep dive complete (notes §G.4); implementation starts in a new chat — this directory's CLAUDE.md §8.** |
+| `2026-10_likelihood-engine` | Exact, differentiable per-clone likelihood (SciPhy prefix chains + silencing + dropout + censoring) as the core of our own tree reconstruction. | **Design settled (§H.8, decisions 1–7); built 2026-10-06 (`src/01`–`04`, env `envs/pando-jax`); write-up `writeup/likelihood_engine.tex`. Validation FAIL by rule on two check-set issues (V5 FD step at a boundary point — engine gradient correct; V8 one library cell); V1–V4 exact, V7 PASS.** ✅ **2026-10-12 closeout: V8 PASS (2,000 fresh trees; the trip was chance, the old rule miscalibrated), V6 PASS — our engine = SciPhy's own Java likelihood to 1.4e-15 on 1,500 tapes (base model). Only V5′ open (re-proposed: the approved step could not resolve the boundary entry).** ⭐⭐ **DIRECTION SET 2026-10-11 (Justin): likelihood reconstruction with POSTERIOR DATING is the method to invest in** — see "THE PROGRAMME (2026-10-11)" in its CLAUDE.md and the Park methods close read `notes/sciphy_notes.md` **§H.9**. Driver: reviewers want more support for the reconstruction algorithm. ⚠⚠ **CORRECTED 2026-12-06: the comments HAVE been seen** — `refs/CancerLT-Response-v1.pdf` (3 referees), received 2026-10-29 and mapped item-by-item in `notes/reviewer_map.md` (refreshed 2026-12-06). The earlier "not yet seen" wording here was stale. Tier 1 (support values on the three dated trees — engine can do this NOW at 194–249 tips) and Tier 2 (ground-truth benchmark of *their* pipeline on the simulator) run in parallel. ⭐ **2026-10-20: sampler design + HMC deep dive complete (notes §G.4); implementation starts in a new chat — this directory's CLAUDE.md §8.** |
 
 | `2026-10_migration-benchmark` | Park's parsimony pipeline vs our posterior on simulated Park-like metastases: seeding count (1–3 migrations, early/late, generators paint/graft, B2 clock) and dating. | **Park side COMPLETE (2026-10-23/24):** 1,200 clones, **96.0% correct counts**; only failure region = several early migrations at $\rho$=0.1 (EEE 40–45%). Dating on 280 single-founder clones with the true clock: early |error| 1.3–6.5 d, **95% coverage 30–90% (over-confident)**; late open-bounded in 90–100%. **Ours FINISHED (2026-10-26), first read only:** 136/144 chains; converged on every n ≤ 210 clone, not on the four n = 259 grafted ones; ⚠ S1341 confidently wrong (unconverged, undiagnosed). **Presentation showcase built** (README "Showcase"): ⚠⚠ an "uncertain count" (P = 0.68) was a uniform split over three orderings; a 10× ρ error moves liver-ancestor dates outside their 95% intervals. |
 | `2026-11_pipeline-trace` | How the Park data was made (wet lab → libraries → Cell Ranger → `Step1a` → `Step5` → edit table), taught with figures; home of the gated pipeline probes in `notes/foundation_questions.md` §6. | **✅ Teaching figs 1–5 built (2026-11-02/03).** Fig 4 rebuild = our EditTables exactly for Mouse1/2/3 + Subclone (Initial fails 436/37.7M); "None ≈ not captured" holds in the mice (0.32–0.71%), marginal in Subclone (2.64%). Fig 5: 2 of 3 held-out mice exceed the clock asymptote. Published Mouse3 = lab Mouse4. ⚠ Corrections from Park's `steps.tsv`/`config.yaml` recorded at the top of `notes/pipeline_trace.md` (deposited EditTables at ≥100, published mouse trees rebuilt at ≥20; our tables probably not the deposited version; `TAPE_filtered` + bulk amplicon deposited under private GEO GSE339406 ⇒ ask for the reviewer token). |
-| `2026-11_q0-rate` | Q0: how much of the editing-rate fall is saturation, artefact, and real (`notes/q0_draft.md`)? | **Opened 2026-11-03.** Teaching fig T1 (hard wall vs room-left saturation). ✅ **Step 0 RUN: Park's curve read through our model implies S₂ = 0.48, S₃ = 0.27 vs ours 0.45 / 0.25 ⇒ same slowdown, the dispute is the saturation shape; Park's fitted points are all in vitro ⇒ first read: no host-specific slowdown.** ⚠ Shares our captures ⇒ Legs 1–2 still needed. ⚠⚠ **2026-11-04: CLOSED SHORT TAPES (Step 1M, read-level look).** `monomer_num` = d means the tape lost its unused units (`I1 M … I_d END`) — as closed as a full tape, but the edit table shows it open. Short (m < 6) on ~40% of edited entries on every tape vs 7.5% of unedited ⇒ editing-tied unit loss, mostly leaving the tape open (p₁₀ = 0.60 → ≤ 0.11 at d45). Closed-short = 37–57% of edited entries at day 45 ⇒ **S₃ = 0.25 / S₂ = 0.45 biased DOWN (overstate slowdown); magnitude open → Step 1c refit.** Also undercuts "A < N ⇒ heterogeneity" and the 6-open-slot assumption in simulator + engine. ⭐⭐ **2026-11-10 → 17: SECOND MOLECULES / COPIES — K6 ADOPTED (ties ½, τ 0.05, w_min 2).** Keeps, at every node, the max-coverage set of sibling branches that never compete in a cell. Copy flips removed 86–97% (mice, Subclone), 35% (Initial) at 70–113 missing per 1,000 synthetic entries; real tables: 0.14–1.31% of entries made missing, every known copy caught. Figure set Acts I–IV + write-up `writeup/copies.tex`. ⭐ K6-F: Initial's shortfall = site-1 fragmentation (57% vs 4–12%). Open: copy-level assignment rule, w_min floor (parked), Subclone false conflicts (⚠ maybe not ambient). ⭐⭐ **2026-11-17: back to the rate (Step 1c on the refined table).** Refined table built (gates exact ×5); refinement moves tape states < 1 pt. ⚠⚠ **Mark check VIOLATED** — the short share among open tapes at depth 3–4 falls 21–30 pts day 10 → 45 (also by day 24 in vitro) ⇒ the own-capacity (F1) refit is not exact; stopped before Stage 3, loss model to be decided. ⭐ **First estimate (F1, approximate): S₃ 0.24 → 0.39 [0.36, 0.43], S₂ 0.44 → 0.54 — truncation explains ~20%; a ~2.5× slowdown survives;** ⚠ mice disagree under F1 (0.35 / 0.51 / 0.46). **Step C1: clone-matched S₃ 0.36 vs 0.41 (Δ −0.05) ⇒ lineage turnover does NOT create the slowdown.** **Step 6C: capping capacity at 5 moves own-capacity S₃ by −0.009 ⇒ site 6 is NOT a driver.** |
+| `2026-11_q0-rate` | Q0: how much of the editing-rate fall is saturation, artefact, and real (`notes/q0_draft.md`)? | ⏸ **PARKED 2026-12-07 (Justin) — see `2026-12_heritability`.** Its product that still matters is the **observation model** (effective capacity 5.44/5.47/5.36 sites; ~51% of arrays constitutively shorter than 6, static over days 17–45; the K6 copy filter; depth-0 censoring; per-cell rate CV ≈ 0.129), **not $S_3$**. **Opened 2026-11-03.** Teaching fig T1 (hard wall vs room-left saturation). ✅ **Step 0 RUN: Park's curve read through our model implies S₂ = 0.48, S₃ = 0.27 vs ours 0.45 / 0.25 ⇒ same slowdown, the dispute is the saturation shape; Park's fitted points are all in vitro ⇒ first read: no host-specific slowdown.** ⚠ Shares our captures ⇒ Legs 1–2 still needed. ⚠⚠ **2026-11-04: CLOSED SHORT TAPES (Step 1M, read-level look).** `monomer_num` = d means the tape lost its unused units (`I1 M … I_d END`) — as closed as a full tape, but the edit table shows it open. Short (m < 6) on ~40% of edited entries on every tape vs 7.5% of unedited ⇒ editing-tied unit loss, mostly leaving the tape open (p₁₀ = 0.60 → ≤ 0.11 at d45). Closed-short = 37–57% of edited entries at day 45 ⇒ **S₃ = 0.25 / S₂ = 0.45 biased DOWN (overstate slowdown); magnitude open → Step 1c refit.** Also undercuts "A < N ⇒ heterogeneity" and the 6-open-slot assumption in simulator + engine. ⭐⭐ **2026-11-10 → 17: SECOND MOLECULES / COPIES — K6 ADOPTED (ties ½, τ 0.05, w_min 2).** Keeps, at every node, the max-coverage set of sibling branches that never compete in a cell. Copy flips removed 86–97% (mice, Subclone), 35% (Initial) at 70–113 missing per 1,000 synthetic entries; real tables: 0.14–1.31% of entries made missing, every known copy caught. Figure set Acts I–IV + write-up `writeup/copies.tex`. ⭐ K6-F: Initial's shortfall = site-1 fragmentation (57% vs 4–12%). Open: copy-level assignment rule, w_min floor (parked), Subclone false conflicts (⚠ maybe not ambient). ⭐⭐ **2026-11-17: back to the rate (Step 1c on the refined table).** Refined table built (gates exact ×5); refinement moves tape states < 1 pt. ⚠⚠ **Mark check VIOLATED** — the short share among open tapes at depth 3–4 falls 21–30 pts day 10 → 45 (also by day 24 in vitro) ⇒ the own-capacity (F1) refit is not exact; stopped before Stage 3, loss model to be decided. ⭐ **First estimate (F1, approximate): S₃ 0.24 → 0.39 [0.36, 0.43], S₂ 0.44 → 0.54 — truncation explains ~20%; a ~2.5× slowdown survives;** ⚠ mice disagree under F1 (0.35 / 0.51 / 0.46). **Step C1: clone-matched S₃ 0.36 vs 0.41 (Δ −0.05) ⇒ lineage turnover does NOT create the slowdown.** **Step 6C: capping capacity at 5 moves own-capacity S₃ by −0.009 ⇒ site 6 is NOT a driver.** |
+| `2026-12_heritability` | Can the typewriter measure heritable cell state **without circularity** — and what is the persistence timescale in generations? | ⭐⭐ **OPENED 2026-12-07 (Justin's direction call). THE CURRENT FOUNDATION. NOTHING RUN; `src/` deliberately empty.** Attacks Figure 6 / **H1** (349 genes, Hotspot ∧ PATH, ρ=0.86) — `claim_audit.md` §6 calls it **the paper's headline biology**. The confound (§H.9.11): the trees are built from $1-\mathrm{shared}/\sqrt{L_iL_j}$, so **per-cell capture sits inside the distance**, recovery odds rise **8.6× per SD of log counts**, and **colonisation is *defined* as recovery** ⇒ output appears **three times** and the out-of-sample validation shares the confound. ⭐ We have measured that its premise fails: dropout is lineage-structured in 5/5 arms, **strongest in Subclone (+8.31 nats/cell, Q=15.9%) — the very arm Figure 6 uses**. ⚠ Opposing bias: PATH *under*-estimates under incomplete sampling ⇒ **net sign unknown**. Serves **six referee items** incl. **R1.5, Referee 1's stated main concern**, and R1.9 + R3-major-3 (two referees independently asking for a **persistence timescale**). Four-rung ladder: negative control · engine tree with $\alpha_c$ explicit · timescale · uncertainty. ⚠⚠ **Do not rebuild PATH** (§H.3). **Read its CLAUDE.md before anything else.** |
 | `2026-09_simulator` | Build the forward simulator (birth–death tree → sequential editing → dropout) for the homoplasy null and the design sweep. | **Tree layer BUILT, validated, costed; library COMPLETE (1,870 cells, 37,380 trees, zero faults).** Editing-layer theory in §S4/§S4.9. ⭐⭐ **Switch detectability MEASURED (2026-09-24, Fig S4): at $k=30$ a lineage-specific switch is callable only if long ($\ge$1–2 edits/tape), strong ($\ge$15×) and early (first ~60% of $T$), in clades of 2–5 cells; branch-level timing costs little ⇒ tree side not the bottleneck.** Figs S1 (method), S3 (pull of the present), S4 and **S5 a–d (editing layer illustrated, 2026-09-28; the collision-vs-signal-share curve deferred to the homoplasy test)** built; LaTeX write-up in `writeup/` covers **both layers** (`simulator_figures.tex` + `editing_layer.tex`, 24 pp). ⭐ $L(t)$ = independent records of time $t$ — tree shape sets which timepoints are recorded well, survivorship sets whose history is. ✅ **Editing layer BUILT and VALIDATED (2026-09-27, `src/14`/`src/15`): PASS, 219 closed-form cells, worst $|z|=2.67$, 0 of $1.9\times10^8$ hard-assertion violations; tapes empty at the clone founder ($\Lambda_{\rm pre}=0$).** ✅ **Dropout rung 1 BUILT (2026-09-30, `src/17`–`21`): validation PASS (after a disclosed FAIL traced to my check set, not the generator), library of 27,000 datasets built.** ⚠⚠ Derived + verified in the model: depth-0 censoring makes observed missingness heritable — may inflate the Pre-TX silencing numbers; unmeasured on Park. ✅ **Dropout rung 2 BUILT (2026-10-01, `src/22`/`23`): heritable silencing as complete Dollo loss, knob = target silenced fraction $\bar H$ with timing $\zeta_0$; validation PASS at the re-run seed (worst |z| 2.79, 0 hard violations, $\bar H=0$ bit-identical to rung 1); rung-2 library BUILT the same day (30 cells × 21 settings, $\bar H$ 0–0.33 × const/early/late, 134 MB, 0 violations) (§S6).** State layer not started. ⚠ Editing and dropout must be fitted jointly, which is why no Park-calibrated run has been made. |
 
 ## Already settled — do not re-derive unless asked
@@ -175,6 +176,94 @@ the **symbol-depletion test** of row A9's untested *trans* limb. |
     — concentrated, hence removable (§D.4b step 5).
 
 ## Live threads (priority order)
+
+0-HERIT. **⭐⭐⭐ 2026-12-07 — DIRECTION SET (Justin): THE FOUNDATION IS HERITABILITY, NOT THE CLOCK. NO COMPUTE.**
+   **Read `analyses/2026-12_heritability/CLAUDE.md` FIRST — it is the complete handoff.** Then
+   `notes/reviewer_map.md` (REFRESH block at the top, 2026-12-06) and `notes/claim_audit.md` §6/§8.
+   **The question:** of the heritability in the paper's headline figure, how much is lineage and how much is a
+   pipeline that builds its trees out of a quantity correlated with the trait it then calls heritable? And
+   constructively — **what is the persistence timescale of a transcriptional state, in generations, on a tree that
+   does not smuggle capture into its metric?**
+   **⭐⭐ Why this and not dating.** `claim_audit.md` §8.1: **"the calendar-tier claims are four numbers, not a
+   paper"** (C2, C4a, L1/L3) and **the title survives withdrawal of every date**; "late" and "single-founder" are
+   already tier **O**. F5: **"Figure 6 has no clock dependency whatsoever… the entire rate/capacity programme cannot
+   touch it, for good or ill."** ⚠⚠ And §8.4, written **2026-11-02** and then not acted on: *"Two threats are
+   outside the rate/capacity programme entirely… **neither is helped by better rate estimates**"* — after which
+   **64 of 66 commits were Q0.** This thread is that correction.
+   **The confound (§H.9.11), in three steps:** the colony trees use $d=1-\mathrm{shared}/\sqrt{L_iL_j}$ with $L_i$ =
+   total observed edits, a **capture** property; recovery odds rise **8.6× per SD of log total counts** (their Supp
+   Note 1) ⇒ (A) output is inside the tree; (B) "heritable" = smooth along that tree, so any output-correlated gene
+   qualifies by construction; ⭐⭐ (C) **colonisation is *defined* as recovery**, which also scales with output ⇒
+   **the out-of-sample validation in three mice shares the confound rather than breaking it.** Direction if real:
+   **inflation**. ⚠ Opposing bias: PATH *under*-estimates under incomplete sampling (§H.3) ⇒ **net sign unknown by
+   inspection** — a measured "the 349 survives" is a good outcome.
+   ⭐ **We have already measured that its premise fails.** The normalisation is only defensible under *random*
+   dropout; `77_ladder.py` gives lineage-structured dropout in **5/5 arms**, **strongest in Subclone (+8.31 ± 0.09
+   nats/cell, $Q$ = 15.9%, 16–90 se) — the very arm Figure 6's eight colonies come from.**
+   **Six referee items**, one of them Referee 1's **stated main concern**: R1.5 (colonisation may be measuring
+   transcriptional output — the map says it *"should outrank the entire tree programme"*), R1.17 (the distance
+   formula), R1.9 + R3-major-3 (⭐ **two referees independently asking for a persistence timescale**; one analysis
+   answers both), R1.10, R3-tech-5.
+   **⭐⭐ It is also the novelty answer (R2 / R3-major-1/2, "the comment most likely to decide the paper's fate").**
+   A barcode gives **membership** — one binary contrast. The typewriter gives **within-clone** structure, hence a
+   **decay curve** of similarity against phylogenetic distance, whose reciprocal is a **timescale in generations**.
+   ⇒ *"this state persists for ~$N$ generations"* is stronger than *"349 genes are heritable"*, is what two referees
+   asked for, and is **only measurable with sub-clonal resolution**.
+   **The ladder (four rungs, NONE APPROVED):** (1) ⭐ the **negative control**, stated verbatim in §H.9.11 —
+   simulate colonies at **zero** heritability with known dropout, push through Cassiopeia-greedy + Hotspot/PATH, read
+   off what the pipeline manufactures; (2) a tree that does not smuggle capture in — **the engine's dropout layer
+   already has $\alpha_c$ = per-cell capture as an explicit parameter**, so a likelihood *models* capture where a
+   heuristic distance *divides it out and hopes it cancels* (⇒ **better use for the engine than posterior dating**);
+   (3) the timescale; (4) uncertainty — PATH takes a point tree, a posterior gives an interval.
+   ⚠⚠ **DISCIPLINE: the contribution is NOT a new heritability statistic.** §H.3: *"Do NOT propose 'quantify
+   heritability timescale' as the contribution… USE PATH, don't rebuild it."* Ours = **non-circular trees + a
+   calibrated negative control + uncertainty**, the three things PATH assumes it is handed. (⚑ PATH cannot be applied
+   to **ENGRAM** at all — no observed leaf value — which is the long-term thread this feeds.)
+   **⇒ FIRST ACTIONS, in order:** (1) ⭐ **FREE, do it first** — read the **`Seq-Self-count-corrected`** distance
+   variant **and its script** in the lab copy (`claim_audit.md` F5: *"suggests this was already noticed internally —
+   read it before anything is written to the referee"*; ✅ read-only permission granted 2026-11-02); (2) **confirm
+   ownership of R1.5(i)/(ii)** with the author list and **find the revision deadline** — it appears nowhere in the
+   repo; (3) read out the **migration-benchmark chains** (96 counting + 48 dating, finished 2026-10-26, never scored
+   against truth — closes R1.6/R1.3/R1.4/R3-minor-6 on compute already spent); (4) then **rung 1**, as its own
+   proposal.
+   ⚠ **Open risks**: ownership unconfirmed since 2026-10-30; answering R1.17 honestly **creates** the R1.17↔R1.5
+   link the referee has not made (a deliberate co-author call, not a discovery in round two); ClonalBC multiplicity
+   ⇒ **Fig 6's logistic models have effective $n$ < 1,229**; R1.10 will probably **not** come back null.
+
+0-RATE-PARKED. **⏸ 2026-12-07 — Q0 PARKED (Justin), superseded by 0-HERIT. Not abandoned, and not wasted.**
+   `analyses/2026-11_q0-rate`, `notes/q0_draft.md`. **Its product that still matters is the OBSERVATION MODEL, not
+   $S_3$**: effective capacity **5.44 / 5.47 / 5.36 sites** (Initial / Subclone / mice; 6.000 = no truncation),
+   ⭐⭐ **~51% of reads carry an array shorter than 6 units and the distribution is STATIC over days 17–45 ⇒ short
+   arrays are constitutive, not write-coupled** (Step 1B), the K6 copy filter, depth-0 censoring, and per-cell rate
+   spread **CV ≈ 0.129** (two arms 14 days apart agreeing to ±0.001; less than half the marsupial 0.32). **That is
+   what makes a simulated colony Park-like rather than toy-like**, so it feeds 0-HERIT rung 1 directly.
+   **Where the rate itself ended:** $S_3$ **0.2504 → 0.3907 [0.3602, 0.4332]**, $S_2$ 0.4482 → 0.5368 (own-capacity
+   F1; truncation explains 19.5% / 17.7%) ⇒ **a ~2.5× slowdown survives**, not ~4×. ⚠ F1 is **approximate** — the
+   2026-11-17 mark check FAILED and its model error is **not** in those CIs; mice disagree (0.35/0.51/0.46).
+   **Step D1 Part A (2026-12-05):** cell-rate **CV ≈ 0.129** where admissible. ⚠⚠ **In the three mice the Part A
+   likelihood is DEGENERATE** — cells with no exact-depth entry have no interior maximum and pile onto a shared
+   constant ⇒ **do not quote 0.300 / 0.359 / 0.399**.
+   **Step D1 Part B (2026-12-06):** mixing manufactures only **Φ = 0.136** of the observed slowdown at the measured
+   CV; faking all of it needs **CV\* = 0.83 (lognormal) / 0.69 (gamma)**, 5.4–6.4× measured. **Decisive against the
+   artefact.** ⚠ **Not a correction** — $S_3$ = 0.391 stands as recorded.
+   **Step 1B (2026-12-04)** refit Park's clock on their own bulk series: $A$ **4.9553 → 5.0473**, $\tau$ **10.7089 →
+   11.244**, day 34–45 record share **2.72% → 3.09%**. ⚠ MARGINAL by the pre-set rule — report the defect, **do not
+   claim a correction to their dates**. ⭐ Two free credibility statements: we reproduce their
+   `TAPE_Amplicon_Global_Summary.csv` at **max |Δ| = 0.00e+00** and their published clock constants to Δ ≤ 0.0007.
+   ⚠⚠ **R1.1b's planned answer is DEAD** — *"A = 4.96 < N ⇒ rate heterogeneity"* is **not safe to quote**; short
+   arrays saturate below 6 with no heterogeneity. Report **measured effective capacity** instead.
+   ⚠⚠ **Per-division vs per-time editing is UNRESOLVED and is the sharpest open question under any dating claim.**
+   The two are **exactly unidentifiable from a mean depth-vs-calendar-time curve** ($\Lambda=\lambda_{\rm div}D(t)$ is
+   matched by $\lambda(s)=\lambda_{\rm div}D'(s)$) ⇒ *"editing slows in vivo"* and *"editing is per-division and
+   tumour cells divide slower"* are **the same claim**, and the whole $S_2$/$S_3$ apparatus is degenerate w.r.t. it.
+   `37`'s under-dispersion (0.44–0.91 vs 1 for Poisson) is **still unexplained** — a cell-rate CV of 0.13 raises the
+   index by only ≈0.05. Discriminators that are **not** on the mean curve: cross-cell depth scatter vs division-count
+   scatter; **depth vs clone size at day 10** (ClonalBC is an independent barcode ⇒ no circularity); the flask
+   passaging schedule (ask owed); or a **sensitivity bound** rather than an identification. None approved.
+   ⚠ **Dating, the standing judgement:** not intractable, but the honest output is a **posterior, not a date**.
+   Measured: Park's nominal 95% intervals cover the true seeding day in only **30–90%** of early-seeding clones, and
+   §G.5.8 is the published explanation — a strict clock on non-clocklike data puts the true branch rate in the 95%
+   HPD **3–11% of the time**. Prefer $\Pr(\text{event before day }t)$ to a point date.
 
 0-PIPE. **⭐⭐ 2026-11-02 — THE REFEREE-RESPONSE PROGRAMME IS OPEN; THE PARK PIPELINE IS TRACED TO SOURCE. NO COMPUTE.**
    **Read `notes/foundation_questions.md` FIRST** (Q0–Q5, the claim tiers, the $S_2$/$S_3$ estimator, the assumption
@@ -368,8 +457,12 @@ the **symbol-depletion test** of row A9's untested *trans* limb. |
 0-NOW. **⭐⭐ 2026-10-09/11 — PARK METHODS RE-READ FRONT-TO-BACK; TIER 3 CHOSEN. NO COMPUTE.**
    Close read: `notes/sciphy_notes.md` **§H.9** (13 subsections). Programme:
    `analyses/2026-10_likelihood-engine/CLAUDE.md` "THE PROGRAMME (2026-10-11)". Log: session 24.
-   Driver: **reviewers want more support for the reconstruction algorithm** — ⚠ the comments have
-   **not been seen**; three questions to put to them are listed in the programme §6.
+   Driver: **reviewers want more support for the reconstruction algorithm** — ⚠⚠ **CORRECTED
+   2026-12-06: the comments HAVE been seen.** `refs/CancerLT-Response-v1.pdf` (3 referees) arrived
+   2026-10-29 and is mapped item-by-item in `notes/reviewer_map.md` (written 2026-10-30, refreshed
+   2026-12-06 — read the REFRESH block at its top first). The "not been seen" wording here dates from
+   2026-10-11 and was never updated; three questions to put to the referees are still listed in the
+   programme §6.
    **⭐⭐ Justin's decision: the destination is likelihood reconstruction with POSTERIOR DATING.**
    Tier 1 = support values on the three dated trees (the engine can do this **now** — they are
    **194–249 tips** ⚠ *(inconsistent with §H.9.12 and Justin's 153/208/229 — see 0-SAMPLING)*, 0.039 s likelihood / 0.094 s gradient at $n$=210, $k$=30); Tier 2 = ground-truth
